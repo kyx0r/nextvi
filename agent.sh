@@ -4681,16 +4681,34 @@ done:
 /* Accept a pack whose agent replaced the log in b-4: keep the log it
  * replaced in b-7, rebuild the context from the summary, and append the
  * resume note to that summary in b-4 so the prompt carries on as a normal
- * session. Returns 1 when the summary was accepted, 0 while b-4 still
- * holds the original log. */
+ * session. Returns 1 when the summary was accepted and 0 otherwise: either
+ * b-4 still holds the original log, so the pack is still being steered, or
+ * it holds a replaced one that could not be accepted, which is reported. */
 static int agent_pack_accept(char *original)
 {
 	char *summary = agent_text(tempbufs[3].lb);
 	char *text = summary;
+	char note[256];
+	const char *why = NULL;
 	while (isspace((unsigned char)*text))
 		text++;
-	if (!*text || !strcmp(original, summary) ||
-			strlen(summary) >= strlen(original) || agent_save(3)) {
+	if (!*text || !strcmp(original, summary)) {
+		free(summary);	/* still the log it must replace: keep steering */
+		return 0;
+	}
+	/* A replaced log that cannot be accepted is a dead end the pack agent
+	 * cannot see: it stopped believing the pack is done. Say what is
+	 * missing, in b-8 with the rest of the pack, so the user can steer it
+	 * or give up. */
+	if (strlen(summary) >= strlen(original))
+		why = "the summary is no shorter than the log it replaces";
+	else if (agent_save(3))
+		why = "the compacted session log could not be saved";
+	if (why) {
+		snprintf(note, sizeof(note), "compaction not accepted: %s (%lu vs "
+			"%lu bytes); steer it shorter, or ^C to keep it anyway", why,
+			(unsigned long)strlen(summary), (unsigned long)strlen(original));
+		agent_log("NOTICE", note);
 		free(summary);
 		return 0;
 	}
@@ -4815,18 +4833,23 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 				sbufn_cut(draft, 0)
 				if (agent_cancel == 1)
 					break;
-				agent_cancel = 0;
-				/* A reply is not proof of completed compaction; allow follow-ups. */
-				/* Once the summary is in b-4 the pack is over: archive the
-				 * log it replaced and carry on as a normal session, with
-				 * the summary as context and b-4 as the log to append to. */
-				if (compact && !xquit && epoch == agent_epoch &&
+				/* A reply is not proof of completed compaction: only the pack'\''s
+				 * own clean stop is, which is what agent_pack_done records. An
+				 * ESC in mid-pack leaves it clear and agent_cancel 2, so the
+				 * pack stays live and the next message steers it, in b-8. */
+				if (compact && !agent_cancel && agent_pack_done && !xquit &&
+						epoch == agent_epoch &&
 						agent_pack_accept(original)) {
 					exspec_pack(spec);
-					/* The session continues as a normal one. */
+					/* Out of pack mode for good: the session goes on as a
+					 * normal one, so the log to append to is b-4 again. The
+					 * preserve above hands the outer logbuf back only when
+					 * the prompt is left, which would be too late. */
 					agent_packing = 0;
 					compact = 0;
+					agent_logbuf = 3;
 				}
+				agent_cancel = 0;
 			}
 			prefix = key == '\''\n'\'' ? 0 : 2;
 			sbufn_cut(line, 0)
@@ -14295,10 +14318,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..fa39b632
+index 00000000..993ce53c
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5114 @@
+@@ -0,0 +1,5137 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -18950,16 +18973,34 @@ index 00000000..fa39b632
 +/* Accept a pack whose agent replaced the log in b-4: keep the log it
 + * replaced in b-7, rebuild the context from the summary, and append the
 + * resume note to that summary in b-4 so the prompt carries on as a normal
-+ * session. Returns 1 when the summary was accepted, 0 while b-4 still
-+ * holds the original log. */
++ * session. Returns 1 when the summary was accepted and 0 otherwise: either
++ * b-4 still holds the original log, so the pack is still being steered, or
++ * it holds a replaced one that could not be accepted, which is reported. */
 +static int agent_pack_accept(char *original)
 +{
 +	char *summary = agent_text(tempbufs[3].lb);
 +	char *text = summary;
++	char note[256];
++	const char *why = NULL;
 +	while (isspace((unsigned char)*text))
 +		text++;
-+	if (!*text || !strcmp(original, summary) ||
-+			strlen(summary) >= strlen(original) || agent_save(3)) {
++	if (!*text || !strcmp(original, summary)) {
++		free(summary);	/* still the log it must replace: keep steering */
++		return 0;
++	}
++	/* A replaced log that cannot be accepted is a dead end the pack agent
++	 * cannot see: it stopped believing the pack is done. Say what is
++	 * missing, in b-8 with the rest of the pack, so the user can steer it
++	 * or give up. */
++	if (strlen(summary) >= strlen(original))
++		why = "the summary is no shorter than the log it replaces";
++	else if (agent_save(3))
++		why = "the compacted session log could not be saved";
++	if (why) {
++		snprintf(note, sizeof(note), "compaction not accepted: %s (%lu vs "
++			"%lu bytes); steer it shorter, or ^C to keep it anyway", why,
++			(unsigned long)strlen(summary), (unsigned long)strlen(original));
++		agent_log("NOTICE", note);
 +		free(summary);
 +		return 0;
 +	}
@@ -19084,18 +19125,23 @@ index 00000000..fa39b632
 +				sbufn_cut(draft, 0)
 +				if (agent_cancel == 1)
 +					break;
-+				agent_cancel = 0;
-+				/* A reply is not proof of completed compaction; allow follow-ups. */
-+				/* Once the summary is in b-4 the pack is over: archive the
-+				 * log it replaced and carry on as a normal session, with
-+				 * the summary as context and b-4 as the log to append to. */
-+				if (compact && !xquit && epoch == agent_epoch &&
++				/* A reply is not proof of completed compaction: only the pack's
++				 * own clean stop is, which is what agent_pack_done records. An
++				 * ESC in mid-pack leaves it clear and agent_cancel 2, so the
++				 * pack stays live and the next message steers it, in b-8. */
++				if (compact && !agent_cancel && agent_pack_done && !xquit &&
++						epoch == agent_epoch &&
 +						agent_pack_accept(original)) {
 +					exspec_pack(spec);
-+					/* The session continues as a normal one. */
++					/* Out of pack mode for good: the session goes on as a
++					 * normal one, so the log to append to is b-4 again. The
++					 * preserve above hands the outer logbuf back only when
++					 * the prompt is left, which would be too late. */
 +					agent_packing = 0;
 +					compact = 0;
++					agent_logbuf = 3;
 +				}
++				agent_cancel = 0;
 +			}
 +			prefix = key == '\n' ? 0 : 2;
 +			sbufn_cut(line, 0)
