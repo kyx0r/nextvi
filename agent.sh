@@ -11202,7 +11202,7 @@ _EO(acl, xacl = *arg ? eo_val(arg) : !xacl;
 ??!219reg ex.c:1764:m342sc %? %@2142sc!0?
 '\''35i /* Whether range loc has a / that no number follows, outside search and
  * subcommand blocks: agents write /regex/ for a search out of habit. */
-static int agent_bare_div(char *loc)
+static char *agent_bare_div(char *loc)
 {
 	for (; *loc; loc++) {
 		if (*loc == '\''>'\'' || *loc == '\''<'\'' || *loc == '\''|'\'') {
@@ -11214,20 +11214,26 @@ static int agent_bare_div(char *loc)
 			if (!*loc)
 				break;
 		} else if (*loc == '\''/'\'' && !uc_isdigit(loc[1]))
-			return 1;
+			return loc;
 	}
-	return 0;
+	return NULL;
 }
 
 /* Why the agent may not run c with range loc now, or NULL. */
 static char *agent_gate(struct excmd *c, char *loc)
 {
-	char *why = NULL, *tail = "";
-	if (agent_bare_div(loc))
-		return "/ in a range is division and needs a number; search "
-			"with >regex> or <regex<";
+	char *why, *tail = "";
+	static char diverr[1024];
+	if ((why = agent_bare_div(loc))) {
+		snprintf(diverr, sizeof(diverr),
+			"/ in a range is division, not search.\n"
+			"For forward or backward search+print try:\n"
+			">%s>p or <%s<p", why+1, why+1);
+		return diverr;
+	}
 	if (c->ec == ec_agent || c->ec == ec_compact || c->ec == ec_fuzz ||
-			c->ec == ec_ath || c->ec == ec_aep || c->ec == ec_arq || c->ec == ec_quit || !strncmp(c->name, "wq", 2) ||
+			c->ec == ec_ath || c->ec == ec_aep || c->ec == ec_arq ||
+			c->ec == ec_quit || !strncmp(c->name, "wq", 2) ||
 			(c->ec == ec_termexec && c->name[0] == '\''@'\'') ||
 			(c->ec == ec_write && c->name[0] == '\''x'\''))
 		why = "agent execution";
@@ -23622,7 +23628,7 @@ index 2888d7c6..67de562a 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index d13974a6..a41739ff 100644
+index d13974a6..2678a505 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -24186,13 +24192,13 @@ index d13974a6..a41739ff 100644
  	EO(err),
  	{"ef!", ec_fuzz},
  	{"ef", ec_fuzz},
-@@ -1929,6 +2247,70 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
+@@ -1929,6 +2247,76 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
  	return src;
  }
  
 +/* Whether range loc has a / that no number follows, outside search and
 + * subcommand blocks: agents write /regex/ for a search out of habit. */
-+static int agent_bare_div(char *loc)
++static char *agent_bare_div(char *loc)
 +{
 +	for (; *loc; loc++) {
 +		if (*loc == '>' || *loc == '<' || *loc == '|') {
@@ -24204,20 +24210,26 @@ index d13974a6..a41739ff 100644
 +			if (!*loc)
 +				break;
 +		} else if (*loc == '/' && !uc_isdigit(loc[1]))
-+			return 1;
++			return loc;
 +	}
-+	return 0;
++	return NULL;
 +}
 +
 +/* Why the agent may not run c with range loc now, or NULL. */
 +static char *agent_gate(struct excmd *c, char *loc)
 +{
-+	char *why = NULL, *tail = "";
-+	if (agent_bare_div(loc))
-+		return "/ in a range is division and needs a number; search "
-+			"with >regex> or <regex<";
++	char *why, *tail = "";
++	static char diverr[1024];
++	if ((why = agent_bare_div(loc))) {
++		snprintf(diverr, sizeof(diverr),
++			"/ in a range is division, not search.\n"
++			"For forward or backward search+print try:\n"
++			">%s>p or <%s<p", why+1, why+1);
++		return diverr;
++	}
 +	if (c->ec == ec_agent || c->ec == ec_compact || c->ec == ec_fuzz ||
-+			c->ec == ec_ath || c->ec == ec_aep || c->ec == ec_arq || c->ec == ec_quit || !strncmp(c->name, "wq", 2) ||
++			c->ec == ec_ath || c->ec == ec_aep || c->ec == ec_arq ||
++			c->ec == ec_quit || !strncmp(c->name, "wq", 2) ||
 +			(c->ec == ec_termexec && c->name[0] == '@') ||
 +			(c->ec == ec_write && c->name[0] == 'x'))
 +		why = "agent execution";
@@ -24257,7 +24269,7 @@ index d13974a6..a41739ff 100644
  /* execute a single ex command chain */
  void *ex_exec(const char *ln)
  {
-@@ -1941,8 +2323,20 @@ void *ex_exec(const char *ln)
+@@ -1941,8 +2329,20 @@ void *ex_exec(const char *ln)
  	sbuf_smake(sb, 128)
  	do {
  		sbuf_cut(sb, 0)
@@ -24279,7 +24291,7 @@ index d13974a6..a41739ff 100644
  		xpret = ret;
  		if (ret && ret != xuerr && xerr & 1) {
  			ex_print(ret, msg_ft)
-@@ -1961,7 +2355,9 @@ void *ex_exec(const char *ln)
+@@ -1961,7 +2361,9 @@ void *ex_exec(const char *ln)
  			xcid_free();
  		xqprop = 0;
  	}
