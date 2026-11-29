@@ -560,7 +560,10 @@ arate reads and replaces them; ali and the checkpoint lists show them.
 There is no second endpoint: the worker shares the agent endpoint and the
 agent owns it, so one request is in flight at a time. The worker wakes and
 stops within 250 ms of the agent going idle or busy, and a request in
-flight then is killed with its entry requeued unrated. At most 8 prompts,
+flight then is cut short and its entry requeued unrated, unless the answer
+had already come in whole: that is staged all the same, so an entry is not
+paid for twice. An endpoint that cannot be reached is reported once and
+:adv stays off for the rest of the session. At most 8 prompts,
 64 KiB of prompt text and 8 answers may wait. The review goes to b-9, the
 latest 5000 lines, kept as adversary in the session directory.
 
