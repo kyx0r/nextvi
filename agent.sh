@@ -2103,8 +2103,8 @@ static void agent_think_ask(cJSON *root, double tokens)
 	sbuf_str(sb, "\nTokens the new reply leaves of N carry over to later caps.\n"
 		"The new reply sees nothing of this exchange except the "
 		"optional [note] after N.\n"
-		"A note directs how to think better.\n"
-		"Do not mention this budget check in a note.")
+		"A note passes insight gained or how to think better.\n"
+		"Do not mention presence of this budget check in a note.")
 	snprintf(line, sizeof(line), "\nExample ex command to %s:\nacap\n"
 		"Example ex command to reply again under a cap of %d tokens, "
 		"with a note:\nacap %d focus on ...", keep, more, more);
@@ -11246,13 +11246,10 @@ static char *agent_bare_div(char *loc)
 static char *agent_gate(struct excmd *c, char *loc)
 {
 	char *why, *tail = "";
-	static char diverr[1024];
 	if ((why = agent_bare_div(loc))) {
-		snprintf(diverr, sizeof(diverr),
-			"/ in a range is division, not search.\n"
-			"For forward or backward search+print try:\n"
-			">%s>p or <%s<p", why+1, why+1);
-		return diverr;
+		return "/ in a range is division, not search.\n\
+For forward or backward search+print try:\n\
+>regex>p or <regex<p";
 	}
 	if (c->ec == ec_agent || c->ec == ec_compact || c->ec == ec_fuzz ||
 			c->ec == ec_ath || c->ec == ec_aep || c->ec == ec_arq ||
@@ -14318,7 +14315,7 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..993ce53c
+index 00000000..6f02392d
 --- /dev/null
 +++ b/agent.c
 @@ -0,0 +1,5137 @@
@@ -16395,8 +16392,8 @@ index 00000000..993ce53c
 +	sbuf_str(sb, "\nTokens the new reply leaves of N carry over to later caps.\n"
 +		"The new reply sees nothing of this exchange except the "
 +		"optional [note] after N.\n"
-+		"A note directs how to think better.\n"
-+		"Do not mention this budget check in a note.")
++		"A note passes insight gained or how to think better.\n"
++		"Do not mention presence of this budget check in a note.")
 +	snprintf(line, sizeof(line), "\nExample ex command to %s:\nacap\n"
 +		"Example ex command to reply again under a cap of %d tokens, "
 +		"with a note:\nacap %d focus on ...", keep, more, more);
@@ -23674,7 +23671,7 @@ index 2888d7c6..67de562a 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index d13974a6..2678a505 100644
+index d13974a6..684f98f3 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -24238,7 +24235,7 @@ index d13974a6..2678a505 100644
  	EO(err),
  	{"ef!", ec_fuzz},
  	{"ef", ec_fuzz},
-@@ -1929,6 +2247,76 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
+@@ -1929,6 +2247,73 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
  	return src;
  }
  
@@ -24265,13 +24262,10 @@ index d13974a6..2678a505 100644
 +static char *agent_gate(struct excmd *c, char *loc)
 +{
 +	char *why, *tail = "";
-+	static char diverr[1024];
 +	if ((why = agent_bare_div(loc))) {
-+		snprintf(diverr, sizeof(diverr),
-+			"/ in a range is division, not search.\n"
-+			"For forward or backward search+print try:\n"
-+			">%s>p or <%s<p", why+1, why+1);
-+		return diverr;
++		return "/ in a range is division, not search.\n\
++For forward or backward search+print try:\n\
++>regex>p or <regex<p";
 +	}
 +	if (c->ec == ec_agent || c->ec == ec_compact || c->ec == ec_fuzz ||
 +			c->ec == ec_ath || c->ec == ec_aep || c->ec == ec_arq ||
@@ -24315,7 +24309,7 @@ index d13974a6..2678a505 100644
  /* execute a single ex command chain */
  void *ex_exec(const char *ln)
  {
-@@ -1941,8 +2329,20 @@ void *ex_exec(const char *ln)
+@@ -1941,8 +2326,20 @@ void *ex_exec(const char *ln)
  	sbuf_smake(sb, 128)
  	do {
  		sbuf_cut(sb, 0)
@@ -24337,7 +24331,7 @@ index d13974a6..2678a505 100644
  		xpret = ret;
  		if (ret && ret != xuerr && xerr & 1) {
  			ex_print(ret, msg_ft)
-@@ -1961,7 +2361,9 @@ void *ex_exec(const char *ln)
+@@ -1961,7 +2358,9 @@ void *ex_exec(const char *ln)
  			xcid_free();
  		xqprop = 0;
  	}
