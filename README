@@ -536,6 +536,39 @@ that cannot be reached is reported once and the adversary stays off for the
 rest of the session. Three attempts are made at a batch whose ratings are
 missing or malformed, after which those entries are left unrated.
 
+bgagent.sh
+--------------
+A background adversary: a second model that rates the session log while the
+main agent works, run from its own worker thread. It applies on top of
+agent.sh, so run the two as a chain: ./agent.sh bgagent.sh
+It is the alternative to advagent.sh, which does the same job by polling
+with a second endpoint; apply one or the other. Requires curl, and
+endpoint, api_key and request_extra must all be set.
+
+The new option "adv", the ex command ":adv", turns it on; no argument
+toggles 0 and 1 and it is off by default. With 1 the worker rates the
+closed USER and TURN entries of b-4 at or above the last EPOCH, oldest
+first, one entry per request, so a compaction drops what it covered.
+Skipped are the entries the agent rated itself, ones still queued or
+staged and ones it gave up on. The newest 64 ratings of b-6 and the
+staged ones ride along as context. A rating is 0 to 3, as arate gives it,
+with one short sentence; a reply that carries no rating stages as "?" for
+the agent to rate. An entry is never asked twice. Ratings stage in memory
+until a kind 1 acl checkpoint or a compaction merges them into b-6, where
+arate reads and replaces them; ali and the checkpoint lists show them.
+
+There is no second endpoint: the worker shares the agent endpoint and the
+agent owns it, so one request is in flight at a time. The worker wakes and
+stops within 250 ms of the agent going idle or busy, and a request in
+flight then is killed with its entry requeued unrated. At most 8 prompts,
+64 KiB of prompt text and 8 answers may wait. The review goes to b-9, the
+latest 5000 lines, kept as adversary in the session directory.
+
+The worker also names that directory: from the first 2000 log bytes it
+asks, up to 3 times, for two or three lower case words of at most 48
+bytes, so 20261126-232040 becomes blockchain_question_20261126-232040. A
+user named directory keeps its name. ^Z stops the worker with the editor.
+
 lsp.sh
 --------------
 LSP support for Nextvi.
