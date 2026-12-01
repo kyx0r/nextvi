@@ -673,32 +673,47 @@ fail:
 
 static unsigned long agent_entries_max(void);
 
-/* vi -r: continue the session saved in dir, or with an empty dir the one
- * in the log directory whose log was written last. Its files fill b-4 to
- * b-8 and the log becomes the context, as a~ loads it. */
+/* vi -r: continue the session saved in dir, or, when dir is a number k,
+ * the one in the log directory with k sessions written after it. Its files
+ * fill b-4 to b-8 and the log becomes the context, as a~ loads it. */
 static int agent_resume(const char *dir)
 {
-	char *logs = NULL, *path = NULL, *best = NULL;
+	char *logs = NULL, *path = NULL, *best = NULL, **names = NULL;
 	struct dirent *e;
 	struct stat st;
-	time_t at = 0;
+	time_t *at = NULL;
 	DIR *d;
-	int n = strlen(dir);
-	agent_init_error = "agent log directory has no session";
-	if (!n && (logs = agent_logs()) && (d = opendir(logs))) {
+	int n = strlen(dir), cnt = 0, k = 0, i;
+	int num = n && n < 10 && strspn(dir, "0123456789") == (size_t)n;
+	if (num)
+		k = atoi(dir);
+	agent_init_error = "agent log directory has no such session";
+	if (num && (logs = agent_logs()) && (d = opendir(logs))) {
 		path = emalloc(strlen(logs) + NAME_MAX + 32);
 		while ((e = readdir(d))) {
 			sprintf(path, "%s/%s/conversation", logs, e->d_name);
-			if (*e->d_name == '\''.'\'' || stat(path, &st) ||
-					(best && st.st_mtime < at))
+			if (*e->d_name == '\''.'\'' || stat(path, &st))
 				continue;
-			at = st.st_mtime;
-			free(best);
-			best = emalloc(strlen(path) + 1);
-			sprintf(best, "%s/%s", logs, e->d_name);
+			names = erealloc(names, (cnt + 1) * sizeof(names[0]));
+			at = erealloc(at, (cnt + 1) * sizeof(at[0]));
+			for (i = cnt++; i > 0 && at[i - 1] < st.st_mtime; i--) {
+				names[i] = names[i - 1];
+				at[i] = at[i - 1];
+			}
+			names[i] = emalloc(strlen(e->d_name) + 1);
+			strcpy(names[i], e->d_name);
+			at[i] = st.st_mtime;
 		}
 		closedir(d);
-	} else if (n) {
+		if (k < cnt) {
+			best = emalloc(strlen(logs) + strlen(names[k]) + 2);
+			sprintf(best, "%s/%s", logs, names[k]);
+		}
+		for (i = 0; i < cnt; i++)
+			free(names[i]);
+		free(names);
+		free(at);
+	} else if (!num) {
 		while (n > 1 && dir[n - 1] == '\''/'\'')
 			n--;
 		best = emalloc(n + 1);
@@ -14171,16 +14186,16 @@ static int vi_lnnum;		/\* line numbers \*/9??0?
 grp 07??m 6220reg p OK vi.c:1847:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			else if \(argv\[i]\[j] == '\''m'\''\)
 				xvis \|= 4;
-			else if \(argv\[i]\[j] == '\''a'\''\).*(		term_scrh\(\))
-	ex_init\(argv \+ i, argc - i\);
-	if \(xvis & 2\)8??0?
-grp 08??-12m 6220reg p OK vi.c:1847:a82sc %? %@2152sc!'\''08??1q0?
+			else if \(argv\[i]\[j] == '\''a'\''\).*(		term_init\(\);)
+	if \(xvis & 8\)
+		term_scrh\(\)8??0?
+grp 08??-10m 6220reg p OK vi.c:1847:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				xvis \|= 1\|2;
 			else if \(argv\[i]\[j] == '\''e'\''\)
-				xvis \|= 2;.*(		ex\(\);)
-	else
-		vi\(1\);9??0?
-grp 09??-15m 6220reg p OK vi.c:1847:a92sc %? %@2152sc!'\''00?
+				xvis \|= 2;.*(	ex_init\(argv \+ i, argc - i\);)
+	if \(xvis & 2\)
+		ex\(\);9??0?
+grp 09??-13m 6220reg p OK vi.c:1847:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg vi.c:18472sc %? %@2132sc!0?
 ?0?
 %f+ 			else \{
@@ -14217,42 +14232,46 @@ static int vi_lnnum;		/\* line numbers \*/9??0?
 grp 07??m 7220reg p OK vi.c:1850:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			else if \(argv\[i]\[j] == '\''m'\''\)
 				xvis \|= 4;
-			else if \(argv\[i]\[j] == '\''a'\''\).*(		term_scrh\(\))
-	ex_init\(argv \+ i, argc - i\);
-	if \(xvis & 2\)8??0?
-grp 08??-9m 7220reg p OK vi.c:1850:a82sc %? %@2152sc!'\''08??1q0?
+			else if \(argv\[i]\[j] == '\''a'\''\).*(		term_init\(\);)
+	if \(xvis & 8\)
+		term_scrh\(\)8??0?
+grp 08??-7m 7220reg p OK vi.c:1850:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				xvis \|= 1\|2;
 			else if \(argv\[i]\[j] == '\''e'\''\)
-				xvis \|= 2;.*(		ex\(\);)
-	else
-		vi\(1\);9??0?
-grp 09??-12m 7220reg p OK vi.c:1850:a92sc %? %@2152sc!'\''00?
+				xvis \|= 2;.*(	ex_init\(argv \+ i, argc - i\);)
+	if \(xvis & 2\)
+		ex\(\);9??0?
+grp 09??-10m 7220reg p OK vi.c:1850:a92sc %? %@2152sc!'\''00?
 1;2;3;4;5;6;7;8;9??!219reg vi.c:18502sc %? %@2132sc!0?
 ?0?
-%f+ 			}
+%f+ 				return EXIT_FAILURE;
+			}
 		}
 	}
 	tibuf = emalloc\(tibuf_sz\);
-	if \(!\(xvis & 1\)\)
-		term_init\(\);1??0?
+	if \(!\(xvis & 1\)\)1??0?
 1??+2m 81q0?
-%f+ 			}
-		}
-	}4??0?
-4??+2m 8220reg p OK vi.c:1854:a42sc %? %@2152sc!1q0?
+%f+ 				return EXIT_FAILURE;
+			}
+		}4??0?
+4??+2m 8220reg p OK vi.c:1853:a42sc %? %@2152sc!1q0?
+grp 1%f+ 				return EXIT_FAILURE;.*?
+			}.*?
+(		})7??0?
+grp 07??m 8220reg p OK vi.c:1853:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			else if \(argv\[i]\[j] == '\''m'\''\)
 				xvis \|= 4;
-			else if \(argv\[i]\[j] == '\''a'\''\).*(		term_scrh\(\))
-	ex_init\(argv \+ i, argc - i\);
-	if \(xvis & 2\)8??0?
-grp 08??-5m 8220reg p OK vi.c:1854:a82sc %? %@2152sc!'\''08??1q0?
+			else if \(argv\[i]\[j] == '\''a'\''\).*(		term_init\(\);)
+	if \(xvis & 8\)
+		term_scrh\(\)8??0?
+grp 08??-4m 8220reg p OK vi.c:1853:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				xvis \|= 1\|2;
 			else if \(argv\[i]\[j] == '\''e'\''\)
-				xvis \|= 2;.*(		ex\(\);)
-	else
-		vi\(1\);9??0?
-grp 09??-8m 8220reg p OK vi.c:1854:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg vi.c:18542sc %? %@2132sc!0?
+				xvis \|= 2;.*(	ex_init\(argv \+ i, argc - i\);)
+	if \(xvis & 2\)
+		ex\(\);9??0?
+grp 09??-7m 8220reg p OK vi.c:1853:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg vi.c:18532sc %? %@2132sc!0?
 '\''1i #include <errno.h>
 #include <time.h>
 #include "cJSON.c"
@@ -14262,22 +14281,23 @@ static int vi_lnnum;		/\* line numbers \*/9??0?
 '\''3i #include "agent.c"
 ??!219reg vi.c:18:m32sc %? %@2142sc!0?
 '\''4i 	char *resume = NULL;
-	struct stat st;
+	static char own[] = "0";
 ??!219reg vi.c:1825:m42sc %? %@2142sc!0?
 '\''5i 	agent_init();
 ??!219reg vi.c:1831:m52sc %? %@2142sc!0?
 '\''6i 			else if (argv[i][j] == '\''r'\'')
-				resume = "";
+				resume = own;
 ??!219reg vi.c:1847:m62sc %? %@2142sc!0?
-'\''7s/\[f/[-r [dir]] [f/??!219reg vi.c:1850:m72sc %? %@2142sc!0?
-'\''8i 	/* a directory or missing path after the flags is the session */
-	if (resume && i < argc && (stat(argv[i], &st) || S_ISDIR(st.st_mode)))
-		resume = argv[i++];
-	if (resume && agent_resume(resume)) {
-		fprintf(stderr, "%s: %s\n", *resume ? resume : "-r", agent_init_error);
-		return EXIT_FAILURE;
+'\''7s/\[f/[-r [k|dir]] [f/??!219reg vi.c:1850:m72sc %? %@2142sc!0?
+'\''8i 		/* -r owns the next argument: a session directory, or k for
+		 * the session k before the latest; missing, it is 0 */
+		if (resume == own && i + 1 < argc)
+			resume = argv[++i];
 	}
-??!219reg vi.c:1854:m82sc %? %@2142sc!b14m!%ya 98?0?
+	if (resume && agent_resume(resume)) {
+		fprintf(stderr, "%s: %s\n", resume, agent_init_error);
+		return EXIT_FAILURE;
+??!219reg vi.c:1853:m82sc %? %@2142sc!b14m!%ya 98?0?
 %f> is\.sug = NULL; \\
 is\._sug = NULL; \\
 
@@ -14400,10 +14420,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..e4a63777
+index 00000000..0f174f14
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5235 @@
+@@ -0,0 +1,5250 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -15047,32 +15067,47 @@ index 00000000..e4a63777
 +
 +static unsigned long agent_entries_max(void);
 +
-+/* vi -r: continue the session saved in dir, or with an empty dir the one
-+ * in the log directory whose log was written last. Its files fill b-4 to
-+ * b-8 and the log becomes the context, as a~ loads it. */
++/* vi -r: continue the session saved in dir, or, when dir is a number k,
++ * the one in the log directory with k sessions written after it. Its files
++ * fill b-4 to b-8 and the log becomes the context, as a~ loads it. */
 +static int agent_resume(const char *dir)
 +{
-+	char *logs = NULL, *path = NULL, *best = NULL;
++	char *logs = NULL, *path = NULL, *best = NULL, **names = NULL;
 +	struct dirent *e;
 +	struct stat st;
-+	time_t at = 0;
++	time_t *at = NULL;
 +	DIR *d;
-+	int n = strlen(dir);
-+	agent_init_error = "agent log directory has no session";
-+	if (!n && (logs = agent_logs()) && (d = opendir(logs))) {
++	int n = strlen(dir), cnt = 0, k = 0, i;
++	int num = n && n < 10 && strspn(dir, "0123456789") == (size_t)n;
++	if (num)
++		k = atoi(dir);
++	agent_init_error = "agent log directory has no such session";
++	if (num && (logs = agent_logs()) && (d = opendir(logs))) {
 +		path = emalloc(strlen(logs) + NAME_MAX + 32);
 +		while ((e = readdir(d))) {
 +			sprintf(path, "%s/%s/conversation", logs, e->d_name);
-+			if (*e->d_name == '.' || stat(path, &st) ||
-+					(best && st.st_mtime < at))
++			if (*e->d_name == '.' || stat(path, &st))
 +				continue;
-+			at = st.st_mtime;
-+			free(best);
-+			best = emalloc(strlen(path) + 1);
-+			sprintf(best, "%s/%s", logs, e->d_name);
++			names = erealloc(names, (cnt + 1) * sizeof(names[0]));
++			at = erealloc(at, (cnt + 1) * sizeof(at[0]));
++			for (i = cnt++; i > 0 && at[i - 1] < st.st_mtime; i--) {
++				names[i] = names[i - 1];
++				at[i] = at[i - 1];
++			}
++			names[i] = emalloc(strlen(e->d_name) + 1);
++			strcpy(names[i], e->d_name);
++			at[i] = st.st_mtime;
 +		}
 +		closedir(d);
-+	} else if (n) {
++		if (k < cnt) {
++			best = emalloc(strlen(logs) + strlen(names[k]) + 2);
++			sprintf(best, "%s/%s", logs, names[k]);
++		}
++		for (i = 0; i < cnt; i++)
++			free(names[i]);
++		free(names);
++		free(at);
++	} else if (!num) {
 +		while (n > 1 && dir[n - 1] == '/')
 +			n--;
 +		best = emalloc(n + 1);
@@ -26432,7 +26467,7 @@ index 4e11ec2f..4668eda9 100644
  	} else if (xish && term_sbuf && !ioctl(term_ufd.fd, TIOCGWINSZ, &win) &&
  			(win.ws_row != xrows || win.ws_col != xcols))
 diff --git a/vi.c b/vi.c
-index b1f9a16f..56ffa957 100644
+index b1f9a16f..8b14c0f5 100644
 --- a/vi.c
 +++ b/vi.c
 @@ -13,9 +13,14 @@
@@ -26455,7 +26490,7 @@ index b1f9a16f..56ffa957 100644
  {
  	int i, j;
 +	char *resume = NULL;
-+	struct stat st;
++	static char own[] = "0";
  	setup_signals();
  	dir_init();
  	syn_init();
@@ -26466,30 +26501,30 @@ index b1f9a16f..56ffa957 100644
  	for (i = 1; i < argc && argv[i][0] == '-'; i++) {
  		if (argv[i][1] == '-' && !argv[i][2]) {
  			i++;
-@@ -1845,13 +1853,22 @@ int main(int argc, char *argv[])
+@@ -1845,12 +1853,22 @@ int main(int argc, char *argv[])
  				xvis |= 8;
  			else if (argv[i][j] == 'v')
  				xvis = 0;
 +			else if (argv[i][j] == 'r')
-+				resume = "";
++				resume = own;
  			else {
  				fprintf(stderr, "Unknown option: -%c\n", argv[i][j]);
 -				fprintf(stderr, "Nextvi-7.9 Usage: %s [-aemsv] [file ...]\n", argv[0]);
-+				fprintf(stderr, "Nextvi-7.9 Usage: %s [-aemsv] [-r [dir]] [file ...]\n", argv[0]);
++				fprintf(stderr, "Nextvi-7.9 Usage: %s [-aemsv] [-r [k|dir]] [file ...]\n", argv[0]);
  				return EXIT_FAILURE;
  			}
  		}
- 	}
-+	/* a directory or missing path after the flags is the session */
-+	if (resume && i < argc && (stat(argv[i], &st) || S_ISDIR(st.st_mode)))
-+		resume = argv[i++];
-+	if (resume && agent_resume(resume)) {
-+		fprintf(stderr, "%s: %s\n", *resume ? resume : "-r", agent_init_error);
-+		return EXIT_FAILURE;
++		/* -r owns the next argument: a session directory, or k for
++		 * the session k before the latest; missing, it is 0 */
++		if (resume == own && i + 1 < argc)
++			resume = argv[++i];
 +	}
++	if (resume && agent_resume(resume)) {
++		fprintf(stderr, "%s: %s\n", resume, agent_init_error);
++		return EXIT_FAILURE;
+ 	}
  	tibuf = emalloc(tibuf_sz);
  	if (!(xvis & 1))
- 		term_init();
 diff --git a/vi.h b/vi.h
 index c23da595..f1c422d2 100644
 --- a/vi.h
