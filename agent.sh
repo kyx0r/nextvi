@@ -10996,7 +10996,7 @@ static char xaerr[128];
 			if (arr[2] != -1)
 				n += sprintf(msg + n, " offset_beg: %d", arr[2]);
 			if (arr[3] != -1)
-				n += sprintf(msg + n, " offset_end: %d", arr[3]);
+				sprintf(msg + n, " offset_end: %d", arr[3]);
 		} else
 			sprintf(msg, "%d %d %d %d", arr[0], arr[1], arr[2], arr[3]);
 	}
@@ -23691,7 +23691,7 @@ index 2888d7c6..67de562a 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index d13974a6..684f98f3 100644
+index d13974a6..b4653085 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -23973,7 +23973,7 @@ index d13974a6..684f98f3 100644
 +			if (arr[2] != -1)
 +				n += sprintf(msg + n, " offset_beg: %d", arr[2]);
 +			if (arr[3] != -1)
-+				n += sprintf(msg + n, " offset_end: %d", arr[3]);
++				sprintf(msg + n, " offset_end: %d", arr[3]);
 +		} else
 +			sprintf(msg, "%d %d %d %d", arr[0], arr[1], arr[2], arr[3]);
 +	}
