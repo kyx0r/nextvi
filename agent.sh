@@ -14160,49 +14160,36 @@ static int vi_lnnum;		/\* line numbers \*/9??0?
 				xvis = 0;
 			else \{
 				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);1??0?
-1??+3m 61q0?
-%f+ 			else \{
-				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);2??0?
-2??m 6220reg p OK vi.c:1848:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^			else \{$3??0?
-3??m 6220reg p OK vi.c:1848:a32sc %? %@2152sc!fr 981qfr 980?
+1??+2m 61q0?
 %f+ 				xvis \|= 8;
 			else if \(argv\[i]\[j] == '\''v'\''\)
 				xvis = 0;4??0?
-4??+3m 6220reg p OK vi.c:1848:a42sc %? %@2152sc!1q0?
-;0fr.,$f+ ^				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);$5??0?
-5??-1m 6220reg p OK vi.c:1848:a52sc %? %@2152sc!fr 981qfr 980?
-%f+ .	..x... .. 8.
-........i.....g..i..j...=.....
-.	..x.......;
-....l....
-........nt.\(.....r...U.k..............%c.....a.......j]\);6??0?
-6??+3m 6220reg p OK vi.c:1848:a62sc %? %@2152sc!1q0?
+4??+2m 6220reg p OK vi.c:1847:a42sc %? %@2152sc!1q0?
 grp 1%f+ 				xvis \|= 8;.*?
 			else if \(argv\[i]\[j] == '\''v'\''\).*?
-				xvis = 0;.*?
-(			else \{)7??0?
-grp 07??m 6220reg p OK vi.c:1848:a72sc %? %@2152sc!1q0?
+(				xvis = 0;)7??0?
+grp 07??m 6220reg p OK vi.c:1847:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			else if \(argv\[i]\[j] == '\''m'\''\)
 				xvis \|= 4;
 			else if \(argv\[i]\[j] == '\''a'\''\).*(		term_scrh\(\))
 	ex_init\(argv \+ i, argc - i\);
 	if \(xvis & 2\)8??0?
-grp 08??-11m 6220reg p OK vi.c:1848:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-12m 6220reg p OK vi.c:1847:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				xvis \|= 1\|2;
 			else if \(argv\[i]\[j] == '\''e'\''\)
 				xvis \|= 2;.*(		ex\(\);)
 	else
 		vi\(1\);9??0?
-grp 09??-14m 6220reg p OK vi.c:1848:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg vi.c:18482sc %? %@2132sc!0?
+grp 09??-15m 6220reg p OK vi.c:1847:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg vi.c:18472sc %? %@2132sc!0?
 ?0?
-%f+ 				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);
+%f+ 			else \{
+				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);
 				fprintf\(stderr, "Nextvi-7\.9 Usage: %s \[-aemsv] \[file \.\.\.]\\n", argv\[0]\);
 				return EXIT_FAILURE;
 			}
 		}1??0?
-1??+1m 71q0?
+1??+2m 71q0?
 %f+ 				fprintf\(stderr, "Nextvi-7\.9 Usage: %s \[-aemsv] \[file \.\.\.]\\n", argv\[0]\);
 				return EXIT_FAILURE;
 			}
@@ -14210,19 +14197,22 @@ static int vi_lnnum;		/\* line numbers \*/9??0?
 2??m 7220reg p OK vi.c:1850:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^				fprintf\(stderr, "Nextvi-7\.9 Usage: %s \[-aemsv] \[file \.\.\.]\\n", argv\[0]\);$3??0?
 3??m 7220reg p OK vi.c:1850:a32sc %? %@2152sc!fr 981qfr 980?
-;0fr.,$f+ ^				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);$4??0?
-4??+1m 7220reg p OK vi.c:1850:a42sc %? %@2152sc!fr 981qfr 980?
+%f+ 			else \{
+				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);4??0?
+4??+2m 7220reg p OK vi.c:1850:a42sc %? %@2152sc!1q0?
 %f+ 				return EXIT_FAILURE;
 			}
 		}5??0?
 5??-1m 7220reg p OK vi.c:1850:a52sc %? %@2152sc!1q0?
-%f+ .		..p.......t......"U..n.w......o.:............v\[...j...
-.		.f.r.n...............t.i-..9...a.e..%...................\..\\n., ...v.0]..
-.	.	.e.......I..F...U...
-..	.
-..}6??0?
-6??+1m 7220reg p OK vi.c:1850:a62sc %? %@2152sc!1q0?
-grp 1%f+ 				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);.*?
+%f+ .	..... \{
+..............de.....Unk...n..pti..:.-.....,...g..i]...\).
+.....p...t.\(s...r.. ...x....... ..a....%...-.ems....f... ..\...n...a...\[..\).
+.........n....T..A.L.R.;
+	...
+	..6??0?
+6??+2m 7220reg p OK vi.c:1850:a62sc %? %@2152sc!1q0?
+grp 1%f+ 			else \{.*?
+				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);.*?
 (				fprintf\(stderr, "Nextvi-7\.9 Usage: %s \[-aemsv] \[file \.\.\.]\\n", argv\[0]\);)7??0?
 grp 07??m 7220reg p OK vi.c:1850:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			else if \(argv\[i]\[j] == '\''m'\''\)
@@ -14276,18 +14266,14 @@ static int vi_lnnum;		/\* line numbers \*/9??0?
 ??!219reg vi.c:1825:m42sc %? %@2142sc!0?
 '\''5i 	agent_init();
 ??!219reg vi.c:1831:m52sc %? %@2142sc!0?
-'\''6c 			else if (argv[i][j] == '\''r'\'') {
-				/* a directory after the last flag is the session */
+'\''6i 			else if (argv[i][j] == '\''r'\'')
 				resume = "";
-				if (!argv[i][j+1] && i + 1 < argc &&
-						!stat(argv[i+1], &st) && S_ISDIR(st.st_mode)) {
-					resume = argv[++i];
-					break;
-				}
-			} else {
-??!219reg vi.c:1848:m62sc %? %@2142sc!0?
+??!219reg vi.c:1847:m62sc %? %@2142sc!0?
 '\''7s/\[f/[-r [dir]] [f/??!219reg vi.c:1850:m72sc %? %@2142sc!0?
-'\''8i 	if (resume && agent_resume(resume)) {
+'\''8i 	/* a directory after the flags is the session, not a file */
+	if (resume && i < argc && !stat(argv[i], &st) && S_ISDIR(st.st_mode))
+		resume = argv[i++];
+	if (resume && agent_resume(resume)) {
 		fprintf(stderr, "%s: %s\n", *resume ? resume : "-r", agent_init_error);
 		return EXIT_FAILURE;
 	}
@@ -26446,7 +26432,7 @@ index 4e11ec2f..4668eda9 100644
  	} else if (xish && term_sbuf && !ioctl(term_ufd.fd, TIOCGWINSZ, &win) &&
  			(win.ws_row != xrows || win.ws_col != xcols))
 diff --git a/vi.c b/vi.c
-index b1f9a16f..53bbabc6 100644
+index b1f9a16f..47a136a3 100644
 --- a/vi.c
 +++ b/vi.c
 @@ -13,9 +13,14 @@
@@ -26480,20 +26466,13 @@ index b1f9a16f..53bbabc6 100644
  	for (i = 1; i < argc && argv[i][0] == '-'; i++) {
  		if (argv[i][1] == '-' && !argv[i][2]) {
  			i++;
-@@ -1845,13 +1853,25 @@ int main(int argc, char *argv[])
+@@ -1845,13 +1853,22 @@ int main(int argc, char *argv[])
  				xvis |= 8;
  			else if (argv[i][j] == 'v')
  				xvis = 0;
--			else {
-+			else if (argv[i][j] == 'r') {
-+				/* a directory after the last flag is the session */
++			else if (argv[i][j] == 'r')
 +				resume = "";
-+				if (!argv[i][j+1] && i + 1 < argc &&
-+						!stat(argv[i+1], &st) && S_ISDIR(st.st_mode)) {
-+					resume = argv[++i];
-+					break;
-+				}
-+			} else {
+ 			else {
  				fprintf(stderr, "Unknown option: -%c\n", argv[i][j]);
 -				fprintf(stderr, "Nextvi-7.9 Usage: %s [-aemsv] [file ...]\n", argv[0]);
 +				fprintf(stderr, "Nextvi-7.9 Usage: %s [-aemsv] [-r [dir]] [file ...]\n", argv[0]);
@@ -26501,6 +26480,9 @@ index b1f9a16f..53bbabc6 100644
  			}
  		}
  	}
++	/* a directory after the flags is the session, not a file */
++	if (resume && i < argc && !stat(argv[i], &st) && S_ISDIR(st.st_mode))
++		resume = argv[i++];
 +	if (resume && agent_resume(resume)) {
 +		fprintf(stderr, "%s: %s\n", *resume ? resume : "-r", agent_init_error);
 +		return EXIT_FAILURE;
