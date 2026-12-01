@@ -1452,6 +1452,36 @@ static int agent_unrated_now(char *buf, int size)
 	return n;
 }
 
+/* A browsing pack (apack!, aco!) cannot stop until it has aget every live
+ * entry rated 3: unread lists the ones it has not, read ones removed. */
+static struct agent_pins {
+	unsigned long *unread;
+	int cnt;
+} agent_pins;
+
+static void agent_pins_collect(void)
+{
+	struct agent_span *spans;
+	int cnt = agent_spans(&spans), r, row;
+	agent_pins.cnt = 0;
+	for (int k = 0; k < cnt; k++)
+		if (agent_ratable(spans + k) && !agent_epoch_summary(spans[k].n) &&
+				agent_note(spans[k].n, &r, &row) && r == 3) {
+			agent_pins.unread = erealloc(agent_pins.unread,
+				(agent_pins.cnt + 1) * sizeof(*agent_pins.unread));
+			agent_pins.unread[agent_pins.cnt++] = spans[k].n;
+		}
+	free(spans);
+}
+
+/* Entry n reached the agent: it is read. */
+static void agent_pin_read(unsigned long n)
+{
+	for (int i = 0; i < agent_pins.cnt; i++)
+		if (agent_pins.unread[i] == n)
+			agent_pins.unread[i] = agent_pins.unread[--agent_pins.cnt];
+}
+
 /* Empty b-6 (notes) or b-7 (discarded entries). */
 static void agent_temp_clear(int i)
 {
@@ -3525,11 +3555,21 @@ reply:
 				agent_shown = 0;
 				agent_tool_dep = xexec_dep + 1;
 				agent_sequence();
+				/* withheld output reads no pins: restore them */
+				int npins = agent_pins.cnt;
+				unsigned long *pins = emalloc((npins + 1) * sizeof(*pins));
+				memcpy(pins, agent_pins.unread, npins * sizeof(*pins));
 				err = ex_exec(command->valuestring);
 				agent_tool_calls++;
 				agent_sequence();
-				if (agent_gr_cap() &&
-						agent_capture_total > (size_t)xagr) {
+				int withheld = agent_gr_cap() &&
+					agent_capture_total > (size_t)xagr;
+				if (withheld) {
+					memcpy(agent_pins.unread, pins, npins * sizeof(*pins));
+					agent_pins.cnt = npins;
+				}
+				free(pins);
+				if (withheld) {
 					char msg[128];
 					/* only withheld output is saved for aout: the
 					 * agent already has the rest */
@@ -3645,6 +3685,28 @@ reply:
 				agent_log("USER", agent_pack_retry);
 				continue;
 			}
+		}
+		/* A browsing pack stops only after reading every entry rated 3;
+		 * there is no way around it but reading them. */
+		if (!has_calls && agent_packing && !agent_checkpointing &&
+				agent_pack_done && agent_pins.cnt) {
+			sbuf_smake(msg, 512)
+			sbuf_str(msg, "Not finished: entries rated 3 are pinned and "
+				"must be read before the pack can end. Read each with "
+				"aget, a part at a time if output is withheld, then "
+				"write or correct the summary with what they hold. "
+				"Unread:")
+			for (int i = 0; i < agent_pins.cnt; i++) {
+				char id[32];
+				snprintf(id, sizeof(id), " %lu", agent_pins.unread[i]);
+				sbuf_str(msg, id)
+			}
+			sbuf_nul(msg)
+			agent_pack_done = 0;
+			cJSON_AddItemToArray(agent_messages, agent_msg("user", msg->s));
+			agent_log("USER", msg->s);
+			free(msg->s);
+			continue;
 		}
 		/* An unanswered budget check gets two more requests, then becomes
 		 * a checkpoint; a thinking question gets AGENT_THINK_TRIES, then
@@ -4321,7 +4383,7 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 	struct agent_span *spans[2] = {NULL, NULL}, *sp;
 	struct agent_part *parts;
 	int cnt[2], k[2] = {0, 0}, eroles = 0, proles = 0, nidx = 0, *idxs = NULL;
-	int len, b, i, j, np, found = 0;
+	int len, b, i, j, np, found = 0, printed;
 	unsigned long beg, end, last = 0, idx;
 	char *ret = NULL, *e;
 	/* A pack reads the log it summarizes: b-7 takes its entries only once
@@ -4381,6 +4443,8 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 		if (sp->n < beg || sp->n > end)
 			continue;
 		found = 1;
+		/* A pinned entry is read once any of it prints. */
+		printed = sb->s_n;
 		/* Whole entries, unless parts or other roles are asked for. */
 		if (!nidx && (!(eroles | proles) || eroles & (1 << sp->role))) {
 			if (sp->role)
@@ -4388,6 +4452,8 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 			if (sp->role != AE_TURN || b) {
 				for (i = sp->beg + !!sp->role; i < sp->end; i++)
 					sbuf_str(sb, lbs[b]->ln[i])
+				if (b && sb->s_n > printed)
+					agent_pin_read(sp->n);
 				continue;
 			}
 		} else if (sp->role != AE_TURN || (!nidx && !proles))
@@ -4408,6 +4474,8 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 				sbuf_str(sb, lbs[b]->ln[i])
 		}
 		free(parts);
+		if (b && sb->s_n > printed)
+			agent_pin_read(sp->n);
 	}
 	if (sb->s_n)
 		agent_print(sb);
@@ -4919,6 +4987,10 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
 	unsigned long n, from = browse ? 0 : agent_epoch_floor();
 	double total = 0;
 	char ln[400];
+	/* The entries the pack will be held to, as agent_pins_collect leaves
+	 * them for the session that runs this task. */
+	if (browse)
+		agent_pins_collect();
 	for (int k = 0; k < cnt; k++)
 		total += agent_span_tokens(spans + k);
 	/* Notes outlive trimmed turns; they are listed in order among the
@@ -4994,13 +5066,7 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
 	"constraints, and unfinished work.\n")
 	sbuf_str(task, agent_pack_example)
 	if (automatic)
-		sbuf_str(task,
-		"This is automatic compaction, not a new user task.\n"
-		"Modify only the current buffer.\n"
-		"Preserve the latest user request, exact identifiers, critical tool results,\n"
-		"completed actions (do not repeat them), and the next action to take.\n"
-		"Make the summary substantially shorter than the log. Do not execute\n"
-		"the unfinished task. After replacing the buffer, reply briefly and stop.\n")
+		sbuf_str(task, "This is automatic compaction, not a new user task.\n")
 	else
 		sbuf_str(task, "Return control to the user once complete.\n\033")
 	sbufn_ret(task, task->s)
@@ -5037,6 +5103,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 	/* apack! resets history without clearing or importing the log. */
 	ret = agent_session(loc, browse ? cmd : "a~", task, 1);
 	int complete = agent_pack_done, accepted = agent_pack_accepted;
+	agent_pins.cnt = 0;
 	agent_pack_accepted = was_accepted;
 	agent_pack_log = was_log;
 	agent_packing = was_packing;
@@ -5135,6 +5202,7 @@ static int agent_autocompact(void)
 	temp_switch(3, 0);
 	agent_run(task);
 	exspec_pack(spec);
+	agent_pins.cnt = 0;
 	agent_pack_log = NULL;
 	agent_packing = 0;
 	free(task);
@@ -14346,10 +14414,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..964a2671
+index 00000000..e4a63777
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5167 @@
+@@ -0,0 +1,5235 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -15770,6 +15838,36 @@ index 00000000..964a2671
 +	int n = agent_unrated(spans, cnt, buf, size);
 +	free(spans);
 +	return n;
++}
++
++/* A browsing pack (apack!, aco!) cannot stop until it has aget every live
++ * entry rated 3: unread lists the ones it has not, read ones removed. */
++static struct agent_pins {
++	unsigned long *unread;
++	int cnt;
++} agent_pins;
++
++static void agent_pins_collect(void)
++{
++	struct agent_span *spans;
++	int cnt = agent_spans(&spans), r, row;
++	agent_pins.cnt = 0;
++	for (int k = 0; k < cnt; k++)
++		if (agent_ratable(spans + k) && !agent_epoch_summary(spans[k].n) &&
++				agent_note(spans[k].n, &r, &row) && r == 3) {
++			agent_pins.unread = erealloc(agent_pins.unread,
++				(agent_pins.cnt + 1) * sizeof(*agent_pins.unread));
++			agent_pins.unread[agent_pins.cnt++] = spans[k].n;
++		}
++	free(spans);
++}
++
++/* Entry n reached the agent: it is read. */
++static void agent_pin_read(unsigned long n)
++{
++	for (int i = 0; i < agent_pins.cnt; i++)
++		if (agent_pins.unread[i] == n)
++			agent_pins.unread[i] = agent_pins.unread[--agent_pins.cnt];
 +}
 +
 +/* Empty b-6 (notes) or b-7 (discarded entries). */
@@ -17845,11 +17943,21 @@ index 00000000..964a2671
 +				agent_shown = 0;
 +				agent_tool_dep = xexec_dep + 1;
 +				agent_sequence();
++				/* withheld output reads no pins: restore them */
++				int npins = agent_pins.cnt;
++				unsigned long *pins = emalloc((npins + 1) * sizeof(*pins));
++				memcpy(pins, agent_pins.unread, npins * sizeof(*pins));
 +				err = ex_exec(command->valuestring);
 +				agent_tool_calls++;
 +				agent_sequence();
-+				if (agent_gr_cap() &&
-+						agent_capture_total > (size_t)xagr) {
++				int withheld = agent_gr_cap() &&
++					agent_capture_total > (size_t)xagr;
++				if (withheld) {
++					memcpy(agent_pins.unread, pins, npins * sizeof(*pins));
++					agent_pins.cnt = npins;
++				}
++				free(pins);
++				if (withheld) {
 +					char msg[128];
 +					/* only withheld output is saved for aout: the
 +					 * agent already has the rest */
@@ -17965,6 +18073,28 @@ index 00000000..964a2671
 +				agent_log("USER", agent_pack_retry);
 +				continue;
 +			}
++		}
++		/* A browsing pack stops only after reading every entry rated 3;
++		 * there is no way around it but reading them. */
++		if (!has_calls && agent_packing && !agent_checkpointing &&
++				agent_pack_done && agent_pins.cnt) {
++			sbuf_smake(msg, 512)
++			sbuf_str(msg, "Not finished: entries rated 3 are pinned and "
++				"must be read before the pack can end. Read each with "
++				"aget, a part at a time if output is withheld, then "
++				"write or correct the summary with what they hold. "
++				"Unread:")
++			for (int i = 0; i < agent_pins.cnt; i++) {
++				char id[32];
++				snprintf(id, sizeof(id), " %lu", agent_pins.unread[i]);
++				sbuf_str(msg, id)
++			}
++			sbuf_nul(msg)
++			agent_pack_done = 0;
++			cJSON_AddItemToArray(agent_messages, agent_msg("user", msg->s));
++			agent_log("USER", msg->s);
++			free(msg->s);
++			continue;
 +		}
 +		/* An unanswered budget check gets two more requests, then becomes
 +		 * a checkpoint; a thinking question gets AGENT_THINK_TRIES, then
@@ -18641,7 +18771,7 @@ index 00000000..964a2671
 +	struct agent_span *spans[2] = {NULL, NULL}, *sp;
 +	struct agent_part *parts;
 +	int cnt[2], k[2] = {0, 0}, eroles = 0, proles = 0, nidx = 0, *idxs = NULL;
-+	int len, b, i, j, np, found = 0;
++	int len, b, i, j, np, found = 0, printed;
 +	unsigned long beg, end, last = 0, idx;
 +	char *ret = NULL, *e;
 +	/* A pack reads the log it summarizes: b-7 takes its entries only once
@@ -18701,6 +18831,8 @@ index 00000000..964a2671
 +		if (sp->n < beg || sp->n > end)
 +			continue;
 +		found = 1;
++		/* A pinned entry is read once any of it prints. */
++		printed = sb->s_n;
 +		/* Whole entries, unless parts or other roles are asked for. */
 +		if (!nidx && (!(eroles | proles) || eroles & (1 << sp->role))) {
 +			if (sp->role)
@@ -18708,6 +18840,8 @@ index 00000000..964a2671
 +			if (sp->role != AE_TURN || b) {
 +				for (i = sp->beg + !!sp->role; i < sp->end; i++)
 +					sbuf_str(sb, lbs[b]->ln[i])
++				if (b && sb->s_n > printed)
++					agent_pin_read(sp->n);
 +				continue;
 +			}
 +		} else if (sp->role != AE_TURN || (!nidx && !proles))
@@ -18728,6 +18862,8 @@ index 00000000..964a2671
 +				sbuf_str(sb, lbs[b]->ln[i])
 +		}
 +		free(parts);
++		if (b && sb->s_n > printed)
++			agent_pin_read(sp->n);
 +	}
 +	if (sb->s_n)
 +		agent_print(sb);
@@ -19239,6 +19375,10 @@ index 00000000..964a2671
 +	unsigned long n, from = browse ? 0 : agent_epoch_floor();
 +	double total = 0;
 +	char ln[400];
++	/* The entries the pack will be held to, as agent_pins_collect leaves
++	 * them for the session that runs this task. */
++	if (browse)
++		agent_pins_collect();
 +	for (int k = 0; k < cnt; k++)
 +		total += agent_span_tokens(spans + k);
 +	/* Notes outlive trimmed turns; they are listed in order among the
@@ -19314,13 +19454,7 @@ index 00000000..964a2671
 +	"constraints, and unfinished work.\n")
 +	sbuf_str(task, agent_pack_example)
 +	if (automatic)
-+		sbuf_str(task,
-+		"This is automatic compaction, not a new user task.\n"
-+		"Modify only the current buffer.\n"
-+		"Preserve the latest user request, exact identifiers, critical tool results,\n"
-+		"completed actions (do not repeat them), and the next action to take.\n"
-+		"Make the summary substantially shorter than the log. Do not execute\n"
-+		"the unfinished task. After replacing the buffer, reply briefly and stop.\n")
++		sbuf_str(task, "This is automatic compaction, not a new user task.\n")
 +	else
 +		sbuf_str(task, "Return control to the user once complete.\n\033")
 +	sbufn_ret(task, task->s)
@@ -19357,6 +19491,7 @@ index 00000000..964a2671
 +	/* apack! resets history without clearing or importing the log. */
 +	ret = agent_session(loc, browse ? cmd : "a~", task, 1);
 +	int complete = agent_pack_done, accepted = agent_pack_accepted;
++	agent_pins.cnt = 0;
 +	agent_pack_accepted = was_accepted;
 +	agent_pack_log = was_log;
 +	agent_packing = was_packing;
@@ -19455,6 +19590,7 @@ index 00000000..964a2671
 +	temp_switch(3, 0);
 +	agent_run(task);
 +	exspec_pack(spec);
++	agent_pins.cnt = 0;
 +	agent_pack_log = NULL;
 +	agent_packing = 0;
 +	free(task);
