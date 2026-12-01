@@ -11084,8 +11084,7 @@ static void *ec_exspec(char *loc, char *cmd, char *arg)
 	char msg[512], *text = NULL;
 	static char *agent_cmds[] = {
 		"p", "=p", "g", "!", "i", "c", "e", "=", "b", "r", "w",
-		"w!", "exspec", "d", "j", "s", "cd", "bx", "fd", "inc",
-		"ud", "rd"
+		"w!", "exspec", "d", "s", "cd", "fd", "inc", "ud"
 	};
 	if (!*arg || !strcmp(arg, "catalog")) {
 		exspec_listed |= agent_tool;
@@ -23691,7 +23690,7 @@ index 2888d7c6..67de562a 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index d13974a6..b4653085 100644
+index d13974a6..32da91c0 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -23989,7 +23988,7 @@ index d13974a6..b4653085 100644
  		ret = inv ? ret ? NULL : xuerr : ret;
  	}
  	return ret;
-@@ -1637,6 +1740,178 @@ static void *ec_specials(char *loc, char *cmd, char *arg)
+@@ -1637,6 +1740,177 @@ static void *ec_specials(char *loc, char *cmd, char *arg)
  	return NULL;
  }
  
@@ -24073,8 +24072,7 @@ index d13974a6..b4653085 100644
 +	char msg[512], *text = NULL;
 +	static char *agent_cmds[] = {
 +		"p", "=p", "g", "!", "i", "c", "e", "=", "b", "r", "w",
-+		"w!", "exspec", "d", "j", "s", "cd", "bx", "fd", "inc",
-+		"ud", "rd"
++		"w!", "exspec", "d", "s", "cd", "fd", "inc", "ud"
 +	};
 +	if (!*arg || !strcmp(arg, "catalog")) {
 +		exspec_listed |= agent_tool;
@@ -24168,7 +24166,7 @@ index d13974a6..b4653085 100644
  void ex_regesc(sbuf *sb, char *beg, char *end, int ex)
  {
  	for (; beg < end; beg++) {
-@@ -1704,9 +1979,14 @@ static void *eo_##opt(char *loc, char *cmd, char *arg) { inner }
+@@ -1704,9 +1978,14 @@ static void *eo_##opt(char *loc, char *cmd, char *arg) { inner }
  #define EO(opt) \
  	_EO(opt, x##opt = *arg ? eo_val(arg) : !x##opt; return NULL;)
  
@@ -24185,7 +24183,7 @@ index d13974a6..b4653085 100644
  
  _EO(ts, xts = *arg ? eo_val(arg) : !xts; xts = MAX(0, xts); RST_NULL(0, 1, 2) return NULL;)
  _EO(td, xtd = *arg ? eo_val(arg) : !xtd; RST_NULL(0, 1) return NULL;)
-@@ -1732,18 +2012,25 @@ _EO(left,
+@@ -1732,18 +2011,25 @@ _EO(left,
  	return NULL;
  )
  
@@ -24215,7 +24213,7 @@ index d13974a6..b4653085 100644
  	{"=", ec_num},
  	{"???", ec_while},
  	{"?""?!", ec_while},
-@@ -1760,8 +2047,39 @@ static struct excmd {
+@@ -1760,8 +2046,39 @@ static struct excmd {
  	{"pu", ec_put},
  	{"ph", ec_setenc},
  	{"p", ec_print},
@@ -24255,7 +24253,7 @@ index d13974a6..b4653085 100644
  	EO(err),
  	{"ef!", ec_fuzz},
  	{"ef", ec_fuzz},
-@@ -1929,6 +2247,73 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
+@@ -1929,6 +2246,73 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
  	return src;
  }
  
@@ -24329,7 +24327,7 @@ index d13974a6..b4653085 100644
  /* execute a single ex command chain */
  void *ex_exec(const char *ln)
  {
-@@ -1941,8 +2326,20 @@ void *ex_exec(const char *ln)
+@@ -1941,8 +2325,20 @@ void *ex_exec(const char *ln)
  	sbuf_smake(sb, 128)
  	do {
  		sbuf_cut(sb, 0)
@@ -24351,7 +24349,7 @@ index d13974a6..b4653085 100644
  		xpret = ret;
  		if (ret && ret != xuerr && xerr & 1) {
  			ex_print(ret, msg_ft)
-@@ -1961,7 +2358,9 @@ void *ex_exec(const char *ln)
+@@ -1961,7 +2357,9 @@ void *ex_exec(const char *ln)
  			xcid_free();
  		xqprop = 0;
  	}
