@@ -2727,15 +2727,15 @@ static void agent_adv_priors(sbuf *sb)
 static char *agent_adv_sys(void)
 {
 	char agent_adv_intro[] =
-		"You are an adversarial reviewer of the session log of another model, the spear.\n"
+		"You are an adversarial reviewer of the session log of another model.\n"
 		"You do not act and you have no access to the editor: you only rate and note.\n"
-		"A USER entry is what the user wrote. A TURN entry is one spear reply\n"
+		"A USER entry is what the user wrote. A TURN entry is one model reply\n"
 		"with its REASONING, the EX commands it ran and their RESULT bodies.\n"
 		"Reply with one line that contains a rating followed by\n"
 		"a sentence and no other text. e.g:\n"
 		"2 review note goes here ...\n\n"
 		"Ratings:\n"
-		"* - flag for review later, unverified, cannot judge\n"
+		"* - cannot judge (delegate review to compaction task instead)\n"
 		"0 - mistakes, dead weight, no value for the remaining work\n"
 		"1 - low, minor, superseded or only mechanics\n"
 		"2 - useful, informs the remaining work\n"
@@ -4825,7 +4825,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index b9b7df6e..5cb3f760 100644
+index b9b7df6e..e53ebe8a 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -16,6 +16,16 @@ static unsigned long agent_tool_calls;	/* ex tool calls executed, cumulative */
@@ -5527,15 +5527,15 @@ index b9b7df6e..5cb3f760 100644
 +static char *agent_adv_sys(void)
 +{
 +	char agent_adv_intro[] =
-+		"You are an adversarial reviewer of the session log of another model, the spear.\n"
++		"You are an adversarial reviewer of the session log of another model.\n"
 +		"You do not act and you have no access to the editor: you only rate and note.\n"
-+		"A USER entry is what the user wrote. A TURN entry is one spear reply\n"
++		"A USER entry is what the user wrote. A TURN entry is one model reply\n"
 +		"with its REASONING, the EX commands it ran and their RESULT bodies.\n"
 +		"Reply with one line that contains a rating followed by\n"
 +		"a sentence and no other text. e.g:\n"
 +		"2 review note goes here ...\n\n"
 +		"Ratings:\n"
-+		"* - flag for review later, unverified, cannot judge\n"
++		"* - cannot judge (delegate review to compaction task instead)\n"
 +		"0 - mistakes, dead weight, no value for the remaining work\n"
 +		"1 - low, minor, superseded or only mechanics\n"
 +		"2 - useful, informs the remaining work\n"
@@ -7103,7 +7103,7 @@ index 67de562a..d30fc703 100644
  (?:g!?|s)[ \t]?(.)?|q!?|reg?\\+?|rd?|w(?:q!|[q!])?|u[czbd]|x!?|ya[!+]?|cm!?|cd?)?",
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
 diff --git a/ex.c b/ex.c
-index 684f98f3..a2c53671 100644
+index b4653085..6e58d0b9 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -43,7 +43,7 @@ sbuf **xregs;			/* string registers */
