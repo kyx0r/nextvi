@@ -813,13 +813,6 @@ static int agent_live(void)
 	return xacl && agent_logbuf == 3 && !agent_packing && agent_messages;
 }
 
-/* acl above 1 or negative: replies stay as returned between rebuilds and
- * checkpoints trim the log. */
-static int agent_acl_kept(void)
-{
-	return xacl > 1 || xacl < 0;
-}
-
 /* A log entry; role 0, number 0 is the text before the first header. */
 struct agent_span {
 	int role, beg, end;	/* AE_ role; header line, line after */
@@ -2307,8 +2300,8 @@ static void *ec_acheck(char *loc, char *cmd, char *arg)
 		if (xacl >= 0)
 			return "acheck N needs negative acl";
 	}
-	if (!agent_acl_kept())
-		return "acheck needs acl above 1 or negative";
+	if (!xacl)
+		return "acheck needs acl set";
 	if (agent_checkpointing == 1)
 		return "checkpoint already in progress";
 	agent_cp_done = agent_checkpointing == 2;
@@ -3159,14 +3152,13 @@ static int agent_response_error(cJSON *root, char *error, size_t size)
 }
 
 /* Log a user message sent within a run and add it to the context: as its
- * own message in a checkpoint, which collects those after its opening one;
- * not at all under acl 1, which rebuilds it from the log. */
+ * own message in a checkpoint, which collects those after its opening one. */
 static void agent_run_user(const char *text)
 {
 	agent_log("USER", text);
 	if (agent_checkpointing)
 		cJSON_AddItemToArray(agent_messages, agent_msg("user", text));
-	else if (!agent_live() || agent_acl_kept())
+	else
 		agent_add_user(agent_messages, text);
 }
 
@@ -3195,19 +3187,19 @@ static void agent_run_loop(const char *input)
 		 * withheld is requested again. */
 		if (agent_checkpointing != 3)
 			agent_think_drop();
-		/* acl 1 rebuilds every request. Otherwise replies stay as returned,
-		 * reasoning included, so the server cache continues from them, and
-		 * only an edit of b-4 rebuilds. A checkpoint keeps the context it
-		 * started with (agent_live is false), so its edits wait for its end. */
-		if (agent_live() && (xacl == 1 || agent_log_edited))
+		/* Replies stay as returned, reasoning included, so the server
+		 * cache continues from them, and only an edit of b-4 rebuilds
+		 * the context. A checkpoint keeps the context it started with
+		 * (agent_live is false), so its edits wait for its end. */
+		if (agent_live() && agent_log_edited)
 			agent_reparse();
-		/* acl > 1 checkpoints once the context grows by acl tokens from
+		/* acl checkpoints once the context grows by acl tokens from
 		 * the mark: the last checkpoint or the smallest context since.
 		 * acl < 0 runs a budget check instead, after -acl tokens or those
 		 * the agent chose with acheck N. Both come before aco, and wait
 		 * for the reply that replaces a withheld one: its cap and note
 		 * are not for them. */
-		if (agent_live() && agent_acl_kept() && !agent_checkpointing && !asked) {
+		if (agent_live() && !agent_checkpointing && !asked) {
 			double tokens = agent_tokens();
 			int budget = agent_acl_budget ? agent_acl_budget : abs(xacl);
 			if (agent_cp_asked)
@@ -3215,7 +3207,7 @@ static void agent_run_loop(const char *input)
 			else if (!agent_acl_mark || tokens < agent_acl_mark)
 				agent_acl_mark = tokens;
 			else if (tokens - agent_acl_mark >= budget)
-				agent_checkpoint_begin(tokens, xacl > 1 ? 1 : 2);
+				agent_checkpoint_begin(tokens, xacl > 0 ? 1 : 2);
 		}
 		agent_cp_asked = 0;
 		/* aco: only complete tool batches get here. Pack agents never
@@ -3588,7 +3580,7 @@ reply:
 			free(result->s);
 		}
 		/* A turn of deferrals only shows specs; rate it for the checkpoint. */
-		if (index && deferred == index && agent_acl_kept() &&
+		if (index && deferred == index && xacl &&
 				agent_logbuf == 3 && !agent_note(turn, &r, &row)) {
 			char note[96];
 			snprintf(note, sizeof(note), "deferred; printed the %s spec "
@@ -3795,20 +3787,19 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
 			snprintf(msg + k, sizeof(msg) - k, "; ata caps at %d%% of it", xata);
 		ex_print(msg, msg_ft)
 	}
-	if (agent_acl_kept()) {
+	if (xacl) {
 		int budget = agent_acl_budget ? agent_acl_budget : abs(xacl);
 		int k = snprintf(msg, sizeof(msg), "acl        %d, context rebuilt "
 			"from b-4 at checkpoints and log edits, %s after %d tokens%s",
-			xacl, xacl > 1 ? "checkpoint" : "budget check", budget,
+			xacl, xacl > 0 ? "checkpoint" : "budget check", budget,
 			agent_acl_budget ? " (acheck)" : "");
 		if (agent_acl_mark)
 			snprintf(msg + k, sizeof(msg) - k, ", next at ~%.0f",
 				agent_acl_mark + budget);
 	} else
-		snprintf(msg, sizeof(msg), "acl        %d%s", xacl,
-			xacl ? ", context rebuilt from b-4" : " (off)");
+		strcpy(msg, "acl        0 (off)");
 	ex_print(msg, msg_ft)
-	if (agent_acl_kept() || lbuf_len(tempbufs[5].lb)) {
+	if (xacl || lbuf_len(tempbufs[5].lb)) {
 		char unrated[112];
 		int n = agent_unrated_now(unrated, sizeof(unrated)), removed = 0;
 		int epochs = 0;
@@ -5141,6 +5132,8 @@ static int agent_autocompact(void)
 		agent_history(1);
 		agent_discard_log(original);
 		agent_head_summary(resume->s);
+		/* acl on: the note is in b-4 and agent_log_edited is set, so
+		 * the next request reparses it in; acl off has no reparse. */
 		if (!xacl)
 			agent_add_user(agent_messages, resume->s);
 		free(resume->s);
@@ -8955,7 +8948,7 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "minor, superseded or only mechanics; 2 useful, informs the remaining\n" \
                 "work; 3 essential, a decision, finding or state the task depends on.\n" \
                 "During an acl checkpoint, rating 0 also moves the turns to b-7,\n" \
-                "reported as by anote. With acl above 1 or negative, the harness\n" \
+                "reported as by anote. With acl set, the harness\n" \
                 "rates 1 an unrated turn whose every command aspec deferred. Ratings\n" \
                 "show in ali and checkpoint lists and are given to apack. b-6 is\n" \
                 "saved as notes in the session directory.\n\n" \
@@ -8966,11 +8959,11 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "unrated it is refused, up to twice in a row without new ratings.\n" \
                 "Takes no range or argument. Errors outside a checkpoint.")
             spec("acheck", "Start an agent checkpoint or set its budget",
-                "With acl above 1 or negative, starts a checkpoint before the next\n" \
+                "With acl set, starts a checkpoint before the next\n" \
                 "request, once the current tool batch completes. With a token count N\n" \
                 "and negative acl, the next budget check comes after N tokens of\n" \
                 "growth from now instead. Either ends a budget check, where only\n" \
-                "acheck runs. Takes no range. Errors with other acl values or\n" \
+                "acheck runs. Takes no range. Errors with acl off or\n" \
                 "during a checkpoint.\n\n" \
                 "Example: continue for about 20000 more tokens\n:acheck 20000")
             spec("acp", "Print the agent checkpoint instructions",
@@ -9074,28 +9067,29 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
             done = 1
         }
         /^     ai\[1\]/ && !aspec_done {
-            spec("acl[0]  Rebuild agent context from the session log",
-                "No argument toggles between 0 and 1. With 0, log edits do not reach\n" \
-                "the agent.",
-                "1 rebuilds the context from the session log (b-4) before every\n" \
-                "request, so edits of the log apply to the next one. Values above 1\n" \
-                "or negative rebuild only after such edits and when a checkpoint\n" \
-                "ends; in between, replies stay as returned, reasoning included, so\n" \
-                "the server cache continues from them. A rebuild skips NOTICE\n" \
-                "entries, which report harness events such as HTTP errors, and has\n" \
-                "only the reasoning the log holds (ar).\n\n" \
-                "Values above 1 add checkpoints: once the estimated context grows by\n" \
-                "that many tokens from the last checkpoint, or from its smallest size\n" \
-                "since, one runs before the next request. It opens with the ali list\n" \
-                "and the acp instructions. Only ali, acp, auli, arate,\n" \
-                "anote and adone run. It ends with adone, a reply without commands\n" \
-                "or recursive editing; the first two are refused while turns are\n" \
-                "unrated, up to\n" \
-                "twice in a row without new ratings. The interrupted request then\n" \
-                "resumes; aco is checked after it. The exchange is logged to b-8 with\n" \
-                "headers prefixed CP. Its requests keep the context the checkpoint\n" \
-                "started with, so the prompt cache holds: anote edits b-4 at once but\n" \
-                "reaches the context when the checkpoint ends.\n\n" \
+            spec("acl[0]  Checkpoint the agent context as it grows",
+                "A positive value is the tokens of estimated context growth between\n" \
+                "checkpoints; a negative one leaves them to the agent, counting from\n" \
+                "-acl. No argument enables at 5000 or toggles off. With 0 no\n" \
+                "checkpoint runs and log edits do not reach the agent.",
+                "The agent keeps its request context between turns: replies stay as\n" \
+                "returned, reasoning included, so the server cache continues from\n" \
+                "them. It is rebuilt from the session log (b-4) after an edit of it\n" \
+                "and when a checkpoint ends. A rebuild skips NOTICE entries, which\n" \
+                "report harness events such as HTTP errors, and has only the\n" \
+                "reasoning the log holds (ar).\n\n" \
+                "A positive value runs a checkpoint once the estimated context grows\n" \
+                "by that many tokens from the last checkpoint, or from its smallest\n" \
+                "size since, before the next request. It opens with the ali list\n" \
+                "and the acp instructions. Only ali, acp, auli, arate, anote and\n" \
+                "adone run. It ends with adone, a reply without commands or\n" \
+                "recursive editing; the first two are refused while turns are\n" \
+                "unrated, up to twice in a row without new ratings. The interrupted\n" \
+                "request then resumes; aco is checked after it. The exchange is\n" \
+                "logged to b-8 with headers prefixed CP. Its requests keep the\n" \
+                "context the checkpoint started with, so the prompt cache holds:\n" \
+                "anote edits b-4 at once but reaches the context when the\n" \
+                "checkpoint ends.\n\n" \
                 "Negative values leave the checkpoint to the agent through budget\n" \
                 "checks. The first comes once the estimated context grows by -acl\n" \
                 "tokens from the session start, the last checkpoint or a compaction,\n" \
@@ -9258,7 +9252,7 @@ int xato;	/* seconds before an agent shell command is detached (:ato); 0 disable
 int xata;	/* agent thinking cap, percent of its recent average (:ata); 0 disables */
 int xar = 1;	/* agent reasoning (:ar): 0 dropped, 1 logged, 2 logged and displayed */
 int xaco;	/* autocompact input-token threshold; 0 disables */
-int xacl;	/* rebuild agent context from the session log (:acl) */
+int xacl;	/* agent context checkpoints (:acl); 0 off, positive growth tokens, negative budget check */
 static int xaco_browse;	/* last selected mode: aco! rather than aco */
 
 /* Complete specifications shown to the agent in place of the README ones.
@@ -11181,7 +11175,7 @@ static int exspec_agent(char *cmd)
 _EO(ata, xata = *arg ? MAX(0, eo_val(arg)) : xata ? 0 : 100; return NULL;)
 _EO(agr, xagr = *arg ? MAX(0, eo_val(arg)) : xagr ? 0 : 4096; return NULL;)
 _EO(ato, xato = *arg ? MAX(0, eo_val(arg)) : xato ? 0 : 30; return NULL;)
-_EO(acl, xacl = *arg ? eo_val(arg) : !xacl;
+_EO(acl, xacl = *arg ? eo_val(arg) : (xacl ? 0 : 5000);
 	agent_acl_mark = agent_acl_budget = 0; return NULL;)
 ??!219reg ex.c:1709:m282sc %? %@2142sc!0?
 '\''29i _EO(aco,
@@ -12296,7 +12290,7 @@ static char *exspec_lines[] = {
 	"minor, superseded or only mechanics; 2 useful, informs the remaining",
 	"work; 3 essential, a decision, finding or state the task depends on.",
 	"During an acl checkpoint, rating 0 also moves the turns to b-7,",
-	"reported as by anote. With acl above 1 or negative, the harness",
+	"reported as by anote. With acl set, the harness",
 	"rates 1 an unrated turn whose every command aspec deferred. Ratings",
 	"show in ali and checkpoint lists and are given to apack. b-6 is",
 	"saved as notes in the session directory.",
@@ -12315,11 +12309,11 @@ static char *exspec_lines[] = {
 	"acheck",
 	"Start an agent checkpoint or set its budget",
 	"",
-	"With acl above 1 or negative, starts a checkpoint before the next",
+	"With acl set, starts a checkpoint before the next",
 	"request, once the current tool batch completes. With a token count N",
 	"and negative acl, the next budget check comes after N tokens of",
 	"growth from now instead. Either ends a budget check, where only",
-	"acheck runs. Takes no range. Errors with other acl values or",
+	"acheck runs. Takes no range. Errors with acl off or",
 	"during a checkpoint.",
 	"",
 	"Example: continue for about 20000 more tokens",
@@ -12536,30 +12530,31 @@ static char *exspec_lines[] = {
 	"",
 	"Argument notation shows the default value.",
 	"",
-	"acl[0]  Rebuild agent context from the session log",
-	"No argument toggles between 0 and 1. With 0, log edits do not reach",
-	"the agent.",
+	"acl[0]  Checkpoint the agent context as it grows",
+	"A positive value is the tokens of estimated context growth between",
+	"checkpoints; a negative one leaves them to the agent, counting from",
+	"-acl. No argument enables at 5000 or toggles off. With 0 no",
+	"checkpoint runs and log edits do not reach the agent.",
 	"",
-	"1 rebuilds the context from the session log (b-4) before every",
-	"request, so edits of the log apply to the next one. Values above 1",
-	"or negative rebuild only after such edits and when a checkpoint",
-	"ends; in between, replies stay as returned, reasoning included, so",
-	"the server cache continues from them. A rebuild skips NOTICE",
-	"entries, which report harness events such as HTTP errors, and has",
-	"only the reasoning the log holds (ar).",
+	"The agent keeps its request context between turns: replies stay as",
+	"returned, reasoning included, so the server cache continues from",
+	"them. It is rebuilt from the session log (b-4) after an edit of it",
+	"and when a checkpoint ends. A rebuild skips NOTICE entries, which",
+	"report harness events such as HTTP errors, and has only the",
+	"reasoning the log holds (ar).",
 	"",
-	"Values above 1 add checkpoints: once the estimated context grows by",
-	"that many tokens from the last checkpoint, or from its smallest size",
-	"since, one runs before the next request. It opens with the ali list",
-	"and the acp instructions. Only ali, acp, auli, arate,",
-	"anote and adone run. It ends with adone, a reply without commands",
-	"or recursive editing; the first two are refused while turns are",
-	"unrated, up to",
-	"twice in a row without new ratings. The interrupted request then",
-	"resumes; aco is checked after it. The exchange is logged to b-8 with",
-	"headers prefixed CP. Its requests keep the context the checkpoint",
-	"started with, so the prompt cache holds: anote edits b-4 at once but",
-	"reaches the context when the checkpoint ends.",
+	"A positive value runs a checkpoint once the estimated context grows",
+	"by that many tokens from the last checkpoint, or from its smallest",
+	"size since, before the next request. It opens with the ali list",
+	"and the acp instructions. Only ali, acp, auli, arate, anote and",
+	"adone run. It ends with adone, a reply without commands or",
+	"recursive editing; the first two are refused while turns are",
+	"unrated, up to twice in a row without new ratings. The interrupted",
+	"request then resumes; aco is checked after it. The exchange is",
+	"logged to b-8 with headers prefixed CP. Its requests keep the",
+	"context the checkpoint started with, so the prompt cache holds:",
+	"anote edits b-4 at once but reaches the context when the",
+	"checkpoint ends.",
 	"",
 	"Negative values leave the checkpoint to the agent through budget",
 	"checks. The first comes once the estimated context grows by -acl",
@@ -12966,38 +12961,38 @@ static struct {
 	{"uz", "Toggle zero-width character placeholders", 1093, 1096, 0, 0},
 	{"ub", "Toggle multi-codepoint sequence placeholders", 1097, 1101, 0, 0},
 	{"ph", "Redefine placeholders", 1102, 1118, 0, 0},
-	{"acl", "Rebuild agent context from the session log", 1127, 1166, 1, 0},
-	{"aco", "Automatically compact using the loaded session log", 1167, 1177, 1, 0},
-	{"aco!", "Automatically compact by browsing the session log", 1178, 1184, 1, 0},
-	{"agr", "Control agent output protection", 1185, 1190, 1, 0},
-	{"ato", "Detach long agent shell commands", 1191, 1198, 1, 0},
-	{"ar", "Log and display returned agent reasoning", 1199, 1204, 1, 0},
-	{"ata", "Cap agent thinking by its recent average", 1205, 1229, 1, 0},
-	{"aspec", "Print ex specifications for agents", 1230, 1237, 1, 0},
-	{"ai", "Indent new lines", 1238, 1241, 1, 0},
-	{"ic", "Ignore case in regular expressions", 1242, 1243, 1, 0},
-	{"ish", "Interactive shell", 1244, 1259, 1, 0},
-	{"grp", "Regex search group", 1260, 1268, 1, 0},
-	{"hl", "Highlight text based on rules defined in conf.c", 1269, 1272, 1, 0},
-	{"hlr", "Highlight text in reverse direction", 1273, 1274, 1, 0},
-	{"hll", "Highlight current line based on filetype hl", 1274, 1275, 1, 0},
-	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1275, 1276, 1, 0},
-	{"hlw", "Highlight current word based on filetype hl", 1276, 1277, 1, 0},
-	{"led", "Enable all terminal output", 1277, 1278, 1, 0},
-	{"vis", "Control startup flags", 1279, 1290, 1, 0},
-	{"mpt", "Control vi prompts", 1291, 1301, 1, 0},
-	{"order", "Reorder characters based on rules defined in conf.c", 1302, 1304, 1, 0},
-	{"shape", "Perform Arabic script letter shaping", 1304, 1306, 1, 0},
-	{"pac", "Print autocomplete suggestions on the fly", 1306, 1307, 1, 0},
-	{"ts", "Number of spaces used to represent a tab", 1307, 1308, 1, 0},
-	{"td", "Current text direction context", 1308, 1314, 1, 0},
-	{"pr", "Print register", 1315, 1331, 1, 0},
-	{"fr", "Find register", 1332, 1344, 1, 0},
-	{"rr", "Record register", 1345, 1358, 1, 0},
-	{"lim", "Line length render limit", 1359, 1374, 1, 0},
-	{"seq", "Control Undo/Redo", 1375, 1387, 1, 0},
-	{"left", "Control horizontal scroll", 1388, 1393, 1, 0},
-	{"err", "Control ex errors", 1394, 1406, 1, 0},
+	{"acl", "Checkpoint the agent context as it grows", 1127, 1167, 1, 0},
+	{"aco", "Automatically compact using the loaded session log", 1168, 1178, 1, 0},
+	{"aco!", "Automatically compact by browsing the session log", 1179, 1185, 1, 0},
+	{"agr", "Control agent output protection", 1186, 1191, 1, 0},
+	{"ato", "Detach long agent shell commands", 1192, 1199, 1, 0},
+	{"ar", "Log and display returned agent reasoning", 1200, 1205, 1, 0},
+	{"ata", "Cap agent thinking by its recent average", 1206, 1230, 1, 0},
+	{"aspec", "Print ex specifications for agents", 1231, 1238, 1, 0},
+	{"ai", "Indent new lines", 1239, 1242, 1, 0},
+	{"ic", "Ignore case in regular expressions", 1243, 1244, 1, 0},
+	{"ish", "Interactive shell", 1245, 1260, 1, 0},
+	{"grp", "Regex search group", 1261, 1269, 1, 0},
+	{"hl", "Highlight text based on rules defined in conf.c", 1270, 1273, 1, 0},
+	{"hlr", "Highlight text in reverse direction", 1274, 1275, 1, 0},
+	{"hll", "Highlight current line based on filetype hl", 1275, 1276, 1, 0},
+	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1276, 1277, 1, 0},
+	{"hlw", "Highlight current word based on filetype hl", 1277, 1278, 1, 0},
+	{"led", "Enable all terminal output", 1278, 1279, 1, 0},
+	{"vis", "Control startup flags", 1280, 1291, 1, 0},
+	{"mpt", "Control vi prompts", 1292, 1302, 1, 0},
+	{"order", "Reorder characters based on rules defined in conf.c", 1303, 1305, 1, 0},
+	{"shape", "Perform Arabic script letter shaping", 1305, 1307, 1, 0},
+	{"pac", "Print autocomplete suggestions on the fly", 1307, 1308, 1, 0},
+	{"ts", "Number of spaces used to represent a tab", 1308, 1309, 1, 0},
+	{"td", "Current text direction context", 1309, 1315, 1, 0},
+	{"pr", "Print register", 1316, 1332, 1, 0},
+	{"fr", "Find register", 1333, 1345, 1, 0},
+	{"rr", "Record register", 1346, 1359, 1, 0},
+	{"lim", "Line length render limit", 1360, 1375, 1, 0},
+	{"seq", "Control Undo/Redo", 1376, 1388, 1, 0},
+	{"left", "Control horizontal scroll", 1389, 1394, 1, 0},
+	{"err", "Control ex errors", 1395, 1407, 1, 0},
 };
 ??!219reg exspec.h:-1:m2sc %? %@2142sc!b9m!%ya 98?0?
 %f> 		free\(sb->s\);
@@ -14324,10 +14319,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..b9b7df6e
+index 00000000..027ae0b3
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5147 @@
+@@ -0,0 +1,5140 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -15109,13 +15104,6 @@ index 00000000..b9b7df6e
 +static int agent_live(void)
 +{
 +	return xacl && agent_logbuf == 3 && !agent_packing && agent_messages;
-+}
-+
-+/* acl above 1 or negative: replies stay as returned between rebuilds and
-+ * checkpoints trim the log. */
-+static int agent_acl_kept(void)
-+{
-+	return xacl > 1 || xacl < 0;
 +}
 +
 +/* A log entry; role 0, number 0 is the text before the first header. */
@@ -16605,8 +16593,8 @@ index 00000000..b9b7df6e
 +		if (xacl >= 0)
 +			return "acheck N needs negative acl";
 +	}
-+	if (!agent_acl_kept())
-+		return "acheck needs acl above 1 or negative";
++	if (!xacl)
++		return "acheck needs acl set";
 +	if (agent_checkpointing == 1)
 +		return "checkpoint already in progress";
 +	agent_cp_done = agent_checkpointing == 2;
@@ -17457,14 +17445,13 @@ index 00000000..b9b7df6e
 +}
 +
 +/* Log a user message sent within a run and add it to the context: as its
-+ * own message in a checkpoint, which collects those after its opening one;
-+ * not at all under acl 1, which rebuilds it from the log. */
++ * own message in a checkpoint, which collects those after its opening one. */
 +static void agent_run_user(const char *text)
 +{
 +	agent_log("USER", text);
 +	if (agent_checkpointing)
 +		cJSON_AddItemToArray(agent_messages, agent_msg("user", text));
-+	else if (!agent_live() || agent_acl_kept())
++	else
 +		agent_add_user(agent_messages, text);
 +}
 +
@@ -17493,19 +17480,19 @@ index 00000000..b9b7df6e
 +		 * withheld is requested again. */
 +		if (agent_checkpointing != 3)
 +			agent_think_drop();
-+		/* acl 1 rebuilds every request. Otherwise replies stay as returned,
-+		 * reasoning included, so the server cache continues from them, and
-+		 * only an edit of b-4 rebuilds. A checkpoint keeps the context it
-+		 * started with (agent_live is false), so its edits wait for its end. */
-+		if (agent_live() && (xacl == 1 || agent_log_edited))
++		/* Replies stay as returned, reasoning included, so the server
++		 * cache continues from them, and only an edit of b-4 rebuilds
++		 * the context. A checkpoint keeps the context it started with
++		 * (agent_live is false), so its edits wait for its end. */
++		if (agent_live() && agent_log_edited)
 +			agent_reparse();
-+		/* acl > 1 checkpoints once the context grows by acl tokens from
++		/* acl checkpoints once the context grows by acl tokens from
 +		 * the mark: the last checkpoint or the smallest context since.
 +		 * acl < 0 runs a budget check instead, after -acl tokens or those
 +		 * the agent chose with acheck N. Both come before aco, and wait
 +		 * for the reply that replaces a withheld one: its cap and note
 +		 * are not for them. */
-+		if (agent_live() && agent_acl_kept() && !agent_checkpointing && !asked) {
++		if (agent_live() && !agent_checkpointing && !asked) {
 +			double tokens = agent_tokens();
 +			int budget = agent_acl_budget ? agent_acl_budget : abs(xacl);
 +			if (agent_cp_asked)
@@ -17513,7 +17500,7 @@ index 00000000..b9b7df6e
 +			else if (!agent_acl_mark || tokens < agent_acl_mark)
 +				agent_acl_mark = tokens;
 +			else if (tokens - agent_acl_mark >= budget)
-+				agent_checkpoint_begin(tokens, xacl > 1 ? 1 : 2);
++				agent_checkpoint_begin(tokens, xacl > 0 ? 1 : 2);
 +		}
 +		agent_cp_asked = 0;
 +		/* aco: only complete tool batches get here. Pack agents never
@@ -17886,7 +17873,7 @@ index 00000000..b9b7df6e
 +			free(result->s);
 +		}
 +		/* A turn of deferrals only shows specs; rate it for the checkpoint. */
-+		if (index && deferred == index && agent_acl_kept() &&
++		if (index && deferred == index && xacl &&
 +				agent_logbuf == 3 && !agent_note(turn, &r, &row)) {
 +			char note[96];
 +			snprintf(note, sizeof(note), "deferred; printed the %s spec "
@@ -18093,20 +18080,19 @@ index 00000000..b9b7df6e
 +			snprintf(msg + k, sizeof(msg) - k, "; ata caps at %d%% of it", xata);
 +		ex_print(msg, msg_ft)
 +	}
-+	if (agent_acl_kept()) {
++	if (xacl) {
 +		int budget = agent_acl_budget ? agent_acl_budget : abs(xacl);
 +		int k = snprintf(msg, sizeof(msg), "acl        %d, context rebuilt "
 +			"from b-4 at checkpoints and log edits, %s after %d tokens%s",
-+			xacl, xacl > 1 ? "checkpoint" : "budget check", budget,
++			xacl, xacl > 0 ? "checkpoint" : "budget check", budget,
 +			agent_acl_budget ? " (acheck)" : "");
 +		if (agent_acl_mark)
 +			snprintf(msg + k, sizeof(msg) - k, ", next at ~%.0f",
 +				agent_acl_mark + budget);
 +	} else
-+		snprintf(msg, sizeof(msg), "acl        %d%s", xacl,
-+			xacl ? ", context rebuilt from b-4" : " (off)");
++		strcpy(msg, "acl        0 (off)");
 +	ex_print(msg, msg_ft)
-+	if (agent_acl_kept() || lbuf_len(tempbufs[5].lb)) {
++	if (xacl || lbuf_len(tempbufs[5].lb)) {
 +		char unrated[112];
 +		int n = agent_unrated_now(unrated, sizeof(unrated)), removed = 0;
 +		int epochs = 0;
@@ -19439,6 +19425,8 @@ index 00000000..b9b7df6e
 +		agent_history(1);
 +		agent_discard_log(original);
 +		agent_head_summary(resume->s);
++		/* acl on: the note is in b-4 and agent_log_edited is set, so
++		 * the next request reparses it in; acl off has no reparse. */
 +		if (!xacl)
 +			agent_add_user(agent_messages, resume->s);
 +		free(resume->s);
@@ -23041,10 +23029,10 @@ index 00000000..cab5feb4
 +
 +#endif
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c..8c39373c 100755
+index c836c94c..0f531426 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
-@@ -65,6 +65,346 @@ build() {
+@@ -65,6 +65,347 @@ build() {
      }
  }
  
@@ -23171,7 +23159,7 @@ index c836c94c..8c39373c 100755
 +                "minor, superseded or only mechanics; 2 useful, informs the remaining\n" \
 +                "work; 3 essential, a decision, finding or state the task depends on.\n" \
 +                "During an acl checkpoint, rating 0 also moves the turns to b-7,\n" \
-+                "reported as by anote. With acl above 1 or negative, the harness\n" \
++                "reported as by anote. With acl set, the harness\n" \
 +                "rates 1 an unrated turn whose every command aspec deferred. Ratings\n" \
 +                "show in ali and checkpoint lists and are given to apack. b-6 is\n" \
 +                "saved as notes in the session directory.\n\n" \
@@ -23182,11 +23170,11 @@ index c836c94c..8c39373c 100755
 +                "unrated it is refused, up to twice in a row without new ratings.\n" \
 +                "Takes no range or argument. Errors outside a checkpoint.")
 +            spec("acheck", "Start an agent checkpoint or set its budget",
-+                "With acl above 1 or negative, starts a checkpoint before the next\n" \
++                "With acl set, starts a checkpoint before the next\n" \
 +                "request, once the current tool batch completes. With a token count N\n" \
 +                "and negative acl, the next budget check comes after N tokens of\n" \
 +                "growth from now instead. Either ends a budget check, where only\n" \
-+                "acheck runs. Takes no range. Errors with other acl values or\n" \
++                "acheck runs. Takes no range. Errors with acl off or\n" \
 +                "during a checkpoint.\n\n" \
 +                "Example: continue for about 20000 more tokens\n:acheck 20000")
 +            spec("acp", "Print the agent checkpoint instructions",
@@ -23290,28 +23278,29 @@ index c836c94c..8c39373c 100755
 +            done = 1
 +        }
 +        /^     ai\[1\]/ && !aspec_done {
-+            spec("acl[0]  Rebuild agent context from the session log",
-+                "No argument toggles between 0 and 1. With 0, log edits do not reach\n" \
-+                "the agent.",
-+                "1 rebuilds the context from the session log (b-4) before every\n" \
-+                "request, so edits of the log apply to the next one. Values above 1\n" \
-+                "or negative rebuild only after such edits and when a checkpoint\n" \
-+                "ends; in between, replies stay as returned, reasoning included, so\n" \
-+                "the server cache continues from them. A rebuild skips NOTICE\n" \
-+                "entries, which report harness events such as HTTP errors, and has\n" \
-+                "only the reasoning the log holds (ar).\n\n" \
-+                "Values above 1 add checkpoints: once the estimated context grows by\n" \
-+                "that many tokens from the last checkpoint, or from its smallest size\n" \
-+                "since, one runs before the next request. It opens with the ali list\n" \
-+                "and the acp instructions. Only ali, acp, auli, arate,\n" \
-+                "anote and adone run. It ends with adone, a reply without commands\n" \
-+                "or recursive editing; the first two are refused while turns are\n" \
-+                "unrated, up to\n" \
-+                "twice in a row without new ratings. The interrupted request then\n" \
-+                "resumes; aco is checked after it. The exchange is logged to b-8 with\n" \
-+                "headers prefixed CP. Its requests keep the context the checkpoint\n" \
-+                "started with, so the prompt cache holds: anote edits b-4 at once but\n" \
-+                "reaches the context when the checkpoint ends.\n\n" \
++            spec("acl[0]  Checkpoint the agent context as it grows",
++                "A positive value is the tokens of estimated context growth between\n" \
++                "checkpoints; a negative one leaves them to the agent, counting from\n" \
++                "-acl. No argument enables at 5000 or toggles off. With 0 no\n" \
++                "checkpoint runs and log edits do not reach the agent.",
++                "The agent keeps its request context between turns: replies stay as\n" \
++                "returned, reasoning included, so the server cache continues from\n" \
++                "them. It is rebuilt from the session log (b-4) after an edit of it\n" \
++                "and when a checkpoint ends. A rebuild skips NOTICE entries, which\n" \
++                "report harness events such as HTTP errors, and has only the\n" \
++                "reasoning the log holds (ar).\n\n" \
++                "A positive value runs a checkpoint once the estimated context grows\n" \
++                "by that many tokens from the last checkpoint, or from its smallest\n" \
++                "size since, before the next request. It opens with the ali list\n" \
++                "and the acp instructions. Only ali, acp, auli, arate, anote and\n" \
++                "adone run. It ends with adone, a reply without commands or\n" \
++                "recursive editing; the first two are refused while turns are\n" \
++                "unrated, up to twice in a row without new ratings. The interrupted\n" \
++                "request then resumes; aco is checked after it. The exchange is\n" \
++                "logged to b-8 with headers prefixed CP. Its requests keep the\n" \
++                "context the checkpoint started with, so the prompt cache holds:\n" \
++                "anote edits b-4 at once but reaches the context when the\n" \
++                "checkpoint ends.\n\n" \
 +                "Negative values leave the checkpoint to the agent through budget\n" \
 +                "checks. The first comes once the estimated context grows by -acl\n" \
 +                "tokens from the session start, the last checkpoint or a compaction,\n" \
@@ -23391,7 +23380,7 @@ index c836c94c..8c39373c 100755
  install() {
      run rm -f "$DESTDIR$PREFIX/bin/vi" 2> /dev/null
      command -v "$STRIP" >/dev/null 2>&1 && run "$STRIP" vi
-@@ -74,7 +414,7 @@ install() {
+@@ -74,7 +415,7 @@ install() {
  }
  
  print_usage() {
@@ -23400,7 +23389,7 @@ index c836c94c..8c39373c 100755
      echo "Options may be shortened to a prefix"
      exit "$1"
  }
-@@ -82,6 +422,9 @@ print_usage() {
+@@ -82,6 +423,9 @@ print_usage() {
  # Argument processing
  while [ $# -gt 0 ] || [ "$1" = "" ]; do
      case "$1" in
@@ -23411,7 +23400,7 @@ index c836c94c..8c39373c 100755
          shift
          [ -x ./vi ] && install && exit 0 || build && install && exit 0
 diff --git a/conf.c b/conf.c
-index 2888d7c6..67de562a 100644
+index 2888d7c6..db42771e 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -1,5 +1,263 @@
@@ -23432,7 +23421,7 @@ index 2888d7c6..67de562a 100644
 +int xata;	/* agent thinking cap, percent of its recent average (:ata); 0 disables */
 +int xar = 1;	/* agent reasoning (:ar): 0 dropped, 1 logged, 2 logged and displayed */
 +int xaco;	/* autocompact input-token threshold; 0 disables */
-+int xacl;	/* rebuild agent context from the session log (:acl) */
++int xacl;	/* agent context checkpoints (:acl); 0 off, positive growth tokens, negative budget check */
 +static int xaco_browse;	/* last selected mode: aco! rather than aco */
 +
 +/* Complete specifications shown to the agent in place of the README ones.
@@ -23690,7 +23679,7 @@ index 2888d7c6..67de562a 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index d13974a6..32da91c0 100644
+index d13974a6..7bc8d4ec 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -24178,7 +24167,7 @@ index d13974a6..32da91c0 100644
 +_EO(ata, xata = *arg ? MAX(0, eo_val(arg)) : xata ? 0 : 100; return NULL;)
 +_EO(agr, xagr = *arg ? MAX(0, eo_val(arg)) : xagr ? 0 : 4096; return NULL;)
 +_EO(ato, xato = *arg ? MAX(0, eo_val(arg)) : xato ? 0 : 30; return NULL;)
-+_EO(acl, xacl = *arg ? eo_val(arg) : !xacl;
++_EO(acl, xacl = *arg ? eo_val(arg) : (xacl ? 0 : 5000);
 +	agent_acl_mark = agent_acl_budget = 0; return NULL;)
  
  _EO(ts, xts = *arg ? eo_val(arg) : !xts; xts = MAX(0, xts); RST_NULL(0, 1, 2) return NULL;)
@@ -24455,10 +24444,10 @@ index 00000000..31004ff5
 +}
 diff --git a/exspec.h b/exspec.h
 new file mode 100644
-index 00000000..567b7a0e
+index 00000000..15c659b2
 --- /dev/null
 +++ b/exspec.h
-@@ -0,0 +1,1592 @@
+@@ -0,0 +1,1593 @@
 +/* Generated from README by exspec.awk. */
 +static char *exspec_lines[] = {
 +	"EX PARSING",
@@ -25348,7 +25337,7 @@ index 00000000..567b7a0e
 +	"minor, superseded or only mechanics; 2 useful, informs the remaining",
 +	"work; 3 essential, a decision, finding or state the task depends on.",
 +	"During an acl checkpoint, rating 0 also moves the turns to b-7,",
-+	"reported as by anote. With acl above 1 or negative, the harness",
++	"reported as by anote. With acl set, the harness",
 +	"rates 1 an unrated turn whose every command aspec deferred. Ratings",
 +	"show in ali and checkpoint lists and are given to apack. b-6 is",
 +	"saved as notes in the session directory.",
@@ -25367,11 +25356,11 @@ index 00000000..567b7a0e
 +	"acheck",
 +	"Start an agent checkpoint or set its budget",
 +	"",
-+	"With acl above 1 or negative, starts a checkpoint before the next",
++	"With acl set, starts a checkpoint before the next",
 +	"request, once the current tool batch completes. With a token count N",
 +	"and negative acl, the next budget check comes after N tokens of",
 +	"growth from now instead. Either ends a budget check, where only",
-+	"acheck runs. Takes no range. Errors with other acl values or",
++	"acheck runs. Takes no range. Errors with acl off or",
 +	"during a checkpoint.",
 +	"",
 +	"Example: continue for about 20000 more tokens",
@@ -25588,30 +25577,31 @@ index 00000000..567b7a0e
 +	"",
 +	"Argument notation shows the default value.",
 +	"",
-+	"acl[0]  Rebuild agent context from the session log",
-+	"No argument toggles between 0 and 1. With 0, log edits do not reach",
-+	"the agent.",
++	"acl[0]  Checkpoint the agent context as it grows",
++	"A positive value is the tokens of estimated context growth between",
++	"checkpoints; a negative one leaves them to the agent, counting from",
++	"-acl. No argument enables at 5000 or toggles off. With 0 no",
++	"checkpoint runs and log edits do not reach the agent.",
 +	"",
-+	"1 rebuilds the context from the session log (b-4) before every",
-+	"request, so edits of the log apply to the next one. Values above 1",
-+	"or negative rebuild only after such edits and when a checkpoint",
-+	"ends; in between, replies stay as returned, reasoning included, so",
-+	"the server cache continues from them. A rebuild skips NOTICE",
-+	"entries, which report harness events such as HTTP errors, and has",
-+	"only the reasoning the log holds (ar).",
++	"The agent keeps its request context between turns: replies stay as",
++	"returned, reasoning included, so the server cache continues from",
++	"them. It is rebuilt from the session log (b-4) after an edit of it",
++	"and when a checkpoint ends. A rebuild skips NOTICE entries, which",
++	"report harness events such as HTTP errors, and has only the",
++	"reasoning the log holds (ar).",
 +	"",
-+	"Values above 1 add checkpoints: once the estimated context grows by",
-+	"that many tokens from the last checkpoint, or from its smallest size",
-+	"since, one runs before the next request. It opens with the ali list",
-+	"and the acp instructions. Only ali, acp, auli, arate,",
-+	"anote and adone run. It ends with adone, a reply without commands",
-+	"or recursive editing; the first two are refused while turns are",
-+	"unrated, up to",
-+	"twice in a row without new ratings. The interrupted request then",
-+	"resumes; aco is checked after it. The exchange is logged to b-8 with",
-+	"headers prefixed CP. Its requests keep the context the checkpoint",
-+	"started with, so the prompt cache holds: anote edits b-4 at once but",
-+	"reaches the context when the checkpoint ends.",
++	"A positive value runs a checkpoint once the estimated context grows",
++	"by that many tokens from the last checkpoint, or from its smallest",
++	"size since, before the next request. It opens with the ali list",
++	"and the acp instructions. Only ali, acp, auli, arate, anote and",
++	"adone run. It ends with adone, a reply without commands or",
++	"recursive editing; the first two are refused while turns are",
++	"unrated, up to twice in a row without new ratings. The interrupted",
++	"request then resumes; aco is checked after it. The exchange is",
++	"logged to b-8 with headers prefixed CP. Its requests keep the",
++	"context the checkpoint started with, so the prompt cache holds:",
++	"anote edits b-4 at once but reaches the context when the",
++	"checkpoint ends.",
 +	"",
 +	"Negative values leave the checkpoint to the agent through budget",
 +	"checks. The first comes once the estimated context grows by -acl",
@@ -26018,38 +26008,38 @@ index 00000000..567b7a0e
 +	{"uz", "Toggle zero-width character placeholders", 1093, 1096, 0, 0},
 +	{"ub", "Toggle multi-codepoint sequence placeholders", 1097, 1101, 0, 0},
 +	{"ph", "Redefine placeholders", 1102, 1118, 0, 0},
-+	{"acl", "Rebuild agent context from the session log", 1127, 1166, 1, 0},
-+	{"aco", "Automatically compact using the loaded session log", 1167, 1177, 1, 0},
-+	{"aco!", "Automatically compact by browsing the session log", 1178, 1184, 1, 0},
-+	{"agr", "Control agent output protection", 1185, 1190, 1, 0},
-+	{"ato", "Detach long agent shell commands", 1191, 1198, 1, 0},
-+	{"ar", "Log and display returned agent reasoning", 1199, 1204, 1, 0},
-+	{"ata", "Cap agent thinking by its recent average", 1205, 1229, 1, 0},
-+	{"aspec", "Print ex specifications for agents", 1230, 1237, 1, 0},
-+	{"ai", "Indent new lines", 1238, 1241, 1, 0},
-+	{"ic", "Ignore case in regular expressions", 1242, 1243, 1, 0},
-+	{"ish", "Interactive shell", 1244, 1259, 1, 0},
-+	{"grp", "Regex search group", 1260, 1268, 1, 0},
-+	{"hl", "Highlight text based on rules defined in conf.c", 1269, 1272, 1, 0},
-+	{"hlr", "Highlight text in reverse direction", 1273, 1274, 1, 0},
-+	{"hll", "Highlight current line based on filetype hl", 1274, 1275, 1, 0},
-+	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1275, 1276, 1, 0},
-+	{"hlw", "Highlight current word based on filetype hl", 1276, 1277, 1, 0},
-+	{"led", "Enable all terminal output", 1277, 1278, 1, 0},
-+	{"vis", "Control startup flags", 1279, 1290, 1, 0},
-+	{"mpt", "Control vi prompts", 1291, 1301, 1, 0},
-+	{"order", "Reorder characters based on rules defined in conf.c", 1302, 1304, 1, 0},
-+	{"shape", "Perform Arabic script letter shaping", 1304, 1306, 1, 0},
-+	{"pac", "Print autocomplete suggestions on the fly", 1306, 1307, 1, 0},
-+	{"ts", "Number of spaces used to represent a tab", 1307, 1308, 1, 0},
-+	{"td", "Current text direction context", 1308, 1314, 1, 0},
-+	{"pr", "Print register", 1315, 1331, 1, 0},
-+	{"fr", "Find register", 1332, 1344, 1, 0},
-+	{"rr", "Record register", 1345, 1358, 1, 0},
-+	{"lim", "Line length render limit", 1359, 1374, 1, 0},
-+	{"seq", "Control Undo/Redo", 1375, 1387, 1, 0},
-+	{"left", "Control horizontal scroll", 1388, 1393, 1, 0},
-+	{"err", "Control ex errors", 1394, 1406, 1, 0},
++	{"acl", "Checkpoint the agent context as it grows", 1127, 1167, 1, 0},
++	{"aco", "Automatically compact using the loaded session log", 1168, 1178, 1, 0},
++	{"aco!", "Automatically compact by browsing the session log", 1179, 1185, 1, 0},
++	{"agr", "Control agent output protection", 1186, 1191, 1, 0},
++	{"ato", "Detach long agent shell commands", 1192, 1199, 1, 0},
++	{"ar", "Log and display returned agent reasoning", 1200, 1205, 1, 0},
++	{"ata", "Cap agent thinking by its recent average", 1206, 1230, 1, 0},
++	{"aspec", "Print ex specifications for agents", 1231, 1238, 1, 0},
++	{"ai", "Indent new lines", 1239, 1242, 1, 0},
++	{"ic", "Ignore case in regular expressions", 1243, 1244, 1, 0},
++	{"ish", "Interactive shell", 1245, 1260, 1, 0},
++	{"grp", "Regex search group", 1261, 1269, 1, 0},
++	{"hl", "Highlight text based on rules defined in conf.c", 1270, 1273, 1, 0},
++	{"hlr", "Highlight text in reverse direction", 1274, 1275, 1, 0},
++	{"hll", "Highlight current line based on filetype hl", 1275, 1276, 1, 0},
++	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1276, 1277, 1, 0},
++	{"hlw", "Highlight current word based on filetype hl", 1277, 1278, 1, 0},
++	{"led", "Enable all terminal output", 1278, 1279, 1, 0},
++	{"vis", "Control startup flags", 1280, 1291, 1, 0},
++	{"mpt", "Control vi prompts", 1292, 1302, 1, 0},
++	{"order", "Reorder characters based on rules defined in conf.c", 1303, 1305, 1, 0},
++	{"shape", "Perform Arabic script letter shaping", 1305, 1307, 1, 0},
++	{"pac", "Print autocomplete suggestions on the fly", 1307, 1308, 1, 0},
++	{"ts", "Number of spaces used to represent a tab", 1308, 1309, 1, 0},
++	{"td", "Current text direction context", 1309, 1315, 1, 0},
++	{"pr", "Print register", 1316, 1332, 1, 0},
++	{"fr", "Find register", 1333, 1345, 1, 0},
++	{"rr", "Record register", 1346, 1359, 1, 0},
++	{"lim", "Line length render limit", 1360, 1375, 1, 0},
++	{"seq", "Control Undo/Redo", 1376, 1388, 1, 0},
++	{"left", "Control horizontal scroll", 1389, 1394, 1, 0},
++	{"err", "Control ex errors", 1395, 1407, 1, 0},
 +};
 diff --git a/lbuf.c b/lbuf.c
 index 56cb42c6..f62aad73 100644
