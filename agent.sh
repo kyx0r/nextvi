@@ -11368,9 +11368,11 @@ For forward or backward search+print try:\n\
 			c->ec == ec_ath || c->ec == ec_aep || c->ec == ec_arq ||
 			c->ec == ec_quit || !strncmp(c->name, "wq", 2) ||
 			(c->ec == ec_termexec && c->name[0] == '\''@'\'') ||
-			(c->ec == ec_write && c->name[0] == '\''x'\''))
+			(c->ec == ec_write && c->name[0] == '\''x'\'')) {
 		why = "agent execution";
-	else if (c->ec == ec_aout)		/* guardrail recovery is always allowed */
+		if (!strcmp(c->name, "a"))
+			tail = "\na is not append; use i: Ni inserts after line N (exspec i)";
+	} else if (c->ec == ec_aout)		/* guardrail recovery is always allowed */
 		return NULL;
 	else if (agent_checkpointing == 1 && c->ec != ec_anote &&
 			c->ec != ec_arate && c->ec != ec_adone && c->ec != ec_acp)
@@ -23890,7 +23892,7 @@ index 2888d7c6..7df21287 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index d13974a6..7bc8d4ec 100644
+index d13974a6..9700c445 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -24453,7 +24455,7 @@ index d13974a6..7bc8d4ec 100644
  	EO(err),
  	{"ef!", ec_fuzz},
  	{"ef", ec_fuzz},
-@@ -1929,6 +2246,73 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
+@@ -1929,6 +2246,75 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
  	return src;
  }
  
@@ -24489,9 +24491,11 @@ index d13974a6..7bc8d4ec 100644
 +			c->ec == ec_ath || c->ec == ec_aep || c->ec == ec_arq ||
 +			c->ec == ec_quit || !strncmp(c->name, "wq", 2) ||
 +			(c->ec == ec_termexec && c->name[0] == '@') ||
-+			(c->ec == ec_write && c->name[0] == 'x'))
++			(c->ec == ec_write && c->name[0] == 'x')) {
 +		why = "agent execution";
-+	else if (c->ec == ec_aout)		/* guardrail recovery is always allowed */
++		if (!strcmp(c->name, "a"))
++			tail = "\na is not append; use i: Ni inserts after line N (exspec i)";
++	} else if (c->ec == ec_aout)		/* guardrail recovery is always allowed */
 +		return NULL;
 +	else if (agent_checkpointing == 1 && c->ec != ec_anote &&
 +			c->ec != ec_arate && c->ec != ec_adone && c->ec != ec_acp)
@@ -24527,7 +24531,7 @@ index d13974a6..7bc8d4ec 100644
  /* execute a single ex command chain */
  void *ex_exec(const char *ln)
  {
-@@ -1941,8 +2325,20 @@ void *ex_exec(const char *ln)
+@@ -1941,8 +2327,20 @@ void *ex_exec(const char *ln)
  	sbuf_smake(sb, 128)
  	do {
  		sbuf_cut(sb, 0)
@@ -24549,7 +24553,7 @@ index d13974a6..7bc8d4ec 100644
  		xpret = ret;
  		if (ret && ret != xuerr && xerr & 1) {
  			ex_print(ret, msg_ft)
-@@ -1961,7 +2357,9 @@ void *ex_exec(const char *ln)
+@@ -1961,7 +2359,9 @@ void *ex_exec(const char *ln)
  			xcid_free();
  		xqprop = 0;
  	}
