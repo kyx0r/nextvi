@@ -14270,8 +14270,8 @@ static int vi_lnnum;		/\* line numbers \*/9??0?
 				resume = "";
 ??!219reg vi.c:1847:m62sc %? %@2142sc!0?
 '\''7s/\[f/[-r [dir]] [f/??!219reg vi.c:1850:m72sc %? %@2142sc!0?
-'\''8i 	/* a directory after the flags is the session, not a file */
-	if (resume && i < argc && !stat(argv[i], &st) && S_ISDIR(st.st_mode))
+'\''8i 	/* a directory or missing path after the flags is the session */
+	if (resume && i < argc && (stat(argv[i], &st) || S_ISDIR(st.st_mode)))
 		resume = argv[i++];
 	if (resume && agent_resume(resume)) {
 		fprintf(stderr, "%s: %s\n", *resume ? resume : "-r", agent_init_error);
@@ -26432,7 +26432,7 @@ index 4e11ec2f..4668eda9 100644
  	} else if (xish && term_sbuf && !ioctl(term_ufd.fd, TIOCGWINSZ, &win) &&
  			(win.ws_row != xrows || win.ws_col != xcols))
 diff --git a/vi.c b/vi.c
-index b1f9a16f..47a136a3 100644
+index b1f9a16f..56ffa957 100644
 --- a/vi.c
 +++ b/vi.c
 @@ -13,9 +13,14 @@
@@ -26480,8 +26480,8 @@ index b1f9a16f..47a136a3 100644
  			}
  		}
  	}
-+	/* a directory after the flags is the session, not a file */
-+	if (resume && i < argc && !stat(argv[i], &st) && S_ISDIR(st.st_mode))
++	/* a directory or missing path after the flags is the session */
++	if (resume && i < argc && (stat(argv[i], &st) || S_ISDIR(st.st_mode)))
 +		resume = argv[i++];
 +	if (resume && agent_resume(resume)) {
 +		fprintf(stderr, "%s: %s\n", *resume ? resume : "-r", agent_init_error);
