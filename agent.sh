@@ -1513,14 +1513,6 @@ static int agent_cp_hold(char *unrated, int size)
 /* A literal rating example; a fixed turn so it is not copied as is. */
 static char agent_cp_example[] = "53arate 2 justification: ...\n";
 
-static const char agent_rating_scale[] =
-	"Ratings:\n"
-	"? - not yet rated\n"
-	"0 - mistakes, dead weight, no value for the remaining work\n"
-	"1 - low, minor, superseded or only mechanics\n"
-	"2 - useful, informs the remaining work\n"
-	"3 - essential, a decision, finding or state the task depends on\n";
-
 /* Whether b-6 line l rates an entry no longer among spans; sets its number. */
 static int agent_note_trimmed(char *l, struct agent_span *spans, int cnt,
 		unsigned long *n)
@@ -1707,6 +1699,13 @@ static void agent_cp_status(sbuf *sb, int cp)
 	int cnt = agent_spans(&spans), reasoned = agent_spans_reasoned(spans, cnt);
 	char ln[320], unrated[112];
 	double total = 0;
+	const char agent_rating_scale[] =
+		"Ratings:\n"
+		"? - not yet rated\n"
+		"0 - mistakes, dead weight, no value for the remaining work\n"
+		"1 - low, minor, superseded or only mechanics\n"
+		"2 - useful, informs the remaining work\n"
+		"3 - essential, a decision, finding or state the task depends on\n";
 	for (int k = 0; k < cnt; k++)
 		total += agent_span_tokens(spans + k);
 	if (cp) {
@@ -4309,13 +4308,22 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 {
 	static char bad[] = "aget takes part indexes or role names: USER TURN "
 		"NOTICE REASONING ASSISTANT EX RESULT";
-	struct lbuf *lbs[2] = {tempbufs[6].lb, tempbufs[3].lb};
+	struct lbuf *lbs[2] = {tempbufs[6].lb, tempbufs[3].lb}, *packlb = NULL;
 	struct agent_span *spans[2] = {NULL, NULL}, *sp;
 	struct agent_part *parts;
 	int cnt[2], k[2] = {0, 0}, eroles = 0, proles = 0, nidx = 0, *idxs = NULL;
 	int len, b, i, j, np, found = 0;
 	unsigned long beg, end, last = 0, idx;
 	char *ret = NULL, *e;
+	/* A pack reads the log it summarizes: b-7 takes its entries only once
+	 * the pack succeeds, so once the summary replaced them in b-4 they
+	 * are still read from the log as the pack found it. */
+	if (agent_packing && agent_pack_log) {
+		packlb = lbuf_make();
+		if (*agent_pack_log)
+			lbuf_edit(packlb, agent_pack_log, 0, 0, 0, 0);
+		lbs[1] = packlb;
+	}
 	while (*(arg += strspn(arg, " \t"))) {
 		len = strcspn(arg, " \t");
 		found = 0;
@@ -4402,6 +4410,8 @@ done:
 	free(idxs);
 	free(spans[0]);
 	free(spans[1]);
+	if (packlb)
+		lbuf_free(packlb);
 	return ret;
 }
 
@@ -14315,10 +14325,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..6f02392d
+index 00000000..b9b7df6e
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5137 @@
+@@ -0,0 +1,5147 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -15802,14 +15812,6 @@ index 00000000..6f02392d
 +/* A literal rating example; a fixed turn so it is not copied as is. */
 +static char agent_cp_example[] = "53arate 2 justification: ...\n";
 +
-+static const char agent_rating_scale[] =
-+	"Ratings:\n"
-+	"? - not yet rated\n"
-+	"0 - mistakes, dead weight, no value for the remaining work\n"
-+	"1 - low, minor, superseded or only mechanics\n"
-+	"2 - useful, informs the remaining work\n"
-+	"3 - essential, a decision, finding or state the task depends on\n";
-+
 +/* Whether b-6 line l rates an entry no longer among spans; sets its number. */
 +static int agent_note_trimmed(char *l, struct agent_span *spans, int cnt,
 +		unsigned long *n)
@@ -15996,6 +15998,13 @@ index 00000000..6f02392d
 +	int cnt = agent_spans(&spans), reasoned = agent_spans_reasoned(spans, cnt);
 +	char ln[320], unrated[112];
 +	double total = 0;
++	const char agent_rating_scale[] =
++		"Ratings:\n"
++		"? - not yet rated\n"
++		"0 - mistakes, dead weight, no value for the remaining work\n"
++		"1 - low, minor, superseded or only mechanics\n"
++		"2 - useful, informs the remaining work\n"
++		"3 - essential, a decision, finding or state the task depends on\n";
 +	for (int k = 0; k < cnt; k++)
 +		total += agent_span_tokens(spans + k);
 +	if (cp) {
@@ -18598,13 +18607,22 @@ index 00000000..6f02392d
 +{
 +	static char bad[] = "aget takes part indexes or role names: USER TURN "
 +		"NOTICE REASONING ASSISTANT EX RESULT";
-+	struct lbuf *lbs[2] = {tempbufs[6].lb, tempbufs[3].lb};
++	struct lbuf *lbs[2] = {tempbufs[6].lb, tempbufs[3].lb}, *packlb = NULL;
 +	struct agent_span *spans[2] = {NULL, NULL}, *sp;
 +	struct agent_part *parts;
 +	int cnt[2], k[2] = {0, 0}, eroles = 0, proles = 0, nidx = 0, *idxs = NULL;
 +	int len, b, i, j, np, found = 0;
 +	unsigned long beg, end, last = 0, idx;
 +	char *ret = NULL, *e;
++	/* A pack reads the log it summarizes: b-7 takes its entries only once
++	 * the pack succeeds, so once the summary replaced them in b-4 they
++	 * are still read from the log as the pack found it. */
++	if (agent_packing && agent_pack_log) {
++		packlb = lbuf_make();
++		if (*agent_pack_log)
++			lbuf_edit(packlb, agent_pack_log, 0, 0, 0, 0);
++		lbs[1] = packlb;
++	}
 +	while (*(arg += strspn(arg, " \t"))) {
 +		len = strcspn(arg, " \t");
 +		found = 0;
@@ -18691,6 +18709,8 @@ index 00000000..6f02392d
 +	free(idxs);
 +	free(spans[0]);
 +	free(spans[1]);
++	if (packlb)
++		lbuf_free(packlb);
 +	return ret;
 +}
 +
