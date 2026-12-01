@@ -2234,6 +2234,26 @@ static void agent_checkpoint_stop(void)
 		agent_checkpoint_end();
 }
 
+/* Show a built string to a user one line at a time: ex_print draws a
+ * single screen line, so a whole multi-line string is unreadable. The agent
+ * reads its captured tool output, so only a manual run needs splitting. */
+static void agent_print(sbuf *sb)
+{
+	char *p, *nl;
+	sbuf_nul(sb)
+	if (agent_tool || !strchr(sb->s, '\''\n'\'')) {
+		ex_print(sb->s, msg_ft)
+		return;
+	}
+	for (p = sb->s; *p; p = nl) {
+		if ((nl = strchr(p, '\''\n'\'')))
+			*nl++ = 0;
+		else
+			nl = p + strlen(p);
+		ex_print(p, msg_ft)
+	}
+}
+
 /* acp prints the checkpoint instructions, to the agent only during one; ali
  * the session log status and auli its unrated turns, at any time. */
 static void *ec_acp(char *loc, char *cmd, char *arg)
@@ -2256,10 +2276,8 @@ static void *ec_acp(char *loc, char *cmd, char *arg)
 		agent_cp_unrated(sb);
 	if (agent_capture)	/* exempt from agr, as aout */
 		sbuf_mem(agent_capture, sb->s, sb->s_n)
-	else {
-		sbuf_nul(sb)
-		ex_print(sb->s, msg_ft)
-	}
+	else
+		agent_print(sb);
 	free(sb->s);
 	return NULL;
 }
@@ -4391,9 +4409,8 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 		}
 		free(parts);
 	}
-	sbuf_nul(sb)
 	if (sb->s_n)
-		ex_print(sb->s, msg_ft)
+		agent_print(sb);
 	else if (!found)
 		ret = "no entries in range";
 	free(sb->s);
@@ -14319,10 +14336,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..027ae0b3
+index 00000000..150164d3
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5140 @@
+@@ -0,0 +1,5157 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -16527,6 +16544,26 @@ index 00000000..027ae0b3
 +		agent_checkpoint_end();
 +}
 +
++/* Show a built string to a user one line at a time: ex_print draws a
++ * single screen line, so a whole multi-line string is unreadable. The agent
++ * reads its captured tool output, so only a manual run needs splitting. */
++static void agent_print(sbuf *sb)
++{
++	char *p, *nl;
++	sbuf_nul(sb)
++	if (agent_tool || !strchr(sb->s, '\n')) {
++		ex_print(sb->s, msg_ft)
++		return;
++	}
++	for (p = sb->s; *p; p = nl) {
++		if ((nl = strchr(p, '\n')))
++			*nl++ = 0;
++		else
++			nl = p + strlen(p);
++		ex_print(p, msg_ft)
++	}
++}
++
 +/* acp prints the checkpoint instructions, to the agent only during one; ali
 + * the session log status and auli its unrated turns, at any time. */
 +static void *ec_acp(char *loc, char *cmd, char *arg)
@@ -16549,10 +16586,8 @@ index 00000000..027ae0b3
 +		agent_cp_unrated(sb);
 +	if (agent_capture)	/* exempt from agr, as aout */
 +		sbuf_mem(agent_capture, sb->s, sb->s_n)
-+	else {
-+		sbuf_nul(sb)
-+		ex_print(sb->s, msg_ft)
-+	}
++	else
++		agent_print(sb);
 +	free(sb->s);
 +	return NULL;
 +}
@@ -18684,9 +18719,8 @@ index 00000000..027ae0b3
 +		}
 +		free(parts);
 +	}
-+	sbuf_nul(sb)
 +	if (sb->s_n)
-+		ex_print(sb->s, msg_ft)
++		agent_print(sb);
 +	else if (!found)
 +		ret = "no entries in range";
 +	free(sb->s);
