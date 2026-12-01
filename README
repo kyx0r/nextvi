@@ -456,16 +456,19 @@ fresh agent.
 The new ex command "acm" toggles the caveman response style skill.
 The new ex command "=p" prints lines with line numbers.
 
-The new ex option "acl" rebuilds the agent context from the session log,
-so log edits apply to the next request. No argument toggles 0 and 1.
-1 rebuilds every request; reasoning outside the log is dropped. A value
-above 1 or below 0 rebuilds only after log edits and when a checkpoint
-ends, keeping replies as returned in between so the prompt cache holds.
-Above 1 a checkpoint runs every N tokens of growth, where the agent
-rates turns and trims the log; only the checkpoint commands run then.
-Negative values leave the checkpoint to the agent: after -N tokens of
-growth it estimates the work left, "acheck" checkpoints and "acheck N"
-defers for N tokens. "aco" may compact first and stays the backstop.
+The new ex option "acl" checkpoints the agent context as it grows, so
+log edits reach the agent. It defaults to 0 (xacl in conf.c): with 0
+no checkpoint runs and log edits do not reach the agent; no argument
+enables at 5000 or toggles off. Between checkpoints the agent keeps
+its context as returned, reasoning included, so the prompt cache
+holds; it is rebuilt from the session log after an edit of it and
+when a checkpoint ends. A positive value is the tokens of estimated
+growth between checkpoints, where the agent rates turns and trims the
+log and only the checkpoint commands run. A negative value leaves the
+checkpoint to the agent through budget checks: once the context has
+grown by -N tokens it asks for the tokens the rest of the task needs,
+"acheck" checkpoints and "acheck N" defers N more tokens. "aco" may
+compact first and stays the backstop.
 The new ex command "acheck [N]" starts a checkpoint or sets the budget of
 the next check.
 
@@ -531,7 +534,7 @@ staged and ones it gave up on. The newest 64 ratings of b-6 and the
 staged ones ride along as context. A rating is 0 to 3, as arate gives it,
 with one short sentence; a reply that carries no rating stages as "?" for
 the agent to rate. An entry is never asked twice. Ratings stage in memory
-until a kind 1 acl checkpoint or a compaction merges them into b-6, where
+until an acl checkpoint or a compaction merges them into b-6, where
 arate reads and replaces them; ali and the checkpoint lists show them.
 
 There is no second endpoint: the worker shares the agent endpoint and the
