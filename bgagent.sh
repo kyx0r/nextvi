@@ -2555,7 +2555,7 @@ static char *agent_adv_sys(void)
 		"1 - low, minor, superseded or only mechanics\n"
 		"2 - useful, informs the remaining work\n"
 		"3 - essential, a decision, finding or state the task depends on;\n"
-		"    compaction must reread it in full, so use it sparingly\n";
+		"compaction must reread it in full, so use it sparingly\n";
 	sbuf_smake(sb, 4096)
 	sbuf_str(sb, agent_adv_intro)
 	agent_adv_priors(sb);
@@ -3851,7 +3851,7 @@ static void agent_adv_forget(void)
 '\''49i 				!agent_epoch_summary(spans[k].n) &&
 ??!219reg agent.c:4931:m492sc %? %@2142sc!0?
 '\''50i 		if (browse && flags.cnt)
-			sbuf_str(task, "    3 is pinned: read it with aget before you finish\n")
+			sbuf_str(task, "read it with aget before you finish\n")
 ??!219reg agent.c:4938:m502sc %? %@2142sc!0?
 '\''51i 	if (browse && flags.cnt) {
 		sbuf_str(task, "Pinned (rated 3):")
@@ -4736,7 +4736,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 150164d3..ecfe90cd 100644
+index 150164d3..b79eee47 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -16,6 +16,16 @@ static unsigned long agent_tool_calls;	/* ex tool calls executed, cumulative */
@@ -5444,7 +5444,7 @@ index 150164d3..ecfe90cd 100644
 +		"1 - low, minor, superseded or only mechanics\n"
 +		"2 - useful, informs the remaining work\n"
 +		"3 - essential, a decision, finding or state the task depends on;\n"
-+		"    compaction must reread it in full, so use it sparingly\n";
++		"compaction must reread it in full, so use it sparingly\n";
 +	sbuf_smake(sb, 4096)
 +	sbuf_str(sb, agent_adv_intro)
 +	agent_adv_priors(sb);
@@ -6822,7 +6822,7 @@ index 150164d3..ecfe90cd 100644
  			if (seen & 1 << r)
  				sbuf_str(task, legend[r])
 +		if (browse && flags.cnt)
-+			sbuf_str(task, "    3 is pinned: read it with aget before you finish\n")
++			sbuf_str(task, "read it with aget before you finish\n")
  		sbuf_chr(task, '\n')
  	}
 +	if (browse && flags.cnt) {
