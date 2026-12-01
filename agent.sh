@@ -4755,8 +4755,14 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 	unsigned long epoch;
 	if (strchr(cmd, '\''!'\''))
 		exspec_reset();
-	if (agent_start())
-		return agent_init_error;
+	/* The session files are created on the first message, not here, so a
+	 * :a left without sending anything leaves no empty session behind. */
+	if (!agent_ready) {
+		char *dir = agent_logs();
+		if (!dir)
+			return "agent log directory is not configured";
+		free(dir);
+	}
 	if (!(config = agent_config()))
 		return "invalid agent configuration";
 	cJSON_Delete(config);
@@ -4778,8 +4784,9 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 			lbuf_saved(lb, 1);
 			agent_entries[1] = agent_turn[1] = 0;
 			agent_syncing = 0;
-			int fd = open(tempbufs[3].path, O_WRONLY | O_TRUNC);
-			if (fd < 0 || close(fd))
+			int fd = agent_ready ?
+				open(tempbufs[3].path, O_WRONLY | O_TRUNC) : -2;
+			if (fd != -2 && (fd < 0 || close(fd)))
 				ex_print("agent reset write failed; "
 					"buffer cleared", msg_ft)
 			tempbufs[3].row = tempbufs[3].off = tempbufs[3].top = 0;
@@ -4847,7 +4854,10 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 				}
 				sbuf_nul(draft)
 				agent_output("\n");
-				agent_run(draft->s);
+				if (agent_start())
+					ex_print(agent_init_error, msg_ft)
+				else
+					agent_run(draft->s);
 				sbufn_cut(draft, 0)
 				if (agent_cancel == 1)
 					break;
@@ -9276,7 +9286,7 @@ static int xaco_browse;	/* last selected mode: aco! rather than aco */
  * The README keeps interactive examples for humans; agents run ex with
  * special characters off and text supplied. */
 static char exspec_agent_i[] =
-	"[vrange]i[str]\n"
+	"[vrange]i [str]\n"
 	"Insert lines\n"
 	"\n"
 	"Inserts [str] after the specified line.\n"
@@ -9295,7 +9305,7 @@ static char exspec_agent_i[] =
 	"5i hello\nworld";
 
 static char exspec_agent_c[] =
-	"[range]c[str]\n"
+	"[range]c [str]\n"
 	"Change lines or characters\n"
 	"\n"
 	"Replaces the lines of [range] with [str]; without [range], the current\n"
@@ -14336,10 +14346,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..150164d3
+index 00000000..964a2671
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5157 @@
+@@ -0,0 +1,5167 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -19065,8 +19075,14 @@ index 00000000..150164d3
 +	unsigned long epoch;
 +	if (strchr(cmd, '!'))
 +		exspec_reset();
-+	if (agent_start())
-+		return agent_init_error;
++	/* The session files are created on the first message, not here, so a
++	 * :a left without sending anything leaves no empty session behind. */
++	if (!agent_ready) {
++		char *dir = agent_logs();
++		if (!dir)
++			return "agent log directory is not configured";
++		free(dir);
++	}
 +	if (!(config = agent_config()))
 +		return "invalid agent configuration";
 +	cJSON_Delete(config);
@@ -19088,8 +19104,9 @@ index 00000000..150164d3
 +			lbuf_saved(lb, 1);
 +			agent_entries[1] = agent_turn[1] = 0;
 +			agent_syncing = 0;
-+			int fd = open(tempbufs[3].path, O_WRONLY | O_TRUNC);
-+			if (fd < 0 || close(fd))
++			int fd = agent_ready ?
++				open(tempbufs[3].path, O_WRONLY | O_TRUNC) : -2;
++			if (fd != -2 && (fd < 0 || close(fd)))
 +				ex_print("agent reset write failed; "
 +					"buffer cleared", msg_ft)
 +			tempbufs[3].row = tempbufs[3].off = tempbufs[3].top = 0;
@@ -19157,7 +19174,10 @@ index 00000000..150164d3
 +				}
 +				sbuf_nul(draft)
 +				agent_output("\n");
-+				agent_run(draft->s);
++				if (agent_start())
++					ex_print(agent_init_error, msg_ft)
++				else
++					agent_run(draft->s);
 +				sbufn_cut(draft, 0)
 +				if (agent_cancel == 1)
 +					break;
@@ -23434,7 +23454,7 @@ index c836c94c..0f531426 100755
          shift
          [ -x ./vi ] && install && exit 0 || build && install && exit 0
 diff --git a/conf.c b/conf.c
-index 2888d7c6..db42771e 100644
+index 2888d7c6..7df21287 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -1,5 +1,263 @@
@@ -23462,7 +23482,7 @@ index 2888d7c6..db42771e 100644
 + * The README keeps interactive examples for humans; agents run ex with
 + * special characters off and text supplied. */
 +static char exspec_agent_i[] =
-+	"[vrange]i[str]\n"
++	"[vrange]i [str]\n"
 +	"Insert lines\n"
 +	"\n"
 +	"Inserts [str] after the specified line.\n"
@@ -23481,7 +23501,7 @@ index 2888d7c6..db42771e 100644
 +	"5i hello\nworld";
 +
 +static char exspec_agent_c[] =
-+	"[range]c[str]\n"
++	"[range]c [str]\n"
 +	"Change lines or characters\n"
 +	"\n"
 +	"Replaces the lines of [range] with [str]; without [range], the current\n"
