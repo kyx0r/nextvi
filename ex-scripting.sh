@@ -218,7 +218,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/ex.c b/ex.c
-index d13974a65..118e45b40 100644
+index 2d8518dd..82ff5cbb 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -1,3 +1,4 @@
@@ -280,7 +280,7 @@ index d13974a65..118e45b40 100644
  	{"x!", ec_write},
  	{"x", ec_write},
 diff --git a/term.c b/term.c
-index 4e11ec2f9..d5ad806db 100644
+index 4e11ec2f..d5ad806d 100644
 --- a/term.c
 +++ b/term.c
 @@ -236,7 +236,10 @@ static int cmd_make(char **argv, int *ifd, int *ofd)
@@ -296,7 +296,7 @@ index 4e11ec2f9..d5ad806db 100644
  	}
  	if (ifd)
 diff --git a/vi.h b/vi.h
-index c23da5950..eb6f931c4 100644
+index c23da595..eb6f931c 100644
 --- a/vi.h
 +++ b/vi.h
 @@ -1,4 +1,12 @@
