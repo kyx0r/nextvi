@@ -125,13 +125,13 @@ void ex_init\(char \*\*files, int n\)
 %f+ 		s = \*\(\+\+files\);
 	} while \(--n > 0\);
 	xvis &= ~4;
-	if \(\(s = getenv\("EXINIT"\)\)\)
+	if \(\(s = getenv\("EXINIT"\)\) && \*s\)
 		ex_command\(s\)1??0?
 1??+3m 51q0?
-%f+ 	if \(\(s = getenv\("EXINIT"\)\)\)
+%f+ 	if \(\(s = getenv\("EXINIT"\)\) && \*s\)
 		ex_command\(s\)2??0?
 2??m 5220reg p OK ex.c:2003:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^	if \(\(s = getenv\("EXINIT"\)\)\)$3??0?
+;0fr.,$f+ ^	if \(\(s = getenv\("EXINIT"\)\) && \*s\)$3??0?
 3??m 5220reg p OK ex.c:2003:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 		s = \*\(\+\+files\);
 	} while \(--n > 0\);
@@ -139,16 +139,16 @@ void ex_init\(char \*\*files, int n\)
 4??+3m 5220reg p OK ex.c:2003:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		ex_command\(s\)$5??0?
 5??-1m 5220reg p OK ex.c:2003:a52sc %? %@2152sc!fr 981qfr 980?
-%f+ .........\+.ile..;
-.. ..i...\(.-... ...
-........ .4.
-.....\(s.=......v..E..NIT...\)
-...x..omm.n....6??0?
+%f+ 		.....\(\+....e.\).
+......l...-.n...0..
+..vi..&.....
+	i.........e....\(....NIT.....&....
+..e...om...d.s\)6??0?
 6??+3m 5220reg p OK ex.c:2003:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		s = \*\(\+\+files\);.*?
 	} while \(--n > 0\);.*?
 	xvis &= ~4;.*?
-(	if \(\(s = getenv\("EXINIT"\)\)\))7??0?
+(	if \(\(s = getenv\("EXINIT"\)\) && \*s\))7??0?
 grp 07??m 5220reg p OK ex.c:2003:a72sc %? %@2152sc!0?
 1;2;3;4;5;6;7??!219reg ex.c:20032sc %? %@2132sc!0?
 ?0?
@@ -207,7 +207,7 @@ int load_exrc(char *exrc)
 }
 
 ??!219reg ex.c:1991:m42sc %? %@2142sc!0?
-'\''5s/\)\)\)/))) {/??!219reg ex.c:2003:m52sc %? %@2142sc!0?
+'\''5s/s\)/s) {/??!219reg ex.c:2003:m52sc %? %@2142sc!0?
 '\''6i 	} else {
 		char exrc[PATH_MAX];
 		char *homeenv = getenv("HOME");
@@ -243,7 +243,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/ex.c b/ex.c
-index d13974a65..f2eb74688 100644
+index 2d8518dd..8ed71602 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -1,3 +1,4 @@
@@ -320,8 +320,8 @@ index d13974a65..f2eb74688 100644
  		s = *(++files);
  	} while (--n > 0);
  	xvis &= ~4;
--	if ((s = getenv("EXINIT")))
-+	if ((s = getenv("EXINIT"))) {
+-	if ((s = getenv("EXINIT")) && *s)
++	if ((s = getenv("EXINIT")) && *s) {
  		ex_command(s)
 +	} else {
 +		char exrc[PATH_MAX];
