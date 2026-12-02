@@ -193,7 +193,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/ex.c b/ex.c
-index d13974a65..16f641ba2 100644
+index 2d8518dd..64b988f2 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -254,11 +254,13 @@ static int ex_range(char *ploc, char **num, int n, int *row)
