@@ -14124,24 +14124,24 @@ static int vi_lnnum;		/\* line numbers \*/9??0?
 %f+ int main\(int argc, char \*argv\[]\)
 \{
 	int i, j;4??0?
-4??+2m 4220reg p OK vi.c:1825:a42sc %? %@2152sc!1q0?
+4??+2m 4220reg p OK vi.c:1829:a42sc %? %@2152sc!1q0?
 grp 1%f+ int main\(int argc, char \*argv\[]\).*?
 \{.*?
 (	int i, j;)7??0?
-grp 07??m 4220reg p OK vi.c:1825:a72sc %? %@2152sc!1q0?
+grp 07??m 4220reg p OK vi.c:1829:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	sa\.sa_handler = sighandler;
 	sigaction\(SIGWINCH, &sa, NULL\);
 }.*(			break;)
 		}
 		for \(j = 1; argv\[i]\[j]; j\+\+\) \{8??0?
-grp 08??-10m 4220reg p OK vi.c:1825:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-10m 4220reg p OK vi.c:1829:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> \{
 	struct sigaction sa;
 	memset\(&sa, 0, sizeof\(sa\)\);.*(			if \(argv\[i]\[j] == '\''s'\''\))
 				xvis \|= 1\|2;
 			else if \(argv\[i]\[j] == '\''e'\''\)9??0?
-grp 09??-13m 4220reg p OK vi.c:1825:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:18252sc %? %@2132sc!0?
+grp 09??-13m 4220reg p OK vi.c:1829:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg vi.c:18292sc %? %@2132sc!0?
 ?0?
 %f+ 	temp_open\(0, "/hist/", _ft\);
 	temp_open\(1, "/fm/", fm_ft\);
@@ -14153,24 +14153,24 @@ static int vi_lnnum;		/\* line numbers \*/9??0?
 %f+ 	temp_open\(0, "/hist/", _ft\);
 	temp_open\(1, "/fm/", fm_ft\);
 	temp_open\(2, "/sc/", _ft\);4??0?
-4??+2m 5220reg p OK vi.c:1831:a42sc %? %@2152sc!1q0?
+4??+2m 5220reg p OK vi.c:1835:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	temp_open\(0, "/hist/", _ft\);.*?
 	temp_open\(1, "/fm/", fm_ft\);.*?
 (	temp_open\(2, "/sc/", _ft\);)7??0?
-grp 07??m 5220reg p OK vi.c:1831:a72sc %? %@2152sc!1q0?
+grp 07??m 5220reg p OK vi.c:1835:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	sa\.sa_handler = sighandler;
 	sigaction\(SIGWINCH, &sa, NULL\);
 }.*(			break;)
 		}
 		for \(j = 1; argv\[i]\[j]; j\+\+\) \{8??0?
-grp 08??-4m 5220reg p OK vi.c:1831:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 5220reg p OK vi.c:1835:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> \{
 	struct sigaction sa;
 	memset\(&sa, 0, sizeof\(sa\)\);.*(			if \(argv\[i]\[j] == '\''s'\''\))
 				xvis \|= 1\|2;
 			else if \(argv\[i]\[j] == '\''e'\''\)9??0?
-grp 09??-7m 5220reg p OK vi.c:1831:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:18312sc %? %@2132sc!0?
+grp 09??-7m 5220reg p OK vi.c:1835:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg vi.c:18352sc %? %@2132sc!0?
 ?0?
 %f+ 				xvis \|= 8;
 			else if \(argv\[i]\[j] == '\''v'\''\)
@@ -14181,70 +14181,70 @@ static int vi_lnnum;		/\* line numbers \*/9??0?
 %f+ 				xvis \|= 8;
 			else if \(argv\[i]\[j] == '\''v'\''\)
 				xvis = 0;4??0?
-4??+2m 6220reg p OK vi.c:1847:a42sc %? %@2152sc!1q0?
+4??+2m 6220reg p OK vi.c:1851:a42sc %? %@2152sc!1q0?
 grp 1%f+ 				xvis \|= 8;.*?
 			else if \(argv\[i]\[j] == '\''v'\''\).*?
 (				xvis = 0;)7??0?
-grp 07??m 6220reg p OK vi.c:1847:a72sc %? %@2152sc!1q0?
+grp 07??m 6220reg p OK vi.c:1851:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			else if \(argv\[i]\[j] == '\''m'\''\)
 				xvis \|= 4;
 			else if \(argv\[i]\[j] == '\''a'\''\).*(		term_init\(\);)
 	if \(xvis & 8\)
 		term_scrh\(\)8??0?
-grp 08??-10m 6220reg p OK vi.c:1847:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-10m 6220reg p OK vi.c:1851:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				xvis \|= 1\|2;
 			else if \(argv\[i]\[j] == '\''e'\''\)
 				xvis \|= 2;.*(	ex_init\(argv \+ i, argc - i\);)
 	if \(xvis & 2\)
 		ex\(\);9??0?
-grp 09??-13m 6220reg p OK vi.c:1847:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:18472sc %? %@2132sc!0?
+grp 09??-13m 6220reg p OK vi.c:1851:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg vi.c:18512sc %? %@2132sc!0?
 ?0?
 %f+ 			else \{
 				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);
-				fprintf\(stderr, "Nextvi-7\.9 Usage: %s \[-aemsv] \[file \.\.\.]\\n", argv\[0]\);
+				fprintf\(stderr, "Nextvi-7\.10 Usage: %s \[-aemsv] \[file \.\.\.]\\n", argv\[0]\);
 				return EXIT_FAILURE;
 			}
 		}1??0?
 1??+2m 71q0?
-%f+ 				fprintf\(stderr, "Nextvi-7\.9 Usage: %s \[-aemsv] \[file \.\.\.]\\n", argv\[0]\);
+%f+ 				fprintf\(stderr, "Nextvi-7\.10 Usage: %s \[-aemsv] \[file \.\.\.]\\n", argv\[0]\);
 				return EXIT_FAILURE;
 			}
 		}2??0?
-2??m 7220reg p OK vi.c:1850:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^				fprintf\(stderr, "Nextvi-7\.9 Usage: %s \[-aemsv] \[file \.\.\.]\\n", argv\[0]\);$3??0?
-3??m 7220reg p OK vi.c:1850:a32sc %? %@2152sc!fr 981qfr 980?
+2??m 7220reg p OK vi.c:1854:a22sc %? %@2152sc!1q0?
+;0fr.,$f+ ^				fprintf\(stderr, "Nextvi-7\.10 Usage: %s \[-aemsv] \[file \.\.\.]\\n", argv\[0]\);$3??0?
+3??m 7220reg p OK vi.c:1854:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 			else \{
 				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);4??0?
-4??+2m 7220reg p OK vi.c:1850:a42sc %? %@2152sc!1q0?
+4??+2m 7220reg p OK vi.c:1854:a42sc %? %@2152sc!1q0?
 %f+ 				return EXIT_FAILURE;
 			}
 		}5??0?
-5??-1m 7220reg p OK vi.c:1850:a52sc %? %@2152sc!1q0?
-%f+ .	..... \{
-..............de.....Unk...n..pti..:.-.....,...g..i]...\).
-.....p...t.\(s...r.. ...x....... ..a....%...-.ems....f... ..\...n...a...\[..\).
-.........n....T..A.L.R.;
-	...
-	..6??0?
-6??+2m 7220reg p OK vi.c:1850:a62sc %? %@2152sc!1q0?
+5??-1m 7220reg p OK vi.c:1854:a52sc %? %@2152sc!1q0?
+%f+ ....... \{
+..........f.....rr....n..ow........:.......,.a.g....\[....
+.......in......e.r,..N..............ge.... .....sv].......\.\.........r..\[..\).
+	...re.u.n...I....I..R..
+	..}
+..}6??0?
+6??+2m 7220reg p OK vi.c:1854:a62sc %? %@2152sc!1q0?
 grp 1%f+ 			else \{.*?
 				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);.*?
-(				fprintf\(stderr, "Nextvi-7\.9 Usage: %s \[-aemsv] \[file \.\.\.]\\n", argv\[0]\);)7??0?
-grp 07??m 7220reg p OK vi.c:1850:a72sc %? %@2152sc!1q0?
+(				fprintf\(stderr, "Nextvi-7\.10 Usage: %s \[-aemsv] \[file \.\.\.]\\n", argv\[0]\);)7??0?
+grp 07??m 7220reg p OK vi.c:1854:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			else if \(argv\[i]\[j] == '\''m'\''\)
 				xvis \|= 4;
 			else if \(argv\[i]\[j] == '\''a'\''\).*(		term_init\(\);)
 	if \(xvis & 8\)
 		term_scrh\(\)8??0?
-grp 08??-7m 7220reg p OK vi.c:1850:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 7220reg p OK vi.c:1854:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				xvis \|= 1\|2;
 			else if \(argv\[i]\[j] == '\''e'\''\)
 				xvis \|= 2;.*(	ex_init\(argv \+ i, argc - i\);)
 	if \(xvis & 2\)
 		ex\(\);9??0?
-grp 09??-10m 7220reg p OK vi.c:1850:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg vi.c:18502sc %? %@2132sc!0?
+grp 09??-10m 7220reg p OK vi.c:1854:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg vi.c:18542sc %? %@2132sc!0?
 ?0?
 %f+ 				return EXIT_FAILURE;
 			}
@@ -14256,24 +14256,24 @@ static int vi_lnnum;		/\* line numbers \*/9??0?
 %f+ 				return EXIT_FAILURE;
 			}
 		}4??0?
-4??+2m 8220reg p OK vi.c:1853:a42sc %? %@2152sc!1q0?
+4??+2m 8220reg p OK vi.c:1857:a42sc %? %@2152sc!1q0?
 grp 1%f+ 				return EXIT_FAILURE;.*?
 			}.*?
 (		})7??0?
-grp 07??m 8220reg p OK vi.c:1853:a72sc %? %@2152sc!1q0?
+grp 07??m 8220reg p OK vi.c:1857:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			else if \(argv\[i]\[j] == '\''m'\''\)
 				xvis \|= 4;
 			else if \(argv\[i]\[j] == '\''a'\''\).*(		term_init\(\);)
 	if \(xvis & 8\)
 		term_scrh\(\)8??0?
-grp 08??-4m 8220reg p OK vi.c:1853:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 8220reg p OK vi.c:1857:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				xvis \|= 1\|2;
 			else if \(argv\[i]\[j] == '\''e'\''\)
 				xvis \|= 2;.*(	ex_init\(argv \+ i, argc - i\);)
 	if \(xvis & 2\)
 		ex\(\);9??0?
-grp 09??-7m 8220reg p OK vi.c:1853:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:18532sc %? %@2132sc!0?
+grp 09??-7m 8220reg p OK vi.c:1857:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg vi.c:18572sc %? %@2132sc!0?
 '\''1i #include <errno.h>
 #include <time.h>
 #include "cJSON.c"
@@ -14284,13 +14284,13 @@ static int vi_lnnum;		/\* line numbers \*/9??0?
 ??!219reg vi.c:18:m32sc %? %@2142sc!0?
 '\''4i 	char *resume = NULL;
 	static char own[] = "0";
-??!219reg vi.c:1825:m42sc %? %@2142sc!0?
+??!219reg vi.c:1829:m42sc %? %@2142sc!0?
 '\''5i 	agent_init();
-??!219reg vi.c:1831:m52sc %? %@2142sc!0?
+??!219reg vi.c:1835:m52sc %? %@2142sc!0?
 '\''6i 			else if (argv[i][j] == '\''r'\'')
 				resume = own;
-??!219reg vi.c:1847:m62sc %? %@2142sc!0?
-'\''7s/\[f/[-r [k|dir]] [f/??!219reg vi.c:1850:m72sc %? %@2142sc!0?
+??!219reg vi.c:1851:m62sc %? %@2142sc!0?
+'\''7s/\[f/[-r [k|dir]] [f/??!219reg vi.c:1854:m72sc %? %@2142sc!0?
 '\''8i 		/* -r owns the next argument: a session directory, or k for
 		 * the session k before the latest; missing, it is 0 */
 		if (resume == own && i + 1 < argc)
@@ -14299,7 +14299,7 @@ static int vi_lnnum;		/\* line numbers \*/9??0?
 	if (resume && agent_resume(resume)) {
 		fprintf(stderr, "%s: %s\n", resume, agent_init_error);
 		return EXIT_FAILURE;
-??!219reg vi.c:1853:m82sc %? %@2142sc!b14m!%ya 98?0?
+??!219reg vi.c:1857:m82sc %? %@2142sc!b14m!%ya 98?0?
 %f> is\.sug = NULL; \\
 is\._sug = NULL; \\
 
@@ -23892,7 +23892,7 @@ index 2888d7c6..7df21287 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index d13974a6..9700c445 100644
+index 2d8518dd..073ce891 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -26471,7 +26471,7 @@ index 4e11ec2f..4668eda9 100644
  	} else if (xish && term_sbuf && !ioctl(term_ufd.fd, TIOCGWINSZ, &win) &&
  			(win.ws_row != xrows || win.ws_col != xcols))
 diff --git a/vi.c b/vi.c
-index b1f9a16f..8b14c0f5 100644
+index 4ced92f0..a8e75563 100644
 --- a/vi.c
 +++ b/vi.c
 @@ -13,9 +13,14 @@
@@ -26489,7 +26489,7 @@ index b1f9a16f..8b14c0f5 100644
  #include "lbuf.c"
  #include "led.c"
  #include "regex.c"
-@@ -1823,12 +1828,15 @@ static void setup_signals(void)
+@@ -1827,12 +1832,15 @@ static void setup_signals(void)
  int main(int argc, char *argv[])
  {
  	int i, j;
@@ -26505,7 +26505,7 @@ index b1f9a16f..8b14c0f5 100644
  	for (i = 1; i < argc && argv[i][0] == '-'; i++) {
  		if (argv[i][1] == '-' && !argv[i][2]) {
  			i++;
-@@ -1845,12 +1853,22 @@ int main(int argc, char *argv[])
+@@ -1849,12 +1857,22 @@ int main(int argc, char *argv[])
  				xvis |= 8;
  			else if (argv[i][j] == 'v')
  				xvis = 0;
@@ -26513,8 +26513,8 @@ index b1f9a16f..8b14c0f5 100644
 +				resume = own;
  			else {
  				fprintf(stderr, "Unknown option: -%c\n", argv[i][j]);
--				fprintf(stderr, "Nextvi-7.9 Usage: %s [-aemsv] [file ...]\n", argv[0]);
-+				fprintf(stderr, "Nextvi-7.9 Usage: %s [-aemsv] [-r [k|dir]] [file ...]\n", argv[0]);
+-				fprintf(stderr, "Nextvi-7.10 Usage: %s [-aemsv] [file ...]\n", argv[0]);
++				fprintf(stderr, "Nextvi-7.10 Usage: %s [-aemsv] [-r [k|dir]] [file ...]\n", argv[0]);
  				return EXIT_FAILURE;
  			}
  		}
