@@ -1820,7 +1820,7 @@ void rstr_free(rstr *rs)
 grp 09??-7m 1220reg p OK vi.c:283:a92sc %? %@2152sc!'\''00?
 1;2;3;4;5;6;7;8;9??!219reg vi.c:2832sc %? %@2132sc!0?
 ?0?
-%f+ 	ex_regput\(tolower\(c\), s, uc_isupper\(c\)\);
+%f+ 	ex_regput\(c, s, app\);
 }
 
 rset \*fsincl;
@@ -1834,46 +1834,46 @@ static int fspos;
 static int fsdir;
 
 2??0?
-2??m 2220reg p OK vi.c:339:a22sc %? %@2152sc!1q0?
+2??m 2220reg p OK vi.c:343:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^rset \*fsincl;$3??0?
-3??m 2220reg p OK vi.c:339:a32sc %? %@2152sc!fr 981qfr 980?
-%f+ 	ex_regput\(tolower\(c\), s, uc_isupper\(c\)\);
+3??m 2220reg p OK vi.c:343:a32sc %? %@2152sc!fr 981qfr 980?
+%f+ 	ex_regput\(c, s, app\);
 }
 
 4??0?
-4??+3m 2220reg p OK vi.c:339:a42sc %? %@2152sc!1q0?
+4??+3m 2220reg p OK vi.c:343:a42sc %? %@2152sc!1q0?
 %f+ static int fspos;
 static int fsdir;
 
 5??0?
-5??-1m 2220reg p OK vi.c:339:a52sc %? %@2152sc!1q0?
-%f+ 	.x.....ut\(............s, .....u.........
+5??-1m 2220reg p OK vi.c:343:a52sc %? %@2152sc!1q0?
+%f+ ......g.ut.......a....
 }
 
-.......s....;
-.......... ....s.
-....ic......s.i..
+..et.........
+..a....i.........
+...t.c i.....d...
 
 6??0?
-6??+3m 2220reg p OK vi.c:339:a62sc %? %@2152sc!1q0?
-grp 1%f+ 	ex_regput\(tolower\(c\), s, uc_isupper\(c\)\);.*?
+6??+3m 2220reg p OK vi.c:343:a62sc %? %@2152sc!1q0?
+grp 1%f+ 	ex_regput\(c, s, app\);.*?
 }.*?
 .*?
 (rset \*fsincl;)7??0?
-grp 07??m 2220reg p OK vi.c:339:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> 		ex_regput\('\''1'\'', s, 0\);
-	} else if \(\(i_s = ex_regget\(c\)\)\)
-		ex_regput\('\''0'\'', i_s->s, 0\);.*(void dir_calc\(char \*path\))
+grp 07??m 2220reg p OK vi.c:343:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> 		} else
+			ex_regput\('\''0'\'', dr->s, 0\);
+	}.*(void dir_calc\(char \*path\))
 \{
 	struct dirent \*dirp;8??0?
-grp 08??-4m 2220reg p OK vi.c:339:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> 		for \(int i = 8; i > 0; i--\)
-			if \(\(i_s = ex_regget\('\''0'\''\+i\)\)\)
-				ex_regput\('\''0'\'' \+ i \+ 1, i_s->s, 0\);.*(	struct stat statbuf;)
+grp 08??-4m 2220reg p OK vi.c:343:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f> 				if \(\(reg = ex_regget\('\''0'\''\+i\)\)\)
+					ex_regput\('\''0'\'' \+ i \+ 1, reg->s, 0\);
+			ex_regput\('\''1'\'', dr->s, 0\);.*(	struct stat statbuf;)
 	int ret;
 	unsigned int i = 0, cap = 0;9??0?
-grp 09??-7m 2220reg p OK vi.c:339:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg vi.c:3392sc %? %@2132sc!0?
+grp 09??-7m 2220reg p OK vi.c:343:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg vi.c:3432sc %? %@2132sc!0?
 ?0?
 %f+ 				memcpy\(ptrs\[i]\.path, cpath, ptrs\[i]\.len \+ 1\);
 				i\+\+;
@@ -1887,17 +1887,17 @@ static int fsdir;
 					sbuf_mem\(sb, cpath, pathlen \+ len\)
 					sbuf_chr\(sb, '\''\\n'\''\)
 				}2??0?
-2??m 3220reg p OK vi.c:383:a22sc %? %@2152sc!1q0?
+2??m 3220reg p OK vi.c:387:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^				if \(!fsincl \|\| rset_match\(fsincl, cpath, 0\)\) \{$3??0?
-3??m 3220reg p OK vi.c:383:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 3220reg p OK vi.c:387:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 				memcpy\(ptrs\[i]\.path, cpath, ptrs\[i]\.len \+ 1\);
 				i\+\+;
 			} else if \(ret >= 0 && S_ISREG\(statbuf\.st_mode\)\)4??0?
-4??+3m 3220reg p OK vi.c:383:a42sc %? %@2152sc!1q0?
+4??+3m 3220reg p OK vi.c:387:a42sc %? %@2152sc!1q0?
 %f+ 					sbuf_mem\(sb, cpath, pathlen \+ len\)
 					sbuf_chr\(sb, '\''\\n'\''\)
 				}5??0?
-5??-1m 3220reg p OK vi.c:383:a52sc %? %@2152sc!1q0?
+5??-1m 3220reg p OK vi.c:387:a52sc %? %@2152sc!1q0?
 %f+ .	.....c..\(...........h. .......p...\[i]..........
 	..	....
 ..........i....e.... . .. ._I.........b...s...o....
@@ -1905,29 +1905,29 @@ static int fsdir;
 .	...s........... .......p.........l.n.
 ......b.._c...... .\\...
 .	...6??0?
-6??+3m 3220reg p OK vi.c:383:a62sc %? %@2152sc!1q0?
+6??+3m 3220reg p OK vi.c:387:a62sc %? %@2152sc!1q0?
 grp 1%f+ 				memcpy\(ptrs\[i]\.path, cpath, ptrs\[i]\.len \+ 1\);.*?
 				i\+\+;.*?
 			} else if \(ret >= 0 && S_ISREG\(statbuf\.st_mode\)\).*?
 (				if \(!fsincl \|\| rset_match\(fsincl, cpath, 0\)\) \{)7??0?
-grp 07??m 3220reg p OK vi.c:383:a72sc %? %@2152sc!1q0?
+grp 07??m 3220reg p OK vi.c:387:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 				}
 				ptrs\[i]\.len = pathlen \+ len;
 				ptrs\[i]\.path = emalloc\(ptrs\[i]\.len \+ 1024\);.*(		if \(dp\))
 			closedir\(dp\);
 		free\(cpath\);8??0?
-grp 08??-5m 3220reg p OK vi.c:383:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 3220reg p OK vi.c:387:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				if \(i == cap\) \{
 					cap = MAX\(128, NEXTSZ\(cap, 1\)\);
 					ptrs = erealloc\(ptrs, cap \* sizeof\(\*ptrs\)\);.*(		if \(i > 0\) \{)
 			cpath = ptrs\[--i]\.path;
 			pathlen = ptrs\[i]\.len;9??0?
-grp 09??-8m 3220reg p OK vi.c:383:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg vi.c:3832sc %? %@2132sc!0?
+grp 09??-8m 3220reg p OK vi.c:387:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg vi.c:3872sc %? %@2132sc!0?
 ?'\''1s/xkwdrs->nsubc/(xkwdrs->rs ? xkwdrs->rs->nsubc : 2)/1??1??1q'\''1s/(xkwd)(rs-.*c)/(\1rs->rs ? xkwdrs->\2 : 2)/2??2??'\''1220reg p OK vi.c:283:s22sc %? %@2162sc!0?
 1;2??!219reg vi.c:283:m12sc %? %@2142sc!0?
-'\''2s/et/tr/??!219reg vi.c:339:m22sc %? %@2142sc!0?
-'\''3s/et/tr/??!219reg vi.c:383:m32sc %? %@2142sc!b4m!%ya 98?0?
+'\''2s/et/tr/??!219reg vi.c:343:m22sc %? %@2142sc!0?
+'\''3s/et/tr/??!219reg vi.c:387:m32sc %? %@2142sc!b4m!%ya 98?0?
 %f> 	int nsubc;		/\* total sub count \*/
 	int n;			/\* number of regular expressions in this set \*/
 } rset;
@@ -2210,7 +2210,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/ex.c b/ex.c
-index d13974a65..d1a5585df 100644
+index 2d8518dd..2fa8ad55 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -37,7 +37,7 @@ int xsep = ':';			/* ex command separator */
@@ -2444,7 +2444,7 @@ index d13974a65..d1a5585df 100644
  	return NULL;
  }
 diff --git a/lbuf.c b/lbuf.c
-index 56cb42c63..853b0e3d4 100644
+index 56cb42c6..853b0e3d 100644
 --- a/lbuf.c
 +++ b/lbuf.c
 @@ -499,11 +499,11 @@ int lbuf_findchar(struct lbuf *lb, char *cs, int cmd, int n, int *row, int *off)
@@ -2471,7 +2471,7 @@ index 56cb42c63..853b0e3d4 100644
  			g1 = offs[xgrp], g2 = offs[xgrp + 1];
  			if (g1 < 0) {
 diff --git a/regex.c b/regex.c
-index fd22467f0..33f6b6fa5 100644
+index fd22467f..33f6b6fa 100644
 --- a/regex.c
 +++ b/regex.c
 @@ -772,3 +772,146 @@ int rset_match(rset *rs, char *s, int flg)
@@ -2622,7 +2622,7 @@ index fd22467f0..33f6b6fa5 100644
 +	free(rs);
 +}
 diff --git a/vi.c b/vi.c
-index b1f9a16f1..1a25559bf 100644
+index 4ced92f0..bf191500 100644
 --- a/vi.c
 +++ b/vi.c
 @@ -280,7 +280,7 @@ static int vi_search(int cmd, int cnt, int *row, int *off, int msg)
@@ -2634,8 +2634,8 @@ index b1f9a16f1..1a25559bf 100644
  		vi_drawmsg_mpt(xkwdrs ? "invalid grp" : "syntax error")
  		return 1;
  	}
-@@ -336,7 +336,7 @@ static void vi_regput(int c, const char *s, int lnmode)
- 	ex_regput(tolower(c), s, uc_isupper(c));
+@@ -340,7 +340,7 @@ static void vi_regput(const char *s)
+ 	ex_regput(c, s, app);
  }
  
 -rset *fsincl;
@@ -2643,7 +2643,7 @@ index b1f9a16f1..1a25559bf 100644
  static int fspos;
  static int fsdir;
  
-@@ -380,7 +380,7 @@ void dir_calc(char *path)
+@@ -384,7 +384,7 @@ void dir_calc(char *path)
  				memcpy(ptrs[i].path, cpath, ptrs[i].len + 1);
  				i++;
  			} else if (ret >= 0 && S_ISREG(statbuf.st_mode))
@@ -2653,7 +2653,7 @@ index b1f9a16f1..1a25559bf 100644
  					sbuf_chr(sb, '\n')
  				}
 diff --git a/vi.h b/vi.h
-index c23da5950..838343f87 100644
+index c23da595..838343f8 100644
 --- a/vi.h
 +++ b/vi.h
 @@ -153,11 +153,23 @@ typedef struct {
