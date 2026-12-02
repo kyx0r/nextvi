@@ -1306,24 +1306,24 @@ s......... ..........ha...s........s\)
 %f+ 				}
 				xoff--;
 				rep_record\(\)4??0?
-4??+2m 5220reg p OK vi.c:1515:a42sc %? %@2152sc!1q0?
+4??+2m 5220reg p OK vi.c:1519:a42sc %? %@2152sc!1q0?
 grp 1%f+ 				}.*?
 				xoff--;.*?
 (				rep_record\(\))7??0?
-grp 07??m 5220reg p OK vi.c:1515:a72sc %? %@2152sc!1q0?
+grp 07??m 5220reg p OK vi.c:1519:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 					c = xoff != lbuf_eol\(xb, xrow, 1\) \? '\''i'\'' : '\''a'\'';
 					xb->useq \+= xseq;
 					goto insert;.*(				vc_join\(1, vi_arg <= 1 \? 2 : vi_arg\);)
 				rep_record\(\)
 				vi_mod \|= 1;8??0?
-grp 08??-4m 5220reg p OK vi.c:1515:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 5220reg p OK vi.c:1519:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 						} else
 							vi_delete\(xrow, xoff - 1, xrow, xoff, 0\);
 					}.*(			case '\''K'\'': \{)
 				preserve\(int, xvis, xvis = 1;\)
 				do \{9??0?
-grp 09??-8m 5220reg p OK vi.c:1515:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:15152sc %? %@2132sc!0?
+grp 09??-8m 5220reg p OK vi.c:1519:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg vi.c:15192sc %? %@2132sc!0?
 ?0?
 %f+ 				continue;
 			}
@@ -1335,24 +1335,24 @@ s......... ..........ha...s........s\)
 %f+ 				continue;
 			}
 		}4??0?
-4??+2m 6220reg p OK vi.c:1704:a42sc %? %@2152sc!1q0?
+4??+2m 6220reg p OK vi.c:1708:a42sc %? %@2152sc!1q0?
 grp 1%f+ 				continue;.*?
 			}.*?
 (		})7??0?
-grp 07??m 6220reg p OK vi.c:1704:a72sc %? %@2152sc!1q0?
+grp 07??m 6220reg p OK vi.c:1708:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 				vi_mod \|= 1;
 				break;
 			default:.*(		if \(ln && !rstate->wid\[xoff]\) \{)
 			for \(n = xoff, k = n; k < rstate->n && !rstate->wid\[k];\) \{
 				if \(!k\)8??0?
-grp 08??-4m 6220reg p OK vi.c:1704:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 6220reg p OK vi.c:1708:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				else
 					ex_exec\("%d:fd"\);
 				vc_status\(0\);.*(					n = ooff\+1;)
 				k \+= n > ooff \? 1 : -1;
 			}9??0?
-grp 09??-7m 6220reg p OK vi.c:1704:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:17042sc %? %@2132sc!0?
+grp 09??-7m 6220reg p OK vi.c:1708:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg vi.c:17082sc %? %@2132sc!0?
 '\''1i 	int ola[3];
 	led_ext *lwx = NULL;
 ??!219reg vi.c:85:m12sc %? %@2142sc!0?
@@ -1383,10 +1383,10 @@ s......... ..........ha...s........s\)
 ??!219reg vi.c:171:m42sc %? %@2142sc!0?
 '\''5i 				vi_mod |= lbuf_lwmod;
 				lbuf_lwmod = 0;
-??!219reg vi.c:1515:m52sc %? %@2142sc!0?
+??!219reg vi.c:1519:m52sc %? %@2142sc!0?
 '\''6i 		/* an elastic soft linewrap follows the terminal width */
 		vi_mod |= ex_lwsync();
-??!219reg vi.c:1704:m62sc %? %@2142sc!b5m!%ya 98?0?
+??!219reg vi.c:1708:m62sc %? %@2142sc!b5m!%ya 98?0?
 %f> 	int n_ins, n_del;	/\* modification range \*/
 	int seq;		/\* operation number \*/
 	int ref;		/\* ins/del ref exists on lbuf \*/
@@ -1589,7 +1589,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
-index 2888d7c60..3d160ca67 100644
+index 2888d7c6..3d160ca6 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -297,8 +297,8 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
@@ -1604,7 +1604,7 @@ index 2888d7c60..3d160ca67 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index d13974a65..e9e3c482c 100644
+index 2d8518dd..d4defad1 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -1,3 +1,6 @@
@@ -1706,7 +1706,7 @@ index d13974a65..e9e3c482c 100644
  	{"", ec_print}, /* do not remove */
  	{"", ec_print}, /* do not remove */
 diff --git a/lbuf.c b/lbuf.c
-index 56cb42c63..fa2ba9408 100644
+index 56cb42c6..fa2ba940 100644
 --- a/lbuf.c
 +++ b/lbuf.c
 @@ -1,3 +1,5 @@
@@ -1886,7 +1886,7 @@ index 56cb42c63..fa2ba9408 100644
  	*row = lo->pos;
  	*off = MAX(0, lo->pos_off);
 diff --git a/ren.c b/ren.c
-index 4116d9c18..dde17c64d 100644
+index 4116d9c1..dde17c64 100644
 --- a/ren.c
 +++ b/ren.c
 @@ -72,7 +72,7 @@ void dir_init(void)
@@ -1899,7 +1899,7 @@ index 4116d9c18..dde17c64d 100644
  	if (s[0] == '\t')
  		return xts ? xts - (pos % xts) : 0;
 diff --git a/vi.c b/vi.c
-index b1f9a16f1..e1cc3dcba 100644
+index 4ced92f0..cebb02ce 100644
 --- a/vi.c
 +++ b/vi.c
 @@ -83,6 +83,8 @@ for (i = 0, ret = 0;; i++) { \
@@ -1951,7 +1951,7 @@ index b1f9a16f1..e1cc3dcba 100644
  }
  
  /* redraw the screen */
-@@ -1513,6 +1536,8 @@ void vi(int init)
+@@ -1517,6 +1540,8 @@ void vi(int init)
  				}
  				xoff--;
  				rep_record()
@@ -1960,7 +1960,7 @@ index b1f9a16f1..e1cc3dcba 100644
  				vi_mod |= !xpac && xrow == orow ? 8 : 1;
  				break;
  			case 'J':
-@@ -1702,6 +1727,8 @@ void vi(int init)
+@@ -1706,6 +1731,8 @@ void vi(int init)
  				continue;
  			}
  		}
@@ -1970,7 +1970,7 @@ index b1f9a16f1..e1cc3dcba 100644
  		ln = lbuf_get(xb, xrow);
  		xoff = ren_noeol(ln, xoff);
 diff --git a/vi.h b/vi.h
-index c23da5950..66c6b0d7a 100644
+index c23da595..66c6b0d7 100644
 --- a/vi.h
 +++ b/vi.h
 @@ -171,10 +171,12 @@ struct lopt {
