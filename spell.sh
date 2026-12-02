@@ -903,20 +903,20 @@ static void vc_execute\(int cmd\)
 }
 
 4??0?
-4??+2m 1220reg p OK vi.c:1087:a42sc %? %@2152sc!1q0?
+4??+2m 1220reg p OK vi.c:1091:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	xrow \+= cnt \* \(cs\[0] == '\''\\n'\''\);
 	free\(sb->s\);
 	rep_record\(\).*(	int c = term_read\(0\), i, n = MAX\(1, vi_arg\);)
 	sbuf \*buf;
 	if \(TK_INT\(c\)\)8??0?
-grp 08??-4m 1220reg p OK vi.c:1087:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 1220reg p OK vi.c:1091:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	sbufn_str\(sb, rstate->chrs\[off\+cnt]\)
 	xoff = \(off \+ cnt - 1\) \* \(cs\[0] != '\''\\n'\''\);
 	lbuf_edit\(xb, sb->s, xrow, xrow \+ 1, off, xoff\);.*(	if \(c == cmd && exec_buf >= 0\))
 		c = exec_buf;
 	if \(!ex_regget\(c\)\) \{9??0?
-grp 09??-8m 1220reg p OK vi.c:1087:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg vi.c:10872sc %? %@2132sc!0?
+grp 09??-8m 1220reg p OK vi.c:1091:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg vi.c:10912sc %? %@2132sc!0?
 ?0?
 %f+ 					ex_command\(cmd\)
 					restore\(xled\)
@@ -928,24 +928,24 @@ static void vc_execute\(int cmd\)
 %f+ 					ex_command\(cmd\)
 					restore\(xled\)
 					vi_mod \|= 1;4??0?
-4??+2m 2220reg p OK vi.c:1609:a42sc %? %@2152sc!1q0?
+4??+2m 2220reg p OK vi.c:1613:a42sc %? %@2152sc!1q0?
 grp 1%f+ 					ex_command\(cmd\).*?
 					restore\(xled\).*?
 (					vi_mod \|= 1;)7??0?
-grp 07??m 2220reg p OK vi.c:1609:a72sc %? %@2152sc!1q0?
+grp 07??m 2220reg p OK vi.c:1613:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 					preserve\(int, xled, xled = 0;\)
 					char cmd\[64] = "g/\./& ";
 					memcpy\(itoa\(vi_arg, cmd\+5\), "gw", sizeof\("gw"\)\);.*(			case '\''x'\'':)
 				term_push\("d ", 2\);
 				goto motion;8??0?
-grp 08??-4m 2220reg p OK vi.c:1609:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 2220reg p OK vi.c:1613:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 					restore\(xvis\)
 					vi_mod \|= !texec;
 				} else if \(k == '\''q'\''\) \{.*(			case '\''X'\'':)
 				term_push\("d", 2\);
 				goto motion;9??0?
-grp 09??-7m 2220reg p OK vi.c:1609:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:16092sc %? %@2132sc!0?
+grp 09??-7m 2220reg p OK vi.c:1613:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg vi.c:16132sc %? %@2132sc!0?
 ?0?
 %f+ 			if \(xmpt > 0\)
 				xmpt = 0;
@@ -957,24 +957,24 @@ static void vc_execute\(int cmd\)
 %f+ 			if \(xmpt > 0\)
 				xmpt = 0;
 		}4??0?
-4??+2m 3220reg p OK vi.c:1796:a42sc %? %@2152sc!1q0?
+4??+2m 3220reg p OK vi.c:1800:a42sc %? %@2152sc!1q0?
 grp 1%f+ 			if \(xmpt > 0\).*?
 				xmpt = 0;.*?
 (		})7??0?
-grp 07??m 3220reg p OK vi.c:1796:a72sc %? %@2152sc!1q0?
+grp 07??m 3220reg p OK vi.c:1800:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			xrows -= term_resized != vi_status;
 			vi_status = term_resized;
 			vc_status\(vi_tsm\);.*(	if \(--xgrec == 0\) \{)
 		term_pos\(xrows - !vi_status, 0\);
 		if \(xmpt > 0 && !xpln\)8??0?
-grp 08??-5m 3220reg p OK vi.c:1796:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 3220reg p OK vi.c:1800:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			vi_drawrow\(xrow\);
 		}
 		if \(vi_status && xmpt < 1\) \{.*(			term_chr\('\''\\n'\''\);)
 		else
 			term_kill\(\);9??0?
-grp 09??-8m 3220reg p OK vi.c:1796:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:17962sc %? %@2132sc!0?
+grp 09??-8m 3220reg p OK vi.c:1800:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg vi.c:18002sc %? %@2132sc!0?
 '\''1i /* the word under the cursor in ln, its bytes in len, its offset in beg */
 static char *vi_spellword(char *ln, int *len, int *beg)
 {
@@ -1037,14 +1037,14 @@ static void vi_spellmsg(void)
 	free(sb->s);
 }
 
-??!219reg vi.c:1087:m12sc %? %@2142sc!0?
+??!219reg vi.c:1091:m12sc %? %@2142sc!0?
 '\''2i 				} else if (k == '\''s'\'') {
 					vc_spell();
 					vi_mod |= 2;
-??!219reg vi.c:1609:m22sc %? %@2142sc!0?
+??!219reg vi.c:1613:m22sc %? %@2142sc!0?
 '\''3i 		if (spcnt && !xmpt)		/* drawn last, a scroll carries it along */
 			vi_spellmsg();
-??!219reg vi.c:1796:m32sc %? %@2142sc!b3m!%ya 98?0?
+??!219reg vi.c:1800:m32sc %? %@2142sc!b3m!%ya 98?0?
 %f> extern struct placeholder \*ph;
 extern int phlen;
 extern const int conf_hlrev;
@@ -1093,7 +1093,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
-index 2888d7c60..13b7bf2bd 100644
+index 2888d7c6..13b7bf2b 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -2,6 +2,10 @@
@@ -1274,7 +1274,7 @@ index 2888d7c60..13b7bf2bd 100644
  
  /* how to highlight text in the reverse direction */
 diff --git a/ex.c b/ex.c
-index d13974a65..b5eedf8e7 100644
+index 2d8518dd..dd79a36a 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -1320,6 +1320,170 @@ static void *ec_ft(char *loc, char *cmd, char *arg)
@@ -1458,10 +1458,10 @@ index d13974a65..b5eedf8e7 100644
  	{"x!", ec_write},
  	{"x", ec_write},
 diff --git a/vi.c b/vi.c
-index b1f9a16f1..a336791a8 100644
+index 4ced92f0..365c45d3 100644
 --- a/vi.c
 +++ b/vi.c
-@@ -1085,6 +1085,68 @@ static int vc_replace(void)
+@@ -1089,6 +1089,68 @@ static int vc_replace(void)
  	return cs[0] == '\n' ? 1 : 2;
  }
  
@@ -1530,7 +1530,7 @@ index b1f9a16f1..a336791a8 100644
  static void vc_execute(int cmd)
  {
  	static int exec_buf = -1;
-@@ -1607,6 +1669,9 @@ void vi(int init)
+@@ -1611,6 +1673,9 @@ void vi(int init)
  					ex_command(cmd)
  					restore(xled)
  					vi_mod |= 1;
@@ -1540,7 +1540,7 @@ index b1f9a16f1..a336791a8 100644
  				} else if (k == '~' || k == 'u' || k == 'U')
  					vc_motion(k);
  				break;
-@@ -1794,6 +1859,8 @@ void vi(int init)
+@@ -1798,6 +1863,8 @@ void vi(int init)
  			if (xmpt > 0)
  				xmpt = 0;
  		}
@@ -1550,7 +1550,7 @@ index b1f9a16f1..a336791a8 100644
  		term_commit();
  		xb->useq += xseq;
 diff --git a/vi.h b/vi.h
-index c23da5950..c22ad8e69 100644
+index c23da595..c22ad8e6 100644
 --- a/vi.h
 +++ b/vi.h
 @@ -609,6 +609,13 @@ extern struct placeholder _ph[];
