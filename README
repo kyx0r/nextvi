@@ -1395,9 +1395,9 @@ CODE MAP
      | 674 lbuf.c   |  file/line buffer    |
      | 774 regex.c  |  pikevm              |
      | 805 led.c    |  insert mode/output  |
-     | 1869 vi.c    |  normal mode/general |
+     | 1873 vi.c    |  normal mode/general |
      | 2005 ex.c    |  ex options/commands |
-     | 7960 total   |  wc -l *.c|sort      |
+     | 7964 total   |  wc -l *.c|sort      |
      +--------------+----------------------+
 
 COMPILING
@@ -1478,4 +1478,4 @@ AUTHORS
      on neatvi(1), which was written by Ali Gholami Rudi <ali@rudi.ir>.  This
      manual page was inspired by nepeta <nepeta@canaglie.net>.
 
-Nextvi 7.9                     October 14, 2026                     Nextvi 7.9
+Nextvi 7.10                    December 1, 2026                    Nextvi 7.10
