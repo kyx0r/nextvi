@@ -582,7 +582,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c7..9fc634b41 100755
+index c836c94c..9fc634b4 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
 @@ -46,7 +46,7 @@ CFLAGS="\
@@ -595,7 +595,7 @@ index c836c94c7..9fc634b41 100755
  
  case "$OS" in
 diff --git a/conf.c b/conf.c
-index 2888d7c60..60bc3c416 100644
+index 2888d7c6..60bc3c41 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -298,7 +298,7 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
@@ -608,7 +608,7 @@ index 2888d7c60..60bc3c416 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index d13974a65..e75191219 100644
+index 2d8518dd..4e8aec86 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -57,6 +57,17 @@ static char xgerr[] = "invalid grp";
@@ -759,7 +759,7 @@ index d13974a65..e75191219 100644
  			xcid_free();
  		xqprop = 0;
 diff --git a/term.c b/term.c
-index 4e11ec2f9..3f0ac8dc3 100644
+index 4e11ec2f..3f0ac8dc 100644
 --- a/term.c
 +++ b/term.c
 @@ -1,4 +1,6 @@
@@ -798,7 +798,7 @@ index 4e11ec2f9..3f0ac8dc3 100644
  			(win.ws_row != xrows || win.ws_col != xcols))
  		term_winch++;	/* SIGWINCH went to the shell, which owned the tty */
 diff --git a/vi.c b/vi.c
-index b1f9a16f1..9d62e8c73 100644
+index 4ced92f0..f1ab830c 100644
 --- a/vi.c
 +++ b/vi.c
 @@ -8,6 +8,7 @@
