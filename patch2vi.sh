@@ -132,6 +132,8 @@ p2v_restore() {
 
 # patch2vi opens /dev/tty for its editor, which a pipeline or a CI job does not
 # have; script(1) then supplies one. Paths with spaces do not survive this.
+# Only -q and -c are used: BusyBox script has no -e, and neither returns the
+# command's status without it, so the command writes its own status to a file.
 p2v_tty() {
 	# The probe runs in a subshell: a redirection that fails is fatal to a
 	# non-interactive POSIX shell, and a bare "{ : >/dev/tty; }" then takes
@@ -140,7 +142,12 @@ p2v_tty() {
 		"$@"
 	else	# "$*" joins on the first character of IFS, a space only if the
 		# shell this was sourced into left IFS alone
-		( IFS=' '; script -qec "$*" /dev/null )
+		p2v_ttyst=$P2VITMP.ttyst
+		rm -f "$p2v_ttyst"
+		( IFS=' '; script -qc "$*; echo \$? > $p2v_ttyst" /dev/null )
+		p2v_ttyrc=$(cat "$p2v_ttyst" 2>/dev/null)
+		rm -f "$p2v_ttyst"
+		return "${p2v_ttyrc:-1}"
 	fi
 }
 
