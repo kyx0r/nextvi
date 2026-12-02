@@ -249,29 +249,29 @@ _default:
 %f+ 				}
 				xoff--;
 				rep_record\(\)4??0?
-4??+2m 2220reg p OK vi.c:1515:a42sc %? %@2152sc!1q0?
+4??+2m 2220reg p OK vi.c:1519:a42sc %? %@2152sc!1q0?
 grp 1%f+ 				}.*?
 				xoff--;.*?
 (				rep_record\(\))7??0?
-grp 07??m 2220reg p OK vi.c:1515:a72sc %? %@2152sc!1q0?
+grp 07??m 2220reg p OK vi.c:1519:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 					c = xoff != lbuf_eol\(xb, xrow, 1\) \? '\''i'\'' : '\''a'\'';
 					xb->useq \+= xseq;
 					goto insert;.*(				vc_join\(1, vi_arg <= 1 \? 2 : vi_arg\);)
 				rep_record\(\)
 				vi_mod \|= 1;8??0?
-grp 08??-4m 2220reg p OK vi.c:1515:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 2220reg p OK vi.c:1519:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 						} else
 							vi_delete\(xrow, xoff - 1, xrow, xoff, 0\);
 					}.*(			case '\''K'\'': \{)
 				preserve\(int, xvis, xvis = 1;\)
 				do \{9??0?
-grp 09??-8m 2220reg p OK vi.c:1515:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:15152sc %? %@2132sc!0?
+grp 09??-8m 2220reg p OK vi.c:1519:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg vi.c:15192sc %? %@2132sc!0?
 '\''1i #include <time.h>
 ??!219reg vi.c:9:m12sc %? %@2142sc!0?
 '\''2i 				if (xqe)
 					vi_mod |= 2;
-??!219reg vi.c:1515:m22sc %? %@2142sc!b4m!%ya 98?0?
+??!219reg vi.c:1519:m22sc %? %@2142sc!b4m!%ya 98?0?
 %f> 	int p_reg;
 	int lsug;
 	int sug_pt;
@@ -377,7 +377,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
-index 2888d7c60..d4650cc03 100644
+index 2888d7c6..d4650cc0 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -297,7 +297,7 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
@@ -390,7 +390,7 @@ index 2888d7c60..d4650cc03 100644
  (?:g!?|s)[ \t]?(.)?|q!?|reg?\\+?|rd?|w(?:q!|[q!])?|u[czbd]|x!?|ya[!+]?|cm!?|cd?)?",
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
 diff --git a/ex.c b/ex.c
-index d13974a65..cedda59d5 100644
+index 2d8518dd..cbf4a6bf 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -1,3 +1,4 @@
@@ -415,7 +415,7 @@ index d13974a65..cedda59d5 100644
  	{"q", ec_quit},
  	{"reg+", ec_regprint},
 diff --git a/led.c b/led.c
-index 4893a07e5..143861dea 100644
+index 4893a07e..143861de 100644
 --- a/led.c
 +++ b/led.c
 @@ -1,4 +1,12 @@
@@ -450,7 +450,7 @@ index 4893a07e5..143861dea 100644
  			if (c == '\n' || TK_INT(c))
  				return c;
 diff --git a/vi.c b/vi.c
-index b1f9a16f1..0c037b1ff 100644
+index 4ced92f0..bc09f0b3 100644
 --- a/vi.c
 +++ b/vi.c
 @@ -7,6 +7,7 @@
@@ -461,7 +461,7 @@ index b1f9a16f1..0c037b1ff 100644
  #include <poll.h>
  #include <termios.h>
  #include <limits.h>
-@@ -1513,6 +1514,8 @@ void vi(int init)
+@@ -1517,6 +1518,8 @@ void vi(int init)
  				}
  				xoff--;
  				rep_record()
@@ -471,7 +471,7 @@ index b1f9a16f1..0c037b1ff 100644
  				break;
  			case 'J':
 diff --git a/vi.h b/vi.h
-index c23da5950..d5cf13b2f 100644
+index c23da595..d5cf13b2 100644
 --- a/vi.h
 +++ b/vi.h
 @@ -436,6 +436,7 @@ typedef struct {
