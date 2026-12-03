@@ -66,19 +66,23 @@ static int agent_packing, agent_pack_done;
 static int agent_pack_accepted;
 /* Session log text when the current pack started; NULL outside packs. */
 static char *agent_pack_log;
+/* The summary asum recorded during the pack; the harness writes it to b-4
+ * once the pack is accepted. NULL until asum runs. */
+static char *agent_summary;
 static char agent_pack_retry[] =
-	"You returned control, but the session log in b-4 is unchanged.\n"
-	"The current buffer is b-4 again. Replace its content with the summary\n"
-	"in one ex call, then stop. Text after \"%c \" is literal; newlines\n"
-	"separate lines; no terminator.\n"
+	"You returned control, but no summary was recorded.\n"
+	"Record it with asum in one ex call, then stop. Text after \"asum \" is\n"
+	"literal; newlines separate lines; no terminator.\n"
 	"Example: a three-line summary\n"
-	"%c Goal: ...\nDone: ...\nNext: ...";
-/* Pack prompts carry the %c usage because its spec is not deferred. */
+	"asum Goal: ...\nDone: ...\nNext: ...";
+/* Pack prompts carry the asum usage because its spec is not deferred. */
 static char agent_pack_example[] =
-	"\nReplace the current buffer'\''s content with the summary in one ex call.\n"
-	"Text after \"%c \" is literal; newlines separate lines; no terminator.\n"
+	"\nRecord the summary with asum in one ex call. Do not edit b-4: the\n"
+	"harness writes the summary there once you stop. Text after \"asum \" is\n"
+	"literal; newlines separate lines; no terminator. A later asum replaces\n"
+	"the summary.\n"
 	"Example: a three-line summary\n"
-	"%c Goal: ...\nDone: ...\nNext: ...\n\n";
+	"asum Goal: ...\nDone: ...\nNext: ...\n\n";
 /* Messages JSON of the last request, and its bytes shared with the one before. */
 static char *agent_prev;
 static size_t agent_reused, agent_sent;
@@ -747,13 +751,14 @@ static int agent_resume(const char *dir)
 
 /* A log holds numbered entries headed "ROLE N". A TURN is one reply: its
  * header, then parts headed "ROLE N.I". NOTICE entries report harness events
- * to the user; a rebuild never sends them. The body of a USER or NOTICE entry
- * and of a part runs to its "END" line, so its lines are never headers. A
- * body holding a line "END" has an id on its header, "ROLE N id", and runs
- * to "END id". */
-enum { AE_TEXT, AE_USER, AE_TURN, AE_NOTICE };		/* entries */
+ * to the user; a rebuild never sends them. An EPOCH entry is a compaction
+ * summary, written by the harness from asum; a rebuild sends it like USER.
+ * The body of an EPOCH, USER or NOTICE entry and of a part runs to its
+ * "END" line, so its lines are never headers. A body holding a line "END"
+ * has an id on its header, "ROLE N id", and runs to "END id". */
+enum { AE_TEXT, AE_EPOCH, AE_USER, AE_TURN, AE_NOTICE };	/* entries */
 enum { AP_REASONING, AP_ASSISTANT, AP_EX, AP_RESULT };	/* turn parts */
-static char *agent_entry_roles[] = {"USER", "TURN", "NOTICE"};
+static char *agent_entry_roles[] = {"EPOCH", "USER", "TURN", "NOTICE"};
 static char *agent_part_roles[] = {"REASONING", "ASSISTANT", "EX", "RESULT"};
 /* The turn being written per log, indexed as agent_entries; 0 is none. */
 static unsigned long agent_turn[2];
@@ -1119,68 +1124,110 @@ static void agent_discard(struct lbuf *lb, struct agent_span *spans,
 	free(old);
 }
 
-/* Head a compaction summary as a USER entry numbered after the log it
- * replaced, now in b-7, so a later compaction can move it there too, and
- * mark the compaction in b-6 as "EPOCH N", N the summary'\''s entry. Notes
- * outlive the compaction: those before the marker rate replaced entries.
- * A note, if given, joins the summary entry instead of heading a USER
- * entry of its own. */
-static void agent_head_summary(const char *note)
+/* Bytes of b-4 a summary replaces: all of it but the EPOCH entries aepo
+ * keeps. */
+static size_t agent_epoch_replaced(void)
 {
 	struct lbuf *lb = tempbufs[3].lb;
-	unsigned long n;
-	char head[48], id[AGENT_ID], end[AGENT_END], *text;
-	agent_entries[1] = MAX(agent_entries[1], agent_entries_max());
-	if (!lbuf_len(lb))
-		return;
-	preserve(int, agent_tool, agent_tool = 0;)
-	preserve(int, agent_syncing, agent_syncing = 1;)
-	if (note && *note) {
-		sbuf_smake(sb, 256)
-		if (lbuf_len(lb) && *lb->ln[lbuf_len(lb)-1])
-			sbuf_chr(sb, '\''\n'\'')
-		sbuf_str(sb, note)
-		if (sb->s[sb->s_n-1] != '\''\n'\'')
-			sbuf_chr(sb, '\''\n'\'')
-		sbuf_nul(sb)
-		lbuf_edit(lb, sb->s, lbuf_len(lb), lbuf_len(lb), 0, 0);
-		free(sb->s);
-	}
-	if (!agent_header(lb->ln[0], 0, &n, NULL)) {
-		text = agent_text(lb);
-		agent_frame(text, id, end);
-		free(text);
-		n = ++agent_entries[1];
-		snprintf(head, sizeof(head), "USER %lu%s\n", n, id);
-		lbuf_edit(lb, end, lbuf_len(lb), lbuf_len(lb), 0, 0);
-		lbuf_edit(lb, head, 0, 0, 0, 0);
+	struct agent_span *spans;
+	int cnt = agent_spans(&spans);
+	size_t n = 0;
+	for (int k = 0; k < cnt; k++)
+		if (!xaepo || spans[k].role != AE_EPOCH)
+			for (int i = spans[k].beg; i < spans[k].end; i++)
+				n += strlen(lb->ln[i]);
+	free(spans);
+	return n;
+}
+
+/* Put back the log as a pack found it, should a tool call have edited it. */
+static void agent_log_restore(const char *original)
+{
+	struct lbuf *lb = tempbufs[3].lb;
+	char *now = agent_text(lb);
+	if (strcmp(now, original)) {
+		preserve(int, agent_tool, agent_tool = 0;)
+		preserve(int, agent_syncing, agent_syncing = 1;)
+		lbuf_edit(lb, (char *)original, 0, lbuf_len(lb), 0, 0);
+		restore(agent_syncing)
+		restore(agent_tool)
 		if (agent_save(3))
 			ex_print("agent write failed; buffer text retained", msg_ft)
 	}
+	free(now);
+}
+
+/* Write a compaction summary, recorded by asum, to b-4 as the EPOCH entry
+ * numbered after every entry used, so a later compaction can move it to
+ * b-7 too. The log is first restored to original, as the pack found it.
+ * Its entries move to b-7, but with aepo its EPOCH entries, the summaries
+ * of earlier compactions, stay in b-4 in order before the new one. The
+ * compaction is marked in b-6 as "EPOCH N", N the summary'\''s entry: notes
+ * outlive it, and those before the marker rate replaced entries. A note,
+ * if given, ends the summary entry. The context is rebuilt from the new
+ * log. Returns NULL, or why the summary was not accepted. */
+static char *agent_epoch_commit(const char *original, const char *summary,
+		const char *note)
+{
+	struct lbuf *lb = tempbufs[3].lb;
+	struct agent_span *spans;
+	char head[48], id[AGENT_ID], end[AGENT_END];
+	unsigned long n;
+	int cnt, k, run;
+	agent_log_restore(original);
+	if (strlen(summary) >= agent_epoch_replaced())
+		return "the summary is no shorter than the log it replaces";
+	agent_entries[1] = MAX(agent_entries[1], agent_entries_max());
+	n = ++agent_entries[1];
+	cnt = agent_spans(&spans);
+	preserve(int, agent_tool, agent_tool = 0;)
+	/* The replaced entries go to b-7, in runs between kept summaries. */
+	for (k = 0; k < cnt; k = run + 1) {
+		while (k < cnt && xaepo && spans[k].role == AE_EPOCH)
+			k++;
+		for (run = k; run + 1 < cnt &&
+				!(xaepo && spans[run + 1].role == AE_EPOCH); run++)
+			;
+		if (k < cnt)
+			agent_discard(lb, spans, k, run);
+	}
+	agent_sync(tempbufs[6].lb);
+	sbuf_smake(body, 256)
+	sbuf_str(body, summary)
+	if (body->s_n && body->s[body->s_n-1] != '\''\n'\'')
+		sbuf_chr(body, '\''\n'\'')
+	if (note && *note) {
+		sbuf_str(body, note)
+		if (body->s[body->s_n-1] != '\''\n'\'')
+			sbuf_chr(body, '\''\n'\'')
+	}
+	sbuf_nul(body)
+	agent_frame(body->s, id, end);
+	sbuf_smake(sb, 1024)
+	for (k = 0; xaepo && k < cnt; k++)
+		if (spans[k].role == AE_EPOCH)
+			for (int i = spans[k].beg; i < spans[k].end; i++)
+				sbuf_str(sb, lb->ln[i])
+	snprintf(head, sizeof(head), "EPOCH %lu%s\n", n, id);
+	sbuf_str(sb, head)
+	sbuf_str(sb, body->s)
+	sbufn_str(sb, end)
+	free(body->s);
+	free(spans);
+	preserve(int, agent_syncing, agent_syncing = 1;)
+	lbuf_edit(lb, sb->s, 0, lbuf_len(lb), 0, 0);
 	snprintf(head, sizeof(head), "EPOCH %lu\n", n);
 	lbuf_edit(tempbufs[5].lb, head, lbuf_len(tempbufs[5].lb),
 		lbuf_len(tempbufs[5].lb), 0, 0);
 	restore(agent_syncing)
 	restore(agent_tool)
-	if (agent_save(5))
+	free(sb->s);
+	agent_turn[1] = 0;
+	if (agent_save(3) | agent_save(5))
 		ex_print("agent write failed; buffer text retained", msg_ft)
-}
-
-/* Move the entries of text, a log replaced by compaction, to b-7. */
-static void agent_discard_log(char *text)
-{
-	struct lbuf *lb = lbuf_make();
-	struct agent_span *spans;
-	int cnt;
-	preserve(int, agent_tool, agent_tool = 0;)
-	if (*text)
-		lbuf_edit(lb, text, 0, 0, 0, 0);
-	cnt = agent_spans_of(lb, &spans);
-	agent_discard(lb, spans, 0, cnt - 1);
-	restore(agent_tool)
-	free(spans);
-	lbuf_free(lb);
-	agent_sync(tempbufs[6].lb);
+	agent_history(0);
+	agent_reparse();
+	return NULL;
 }
 
 static double agent_span_tokens(struct agent_span *s)
@@ -1249,18 +1296,6 @@ static unsigned long agent_epoch_floor(void)
 	for (int i = lbuf_len(lb) - 1; i >= 0; i--)
 		if (!strncmp(lb->ln[i], "EPOCH ", 6))
 			return strtoul(lb->ln[i] + 6, NULL, 10);
-	return 0;
-}
-
-/* Whether b-6 holds an "EPOCH N" line for summary entry n: the entry is a
- * compaction summary and lists as the EPOCH role. */
-static int agent_epoch_summary(unsigned long n)
-{
-	struct lbuf *lb = tempbufs[5].lb;
-	for (int i = 0; i < lbuf_len(lb); i++)
-		if (!strncmp(lb->ln[i], "EPOCH ", 6) &&
-				strtoul(lb->ln[i] + 6, NULL, 10) == n)
-			return 1;
 	return 0;
 }
 
@@ -1356,11 +1391,11 @@ static char *agent_note_text(char *note)
 	return note;
 }
 
-/* Whether entry s takes a rating: every turn, and a USER entry the agent
- * chooses to rate. */
+/* Whether entry s takes a rating: every turn, and a USER or EPOCH entry
+ * the agent chooses to rate. */
 static int agent_ratable(struct agent_span *s)
 {
-	return s->role == AE_TURN || s->role == AE_USER;
+	return s->role == AE_TURN || s->role == AE_USER || s->role == AE_EPOCH;
 }
 
 /* Whether a listing shows the note of rated entry s: every entry that
@@ -1480,7 +1515,7 @@ static void agent_pins_collect(void)
 	int cnt = agent_spans(&spans), r, row;
 	agent_pins.cnt = 0;
 	for (int k = 0; k < cnt; k++)
-		if (agent_ratable(spans + k) && !agent_epoch_summary(spans[k].n) &&
+		if (agent_ratable(spans + k) &&
 				agent_note(spans[k].n, &r, &row) && r == 3) {
 			agent_pins.unread = erealloc(agent_pins.unread,
 				(agent_pins.cnt + 1) * sizeof(*agent_pins.unread));
@@ -1625,8 +1660,7 @@ static int agent_spans_reasoned(struct agent_span *spans, int cnt)
 static void agent_span_head(char *ln, int size, struct agent_span *s, int reasoned)
 {
 	size_t t[4], sum = 0;
-	int len = snprintf(ln, size, "%s %lu ",
-		agent_epoch_summary(s->n) ? "EPOCH" : agent_span_role(s), s->n);
+	int len = snprintf(ln, size, "%s %lu ", agent_span_role(s), s->n);
 	for (int i = 0; i < 4; i++)
 		t[i] = s->role == AE_TURN ? (s->part[i] + 2) / 3 : 0;
 	if (s->role != AE_TURN)
@@ -1640,7 +1674,8 @@ static void agent_span_head(char *ln, int size, struct agent_span *s, int reason
 }
 
 /* One line per b-4 entry: agent_span_head, " N" (b-4 line) with lines, then
- * the rating or ? of turns and USER entries, with the note; with trimmed,
+ * the rating or ? of turns, USER and EPOCH entries, with the note (an EPOCH
+ * without one says what it replaced); with trimmed,
  * the notes of trimmed entries in number order among
  * them. Then the five largest entries of ~50 tokens or more. Without all,
  * NOTICE entries are not listed
@@ -1666,7 +1701,7 @@ static void agent_entry_list(sbuf *sb, struct agent_span *spans, int cnt,
 			snprintf(ln, sizeof(ln), " %d", spans[k].beg + 1);
 			sbuf_str(sb, ln)
 		}
-		if (agent_epoch_summary(spans[k].n)) {
+		if (spans[k].role == AE_EPOCH && !agent_note(spans[k].n, &r, &row)) {
 			snprintf(ln, sizeof(ln),
 				" compaction summary that replaced entries 1-%lu",
 				spans[k].n - 1);
@@ -1705,7 +1740,7 @@ static void agent_entry_list(sbuf *sb, struct agent_span *spans, int cnt,
 		sbuf_chr(sb, '\''\n'\'')
 		/* Insert into the five largest, kept in descending order. */
 		if (agent_span_tokens(spans + k) < 50 || (!all &&
-				spans[k].role <= AE_USER && agent_checkpointing != 1))
+				spans[k].role == AE_USER && agent_checkpointing != 1))
 			continue;
 		int j = ntop < 5 ? ntop++ : 5;
 		for (; j > 0 && spans[top[j-1]].bytes < spans[k].bytes; j--)
@@ -1720,8 +1755,7 @@ static void agent_entry_list(sbuf *sb, struct agent_span *spans, int cnt,
 		sbuf_str(sb, "Largest:")
 		for (int j = 0; j < ntop; j++) {
 			snprintf(ln, sizeof(ln), "%s %s %lu", j ? "," : "",
-				agent_epoch_summary(spans[top[j]].n) ? "EPOCH" :
-					agent_span_role(spans + top[j]), spans[top[j]].n);
+				agent_span_role(spans + top[j]), spans[top[j]].n);
 			sbuf_str(sb, ln)
 		}
 		sbuf_chr(sb, '\''\n'\'')
@@ -3685,21 +3719,16 @@ reply:
 			agent_refresh();
 		}
 		agent_rounds = round;
-		/* A pack that stops without touching the log gets another try. */
+		/* A pack that stops without recording a summary gets another try. */
 		if (!has_calls && agent_packing && !agent_checkpointing &&
-				agent_pack_log && unpacked < 3) {
-			char *log = agent_text(tempbufs[3].lb);
-			int same = !strcmp(log, agent_pack_log);
-			free(log);
-			if (same) {
-				unpacked++;
-				agent_pack_done = 0;
-				temp_switch(3, 0);
-				cJSON_AddItemToArray(agent_messages,
-					agent_msg("user", agent_pack_retry));
-				agent_log("USER", agent_pack_retry);
-				continue;
-			}
+				agent_pack_log && !agent_summary && unpacked < 3) {
+			unpacked++;
+			agent_pack_done = 0;
+			temp_switch(3, 0);
+			cJSON_AddItemToArray(agent_messages,
+				agent_msg("user", agent_pack_retry));
+			agent_log("USER", agent_pack_retry);
+			continue;
 		}
 		/* A browsing pack stops only after reading every entry rated 3;
 		 * there is no way around it but reading them. */
@@ -3709,7 +3738,7 @@ reply:
 			sbuf_str(msg, "Not finished: entries rated 3 are pinned and "
 				"must be read before the pack can end. Read each with "
 				"aget, a part at a time if output is withheld, then "
-				"write or correct the summary with what they hold. "
+				"record the summary again with asum, with what they hold. "
 				"Unread:")
 			for (int i = 0; i < agent_pins.cnt; i++) {
 				char id[32];
@@ -4332,7 +4361,7 @@ static char *agent_entryrange(char *loc, struct agent_span *spans, int cnt,
 	return *first < 0 ? "no entries in range" : NULL;
 }
 
-/* Mark in sel the TURN and USER entries a list N,M,K names; first and last get the
+/* Mark in sel the TURN, USER and EPOCH entries a list N,M,K names; first and last get the
  * span indices of its ends. An error or NULL. */
 static char *agent_entrylist(char *loc, struct agent_span *spans, int cnt,
 		char *sel, int *first, int *last)
@@ -4347,7 +4376,7 @@ static char *agent_entrylist(char *loc, struct agent_span *spans, int cnt,
 			return "invalid entry list";
 		if (!(sp = agent_span_rated(spans, cnt, n))) {
 			snprintf(err, sizeof(err),
-				"entry %lu is not a TURN or USER entry; the list was not applied", n);
+				"entry %lu is not a TURN, USER or EPOCH entry; the list was not applied", n);
 			return err;
 		}
 		sel[sp - spans] = 1;
@@ -4387,12 +4416,37 @@ static void agent_aget_head(sbuf *sb, char *ln, int trimmed)
 	sbuf_str(sb, trimmed ? " trimmed\n" : "\n")
 }
 
+/* Record the summary of the pack in progress. The harness writes it to b-4
+ * when the pack ends, so b-4 is not edited while it is being summarized. */
+static void *ec_asum(char *loc, char *cmd, char *arg)
+{
+	static char msg[200];
+	int lines = 1;
+	if (*loc)
+		return "asum takes no range";
+	if (!agent_packing || !agent_pack_log)
+		return "asum records a compaction summary; no compaction is running";
+	while (*arg == '\'' '\'' || *arg == '\''\t'\'' || *arg == '\''\n'\'')
+		arg++;
+	if (!*arg)
+		return "asum needs the summary text";
+	free(agent_summary);
+	agent_summary = sdup(arg, strlen(arg));
+	for (char *s = arg; *s; s++)
+		lines += *s == '\''\n'\'' && s[1];
+	snprintf(msg, sizeof(msg), "summary recorded: %d lines, ~%.0f tokens%s; "
+		"stop to end the compaction", lines, agent_tokens_at(strlen(arg)),
+		xaepo ? "; kept after the earlier summaries (aepo)" : "");
+	ex_print(msg, msg_ft)
+	return NULL;
+}
+
 /* Print entries N through M of b-4 and b-7 in number order, those of b-7
  * with " trimmed" after each header. Part indexes in arg select parts of
  * turns; role names select entries and parts. */
 static void *ec_aget(char *loc, char *cmd, char *arg)
 {
-	static char bad[] = "aget takes part indexes or role names: USER TURN "
+	static char bad[] = "aget takes part indexes or role names: EPOCH USER TURN "
 		"NOTICE REASONING ASSISTANT EX RESULT";
 	struct lbuf *lbs[2] = {tempbufs[6].lb, tempbufs[3].lb}, *packlb = NULL;
 	struct agent_span *spans[2] = {NULL, NULL}, *sp;
@@ -4538,11 +4592,12 @@ static void *ec_anote(char *loc, char *cmd, char *arg)
 	if (ret)
 		goto done;
 	/* Outside a checkpoint the agent cannot change USER entries or entry
-	 * 0. They split the range; the note goes after the last of them. An
-	 * agent note goes in place of the first turn, else of the first USER
-	 * entry or entry 0: a note under NOTICE would never be sent. */
+	 * 0; EPOCH summaries it may. Kept ones split the range; the note goes
+	 * after the last of them. An agent note goes in place of the first
+	 * turn, else of the first USER or EPOCH entry or entry 0: a note under
+	 * NOTICE would never be sent. */
 	for (int k = first; k <= last; k++) {
-		if (keep && spans[k].role <= AE_USER) {
+		if (keep && (spans[k].role == AE_TEXT || spans[k].role == AE_USER)) {
 			split = 1;
 			if (list)
 				continue;
@@ -4703,8 +4758,8 @@ static void agent_trim_turns(struct agent_span *spans, int cnt, char *sel,
 	ex_print(msg, msg_ft)
 }
 
-/* Rate in b-6 the turns from N through M, or those of a list N,M,K
- * of three or more (USER entries included), or a USER entry N alone. */
+/* Rate in b-6 the turns and EPOCH entries from N through M, or those of a
+ * list N,M,K of three or more (USER entries included), or a USER entry N alone. */
 static void *ec_arate(char *loc, char *cmd, char *arg)
 {
 	struct agent_span *spans;
@@ -4719,8 +4774,9 @@ static void *ec_arate(char *loc, char *cmd, char *arg)
 		ret = agent_entrylist(loc, spans, cnt, sel, &first, &last);
 	else if (!(ret = agent_entryrange(loc, spans, cnt, &first, &last)))
 		for (int k = first; k <= last; k++)
-			sel[k] = spans[k].role == AE_TURN ? 1 : 2;
-	/* A USER entry is rated only when named alone; ranges rate turns. */
+			sel[k] = spans[k].role == AE_TURN || spans[k].role == AE_EPOCH ? 1 : 2;
+	/* A USER entry is rated only when named alone; ranges rate turns and
+	 * summaries. */
 	if (!ret && !list && first == last && spans[first].role == AE_USER)
 		sel[first] = 1;
 	if (ret)
@@ -4779,53 +4835,35 @@ done:
 	return ret;
 }
 
-/* Accept a pack whose agent replaced the log in b-4: keep the log it
- * replaced in b-7, rebuild the context from the summary, and append the
- * resume note to that summary in b-4 so the prompt carries on as a normal
- * session. Returns 1 when the summary was accepted and 0 otherwise: either
- * b-4 still holds the original log, so the pack is still being steered, or
- * it holds a replaced one that could not be accepted, which is reported. */
+/* Accept a pack whose agent recorded a summary with asum: write it to b-4
+ * as the new EPOCH entry, with the resume note, and rebuild the context
+ * from it so the prompt carries on as a normal session. Returns 1 when the
+ * summary was accepted and 0 otherwise: either none was recorded, so the
+ * pack is still being steered, or it could not be accepted, which is
+ * reported. */
 static int agent_pack_accept(char *original)
 {
-	char *summary = agent_text(tempbufs[3].lb);
-	char *text = summary;
 	char note[256];
-	const char *why = NULL;
-	while (isspace((unsigned char)*text))
-		text++;
-	if (!*text || !strcmp(original, summary)) {
-		free(summary);	/* still the log it must replace: keep steering */
-		return 0;
-	}
-	/* A replaced log that cannot be accepted is a dead end the pack agent
+	char *why;
+	if (!agent_summary)
+		return 0;	/* nothing recorded yet: keep steering */
+	why = agent_epoch_commit(original, agent_summary, "Manual compaction is "
+		"complete. The preceding log summary is working memory, not a new "
+		"task.\n");
+	/* A summary that cannot be accepted is a dead end the pack agent
 	 * cannot see: it stopped believing the pack is done. Say what is
 	 * missing, in b-8 with the rest of the pack, so the user can steer it
 	 * or give up. */
-	if (strlen(summary) >= strlen(original))
-		why = "the summary is no shorter than the log it replaces";
-	else if (agent_save(3))
-		why = "the compacted session log could not be saved";
 	if (why) {
 		snprintf(note, sizeof(note), "compaction not accepted: %s (%lu vs "
-			"%lu bytes); steer it shorter, or ^C to keep it anyway", why,
-			(unsigned long)strlen(summary), (unsigned long)strlen(original));
+			"%lu bytes); steer it shorter with asum, or ^C to give up", why,
+			(unsigned long)strlen(agent_summary),
+			(unsigned long)agent_epoch_replaced());
 		agent_log("NOTICE", note);
-		free(summary);
 		return 0;
 	}
-	sbuf_smake(resume, 256)
-	sbuf_str(resume, "Manual compaction is complete. The preceding log summary "
-		"is working memory, not a new task.\n")
-	sbuf_nul(resume)
-	agent_history(1);
-	agent_discard_log(original);
-	agent_head_summary(resume->s);
-	if (!xacl)
-		agent_add_user(agent_messages, resume->s);
-	free(resume->s);
-	free(summary);
-	if (agent_save(3))
-		ex_print("agent write failed; buffer text retained", msg_ft)
+	free(agent_summary);
+	agent_summary = NULL;
 	agent_pack_accepted = 1;
 	return 1;
 }
@@ -5012,6 +5050,9 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
 	 * entries. A loaded pack lists those from the last summary on; a
 	 * browsing one lists every epoch. */
 	rated = agent_notes_live(from) > 0;
+	/* Kept summaries (aepo) predate the floor but are current entries. */
+	for (int k = 0, r, row; k < cnt && !rated; k++)
+		rated = agent_ratable(spans + k) && agent_note(spans[k].n, &r, &row);
 	for (int i = 0; i < lbuf_len(notes); i++)
 		trimmed += agent_note_trimmed(notes->ln[i], spans, cnt, &n) &&
 			n >= from;
@@ -5054,7 +5095,8 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
 			"3 - essential, a decision, finding or state the task depends on\n"};
 		int seen = 0, r, row, unrated = 0;
 		for (int i = 0; i < lbuf_len(notes); i++)
-			if (agent_note_line(notes->ln[i], &n, &r) && n >= from)
+			if (agent_note_line(notes->ln[i], &n, &r) && (n >= from ||
+					agent_span_numbered(spans, cnt, n)))
 				seen |= 1 << r;
 		for (int k = 0; k < cnt && !unrated; k++)
 			unrated = agent_ratable(spans + k) &&
@@ -5110,17 +5152,20 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 	struct agent_usage usage = agent_usage;
 	int was_packing = agent_packing, was_done = agent_pack_done;
 	int was_accepted = agent_pack_accepted;
-	char *was_log = agent_pack_log;
+	char *was_log = agent_pack_log, *was_summary = agent_summary;
 	agent_messages = NULL;
 	agent_packing = 1;
 	agent_pack_done = 0;
 	agent_pack_log = original;
+	agent_summary = NULL;
 	/* apack! resets history without clearing or importing the log. */
 	ret = agent_session(loc, browse ? cmd : "a~", task, 1);
 	int complete = agent_pack_done, accepted = agent_pack_accepted;
+	char *summary = agent_summary;
 	agent_pins.cnt = 0;
 	agent_pack_accepted = was_accepted;
 	agent_pack_log = was_log;
+	agent_summary = was_summary;
 	agent_packing = was_packing;
 	agent_pack_done = was_done;
 	/* A pack the prompt accepted has already resumed the session from its
@@ -5130,30 +5175,22 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 		agent_drop_log(archive);
 		cJSON_Delete(history);
 	} else if (agent_epoch == epoch + 1) {
-		struct lbuf *lb = tempbufs[3].lb;
-		char *summary = agent_text(lb);
-		int changed = strcmp(original, summary) != 0;
-		if (!ret && complete && changed && !agent_save(3)) {
-			agent_history(1);
-			agent_discard_log(original);
-			agent_head_summary(NULL);
+		char *why = NULL;
+		if (!ret && complete && summary &&
+				!(why = agent_epoch_commit(original, summary, NULL))) {
 			cJSON_Delete(history);
 			agent_drop_log(archive);
 		} else {
 			if (!ret)
-				ret = complete && changed ? "cannot save compacted session log" :
-					"compaction incomplete; original session restored";
-			if (changed) {
-				agent_syncing = 1;
-				lbuf_edit(lb, original, 0, lbuf_len(lb), 0, 0);
-				agent_syncing = 0;
-			}
+				ret = why ? why : complete ? "no summary recorded; original "
+					"session restored" : "compaction incomplete; original "
+					"session restored";
+			agent_log_restore(original);
 			agent_restore_log(archive);
 			cJSON_Delete(agent_messages);
 			agent_messages = history;
 			agent_usage = usage;
 		}
-		free(summary);
 	} else if (agent_epoch == epoch) {
 		/* Configuration or range validation failed before the prompt. */
 		agent_restore_log(archive);
@@ -5171,6 +5208,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 	else if (savedbuf < xbufcur) {
 		bufs_switchwft(savedbuf)
 	}
+	free(summary);
 	free(archive);
 	free(original);
 	free(task);
@@ -5214,41 +5252,29 @@ static int agent_autocompact(void)
 	agent_packing = 1;
 	agent_pack_done = 0;
 	agent_pack_log = original;
+	agent_summary = NULL;
 	temp_switch(3, 0);
 	agent_run(task);
 	exspec_pack(spec);
 	agent_pins.cnt = 0;
 	agent_pack_log = NULL;
 	agent_packing = 0;
+	char *summary = agent_summary, *why = NULL;
+	agent_summary = NULL;
 	free(task);
 
 	/* Recursive editing may have started a new session; leave it alone. */
 	if (epoch != agent_epoch || agent_serial != serial + 1) {
+		free(summary);
 		cJSON_Delete(history);
 		goto done;
 	}
-	char *summary = agent_text(lb);
-	char *text = summary;
-	while (isspace((unsigned char)*text))
-		text++;
 	if (agent_pack_done && !agent_cancel && !agent_pause && !xquit &&
-			*text && strcmp(original, summary) &&
-			strlen(summary) < strlen(original) && !agent_save(3)) {
-		sbuf_smake(resume, 256)
-		sbuf_str(resume, "Automatic compaction is complete. The preceding log summary\n"
+			summary && !(why = agent_epoch_commit(original, summary,
+			"Automatic compaction is complete. The preceding log summary\n"
 			"is working memory, not a new task. It carries the request in progress;\n"
-			"continue it from the summary, avoiding repeated actions or tool calls.\n")
-		sbuf_nul(resume)
-		agent_history(1);
-		agent_discard_log(original);
-		agent_head_summary(resume->s);
-		/* acl on: the note is in b-4 and agent_log_edited is set, so
-		 * the next request reparses it in; acl off has no reparse. */
-		if (!xacl)
-			agent_add_user(agent_messages, resume->s);
-		free(resume->s);
+			"continue it from the summary, avoiding repeated actions or tool calls.\n")))
 		ok = 1;
-	}
 	free(summary);
 	if (ok) {
 		cJSON_Delete(history);
@@ -5258,12 +5284,16 @@ static int agent_autocompact(void)
 		cJSON_Delete(agent_messages);
 		agent_messages = history;
 		agent_usage = usage;
-		agent_syncing = 1;
-		lbuf_edit(lb, original, 0, lbuf_len(lb), 0, 0);
-		agent_syncing = 0;
+		agent_log_restore(original);
 		agent_restore_log(archive);
-		agent_log("NOTICE", "autocompact failed or cancelled; "
-			"original history retained. Compact manually or retry.");
+		if (why) {
+			char msg[200];
+			snprintf(msg, sizeof(msg), "autocompact failed: %s; original "
+				"history retained. Compact manually or retry.", why);
+			agent_log("NOTICE", msg);
+		} else
+			agent_log("NOTICE", "autocompact failed or cancelled; "
+				"original history retained. Compact manually or retry.");
 	}
 done:
 	/* A recursive session may have replaced the conversation while packing. */
@@ -5322,6 +5352,7 @@ static void *ec_ath(char *loc, char *cmd, char *arg);
 static char *agent_think_retry(void);
 static void *ec_aout(char *loc, char *cmd, char *arg);
 static void *ec_aget(char *loc, char *cmd, char *arg);
+static void *ec_asum(char *loc, char *cmd, char *arg);
 static void *ec_compact(char *loc, char *cmd, char *arg);
 static void agent_init(void);
 static int agent_resume(const char *dir);
@@ -8979,16 +9010,23 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "Loads b-4 as context, edits included. Keeps aspec tracking.\n" \
                 "Otherwise as a.")
             spec("[range]apack[text]", "Compact the agent session from its log",
-                "Loads b-4 as context and asks the agent to replace it with a\n" \
-                "summary. Text replaces the default instructions; range attaches\n" \
-                "buffer text. With arate notes (b-6), the task lists the log entries\n" \
-                "with estimated tokens and notes, those of trimmed turns included.\n" \
-                "It offers aget for the entries, trimmed included. The prompt stays\n" \
-                "open; on exit a log the agent replaced becomes the session, else\n" \
-                "the old session is restored. On success the notes are archived\n" \
-                "beside the log, b-6 is cleared and the replaced entries move to\n" \
-                "b-7. The exchange is logged to b-8, saved as asides in the session\n" \
-                "directory. Unavailable as an agent tool.")
+                "Loads b-4 as context and asks the agent to summarize it, recording\n" \
+                "the summary with asum. Text replaces the default instructions; range\n" \
+                "attaches buffer text. With arate notes (b-6), the task lists the log\n" \
+                "entries with estimated tokens and notes, those of trimmed turns\n" \
+                "included. It offers aget for the entries, trimmed included. b-4 stays\n" \
+                "untouched during the pack. The prompt stays open; on exit a recorded\n" \
+                "summary shorter than the log is written back as an EPOCH entry, else\n" \
+                "the old session is restored. On success the notes are archived beside\n" \
+                "the log, b-6 restarts with an EPOCH marker and the replaced entries\n" \
+                "move to b-7; with aepo earlier EPOCH entries are kept. The exchange\n" \
+                "is logged to b-8, saved as asides in the session directory.\n" \
+                "Unavailable as an agent tool.")
+            spec("asum text", "Record the compaction summary",
+                "Only valid during apack or automatic compaction. Stores text as the\n" \
+                "summary; a later asum replaces it. When the compaction ends the\n" \
+                "harness writes it to b-4 as an EPOCH entry, replacing the log (or\n" \
+                "stacking after earlier summaries with aepo). No range.")
             spec("[range]apack![text]", "Compact the agent session by browsing its log",
                 "As apack, but the agent starts without b-4 in its context and reads\n" \
                 "bounded ranges of it. The task always lists the entries, with line\n" \
@@ -9029,7 +9067,8 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "cannot change the turn still running nor, outside an acl\n" \
                 "checkpoint, USER entries or entry 0: those stay and its note goes\n" \
                 "after the last one spanned. An agent note takes the role and number\n" \
-                "of the first turn, else of the first USER entry or entry 0. Prints\n" \
+                "of the first turn, else of the first USER or EPOCH entry or entry 0;\n" \
+                "EPOCH summaries can be noted like turns. Prints\n" \
                 "the estimated tokens before and after and the USER entries kept.\n" \
                 "Changes the agent context when acl is set. Replaced entries move to\n" \
                 "b-7, saved as discarded in the session directory; a number already\n" \
@@ -9043,12 +9082,12 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "entries is as for anote, with $ the last number in either buffer.\n" \
                 "parts is part indexes or role names, separated by spaces, not both.\n" \
                 "Indexes select parts of each turn: 0 reasoning, 1 text, 2+2k and\n" \
-                "3+2k the command and result of call k. USER, TURN and NOTICE select\n" \
+                "3+2k the command and result of call k. EPOCH, USER, TURN and NOTICE select\n" \
                 "entries; REASONING, ASSISTANT, EX and RESULT select parts of turns.\n" \
                 "Output is subject to agr. Unavailable during an acl checkpoint.\n\n" \
                 "Example: print the commands of entries 20 through 80\n:20,80aget EX")
             spec("[entries]arate rating sentence", "Rate agent turns in the notes buffer",
-                "Writes one line per TURN entry from N through M of b-4 to b-6:\n" \
+                "Writes one line per TURN or EPOCH entry from N through M of b-4 to b-6:\n" \
                 "number, rating and sentence, replacing an older one. The first turn\n" \
                 "gets the sentence, the rest \"same as entry N\"; a replaced sentence\n" \
                 "that others name moves to the first of them. entries is as for\n" \
@@ -9226,6 +9265,12 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "Runs apack! instead: fresh context and bounded reads of b-4. The\n" \
                 "request resumes and the editor buffer is restored. ast shows the\n" \
                 "mode and token estimates.")
+            spec("aepo[0]  Keep earlier compaction summaries",
+                "No argument toggles between 0 and 1. 0 disables.",
+                "When set, each compaction appends its summary to b-4 as a new\n" \
+                "EPOCH entry after the earlier ones, which are kept; only other\n" \
+                "entries are replaced. When unset a compaction replaces all of b-4,\n" \
+                "earlier EPOCH entries included.")
             spec("agr[4096]  Control agent output protection",
                 "No argument toggles between 0 and 4096. 0 or negative disables.",
                 "A positive value is the limit in bytes of a tool call output; a\n" \
@@ -9358,6 +9403,7 @@ static int request_timeout = 500;
 static int think_cut = 90;
 static int max_tool_rounds;	/* tool rounds per run; 0 is unlimited */
 int xagr = 4096;	/* agent output guardrail in bytes (:agr); 0 disables */
+int xaepo;	/* agent compactions keep earlier summaries as EPOCH entries (:aepo) */
 int xato;	/* seconds before an agent shell command is detached (:ato); 0 disables */
 int xata;	/* agent thinking cap, percent of its recent average (:ata); 0 disables */
 int xar = 1;	/* agent reasoning (:ar): 0 dropped, 1 logged, 2 logged and displayed */
@@ -9606,8 +9652,8 @@ static struct {
 };
 
 ??!219reg conf.c:2:m12sc %? %@2142sc!0?
-'\''2,#+1c ((pac|pr|aco!?|acl|ai|agr|ato|ata|ar(?!^(?:etry|ate|q))|aspec|ish|err|fr|ic|grp|mpt|rr|shape|seq|ts|td|order|hl[lwpr]?|left|lim|led|vis)\
-|[@&!dj]|m!?|=(?:\\?|p){0,1}|\\?~|\\?{1,2}[?!]?|b[psx]?|p[uh]?|aretry|aep|arq|aout|aget|anote|arate|adone|acheck|acap|agoal|acp|ali|auli|apack!?|acm?|ast|ath|a[!~]?|exspec|e[f!]?!?|f[-+><tdp]?|inc|i|sc!?|\
+'\''2,#+1c ((pac|pr|aco!?|acl|ai|agr|ato|ata|aepo|ar(?!^(?:etry|ate|q))|aspec|ish|err|fr|ic|grp|mpt|rr|shape|seq|ts|td|order|hl[lwpr]?|left|lim|led|vis)\
+|[@&!dj]|m!?|=(?:\\?|p){0,1}|\\?~|\\?{1,2}[?!]?|b[psx]?|p[uh]?|aretry|aep|arq|aout|aget|asum|anote|arate|adone|acheck|acap|agoal|acp|ali|auli|apack!?|acm?|ast|ath|a[!~]?|exspec|e[f!]?!?|f[-+><tdp]?|inc|i|sc!?|\
 ??!219reg conf.c:300:m22sc %? %@2142sc!b6m!%ya 98?0?
 %f> int xts = 8;			/\* number of spaces for tab \*/
 int xish;			/\* interactive shell \*/
@@ -11281,7 +11327,7 @@ static int exspec_agent(char *cmd)
 
 ??!219reg ex.c:1639:m262sc %? %@2142sc!0?
 '\''27s/\(e/(aspec) EO(e/??!219reg ex.c:1707:m272sc %? %@2142sc!0?
-'\''28c EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar)
+'\''28c EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar) EO(aepo)
 _EO(ata, xata = *arg ? MAX(0, eo_val(arg)) : xata ? 0 : 100; return NULL;)
 _EO(agr, xagr = *arg ? MAX(0, eo_val(arg)) : xagr ? 0 : 4096; return NULL;)
 _EO(ato, xato = *arg ? MAX(0, eo_val(arg)) : xato ? 0 : 30; return NULL;)
@@ -11314,6 +11360,8 @@ _EO(acl, xacl = *arg ? eo_val(arg) : (xacl ? 0 : 5000);
 	{"acheck", ec_acheck},
 	{"acap", ec_acap},
 	{"agoal", ec_agoal},
+	EO(aepo),
+	{"asum", ec_asum},
 	{"aep", ec_aep},
 	{"arq", ec_arq},
 	{"acp", ec_acp},
@@ -12293,16 +12341,26 @@ static char *exspec_lines[] = {
 	"[range]apack[text]",
 	"Compact the agent session from its log",
 	"",
-	"Loads b-4 as context and asks the agent to replace it with a",
-	"summary. Text replaces the default instructions; range attaches",
-	"buffer text. With arate notes (b-6), the task lists the log entries",
-	"with estimated tokens and notes, those of trimmed turns included.",
-	"It offers aget for the entries, trimmed included. The prompt stays",
-	"open; on exit a log the agent replaced becomes the session, else",
-	"the old session is restored. On success the notes are archived",
-	"beside the log, b-6 is cleared and the replaced entries move to",
-	"b-7. The exchange is logged to b-8, saved as asides in the session",
-	"directory. Unavailable as an agent tool.",
+	"Loads b-4 as context and asks the agent to summarize it, recording",
+	"the summary with asum. Text replaces the default instructions; range",
+	"attaches buffer text. With arate notes (b-6), the task lists the log",
+	"entries with estimated tokens and notes, those of trimmed turns",
+	"included. It offers aget for the entries, trimmed included. b-4 stays",
+	"untouched during the pack. The prompt stays open; on exit a recorded",
+	"summary shorter than the log is written back as an EPOCH entry, else",
+	"the old session is restored. On success the notes are archived beside",
+	"the log, b-6 restarts with an EPOCH marker and the replaced entries",
+	"move to b-7; with aepo earlier EPOCH entries are kept. The exchange",
+	"is logged to b-8, saved as asides in the session directory.",
+	"Unavailable as an agent tool.",
+	"",
+	"asum text",
+	"Record the compaction summary",
+	"",
+	"Only valid during apack or automatic compaction. Stores text as the",
+	"summary; a later asum replaces it. When the compaction ends the",
+	"harness writes it to b-4 as an EPOCH entry, replacing the log (or",
+	"stacking after earlier summaries with aepo). No range.",
 	"",
 	"[range]apack![text]",
 	"Compact the agent session by browsing its log",
@@ -12363,7 +12421,8 @@ static char *exspec_lines[] = {
 	"cannot change the turn still running nor, outside an acl",
 	"checkpoint, USER entries or entry 0: those stay and its note goes",
 	"after the last one spanned. An agent note takes the role and number",
-	"of the first turn, else of the first USER entry or entry 0. Prints",
+	"of the first turn, else of the first USER or EPOCH entry or entry 0;",
+	"EPOCH summaries can be noted like turns. Prints",
 	"the estimated tokens before and after and the USER entries kept.",
 	"Changes the agent context when acl is set. Replaced entries move to",
 	"b-7, saved as discarded in the session directory; a number already",
@@ -12382,7 +12441,7 @@ static char *exspec_lines[] = {
 	"entries is as for anote, with $ the last number in either buffer.",
 	"parts is part indexes or role names, separated by spaces, not both.",
 	"Indexes select parts of each turn: 0 reasoning, 1 text, 2+2k and",
-	"3+2k the command and result of call k. USER, TURN and NOTICE select",
+	"3+2k the command and result of call k. EPOCH, USER, TURN and NOTICE select",
 	"entries; REASONING, ASSISTANT, EX and RESULT select parts of turns.",
 	"Output is subject to agr. Unavailable during an acl checkpoint.",
 	"",
@@ -12392,7 +12451,7 @@ static char *exspec_lines[] = {
 	"[entries]arate rating sentence",
 	"Rate agent turns in the notes buffer",
 	"",
-	"Writes one line per TURN entry from N through M of b-4 to b-6:",
+	"Writes one line per TURN or EPOCH entry from N through M of b-4 to b-6:",
 	"number, rating and sentence, replacing an older one. The first turn",
 	"gets the sentence, the rest \"same as entry N\"; a replaced sentence",
 	"that others name moves to the first of them. entries is as for",
@@ -12700,6 +12759,14 @@ static char *exspec_lines[] = {
 	"Runs apack! instead: fresh context and bounded reads of b-4. The",
 	"request resumes and the editor buffer is restored. ast shows the",
 	"mode and token estimates.",
+	"",
+	"aepo[0]  Keep earlier compaction summaries",
+	"No argument toggles between 0 and 1. 0 disables.",
+	"",
+	"When set, each compaction appends its summary to b-4 as a new",
+	"EPOCH entry after the earlier ones, which are kept; only other",
+	"entries are replaced. When unset a compaction replaces all of b-4,",
+	"earlier EPOCH entries included.",
 	"",
 	"agr[4096]  Control agent output protection",
 	"No argument toggles between 0 and 4096. 0 or negative disables.",
@@ -13047,64 +13114,66 @@ static struct {
 	{"a", "Open or resume the agent conversation", 755, 762, 0, 0},
 	{"a!", "Start a new agent conversation", 763, 768, 0, 0},
 	{"a~", "Resume an agent conversation from its log", 769, 774, 0, 0},
-	{"apack", "Compact the agent session from its log", 775, 788, 0, 0},
-	{"apack!", "Compact the agent session by browsing its log", 789, 795, 0, 0},
-	{"acm", "Toggle the caveman response style skill", 796, 801, 0, 0},
-	{"aretry", "Execute the last agent command", 802, 813, 0, 0},
-	{"aout", "Print the last agent tool output the guardrail withheld", 814, 827, 0, 0},
-	{"anote", "Replace or remove agent session log entries", 828, 856, 0, 0},
-	{"aget", "Print agent session log entries, trimmed ones included", 857, 873, 0, 0},
-	{"arate", "Rate agent turns in the notes buffer", 874, 894, 0, 0},
-	{"adone", "End an agent checkpoint", 895, 902, 0, 0},
-	{"acheck", "Start an agent checkpoint or set its budget", 903, 915, 0, 0},
-	{"acp", "Print the agent checkpoint instructions", 916, 922, 0, 0},
-	{"ali", "Print the agent session log entry list", 923, 934, 0, 0},
-	{"auli", "Print the unrated agent session log turns", 935, 941, 0, 0},
-	{"ast", "Print agent status and token usage", 942, 951, 0, 0},
-	{"ath", "Set the agent thinking cap and effort", 952, 978, 0, 0},
-	{"acap", "Raise the agent thinking cap for one reply", 979, 998, 0, 0},
-	{"agoal", "Set or clear the agent goal", 999, 1017, 0, 0},
-	{"aep", "Set the agent endpoint", 1018, 1038, 0, 0},
-	{"arq", "Set the agent request fields", 1039, 1056, 0, 0},
-	{"ac", "Set autocomplete filter regex", 1057, 1065, 0, 0},
-	{"sc", "Set ex special characters", 1066, 1076, 0, 0},
-	{"sc!", "Set ex special characters", 1077, 1084, 0, 0},
-	{"uc", "Toggle multi-byte UTF-8 decoding", 1085, 1092, 0, 0},
-	{"uz", "Toggle zero-width character placeholders", 1093, 1096, 0, 0},
-	{"ub", "Toggle multi-codepoint sequence placeholders", 1097, 1101, 0, 0},
-	{"ph", "Redefine placeholders", 1102, 1118, 0, 0},
-	{"acl", "Checkpoint the agent context as it grows", 1127, 1167, 1, 0},
-	{"aco", "Automatically compact using the loaded session log", 1168, 1178, 1, 0},
-	{"aco!", "Automatically compact by browsing the session log", 1179, 1185, 1, 0},
-	{"agr", "Control agent output protection", 1186, 1191, 1, 0},
-	{"ato", "Detach long agent shell commands", 1192, 1199, 1, 0},
-	{"ar", "Log and display returned agent reasoning", 1200, 1205, 1, 0},
-	{"ata", "Cap agent thinking by its recent average", 1206, 1230, 1, 0},
-	{"aspec", "Print ex specifications for agents", 1231, 1238, 1, 0},
-	{"ai", "Indent new lines", 1239, 1242, 1, 0},
-	{"ic", "Ignore case in regular expressions", 1243, 1244, 1, 0},
-	{"ish", "Interactive shell", 1245, 1260, 1, 0},
-	{"grp", "Regex search group", 1261, 1269, 1, 0},
-	{"hl", "Highlight text based on rules defined in conf.c", 1270, 1273, 1, 0},
-	{"hlr", "Highlight text in reverse direction", 1274, 1275, 1, 0},
-	{"hll", "Highlight current line based on filetype hl", 1275, 1276, 1, 0},
-	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1276, 1277, 1, 0},
-	{"hlw", "Highlight current word based on filetype hl", 1277, 1278, 1, 0},
-	{"led", "Enable all terminal output", 1278, 1279, 1, 0},
-	{"vis", "Control startup flags", 1280, 1291, 1, 0},
-	{"mpt", "Control vi prompts", 1292, 1302, 1, 0},
-	{"order", "Reorder characters based on rules defined in conf.c", 1303, 1305, 1, 0},
-	{"shape", "Perform Arabic script letter shaping", 1305, 1307, 1, 0},
-	{"pac", "Print autocomplete suggestions on the fly", 1307, 1308, 1, 0},
-	{"ts", "Number of spaces used to represent a tab", 1308, 1309, 1, 0},
-	{"td", "Current text direction context", 1309, 1315, 1, 0},
-	{"pr", "Print register", 1316, 1332, 1, 0},
-	{"fr", "Find register", 1333, 1345, 1, 0},
-	{"rr", "Record register", 1346, 1359, 1, 0},
-	{"lim", "Line length render limit", 1360, 1375, 1, 0},
-	{"seq", "Control Undo/Redo", 1376, 1388, 1, 0},
-	{"left", "Control horizontal scroll", 1389, 1394, 1, 0},
-	{"err", "Control ex errors", 1395, 1407, 1, 0},
+	{"apack", "Compact the agent session from its log", 775, 790, 0, 0},
+	{"asum", "Record the compaction summary", 791, 798, 0, 0},
+	{"apack!", "Compact the agent session by browsing its log", 799, 805, 0, 0},
+	{"acm", "Toggle the caveman response style skill", 806, 811, 0, 0},
+	{"aretry", "Execute the last agent command", 812, 823, 0, 0},
+	{"aout", "Print the last agent tool output the guardrail withheld", 824, 837, 0, 0},
+	{"anote", "Replace or remove agent session log entries", 838, 867, 0, 0},
+	{"aget", "Print agent session log entries, trimmed ones included", 868, 884, 0, 0},
+	{"arate", "Rate agent turns in the notes buffer", 885, 905, 0, 0},
+	{"adone", "End an agent checkpoint", 906, 913, 0, 0},
+	{"acheck", "Start an agent checkpoint or set its budget", 914, 926, 0, 0},
+	{"acp", "Print the agent checkpoint instructions", 927, 933, 0, 0},
+	{"ali", "Print the agent session log entry list", 934, 945, 0, 0},
+	{"auli", "Print the unrated agent session log turns", 946, 952, 0, 0},
+	{"ast", "Print agent status and token usage", 953, 962, 0, 0},
+	{"ath", "Set the agent thinking cap and effort", 963, 989, 0, 0},
+	{"acap", "Raise the agent thinking cap for one reply", 990, 1009, 0, 0},
+	{"agoal", "Set or clear the agent goal", 1010, 1028, 0, 0},
+	{"aep", "Set the agent endpoint", 1029, 1049, 0, 0},
+	{"arq", "Set the agent request fields", 1050, 1067, 0, 0},
+	{"ac", "Set autocomplete filter regex", 1068, 1076, 0, 0},
+	{"sc", "Set ex special characters", 1077, 1087, 0, 0},
+	{"sc!", "Set ex special characters", 1088, 1095, 0, 0},
+	{"uc", "Toggle multi-byte UTF-8 decoding", 1096, 1103, 0, 0},
+	{"uz", "Toggle zero-width character placeholders", 1104, 1107, 0, 0},
+	{"ub", "Toggle multi-codepoint sequence placeholders", 1108, 1112, 0, 0},
+	{"ph", "Redefine placeholders", 1113, 1129, 0, 0},
+	{"acl", "Checkpoint the agent context as it grows", 1138, 1178, 1, 0},
+	{"aco", "Automatically compact using the loaded session log", 1179, 1189, 1, 0},
+	{"aco!", "Automatically compact by browsing the session log", 1190, 1196, 1, 0},
+	{"aepo", "Keep earlier compaction summaries", 1197, 1204, 1, 0},
+	{"agr", "Control agent output protection", 1205, 1210, 1, 0},
+	{"ato", "Detach long agent shell commands", 1211, 1218, 1, 0},
+	{"ar", "Log and display returned agent reasoning", 1219, 1224, 1, 0},
+	{"ata", "Cap agent thinking by its recent average", 1225, 1249, 1, 0},
+	{"aspec", "Print ex specifications for agents", 1250, 1257, 1, 0},
+	{"ai", "Indent new lines", 1258, 1261, 1, 0},
+	{"ic", "Ignore case in regular expressions", 1262, 1263, 1, 0},
+	{"ish", "Interactive shell", 1264, 1279, 1, 0},
+	{"grp", "Regex search group", 1280, 1288, 1, 0},
+	{"hl", "Highlight text based on rules defined in conf.c", 1289, 1292, 1, 0},
+	{"hlr", "Highlight text in reverse direction", 1293, 1294, 1, 0},
+	{"hll", "Highlight current line based on filetype hl", 1294, 1295, 1, 0},
+	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1295, 1296, 1, 0},
+	{"hlw", "Highlight current word based on filetype hl", 1296, 1297, 1, 0},
+	{"led", "Enable all terminal output", 1297, 1298, 1, 0},
+	{"vis", "Control startup flags", 1299, 1310, 1, 0},
+	{"mpt", "Control vi prompts", 1311, 1321, 1, 0},
+	{"order", "Reorder characters based on rules defined in conf.c", 1322, 1324, 1, 0},
+	{"shape", "Perform Arabic script letter shaping", 1324, 1326, 1, 0},
+	{"pac", "Print autocomplete suggestions on the fly", 1326, 1327, 1, 0},
+	{"ts", "Number of spaces used to represent a tab", 1327, 1328, 1, 0},
+	{"td", "Current text direction context", 1328, 1334, 1, 0},
+	{"pr", "Print register", 1335, 1351, 1, 0},
+	{"fr", "Find register", 1352, 1364, 1, 0},
+	{"rr", "Record register", 1365, 1378, 1, 0},
+	{"lim", "Line length render limit", 1379, 1394, 1, 0},
+	{"seq", "Control Undo/Redo", 1395, 1407, 1, 0},
+	{"left", "Control horizontal scroll", 1408, 1413, 1, 0},
+	{"err", "Control ex errors", 1414, 1426, 1, 0},
 };
 ??!219reg exspec.h:-1:m2sc %? %@2142sc!b9m!%ya 98?0?
 %f> 		free\(sb->s\);
@@ -14422,10 +14491,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..0f174f14
+index 00000000..96767629
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5250 @@
+@@ -0,0 +1,5280 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -14462,19 +14531,23 @@ index 00000000..0f174f14
 +static int agent_pack_accepted;
 +/* Session log text when the current pack started; NULL outside packs. */
 +static char *agent_pack_log;
++/* The summary asum recorded during the pack; the harness writes it to b-4
++ * once the pack is accepted. NULL until asum runs. */
++static char *agent_summary;
 +static char agent_pack_retry[] =
-+	"You returned control, but the session log in b-4 is unchanged.\n"
-+	"The current buffer is b-4 again. Replace its content with the summary\n"
-+	"in one ex call, then stop. Text after \"%c \" is literal; newlines\n"
-+	"separate lines; no terminator.\n"
++	"You returned control, but no summary was recorded.\n"
++	"Record it with asum in one ex call, then stop. Text after \"asum \" is\n"
++	"literal; newlines separate lines; no terminator.\n"
 +	"Example: a three-line summary\n"
-+	"%c Goal: ...\nDone: ...\nNext: ...";
-+/* Pack prompts carry the %c usage because its spec is not deferred. */
++	"asum Goal: ...\nDone: ...\nNext: ...";
++/* Pack prompts carry the asum usage because its spec is not deferred. */
 +static char agent_pack_example[] =
-+	"\nReplace the current buffer's content with the summary in one ex call.\n"
-+	"Text after \"%c \" is literal; newlines separate lines; no terminator.\n"
++	"\nRecord the summary with asum in one ex call. Do not edit b-4: the\n"
++	"harness writes the summary there once you stop. Text after \"asum \" is\n"
++	"literal; newlines separate lines; no terminator. A later asum replaces\n"
++	"the summary.\n"
 +	"Example: a three-line summary\n"
-+	"%c Goal: ...\nDone: ...\nNext: ...\n\n";
++	"asum Goal: ...\nDone: ...\nNext: ...\n\n";
 +/* Messages JSON of the last request, and its bytes shared with the one before. */
 +static char *agent_prev;
 +static size_t agent_reused, agent_sent;
@@ -15143,13 +15216,14 @@ index 00000000..0f174f14
 +
 +/* A log holds numbered entries headed "ROLE N". A TURN is one reply: its
 + * header, then parts headed "ROLE N.I". NOTICE entries report harness events
-+ * to the user; a rebuild never sends them. The body of a USER or NOTICE entry
-+ * and of a part runs to its "END" line, so its lines are never headers. A
-+ * body holding a line "END" has an id on its header, "ROLE N id", and runs
-+ * to "END id". */
-+enum { AE_TEXT, AE_USER, AE_TURN, AE_NOTICE };		/* entries */
++ * to the user; a rebuild never sends them. An EPOCH entry is a compaction
++ * summary, written by the harness from asum; a rebuild sends it like USER.
++ * The body of an EPOCH, USER or NOTICE entry and of a part runs to its
++ * "END" line, so its lines are never headers. A body holding a line "END"
++ * has an id on its header, "ROLE N id", and runs to "END id". */
++enum { AE_TEXT, AE_EPOCH, AE_USER, AE_TURN, AE_NOTICE };	/* entries */
 +enum { AP_REASONING, AP_ASSISTANT, AP_EX, AP_RESULT };	/* turn parts */
-+static char *agent_entry_roles[] = {"USER", "TURN", "NOTICE"};
++static char *agent_entry_roles[] = {"EPOCH", "USER", "TURN", "NOTICE"};
 +static char *agent_part_roles[] = {"REASONING", "ASSISTANT", "EX", "RESULT"};
 +/* The turn being written per log, indexed as agent_entries; 0 is none. */
 +static unsigned long agent_turn[2];
@@ -15515,68 +15589,110 @@ index 00000000..0f174f14
 +	free(old);
 +}
 +
-+/* Head a compaction summary as a USER entry numbered after the log it
-+ * replaced, now in b-7, so a later compaction can move it there too, and
-+ * mark the compaction in b-6 as "EPOCH N", N the summary's entry. Notes
-+ * outlive the compaction: those before the marker rate replaced entries.
-+ * A note, if given, joins the summary entry instead of heading a USER
-+ * entry of its own. */
-+static void agent_head_summary(const char *note)
++/* Bytes of b-4 a summary replaces: all of it but the EPOCH entries aepo
++ * keeps. */
++static size_t agent_epoch_replaced(void)
 +{
 +	struct lbuf *lb = tempbufs[3].lb;
-+	unsigned long n;
-+	char head[48], id[AGENT_ID], end[AGENT_END], *text;
-+	agent_entries[1] = MAX(agent_entries[1], agent_entries_max());
-+	if (!lbuf_len(lb))
-+		return;
-+	preserve(int, agent_tool, agent_tool = 0;)
-+	preserve(int, agent_syncing, agent_syncing = 1;)
-+	if (note && *note) {
-+		sbuf_smake(sb, 256)
-+		if (lbuf_len(lb) && *lb->ln[lbuf_len(lb)-1])
-+			sbuf_chr(sb, '\n')
-+		sbuf_str(sb, note)
-+		if (sb->s[sb->s_n-1] != '\n')
-+			sbuf_chr(sb, '\n')
-+		sbuf_nul(sb)
-+		lbuf_edit(lb, sb->s, lbuf_len(lb), lbuf_len(lb), 0, 0);
-+		free(sb->s);
-+	}
-+	if (!agent_header(lb->ln[0], 0, &n, NULL)) {
-+		text = agent_text(lb);
-+		agent_frame(text, id, end);
-+		free(text);
-+		n = ++agent_entries[1];
-+		snprintf(head, sizeof(head), "USER %lu%s\n", n, id);
-+		lbuf_edit(lb, end, lbuf_len(lb), lbuf_len(lb), 0, 0);
-+		lbuf_edit(lb, head, 0, 0, 0, 0);
++	struct agent_span *spans;
++	int cnt = agent_spans(&spans);
++	size_t n = 0;
++	for (int k = 0; k < cnt; k++)
++		if (!xaepo || spans[k].role != AE_EPOCH)
++			for (int i = spans[k].beg; i < spans[k].end; i++)
++				n += strlen(lb->ln[i]);
++	free(spans);
++	return n;
++}
++
++/* Put back the log as a pack found it, should a tool call have edited it. */
++static void agent_log_restore(const char *original)
++{
++	struct lbuf *lb = tempbufs[3].lb;
++	char *now = agent_text(lb);
++	if (strcmp(now, original)) {
++		preserve(int, agent_tool, agent_tool = 0;)
++		preserve(int, agent_syncing, agent_syncing = 1;)
++		lbuf_edit(lb, (char *)original, 0, lbuf_len(lb), 0, 0);
++		restore(agent_syncing)
++		restore(agent_tool)
 +		if (agent_save(3))
 +			ex_print("agent write failed; buffer text retained", msg_ft)
 +	}
++	free(now);
++}
++
++/* Write a compaction summary, recorded by asum, to b-4 as the EPOCH entry
++ * numbered after every entry used, so a later compaction can move it to
++ * b-7 too. The log is first restored to original, as the pack found it.
++ * Its entries move to b-7, but with aepo its EPOCH entries, the summaries
++ * of earlier compactions, stay in b-4 in order before the new one. The
++ * compaction is marked in b-6 as "EPOCH N", N the summary's entry: notes
++ * outlive it, and those before the marker rate replaced entries. A note,
++ * if given, ends the summary entry. The context is rebuilt from the new
++ * log. Returns NULL, or why the summary was not accepted. */
++static char *agent_epoch_commit(const char *original, const char *summary,
++		const char *note)
++{
++	struct lbuf *lb = tempbufs[3].lb;
++	struct agent_span *spans;
++	char head[48], id[AGENT_ID], end[AGENT_END];
++	unsigned long n;
++	int cnt, k, run;
++	agent_log_restore(original);
++	if (strlen(summary) >= agent_epoch_replaced())
++		return "the summary is no shorter than the log it replaces";
++	agent_entries[1] = MAX(agent_entries[1], agent_entries_max());
++	n = ++agent_entries[1];
++	cnt = agent_spans(&spans);
++	preserve(int, agent_tool, agent_tool = 0;)
++	/* The replaced entries go to b-7, in runs between kept summaries. */
++	for (k = 0; k < cnt; k = run + 1) {
++		while (k < cnt && xaepo && spans[k].role == AE_EPOCH)
++			k++;
++		for (run = k; run + 1 < cnt &&
++				!(xaepo && spans[run + 1].role == AE_EPOCH); run++)
++			;
++		if (k < cnt)
++			agent_discard(lb, spans, k, run);
++	}
++	agent_sync(tempbufs[6].lb);
++	sbuf_smake(body, 256)
++	sbuf_str(body, summary)
++	if (body->s_n && body->s[body->s_n-1] != '\n')
++		sbuf_chr(body, '\n')
++	if (note && *note) {
++		sbuf_str(body, note)
++		if (body->s[body->s_n-1] != '\n')
++			sbuf_chr(body, '\n')
++	}
++	sbuf_nul(body)
++	agent_frame(body->s, id, end);
++	sbuf_smake(sb, 1024)
++	for (k = 0; xaepo && k < cnt; k++)
++		if (spans[k].role == AE_EPOCH)
++			for (int i = spans[k].beg; i < spans[k].end; i++)
++				sbuf_str(sb, lb->ln[i])
++	snprintf(head, sizeof(head), "EPOCH %lu%s\n", n, id);
++	sbuf_str(sb, head)
++	sbuf_str(sb, body->s)
++	sbufn_str(sb, end)
++	free(body->s);
++	free(spans);
++	preserve(int, agent_syncing, agent_syncing = 1;)
++	lbuf_edit(lb, sb->s, 0, lbuf_len(lb), 0, 0);
 +	snprintf(head, sizeof(head), "EPOCH %lu\n", n);
 +	lbuf_edit(tempbufs[5].lb, head, lbuf_len(tempbufs[5].lb),
 +		lbuf_len(tempbufs[5].lb), 0, 0);
 +	restore(agent_syncing)
 +	restore(agent_tool)
-+	if (agent_save(5))
++	free(sb->s);
++	agent_turn[1] = 0;
++	if (agent_save(3) | agent_save(5))
 +		ex_print("agent write failed; buffer text retained", msg_ft)
-+}
-+
-+/* Move the entries of text, a log replaced by compaction, to b-7. */
-+static void agent_discard_log(char *text)
-+{
-+	struct lbuf *lb = lbuf_make();
-+	struct agent_span *spans;
-+	int cnt;
-+	preserve(int, agent_tool, agent_tool = 0;)
-+	if (*text)
-+		lbuf_edit(lb, text, 0, 0, 0, 0);
-+	cnt = agent_spans_of(lb, &spans);
-+	agent_discard(lb, spans, 0, cnt - 1);
-+	restore(agent_tool)
-+	free(spans);
-+	lbuf_free(lb);
-+	agent_sync(tempbufs[6].lb);
++	agent_history(0);
++	agent_reparse();
++	return NULL;
 +}
 +
 +static double agent_span_tokens(struct agent_span *s)
@@ -15645,18 +15761,6 @@ index 00000000..0f174f14
 +	for (int i = lbuf_len(lb) - 1; i >= 0; i--)
 +		if (!strncmp(lb->ln[i], "EPOCH ", 6))
 +			return strtoul(lb->ln[i] + 6, NULL, 10);
-+	return 0;
-+}
-+
-+/* Whether b-6 holds an "EPOCH N" line for summary entry n: the entry is a
-+ * compaction summary and lists as the EPOCH role. */
-+static int agent_epoch_summary(unsigned long n)
-+{
-+	struct lbuf *lb = tempbufs[5].lb;
-+	for (int i = 0; i < lbuf_len(lb); i++)
-+		if (!strncmp(lb->ln[i], "EPOCH ", 6) &&
-+				strtoul(lb->ln[i] + 6, NULL, 10) == n)
-+			return 1;
 +	return 0;
 +}
 +
@@ -15752,11 +15856,11 @@ index 00000000..0f174f14
 +	return note;
 +}
 +
-+/* Whether entry s takes a rating: every turn, and a USER entry the agent
-+ * chooses to rate. */
++/* Whether entry s takes a rating: every turn, and a USER or EPOCH entry
++ * the agent chooses to rate. */
 +static int agent_ratable(struct agent_span *s)
 +{
-+	return s->role == AE_TURN || s->role == AE_USER;
++	return s->role == AE_TURN || s->role == AE_USER || s->role == AE_EPOCH;
 +}
 +
 +/* Whether a listing shows the note of rated entry s: every entry that
@@ -15876,7 +15980,7 @@ index 00000000..0f174f14
 +	int cnt = agent_spans(&spans), r, row;
 +	agent_pins.cnt = 0;
 +	for (int k = 0; k < cnt; k++)
-+		if (agent_ratable(spans + k) && !agent_epoch_summary(spans[k].n) &&
++		if (agent_ratable(spans + k) &&
 +				agent_note(spans[k].n, &r, &row) && r == 3) {
 +			agent_pins.unread = erealloc(agent_pins.unread,
 +				(agent_pins.cnt + 1) * sizeof(*agent_pins.unread));
@@ -16021,8 +16125,7 @@ index 00000000..0f174f14
 +static void agent_span_head(char *ln, int size, struct agent_span *s, int reasoned)
 +{
 +	size_t t[4], sum = 0;
-+	int len = snprintf(ln, size, "%s %lu ",
-+		agent_epoch_summary(s->n) ? "EPOCH" : agent_span_role(s), s->n);
++	int len = snprintf(ln, size, "%s %lu ", agent_span_role(s), s->n);
 +	for (int i = 0; i < 4; i++)
 +		t[i] = s->role == AE_TURN ? (s->part[i] + 2) / 3 : 0;
 +	if (s->role != AE_TURN)
@@ -16036,7 +16139,8 @@ index 00000000..0f174f14
 +}
 +
 +/* One line per b-4 entry: agent_span_head, " N" (b-4 line) with lines, then
-+ * the rating or ? of turns and USER entries, with the note; with trimmed,
++ * the rating or ? of turns, USER and EPOCH entries, with the note (an EPOCH
++ * without one says what it replaced); with trimmed,
 + * the notes of trimmed entries in number order among
 + * them. Then the five largest entries of ~50 tokens or more. Without all,
 + * NOTICE entries are not listed
@@ -16062,7 +16166,7 @@ index 00000000..0f174f14
 +			snprintf(ln, sizeof(ln), " %d", spans[k].beg + 1);
 +			sbuf_str(sb, ln)
 +		}
-+		if (agent_epoch_summary(spans[k].n)) {
++		if (spans[k].role == AE_EPOCH && !agent_note(spans[k].n, &r, &row)) {
 +			snprintf(ln, sizeof(ln),
 +				" compaction summary that replaced entries 1-%lu",
 +				spans[k].n - 1);
@@ -16101,7 +16205,7 @@ index 00000000..0f174f14
 +		sbuf_chr(sb, '\n')
 +		/* Insert into the five largest, kept in descending order. */
 +		if (agent_span_tokens(spans + k) < 50 || (!all &&
-+				spans[k].role <= AE_USER && agent_checkpointing != 1))
++				spans[k].role == AE_USER && agent_checkpointing != 1))
 +			continue;
 +		int j = ntop < 5 ? ntop++ : 5;
 +		for (; j > 0 && spans[top[j-1]].bytes < spans[k].bytes; j--)
@@ -16116,8 +16220,7 @@ index 00000000..0f174f14
 +		sbuf_str(sb, "Largest:")
 +		for (int j = 0; j < ntop; j++) {
 +			snprintf(ln, sizeof(ln), "%s %s %lu", j ? "," : "",
-+				agent_epoch_summary(spans[top[j]].n) ? "EPOCH" :
-+					agent_span_role(spans + top[j]), spans[top[j]].n);
++				agent_span_role(spans + top[j]), spans[top[j]].n);
 +			sbuf_str(sb, ln)
 +		}
 +		sbuf_chr(sb, '\n')
@@ -18081,21 +18184,16 @@ index 00000000..0f174f14
 +			agent_refresh();
 +		}
 +		agent_rounds = round;
-+		/* A pack that stops without touching the log gets another try. */
++		/* A pack that stops without recording a summary gets another try. */
 +		if (!has_calls && agent_packing && !agent_checkpointing &&
-+				agent_pack_log && unpacked < 3) {
-+			char *log = agent_text(tempbufs[3].lb);
-+			int same = !strcmp(log, agent_pack_log);
-+			free(log);
-+			if (same) {
-+				unpacked++;
-+				agent_pack_done = 0;
-+				temp_switch(3, 0);
-+				cJSON_AddItemToArray(agent_messages,
-+					agent_msg("user", agent_pack_retry));
-+				agent_log("USER", agent_pack_retry);
-+				continue;
-+			}
++				agent_pack_log && !agent_summary && unpacked < 3) {
++			unpacked++;
++			agent_pack_done = 0;
++			temp_switch(3, 0);
++			cJSON_AddItemToArray(agent_messages,
++				agent_msg("user", agent_pack_retry));
++			agent_log("USER", agent_pack_retry);
++			continue;
 +		}
 +		/* A browsing pack stops only after reading every entry rated 3;
 +		 * there is no way around it but reading them. */
@@ -18105,7 +18203,7 @@ index 00000000..0f174f14
 +			sbuf_str(msg, "Not finished: entries rated 3 are pinned and "
 +				"must be read before the pack can end. Read each with "
 +				"aget, a part at a time if output is withheld, then "
-+				"write or correct the summary with what they hold. "
++				"record the summary again with asum, with what they hold. "
 +				"Unread:")
 +			for (int i = 0; i < agent_pins.cnt; i++) {
 +				char id[32];
@@ -18728,7 +18826,7 @@ index 00000000..0f174f14
 +	return *first < 0 ? "no entries in range" : NULL;
 +}
 +
-+/* Mark in sel the TURN and USER entries a list N,M,K names; first and last get the
++/* Mark in sel the TURN, USER and EPOCH entries a list N,M,K names; first and last get the
 + * span indices of its ends. An error or NULL. */
 +static char *agent_entrylist(char *loc, struct agent_span *spans, int cnt,
 +		char *sel, int *first, int *last)
@@ -18743,7 +18841,7 @@ index 00000000..0f174f14
 +			return "invalid entry list";
 +		if (!(sp = agent_span_rated(spans, cnt, n))) {
 +			snprintf(err, sizeof(err),
-+				"entry %lu is not a TURN or USER entry; the list was not applied", n);
++				"entry %lu is not a TURN, USER or EPOCH entry; the list was not applied", n);
 +			return err;
 +		}
 +		sel[sp - spans] = 1;
@@ -18783,12 +18881,37 @@ index 00000000..0f174f14
 +	sbuf_str(sb, trimmed ? " trimmed\n" : "\n")
 +}
 +
++/* Record the summary of the pack in progress. The harness writes it to b-4
++ * when the pack ends, so b-4 is not edited while it is being summarized. */
++static void *ec_asum(char *loc, char *cmd, char *arg)
++{
++	static char msg[200];
++	int lines = 1;
++	if (*loc)
++		return "asum takes no range";
++	if (!agent_packing || !agent_pack_log)
++		return "asum records a compaction summary; no compaction is running";
++	while (*arg == ' ' || *arg == '\t' || *arg == '\n')
++		arg++;
++	if (!*arg)
++		return "asum needs the summary text";
++	free(agent_summary);
++	agent_summary = sdup(arg, strlen(arg));
++	for (char *s = arg; *s; s++)
++		lines += *s == '\n' && s[1];
++	snprintf(msg, sizeof(msg), "summary recorded: %d lines, ~%.0f tokens%s; "
++		"stop to end the compaction", lines, agent_tokens_at(strlen(arg)),
++		xaepo ? "; kept after the earlier summaries (aepo)" : "");
++	ex_print(msg, msg_ft)
++	return NULL;
++}
++
 +/* Print entries N through M of b-4 and b-7 in number order, those of b-7
 + * with " trimmed" after each header. Part indexes in arg select parts of
 + * turns; role names select entries and parts. */
 +static void *ec_aget(char *loc, char *cmd, char *arg)
 +{
-+	static char bad[] = "aget takes part indexes or role names: USER TURN "
++	static char bad[] = "aget takes part indexes or role names: EPOCH USER TURN "
 +		"NOTICE REASONING ASSISTANT EX RESULT";
 +	struct lbuf *lbs[2] = {tempbufs[6].lb, tempbufs[3].lb}, *packlb = NULL;
 +	struct agent_span *spans[2] = {NULL, NULL}, *sp;
@@ -18934,11 +19057,12 @@ index 00000000..0f174f14
 +	if (ret)
 +		goto done;
 +	/* Outside a checkpoint the agent cannot change USER entries or entry
-+	 * 0. They split the range; the note goes after the last of them. An
-+	 * agent note goes in place of the first turn, else of the first USER
-+	 * entry or entry 0: a note under NOTICE would never be sent. */
++	 * 0; EPOCH summaries it may. Kept ones split the range; the note goes
++	 * after the last of them. An agent note goes in place of the first
++	 * turn, else of the first USER or EPOCH entry or entry 0: a note under
++	 * NOTICE would never be sent. */
 +	for (int k = first; k <= last; k++) {
-+		if (keep && spans[k].role <= AE_USER) {
++		if (keep && (spans[k].role == AE_TEXT || spans[k].role == AE_USER)) {
 +			split = 1;
 +			if (list)
 +				continue;
@@ -19099,8 +19223,8 @@ index 00000000..0f174f14
 +	ex_print(msg, msg_ft)
 +}
 +
-+/* Rate in b-6 the turns from N through M, or those of a list N,M,K
-+ * of three or more (USER entries included), or a USER entry N alone. */
++/* Rate in b-6 the turns and EPOCH entries from N through M, or those of a
++ * list N,M,K of three or more (USER entries included), or a USER entry N alone. */
 +static void *ec_arate(char *loc, char *cmd, char *arg)
 +{
 +	struct agent_span *spans;
@@ -19115,8 +19239,9 @@ index 00000000..0f174f14
 +		ret = agent_entrylist(loc, spans, cnt, sel, &first, &last);
 +	else if (!(ret = agent_entryrange(loc, spans, cnt, &first, &last)))
 +		for (int k = first; k <= last; k++)
-+			sel[k] = spans[k].role == AE_TURN ? 1 : 2;
-+	/* A USER entry is rated only when named alone; ranges rate turns. */
++			sel[k] = spans[k].role == AE_TURN || spans[k].role == AE_EPOCH ? 1 : 2;
++	/* A USER entry is rated only when named alone; ranges rate turns and
++	 * summaries. */
 +	if (!ret && !list && first == last && spans[first].role == AE_USER)
 +		sel[first] = 1;
 +	if (ret)
@@ -19175,53 +19300,35 @@ index 00000000..0f174f14
 +	return ret;
 +}
 +
-+/* Accept a pack whose agent replaced the log in b-4: keep the log it
-+ * replaced in b-7, rebuild the context from the summary, and append the
-+ * resume note to that summary in b-4 so the prompt carries on as a normal
-+ * session. Returns 1 when the summary was accepted and 0 otherwise: either
-+ * b-4 still holds the original log, so the pack is still being steered, or
-+ * it holds a replaced one that could not be accepted, which is reported. */
++/* Accept a pack whose agent recorded a summary with asum: write it to b-4
++ * as the new EPOCH entry, with the resume note, and rebuild the context
++ * from it so the prompt carries on as a normal session. Returns 1 when the
++ * summary was accepted and 0 otherwise: either none was recorded, so the
++ * pack is still being steered, or it could not be accepted, which is
++ * reported. */
 +static int agent_pack_accept(char *original)
 +{
-+	char *summary = agent_text(tempbufs[3].lb);
-+	char *text = summary;
 +	char note[256];
-+	const char *why = NULL;
-+	while (isspace((unsigned char)*text))
-+		text++;
-+	if (!*text || !strcmp(original, summary)) {
-+		free(summary);	/* still the log it must replace: keep steering */
-+		return 0;
-+	}
-+	/* A replaced log that cannot be accepted is a dead end the pack agent
++	char *why;
++	if (!agent_summary)
++		return 0;	/* nothing recorded yet: keep steering */
++	why = agent_epoch_commit(original, agent_summary, "Manual compaction is "
++		"complete. The preceding log summary is working memory, not a new "
++		"task.\n");
++	/* A summary that cannot be accepted is a dead end the pack agent
 +	 * cannot see: it stopped believing the pack is done. Say what is
 +	 * missing, in b-8 with the rest of the pack, so the user can steer it
 +	 * or give up. */
-+	if (strlen(summary) >= strlen(original))
-+		why = "the summary is no shorter than the log it replaces";
-+	else if (agent_save(3))
-+		why = "the compacted session log could not be saved";
 +	if (why) {
 +		snprintf(note, sizeof(note), "compaction not accepted: %s (%lu vs "
-+			"%lu bytes); steer it shorter, or ^C to keep it anyway", why,
-+			(unsigned long)strlen(summary), (unsigned long)strlen(original));
++			"%lu bytes); steer it shorter with asum, or ^C to give up", why,
++			(unsigned long)strlen(agent_summary),
++			(unsigned long)agent_epoch_replaced());
 +		agent_log("NOTICE", note);
-+		free(summary);
 +		return 0;
 +	}
-+	sbuf_smake(resume, 256)
-+	sbuf_str(resume, "Manual compaction is complete. The preceding log summary "
-+		"is working memory, not a new task.\n")
-+	sbuf_nul(resume)
-+	agent_history(1);
-+	agent_discard_log(original);
-+	agent_head_summary(resume->s);
-+	if (!xacl)
-+		agent_add_user(agent_messages, resume->s);
-+	free(resume->s);
-+	free(summary);
-+	if (agent_save(3))
-+		ex_print("agent write failed; buffer text retained", msg_ft)
++	free(agent_summary);
++	agent_summary = NULL;
 +	agent_pack_accepted = 1;
 +	return 1;
 +}
@@ -19408,6 +19515,9 @@ index 00000000..0f174f14
 +	 * entries. A loaded pack lists those from the last summary on; a
 +	 * browsing one lists every epoch. */
 +	rated = agent_notes_live(from) > 0;
++	/* Kept summaries (aepo) predate the floor but are current entries. */
++	for (int k = 0, r, row; k < cnt && !rated; k++)
++		rated = agent_ratable(spans + k) && agent_note(spans[k].n, &r, &row);
 +	for (int i = 0; i < lbuf_len(notes); i++)
 +		trimmed += agent_note_trimmed(notes->ln[i], spans, cnt, &n) &&
 +			n >= from;
@@ -19450,7 +19560,8 @@ index 00000000..0f174f14
 +			"3 - essential, a decision, finding or state the task depends on\n"};
 +		int seen = 0, r, row, unrated = 0;
 +		for (int i = 0; i < lbuf_len(notes); i++)
-+			if (agent_note_line(notes->ln[i], &n, &r) && n >= from)
++			if (agent_note_line(notes->ln[i], &n, &r) && (n >= from ||
++					agent_span_numbered(spans, cnt, n)))
 +				seen |= 1 << r;
 +		for (int k = 0; k < cnt && !unrated; k++)
 +			unrated = agent_ratable(spans + k) &&
@@ -19506,17 +19617,20 @@ index 00000000..0f174f14
 +	struct agent_usage usage = agent_usage;
 +	int was_packing = agent_packing, was_done = agent_pack_done;
 +	int was_accepted = agent_pack_accepted;
-+	char *was_log = agent_pack_log;
++	char *was_log = agent_pack_log, *was_summary = agent_summary;
 +	agent_messages = NULL;
 +	agent_packing = 1;
 +	agent_pack_done = 0;
 +	agent_pack_log = original;
++	agent_summary = NULL;
 +	/* apack! resets history without clearing or importing the log. */
 +	ret = agent_session(loc, browse ? cmd : "a~", task, 1);
 +	int complete = agent_pack_done, accepted = agent_pack_accepted;
++	char *summary = agent_summary;
 +	agent_pins.cnt = 0;
 +	agent_pack_accepted = was_accepted;
 +	agent_pack_log = was_log;
++	agent_summary = was_summary;
 +	agent_packing = was_packing;
 +	agent_pack_done = was_done;
 +	/* A pack the prompt accepted has already resumed the session from its
@@ -19526,30 +19640,22 @@ index 00000000..0f174f14
 +		agent_drop_log(archive);
 +		cJSON_Delete(history);
 +	} else if (agent_epoch == epoch + 1) {
-+		struct lbuf *lb = tempbufs[3].lb;
-+		char *summary = agent_text(lb);
-+		int changed = strcmp(original, summary) != 0;
-+		if (!ret && complete && changed && !agent_save(3)) {
-+			agent_history(1);
-+			agent_discard_log(original);
-+			agent_head_summary(NULL);
++		char *why = NULL;
++		if (!ret && complete && summary &&
++				!(why = agent_epoch_commit(original, summary, NULL))) {
 +			cJSON_Delete(history);
 +			agent_drop_log(archive);
 +		} else {
 +			if (!ret)
-+				ret = complete && changed ? "cannot save compacted session log" :
-+					"compaction incomplete; original session restored";
-+			if (changed) {
-+				agent_syncing = 1;
-+				lbuf_edit(lb, original, 0, lbuf_len(lb), 0, 0);
-+				agent_syncing = 0;
-+			}
++				ret = why ? why : complete ? "no summary recorded; original "
++					"session restored" : "compaction incomplete; original "
++					"session restored";
++			agent_log_restore(original);
 +			agent_restore_log(archive);
 +			cJSON_Delete(agent_messages);
 +			agent_messages = history;
 +			agent_usage = usage;
 +		}
-+		free(summary);
 +	} else if (agent_epoch == epoch) {
 +		/* Configuration or range validation failed before the prompt. */
 +		agent_restore_log(archive);
@@ -19567,6 +19673,7 @@ index 00000000..0f174f14
 +	else if (savedbuf < xbufcur) {
 +		bufs_switchwft(savedbuf)
 +	}
++	free(summary);
 +	free(archive);
 +	free(original);
 +	free(task);
@@ -19610,41 +19717,29 @@ index 00000000..0f174f14
 +	agent_packing = 1;
 +	agent_pack_done = 0;
 +	agent_pack_log = original;
++	agent_summary = NULL;
 +	temp_switch(3, 0);
 +	agent_run(task);
 +	exspec_pack(spec);
 +	agent_pins.cnt = 0;
 +	agent_pack_log = NULL;
 +	agent_packing = 0;
++	char *summary = agent_summary, *why = NULL;
++	agent_summary = NULL;
 +	free(task);
 +
 +	/* Recursive editing may have started a new session; leave it alone. */
 +	if (epoch != agent_epoch || agent_serial != serial + 1) {
++		free(summary);
 +		cJSON_Delete(history);
 +		goto done;
 +	}
-+	char *summary = agent_text(lb);
-+	char *text = summary;
-+	while (isspace((unsigned char)*text))
-+		text++;
 +	if (agent_pack_done && !agent_cancel && !agent_pause && !xquit &&
-+			*text && strcmp(original, summary) &&
-+			strlen(summary) < strlen(original) && !agent_save(3)) {
-+		sbuf_smake(resume, 256)
-+		sbuf_str(resume, "Automatic compaction is complete. The preceding log summary\n"
++			summary && !(why = agent_epoch_commit(original, summary,
++			"Automatic compaction is complete. The preceding log summary\n"
 +			"is working memory, not a new task. It carries the request in progress;\n"
-+			"continue it from the summary, avoiding repeated actions or tool calls.\n")
-+		sbuf_nul(resume)
-+		agent_history(1);
-+		agent_discard_log(original);
-+		agent_head_summary(resume->s);
-+		/* acl on: the note is in b-4 and agent_log_edited is set, so
-+		 * the next request reparses it in; acl off has no reparse. */
-+		if (!xacl)
-+			agent_add_user(agent_messages, resume->s);
-+		free(resume->s);
++			"continue it from the summary, avoiding repeated actions or tool calls.\n")))
 +		ok = 1;
-+	}
 +	free(summary);
 +	if (ok) {
 +		cJSON_Delete(history);
@@ -19654,12 +19749,16 @@ index 00000000..0f174f14
 +		cJSON_Delete(agent_messages);
 +		agent_messages = history;
 +		agent_usage = usage;
-+		agent_syncing = 1;
-+		lbuf_edit(lb, original, 0, lbuf_len(lb), 0, 0);
-+		agent_syncing = 0;
++		agent_log_restore(original);
 +		agent_restore_log(archive);
-+		agent_log("NOTICE", "autocompact failed or cancelled; "
-+			"original history retained. Compact manually or retry.");
++		if (why) {
++			char msg[200];
++			snprintf(msg, sizeof(msg), "autocompact failed: %s; original "
++				"history retained. Compact manually or retry.", why);
++			agent_log("NOTICE", msg);
++		} else
++			agent_log("NOTICE", "autocompact failed or cancelled; "
++				"original history retained. Compact manually or retry.");
 +	}
 +done:
 +	/* A recursive session may have replaced the conversation while packing. */
@@ -19678,10 +19777,10 @@ index 00000000..0f174f14
 +}
 diff --git a/agent.h b/agent.h
 new file mode 100644
-index 00000000..cd3c8383
+index 00000000..bb586407
 --- /dev/null
 +++ b/agent.h
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,51 @@
 +/* agent.c: embedded request loop and editor integration */
 +static int agent_tool;		/* an agent tool call is executing */
 +/* agent_cancel: 1 exits the session, 2 interrupts the current run. */
@@ -19723,6 +19822,7 @@ index 00000000..cd3c8383
 +static char *agent_think_retry(void);
 +static void *ec_aout(char *loc, char *cmd, char *arg);
 +static void *ec_aget(char *loc, char *cmd, char *arg);
++static void *ec_asum(char *loc, char *cmd, char *arg);
 +static void *ec_compact(char *loc, char *cmd, char *arg);
 +static void agent_init(void);
 +static int agent_resume(const char *dir);
@@ -23242,10 +23342,10 @@ index 00000000..cab5feb4
 +
 +#endif
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c..0f531426 100755
+index c836c94c..3ff80468 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
-@@ -65,6 +65,347 @@ build() {
+@@ -65,6 +65,361 @@ build() {
      }
  }
  
@@ -23293,16 +23393,23 @@ index c836c94c..0f531426 100755
 +                "Loads b-4 as context, edits included. Keeps aspec tracking.\n" \
 +                "Otherwise as a.")
 +            spec("[range]apack[text]", "Compact the agent session from its log",
-+                "Loads b-4 as context and asks the agent to replace it with a\n" \
-+                "summary. Text replaces the default instructions; range attaches\n" \
-+                "buffer text. With arate notes (b-6), the task lists the log entries\n" \
-+                "with estimated tokens and notes, those of trimmed turns included.\n" \
-+                "It offers aget for the entries, trimmed included. The prompt stays\n" \
-+                "open; on exit a log the agent replaced becomes the session, else\n" \
-+                "the old session is restored. On success the notes are archived\n" \
-+                "beside the log, b-6 is cleared and the replaced entries move to\n" \
-+                "b-7. The exchange is logged to b-8, saved as asides in the session\n" \
-+                "directory. Unavailable as an agent tool.")
++                "Loads b-4 as context and asks the agent to summarize it, recording\n" \
++                "the summary with asum. Text replaces the default instructions; range\n" \
++                "attaches buffer text. With arate notes (b-6), the task lists the log\n" \
++                "entries with estimated tokens and notes, those of trimmed turns\n" \
++                "included. It offers aget for the entries, trimmed included. b-4 stays\n" \
++                "untouched during the pack. The prompt stays open; on exit a recorded\n" \
++                "summary shorter than the log is written back as an EPOCH entry, else\n" \
++                "the old session is restored. On success the notes are archived beside\n" \
++                "the log, b-6 restarts with an EPOCH marker and the replaced entries\n" \
++                "move to b-7; with aepo earlier EPOCH entries are kept. The exchange\n" \
++                "is logged to b-8, saved as asides in the session directory.\n" \
++                "Unavailable as an agent tool.")
++            spec("asum text", "Record the compaction summary",
++                "Only valid during apack or automatic compaction. Stores text as the\n" \
++                "summary; a later asum replaces it. When the compaction ends the\n" \
++                "harness writes it to b-4 as an EPOCH entry, replacing the log (or\n" \
++                "stacking after earlier summaries with aepo). No range.")
 +            spec("[range]apack![text]", "Compact the agent session by browsing its log",
 +                "As apack, but the agent starts without b-4 in its context and reads\n" \
 +                "bounded ranges of it. The task always lists the entries, with line\n" \
@@ -23343,7 +23450,8 @@ index c836c94c..0f531426 100755
 +                "cannot change the turn still running nor, outside an acl\n" \
 +                "checkpoint, USER entries or entry 0: those stay and its note goes\n" \
 +                "after the last one spanned. An agent note takes the role and number\n" \
-+                "of the first turn, else of the first USER entry or entry 0. Prints\n" \
++                "of the first turn, else of the first USER or EPOCH entry or entry 0;\n" \
++                "EPOCH summaries can be noted like turns. Prints\n" \
 +                "the estimated tokens before and after and the USER entries kept.\n" \
 +                "Changes the agent context when acl is set. Replaced entries move to\n" \
 +                "b-7, saved as discarded in the session directory; a number already\n" \
@@ -23357,12 +23465,12 @@ index c836c94c..0f531426 100755
 +                "entries is as for anote, with $ the last number in either buffer.\n" \
 +                "parts is part indexes or role names, separated by spaces, not both.\n" \
 +                "Indexes select parts of each turn: 0 reasoning, 1 text, 2+2k and\n" \
-+                "3+2k the command and result of call k. USER, TURN and NOTICE select\n" \
++                "3+2k the command and result of call k. EPOCH, USER, TURN and NOTICE select\n" \
 +                "entries; REASONING, ASSISTANT, EX and RESULT select parts of turns.\n" \
 +                "Output is subject to agr. Unavailable during an acl checkpoint.\n\n" \
 +                "Example: print the commands of entries 20 through 80\n:20,80aget EX")
 +            spec("[entries]arate rating sentence", "Rate agent turns in the notes buffer",
-+                "Writes one line per TURN entry from N through M of b-4 to b-6:\n" \
++                "Writes one line per TURN or EPOCH entry from N through M of b-4 to b-6:\n" \
 +                "number, rating and sentence, replacing an older one. The first turn\n" \
 +                "gets the sentence, the rest \"same as entry N\"; a replaced sentence\n" \
 +                "that others name moves to the first of them. entries is as for\n" \
@@ -23540,6 +23648,12 @@ index c836c94c..0f531426 100755
 +                "Runs apack! instead: fresh context and bounded reads of b-4. The\n" \
 +                "request resumes and the editor buffer is restored. ast shows the\n" \
 +                "mode and token estimates.")
++            spec("aepo[0]  Keep earlier compaction summaries",
++                "No argument toggles between 0 and 1. 0 disables.",
++                "When set, each compaction appends its summary to b-4 as a new\n" \
++                "EPOCH entry after the earlier ones, which are kept; only other\n" \
++                "entries are replaced. When unset a compaction replaces all of b-4,\n" \
++                "earlier EPOCH entries included.")
 +            spec("agr[4096]  Control agent output protection",
 +                "No argument toggles between 0 and 4096. 0 or negative disables.",
 +                "A positive value is the limit in bytes of a tool call output; a\n" \
@@ -23593,7 +23707,7 @@ index c836c94c..0f531426 100755
  install() {
      run rm -f "$DESTDIR$PREFIX/bin/vi" 2> /dev/null
      command -v "$STRIP" >/dev/null 2>&1 && run "$STRIP" vi
-@@ -74,7 +415,7 @@ install() {
+@@ -74,7 +429,7 @@ install() {
  }
  
  print_usage() {
@@ -23602,7 +23716,7 @@ index c836c94c..0f531426 100755
      echo "Options may be shortened to a prefix"
      exit "$1"
  }
-@@ -82,6 +423,9 @@ print_usage() {
+@@ -82,6 +437,9 @@ print_usage() {
  # Argument processing
  while [ $# -gt 0 ] || [ "$1" = "" ]; do
      case "$1" in
@@ -23613,10 +23727,10 @@ index c836c94c..0f531426 100755
          shift
          [ -x ./vi ] && install && exit 0 || build && install && exit 0
 diff --git a/conf.c b/conf.c
-index 2888d7c6..7df21287 100644
+index 2888d7c6..65bf1218 100644
 --- a/conf.c
 +++ b/conf.c
-@@ -1,5 +1,263 @@
+@@ -1,5 +1,264 @@
  #include "kmap.h"
  
 +/* Embedded subzeroclaw configuration. NULL log_dir uses $HOME/.nextvi/logs. */
@@ -23630,6 +23744,7 @@ index 2888d7c6..7df21287 100644
 +static int think_cut = 90;
 +static int max_tool_rounds;	/* tool rounds per run; 0 is unlimited */
 +int xagr = 4096;	/* agent output guardrail in bytes (:agr); 0 disables */
++int xaepo;	/* agent compactions keep earlier summaries as EPOCH entries (:aepo) */
 +int xato;	/* seconds before an agent shell command is detached (:ato); 0 disables */
 +int xata;	/* agent thinking cap, percent of its recent average (:ata); 0 disables */
 +int xar = 1;	/* agent reasoning (:ar): 0 dropped, 1 logged, 2 logged and displayed */
@@ -23880,19 +23995,19 @@ index 2888d7c6..7df21287 100644
  /* access mode of new files */
  const int conf_mode = 0600;
  #define FTGEN(ft) static char ft##_ft[] = #ft;
-@@ -297,8 +555,8 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
+@@ -297,8 +556,8 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
  (?:'[0-9]+)|([.%$]|[0-9 \t]*)?))(?:([-*-+/%])[ \t]*[0-9]+[ \t]*)*(?:[ \t]*\\|(?:[^|\\\\]|\\\\.?)*\\|?[ \t]*)*)[ \t]*\
  (?:([,;]#?)[ \t]*((?:\\|(?:[^|\\\\]|\\\\.?)*\\|?[ \t]*)*(?:(?:<(?:[^<\\\\]|\\\\.?)*<?|>(?:[^>\\\\]|\\\\.?)*>?)|\
  (?:'[0-9]+)|([.$]|[0-9 \t]*)?))(?:([-*-+/%])[ \t]*([0-9]+)[ \t]*)*(?:[ \t]*\\|(?:[^|\\\\]|\\\\.?)*\\|?)*[ \t]*)*)\
 -((pac|pr|ai|ish|err|fr|ic|grp|mpt|rr|shape|seq|ts|td|order|hl[lwpr]?|left|lim|led|vis)\
 -|[@&!dj]|m!?|=\\?{0,1}|\\?~|\\?{1,2}[?!]?|b[psx]?|p[uh]?|ac|e[f!]?!?|f[-+><tdp]?|inc|i|sc!?|\
-+((pac|pr|aco!?|acl|ai|agr|ato|ata|ar(?!^(?:etry|ate|q))|aspec|ish|err|fr|ic|grp|mpt|rr|shape|seq|ts|td|order|hl[lwpr]?|left|lim|led|vis)\
-+|[@&!dj]|m!?|=(?:\\?|p){0,1}|\\?~|\\?{1,2}[?!]?|b[psx]?|p[uh]?|aretry|aep|arq|aout|aget|anote|arate|adone|acheck|acap|agoal|acp|ali|auli|apack!?|acm?|ast|ath|a[!~]?|exspec|e[f!]?!?|f[-+><tdp]?|inc|i|sc!?|\
++((pac|pr|aco!?|acl|ai|agr|ato|ata|aepo|ar(?!^(?:etry|ate|q))|aspec|ish|err|fr|ic|grp|mpt|rr|shape|seq|ts|td|order|hl[lwpr]?|left|lim|led|vis)\
++|[@&!dj]|m!?|=(?:\\?|p){0,1}|\\?~|\\?{1,2}[?!]?|b[psx]?|p[uh]?|aretry|aep|arq|aout|aget|asum|anote|arate|adone|acheck|acap|agoal|acp|ali|auli|apack!?|acm?|ast|ath|a[!~]?|exspec|e[f!]?!?|f[-+><tdp]?|inc|i|sc!?|\
  (?:g!?|s)[ \t]?(.)?|q!?|reg?\\+?|rd?|w(?:q!|[q!])?|u[czbd]|x!?|ya[!+]?|cm!?|cd?)?",
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index 2d8518dd..073ce891 100644
+index 2d8518dd..77ee06ae 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -24376,7 +24491,7 @@ index 2d8518dd..073ce891 100644
 +EO(pac) EO(pr) EO(ai) EO(aspec) EO(err) EO(fr) EO(ish) EO(ic) EO(mpt)
  EO(rr) EO(shape) EO(seq) EO(order) EO(hll) EO(hlw)
 -EO(hlp) EO(hl) EO(lim) EO(led) EO(vis)
-+EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar)
++EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar) EO(aepo)
 +_EO(ata, xata = *arg ? MAX(0, eo_val(arg)) : xata ? 0 : 100; return NULL;)
 +_EO(agr, xagr = *arg ? MAX(0, eo_val(arg)) : xagr ? 0 : 4096; return NULL;)
 +_EO(ato, xato = *arg ? MAX(0, eo_val(arg)) : xato ? 0 : 30; return NULL;)
@@ -24415,7 +24530,7 @@ index 2d8518dd..073ce891 100644
  	{"=", ec_num},
  	{"???", ec_while},
  	{"?""?!", ec_while},
-@@ -1760,8 +2046,39 @@ static struct excmd {
+@@ -1760,8 +2046,41 @@ static struct excmd {
  	{"pu", ec_put},
  	{"ph", ec_setenc},
  	{"p", ec_print},
@@ -24431,6 +24546,8 @@ index 2d8518dd..073ce891 100644
 +	{"acheck", ec_acheck},
 +	{"acap", ec_acap},
 +	{"agoal", ec_agoal},
++	EO(aepo),
++	{"asum", ec_asum},
 +	{"aep", ec_aep},
 +	{"arq", ec_arq},
 +	{"acp", ec_acp},
@@ -24455,7 +24572,7 @@ index 2d8518dd..073ce891 100644
  	EO(err),
  	{"ef!", ec_fuzz},
  	{"ef", ec_fuzz},
-@@ -1929,6 +2246,75 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
+@@ -1929,6 +2248,75 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
  	return src;
  }
  
@@ -24531,7 +24648,7 @@ index 2d8518dd..073ce891 100644
  /* execute a single ex command chain */
  void *ex_exec(const char *ln)
  {
-@@ -1941,8 +2327,20 @@ void *ex_exec(const char *ln)
+@@ -1941,8 +2329,20 @@ void *ex_exec(const char *ln)
  	sbuf_smake(sb, 128)
  	do {
  		sbuf_cut(sb, 0)
@@ -24553,7 +24670,7 @@ index 2d8518dd..073ce891 100644
  		xpret = ret;
  		if (ret && ret != xuerr && xerr & 1) {
  			ex_print(ret, msg_ft)
-@@ -1961,7 +2359,9 @@ void *ex_exec(const char *ln)
+@@ -1961,7 +2361,9 @@ void *ex_exec(const char *ln)
  			xcid_free();
  		xqprop = 0;
  	}
@@ -24659,10 +24776,10 @@ index 00000000..31004ff5
 +}
 diff --git a/exspec.h b/exspec.h
 new file mode 100644
-index 00000000..15c659b2
+index 00000000..66f284d2
 --- /dev/null
 +++ b/exspec.h
-@@ -0,0 +1,1593 @@
+@@ -0,0 +1,1614 @@
 +/* Generated from README by exspec.awk. */
 +static char *exspec_lines[] = {
 +	"EX PARSING",
@@ -25443,16 +25560,26 @@ index 00000000..15c659b2
 +	"[range]apack[text]",
 +	"Compact the agent session from its log",
 +	"",
-+	"Loads b-4 as context and asks the agent to replace it with a",
-+	"summary. Text replaces the default instructions; range attaches",
-+	"buffer text. With arate notes (b-6), the task lists the log entries",
-+	"with estimated tokens and notes, those of trimmed turns included.",
-+	"It offers aget for the entries, trimmed included. The prompt stays",
-+	"open; on exit a log the agent replaced becomes the session, else",
-+	"the old session is restored. On success the notes are archived",
-+	"beside the log, b-6 is cleared and the replaced entries move to",
-+	"b-7. The exchange is logged to b-8, saved as asides in the session",
-+	"directory. Unavailable as an agent tool.",
++	"Loads b-4 as context and asks the agent to summarize it, recording",
++	"the summary with asum. Text replaces the default instructions; range",
++	"attaches buffer text. With arate notes (b-6), the task lists the log",
++	"entries with estimated tokens and notes, those of trimmed turns",
++	"included. It offers aget for the entries, trimmed included. b-4 stays",
++	"untouched during the pack. The prompt stays open; on exit a recorded",
++	"summary shorter than the log is written back as an EPOCH entry, else",
++	"the old session is restored. On success the notes are archived beside",
++	"the log, b-6 restarts with an EPOCH marker and the replaced entries",
++	"move to b-7; with aepo earlier EPOCH entries are kept. The exchange",
++	"is logged to b-8, saved as asides in the session directory.",
++	"Unavailable as an agent tool.",
++	"",
++	"asum text",
++	"Record the compaction summary",
++	"",
++	"Only valid during apack or automatic compaction. Stores text as the",
++	"summary; a later asum replaces it. When the compaction ends the",
++	"harness writes it to b-4 as an EPOCH entry, replacing the log (or",
++	"stacking after earlier summaries with aepo). No range.",
 +	"",
 +	"[range]apack![text]",
 +	"Compact the agent session by browsing its log",
@@ -25513,7 +25640,8 @@ index 00000000..15c659b2
 +	"cannot change the turn still running nor, outside an acl",
 +	"checkpoint, USER entries or entry 0: those stay and its note goes",
 +	"after the last one spanned. An agent note takes the role and number",
-+	"of the first turn, else of the first USER entry or entry 0. Prints",
++	"of the first turn, else of the first USER or EPOCH entry or entry 0;",
++	"EPOCH summaries can be noted like turns. Prints",
 +	"the estimated tokens before and after and the USER entries kept.",
 +	"Changes the agent context when acl is set. Replaced entries move to",
 +	"b-7, saved as discarded in the session directory; a number already",
@@ -25532,7 +25660,7 @@ index 00000000..15c659b2
 +	"entries is as for anote, with $ the last number in either buffer.",
 +	"parts is part indexes or role names, separated by spaces, not both.",
 +	"Indexes select parts of each turn: 0 reasoning, 1 text, 2+2k and",
-+	"3+2k the command and result of call k. USER, TURN and NOTICE select",
++	"3+2k the command and result of call k. EPOCH, USER, TURN and NOTICE select",
 +	"entries; REASONING, ASSISTANT, EX and RESULT select parts of turns.",
 +	"Output is subject to agr. Unavailable during an acl checkpoint.",
 +	"",
@@ -25542,7 +25670,7 @@ index 00000000..15c659b2
 +	"[entries]arate rating sentence",
 +	"Rate agent turns in the notes buffer",
 +	"",
-+	"Writes one line per TURN entry from N through M of b-4 to b-6:",
++	"Writes one line per TURN or EPOCH entry from N through M of b-4 to b-6:",
 +	"number, rating and sentence, replacing an older one. The first turn",
 +	"gets the sentence, the rest \"same as entry N\"; a replaced sentence",
 +	"that others name moves to the first of them. entries is as for",
@@ -25850,6 +25978,14 @@ index 00000000..15c659b2
 +	"Runs apack! instead: fresh context and bounded reads of b-4. The",
 +	"request resumes and the editor buffer is restored. ast shows the",
 +	"mode and token estimates.",
++	"",
++	"aepo[0]  Keep earlier compaction summaries",
++	"No argument toggles between 0 and 1. 0 disables.",
++	"",
++	"When set, each compaction appends its summary to b-4 as a new",
++	"EPOCH entry after the earlier ones, which are kept; only other",
++	"entries are replaced. When unset a compaction replaces all of b-4,",
++	"earlier EPOCH entries included.",
 +	"",
 +	"agr[4096]  Control agent output protection",
 +	"No argument toggles between 0 and 4096. 0 or negative disables.",
@@ -26197,64 +26333,66 @@ index 00000000..15c659b2
 +	{"a", "Open or resume the agent conversation", 755, 762, 0, 0},
 +	{"a!", "Start a new agent conversation", 763, 768, 0, 0},
 +	{"a~", "Resume an agent conversation from its log", 769, 774, 0, 0},
-+	{"apack", "Compact the agent session from its log", 775, 788, 0, 0},
-+	{"apack!", "Compact the agent session by browsing its log", 789, 795, 0, 0},
-+	{"acm", "Toggle the caveman response style skill", 796, 801, 0, 0},
-+	{"aretry", "Execute the last agent command", 802, 813, 0, 0},
-+	{"aout", "Print the last agent tool output the guardrail withheld", 814, 827, 0, 0},
-+	{"anote", "Replace or remove agent session log entries", 828, 856, 0, 0},
-+	{"aget", "Print agent session log entries, trimmed ones included", 857, 873, 0, 0},
-+	{"arate", "Rate agent turns in the notes buffer", 874, 894, 0, 0},
-+	{"adone", "End an agent checkpoint", 895, 902, 0, 0},
-+	{"acheck", "Start an agent checkpoint or set its budget", 903, 915, 0, 0},
-+	{"acp", "Print the agent checkpoint instructions", 916, 922, 0, 0},
-+	{"ali", "Print the agent session log entry list", 923, 934, 0, 0},
-+	{"auli", "Print the unrated agent session log turns", 935, 941, 0, 0},
-+	{"ast", "Print agent status and token usage", 942, 951, 0, 0},
-+	{"ath", "Set the agent thinking cap and effort", 952, 978, 0, 0},
-+	{"acap", "Raise the agent thinking cap for one reply", 979, 998, 0, 0},
-+	{"agoal", "Set or clear the agent goal", 999, 1017, 0, 0},
-+	{"aep", "Set the agent endpoint", 1018, 1038, 0, 0},
-+	{"arq", "Set the agent request fields", 1039, 1056, 0, 0},
-+	{"ac", "Set autocomplete filter regex", 1057, 1065, 0, 0},
-+	{"sc", "Set ex special characters", 1066, 1076, 0, 0},
-+	{"sc!", "Set ex special characters", 1077, 1084, 0, 0},
-+	{"uc", "Toggle multi-byte UTF-8 decoding", 1085, 1092, 0, 0},
-+	{"uz", "Toggle zero-width character placeholders", 1093, 1096, 0, 0},
-+	{"ub", "Toggle multi-codepoint sequence placeholders", 1097, 1101, 0, 0},
-+	{"ph", "Redefine placeholders", 1102, 1118, 0, 0},
-+	{"acl", "Checkpoint the agent context as it grows", 1127, 1167, 1, 0},
-+	{"aco", "Automatically compact using the loaded session log", 1168, 1178, 1, 0},
-+	{"aco!", "Automatically compact by browsing the session log", 1179, 1185, 1, 0},
-+	{"agr", "Control agent output protection", 1186, 1191, 1, 0},
-+	{"ato", "Detach long agent shell commands", 1192, 1199, 1, 0},
-+	{"ar", "Log and display returned agent reasoning", 1200, 1205, 1, 0},
-+	{"ata", "Cap agent thinking by its recent average", 1206, 1230, 1, 0},
-+	{"aspec", "Print ex specifications for agents", 1231, 1238, 1, 0},
-+	{"ai", "Indent new lines", 1239, 1242, 1, 0},
-+	{"ic", "Ignore case in regular expressions", 1243, 1244, 1, 0},
-+	{"ish", "Interactive shell", 1245, 1260, 1, 0},
-+	{"grp", "Regex search group", 1261, 1269, 1, 0},
-+	{"hl", "Highlight text based on rules defined in conf.c", 1270, 1273, 1, 0},
-+	{"hlr", "Highlight text in reverse direction", 1274, 1275, 1, 0},
-+	{"hll", "Highlight current line based on filetype hl", 1275, 1276, 1, 0},
-+	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1276, 1277, 1, 0},
-+	{"hlw", "Highlight current word based on filetype hl", 1277, 1278, 1, 0},
-+	{"led", "Enable all terminal output", 1278, 1279, 1, 0},
-+	{"vis", "Control startup flags", 1280, 1291, 1, 0},
-+	{"mpt", "Control vi prompts", 1292, 1302, 1, 0},
-+	{"order", "Reorder characters based on rules defined in conf.c", 1303, 1305, 1, 0},
-+	{"shape", "Perform Arabic script letter shaping", 1305, 1307, 1, 0},
-+	{"pac", "Print autocomplete suggestions on the fly", 1307, 1308, 1, 0},
-+	{"ts", "Number of spaces used to represent a tab", 1308, 1309, 1, 0},
-+	{"td", "Current text direction context", 1309, 1315, 1, 0},
-+	{"pr", "Print register", 1316, 1332, 1, 0},
-+	{"fr", "Find register", 1333, 1345, 1, 0},
-+	{"rr", "Record register", 1346, 1359, 1, 0},
-+	{"lim", "Line length render limit", 1360, 1375, 1, 0},
-+	{"seq", "Control Undo/Redo", 1376, 1388, 1, 0},
-+	{"left", "Control horizontal scroll", 1389, 1394, 1, 0},
-+	{"err", "Control ex errors", 1395, 1407, 1, 0},
++	{"apack", "Compact the agent session from its log", 775, 790, 0, 0},
++	{"asum", "Record the compaction summary", 791, 798, 0, 0},
++	{"apack!", "Compact the agent session by browsing its log", 799, 805, 0, 0},
++	{"acm", "Toggle the caveman response style skill", 806, 811, 0, 0},
++	{"aretry", "Execute the last agent command", 812, 823, 0, 0},
++	{"aout", "Print the last agent tool output the guardrail withheld", 824, 837, 0, 0},
++	{"anote", "Replace or remove agent session log entries", 838, 867, 0, 0},
++	{"aget", "Print agent session log entries, trimmed ones included", 868, 884, 0, 0},
++	{"arate", "Rate agent turns in the notes buffer", 885, 905, 0, 0},
++	{"adone", "End an agent checkpoint", 906, 913, 0, 0},
++	{"acheck", "Start an agent checkpoint or set its budget", 914, 926, 0, 0},
++	{"acp", "Print the agent checkpoint instructions", 927, 933, 0, 0},
++	{"ali", "Print the agent session log entry list", 934, 945, 0, 0},
++	{"auli", "Print the unrated agent session log turns", 946, 952, 0, 0},
++	{"ast", "Print agent status and token usage", 953, 962, 0, 0},
++	{"ath", "Set the agent thinking cap and effort", 963, 989, 0, 0},
++	{"acap", "Raise the agent thinking cap for one reply", 990, 1009, 0, 0},
++	{"agoal", "Set or clear the agent goal", 1010, 1028, 0, 0},
++	{"aep", "Set the agent endpoint", 1029, 1049, 0, 0},
++	{"arq", "Set the agent request fields", 1050, 1067, 0, 0},
++	{"ac", "Set autocomplete filter regex", 1068, 1076, 0, 0},
++	{"sc", "Set ex special characters", 1077, 1087, 0, 0},
++	{"sc!", "Set ex special characters", 1088, 1095, 0, 0},
++	{"uc", "Toggle multi-byte UTF-8 decoding", 1096, 1103, 0, 0},
++	{"uz", "Toggle zero-width character placeholders", 1104, 1107, 0, 0},
++	{"ub", "Toggle multi-codepoint sequence placeholders", 1108, 1112, 0, 0},
++	{"ph", "Redefine placeholders", 1113, 1129, 0, 0},
++	{"acl", "Checkpoint the agent context as it grows", 1138, 1178, 1, 0},
++	{"aco", "Automatically compact using the loaded session log", 1179, 1189, 1, 0},
++	{"aco!", "Automatically compact by browsing the session log", 1190, 1196, 1, 0},
++	{"aepo", "Keep earlier compaction summaries", 1197, 1204, 1, 0},
++	{"agr", "Control agent output protection", 1205, 1210, 1, 0},
++	{"ato", "Detach long agent shell commands", 1211, 1218, 1, 0},
++	{"ar", "Log and display returned agent reasoning", 1219, 1224, 1, 0},
++	{"ata", "Cap agent thinking by its recent average", 1225, 1249, 1, 0},
++	{"aspec", "Print ex specifications for agents", 1250, 1257, 1, 0},
++	{"ai", "Indent new lines", 1258, 1261, 1, 0},
++	{"ic", "Ignore case in regular expressions", 1262, 1263, 1, 0},
++	{"ish", "Interactive shell", 1264, 1279, 1, 0},
++	{"grp", "Regex search group", 1280, 1288, 1, 0},
++	{"hl", "Highlight text based on rules defined in conf.c", 1289, 1292, 1, 0},
++	{"hlr", "Highlight text in reverse direction", 1293, 1294, 1, 0},
++	{"hll", "Highlight current line based on filetype hl", 1294, 1295, 1, 0},
++	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1295, 1296, 1, 0},
++	{"hlw", "Highlight current word based on filetype hl", 1296, 1297, 1, 0},
++	{"led", "Enable all terminal output", 1297, 1298, 1, 0},
++	{"vis", "Control startup flags", 1299, 1310, 1, 0},
++	{"mpt", "Control vi prompts", 1311, 1321, 1, 0},
++	{"order", "Reorder characters based on rules defined in conf.c", 1322, 1324, 1, 0},
++	{"shape", "Perform Arabic script letter shaping", 1324, 1326, 1, 0},
++	{"pac", "Print autocomplete suggestions on the fly", 1326, 1327, 1, 0},
++	{"ts", "Number of spaces used to represent a tab", 1327, 1328, 1, 0},
++	{"td", "Current text direction context", 1328, 1334, 1, 0},
++	{"pr", "Print register", 1335, 1351, 1, 0},
++	{"fr", "Find register", 1352, 1364, 1, 0},
++	{"rr", "Record register", 1365, 1378, 1, 0},
++	{"lim", "Line length render limit", 1379, 1394, 1, 0},
++	{"seq", "Control Undo/Redo", 1395, 1407, 1, 0},
++	{"left", "Control horizontal scroll", 1408, 1413, 1, 0},
++	{"err", "Control ex errors", 1414, 1426, 1, 0},
 +};
 diff --git a/lbuf.c b/lbuf.c
 index 56cb42c6..f62aad73 100644
