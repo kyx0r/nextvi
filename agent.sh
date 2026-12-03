@@ -1166,8 +1166,7 @@ static void agent_log_restore(const char *original)
  * outlive it, and those before the marker rate replaced entries. A note,
  * if given, ends the summary entry. The context is rebuilt from the new
  * log. Returns NULL, or why the summary was not accepted. */
-static char *agent_epoch_commit(const char *original, const char *summary,
-		const char *note)
+static char *agent_epoch_commit(const char *original, const char *summary)
 {
 	struct lbuf *lb = tempbufs[3].lb;
 	struct agent_span *spans;
@@ -1196,11 +1195,6 @@ static char *agent_epoch_commit(const char *original, const char *summary,
 	sbuf_str(body, summary)
 	if (body->s_n && body->s[body->s_n-1] != '\''\n'\'')
 		sbuf_chr(body, '\''\n'\'')
-	if (note && *note) {
-		sbuf_str(body, note)
-		if (body->s[body->s_n-1] != '\''\n'\'')
-			sbuf_chr(body, '\''\n'\'')
-	}
 	sbuf_nul(body)
 	agent_frame(body->s, id, end);
 	sbuf_smake(sb, 1024)
@@ -4847,9 +4841,7 @@ static int agent_pack_accept(char *original)
 	char *why;
 	if (!agent_summary)
 		return 0;	/* nothing recorded yet: keep steering */
-	why = agent_epoch_commit(original, agent_summary, "Manual compaction is "
-		"complete. The preceding log summary is working memory, not a new "
-		"task.\n");
+	why = agent_epoch_commit(original, agent_summary);
 	/* A summary that cannot be accepted is a dead end the pack agent
 	 * cannot see: it stopped believing the pack is done. Say what is
 	 * missing, in b-8 with the rest of the pack, so the user can steer it
@@ -5177,7 +5169,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 	} else if (agent_epoch == epoch + 1) {
 		char *why = NULL;
 		if (!ret && complete && summary &&
-				!(why = agent_epoch_commit(original, summary, NULL))) {
+				!(why = agent_epoch_commit(original, summary))) {
 			cJSON_Delete(history);
 			agent_drop_log(archive);
 		} else {
@@ -5270,10 +5262,7 @@ static int agent_autocompact(void)
 		goto done;
 	}
 	if (agent_pack_done && !agent_cancel && !agent_pause && !xquit &&
-			summary && !(why = agent_epoch_commit(original, summary,
-			"Automatic compaction is complete. The preceding log summary\n"
-			"is working memory, not a new task. It carries the request in progress;\n"
-			"continue it from the summary, avoiding repeated actions or tool calls.\n")))
+			summary && !(why = agent_epoch_commit(original, summary)))
 		ok = 1;
 	free(summary);
 	if (ok) {
@@ -14491,10 +14480,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..96767629
+index 00000000..cfe92258
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5280 @@
+@@ -0,0 +1,5269 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -15631,8 +15620,7 @@ index 00000000..96767629
 + * outlive it, and those before the marker rate replaced entries. A note,
 + * if given, ends the summary entry. The context is rebuilt from the new
 + * log. Returns NULL, or why the summary was not accepted. */
-+static char *agent_epoch_commit(const char *original, const char *summary,
-+		const char *note)
++static char *agent_epoch_commit(const char *original, const char *summary)
 +{
 +	struct lbuf *lb = tempbufs[3].lb;
 +	struct agent_span *spans;
@@ -15661,11 +15649,6 @@ index 00000000..96767629
 +	sbuf_str(body, summary)
 +	if (body->s_n && body->s[body->s_n-1] != '\n')
 +		sbuf_chr(body, '\n')
-+	if (note && *note) {
-+		sbuf_str(body, note)
-+		if (body->s[body->s_n-1] != '\n')
-+			sbuf_chr(body, '\n')
-+	}
 +	sbuf_nul(body)
 +	agent_frame(body->s, id, end);
 +	sbuf_smake(sb, 1024)
@@ -19312,9 +19295,7 @@ index 00000000..96767629
 +	char *why;
 +	if (!agent_summary)
 +		return 0;	/* nothing recorded yet: keep steering */
-+	why = agent_epoch_commit(original, agent_summary, "Manual compaction is "
-+		"complete. The preceding log summary is working memory, not a new "
-+		"task.\n");
++	why = agent_epoch_commit(original, agent_summary);
 +	/* A summary that cannot be accepted is a dead end the pack agent
 +	 * cannot see: it stopped believing the pack is done. Say what is
 +	 * missing, in b-8 with the rest of the pack, so the user can steer it
@@ -19642,7 +19623,7 @@ index 00000000..96767629
 +	} else if (agent_epoch == epoch + 1) {
 +		char *why = NULL;
 +		if (!ret && complete && summary &&
-+				!(why = agent_epoch_commit(original, summary, NULL))) {
++				!(why = agent_epoch_commit(original, summary))) {
 +			cJSON_Delete(history);
 +			agent_drop_log(archive);
 +		} else {
@@ -19735,10 +19716,7 @@ index 00000000..96767629
 +		goto done;
 +	}
 +	if (agent_pack_done && !agent_cancel && !agent_pause && !xquit &&
-+			summary && !(why = agent_epoch_commit(original, summary,
-+			"Automatic compaction is complete. The preceding log summary\n"
-+			"is working memory, not a new task. It carries the request in progress;\n"
-+			"continue it from the summary, avoiding repeated actions or tool calls.\n")))
++			summary && !(why = agent_epoch_commit(original, summary)))
 +		ok = 1;
 +	free(summary);
 +	if (ok) {
