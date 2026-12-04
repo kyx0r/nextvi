@@ -1905,8 +1905,7 @@ static void agent_cp_instructions(sbuf *sb)
 		agent_cp_trim_instructions(sb);
 }
 
-/* The budget check message: asks for an estimate first, then between a
- * checkpoint now and more tokens. */
+/* The budget check message: a checkpoint now or more tokens first. */
 static char *agent_budget_open(void)
 {
 	char *s = emalloc(512), *act = xaclr ? "rate" : "trim";
@@ -1914,23 +1913,15 @@ static char *agent_budget_open(void)
 		"budget check.\n~%.0f", agent_tokens_at(agent_cp_bytes));
 	if (xaco)
 		k += sprintf(s + k, "/%d", xaco);
-	if (agent_acl_budget)
-		k += sprintf(s + k, " tokens. Call the ex tool: command acheck to "
-			"%s the session log, or acheck N to defer it for N tokens.", act);
-	else
-		k += sprintf(s + k, " tokens. Estimate the tokens this task needs "
-			"and call the ex tool with command acheck N.");
+	k += sprintf(s + k, " tokens. Call the ex tool: command acheck to "
+		"%s the session log, or acheck N to defer it for N tokens.", act);
 	if (xaco)
 		k += sprintf(s + k, "\nAn N reaching past %d runs the task until "
 			"compaction.", xaco);
 	/* N stays a placeholder: a number here would anchor the estimate. */
-	if (agent_acl_budget)
-		sprintf(s + k, "\nExample ex command to %s the session log now:\n"
-			"acheck\nExample ex command to defer it for N tokens:\n"
-			"acheck N", act);
-	else
-		strcpy(s + k, "\nExample ex command, the rest of the task needs N "
-			"tokens:\nacheck N");
+	sprintf(s + k, "\nExample ex command to %s the session log now:\n"
+		"acheck\nExample ex command to defer it for N tokens:\n"
+		"acheck N", act);
 	return s;
 }
 
@@ -14548,10 +14539,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..4406bf38
+index 00000000..35c5da8b
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5310 @@
+@@ -0,0 +1,5301 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -16427,8 +16418,7 @@ index 00000000..4406bf38
 +		agent_cp_trim_instructions(sb);
 +}
 +
-+/* The budget check message: asks for an estimate first, then between a
-+ * checkpoint now and more tokens. */
++/* The budget check message: a checkpoint now or more tokens first. */
 +static char *agent_budget_open(void)
 +{
 +	char *s = emalloc(512), *act = xaclr ? "rate" : "trim";
@@ -16436,23 +16426,15 @@ index 00000000..4406bf38
 +		"budget check.\n~%.0f", agent_tokens_at(agent_cp_bytes));
 +	if (xaco)
 +		k += sprintf(s + k, "/%d", xaco);
-+	if (agent_acl_budget)
-+		k += sprintf(s + k, " tokens. Call the ex tool: command acheck to "
-+			"%s the session log, or acheck N to defer it for N tokens.", act);
-+	else
-+		k += sprintf(s + k, " tokens. Estimate the tokens this task needs "
-+			"and call the ex tool with command acheck N.");
++	k += sprintf(s + k, " tokens. Call the ex tool: command acheck to "
++		"%s the session log, or acheck N to defer it for N tokens.", act);
 +	if (xaco)
 +		k += sprintf(s + k, "\nAn N reaching past %d runs the task until "
 +			"compaction.", xaco);
 +	/* N stays a placeholder: a number here would anchor the estimate. */
-+	if (agent_acl_budget)
-+		sprintf(s + k, "\nExample ex command to %s the session log now:\n"
-+			"acheck\nExample ex command to defer it for N tokens:\n"
-+			"acheck N", act);
-+	else
-+		strcpy(s + k, "\nExample ex command, the rest of the task needs N "
-+			"tokens:\nacheck N");
++	sprintf(s + k, "\nExample ex command to %s the session log now:\n"
++		"acheck\nExample ex command to defer it for N tokens:\n"
++		"acheck N", act);
 +	return s;
 +}
 +
