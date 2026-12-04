@@ -9421,17 +9421,25 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
         spec && exit 0 || exit 1
         ;;
 ??!219reg cbuild.sh:84:m32sc %? %@2142sc!0?
-'\''4c         run git checkout master -- README || {
-            log "$R" "Failed to check out master README for spec generation"
-            exit 1
+'\''4c         # A non-git tree (a release tarball) has README ready: skip checkout.
+        [ "$(git rev-parse --show-toplevel 2>/dev/null)" = "$BASE" ] && {
+            run git checkout master -- README || {
+                log "$R" "Failed to check out master README for spec generation"
+                exit 1
+            }
+            restore_readme=1
         }
         if spec; then
-            run git checkout HEAD -- README || log "$R" "Failed to restore README after spec generation"
+            [ -n "$restore_readme" ] && {
+                run git checkout HEAD -- README || log "$R" "Failed to restore README after spec generation"
+            }
             build || exit 1
             run rm -f exspec.h
             exit 0
         else
-            run git checkout HEAD -- README || log "$R" "Failed to restore README after failed spec generation"
+            [ -n "$restore_readme" ] && {
+                run git checkout HEAD -- README || log "$R" "Failed to restore README after failed spec generation"
+            }
             run rm -f exspec.h
             exit 1
         fi
@@ -21875,7 +21883,7 @@ index 00000000..cab5feb4
 +
 +#endif
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c..fec6d20c 100755
+index c836c94c..f35caad8 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
 @@ -65,6 +65,370 @@ build() {
@@ -22268,22 +22276,30 @@ index c836c94c..fec6d20c 100755
      i*)
          shift
          [ -x ./vi ] && install && exit 0 || build && install && exit 0
-@@ -105,7 +472,20 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
+@@ -105,7 +472,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
              fi
          fi
          # Start build process
 -        build && exit 0 || exit 1
-+        run git checkout master -- README || {
-+            log "$R" "Failed to check out master README for spec generation"
-+            exit 1
++        # A non-git tree (a release tarball) has README ready: skip checkout.
++        [ "$(git rev-parse --show-toplevel 2>/dev/null)" = "$BASE" ] && {
++            run git checkout master -- README || {
++                log "$R" "Failed to check out master README for spec generation"
++                exit 1
++            }
++            restore_readme=1
 +        }
 +        if spec; then
-+            run git checkout HEAD -- README || log "$R" "Failed to restore README after spec generation"
++            [ -n "$restore_readme" ] && {
++                run git checkout HEAD -- README || log "$R" "Failed to restore README after spec generation"
++            }
 +            build || exit 1
 +            run rm -f exspec.h
 +            exit 0
 +        else
-+            run git checkout HEAD -- README || log "$R" "Failed to restore README after failed spec generation"
++            [ -n "$restore_readme" ] && {
++                run git checkout HEAD -- README || log "$R" "Failed to restore README after failed spec generation"
++            }
 +            run rm -f exspec.h
 +            exit 1
 +        fi
