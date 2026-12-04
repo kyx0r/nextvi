@@ -200,6 +200,19 @@ static double agent_tokens(void)
 	return agent_tokens_at(agent_context_bytes());
 }
 
+/* Where acl (r 0) or aclr (r 1) is due: budget tokens past the mark.
+ * A compaction ends the window a budget lives in, so a due point past
+ * aco is pulled back to it: checkpoints and budget checks come before
+ * the compaction, never leak past it. A mark already at aco is past
+ * the window'\''s end; the compaction resets it. */
+static double agent_acl_due(int r, int budget)
+{
+	double due = agent_acl_mark[r] + budget;
+	if (xaco > 0 && agent_acl_mark[r] < xaco && due > xaco)
+		due = xaco;
+	return due;
+}
+
 static void agent_record_usage(cJSON *root, double bytes)
 {
 	cJSON *usage = cJSON_GetObjectItem(root, "usage");
@@ -2390,7 +2403,7 @@ static void agent_checkpoint_end(void)
 			"[%s budget check done, checkpoint next]\n" : !answered ?
 			"[%s budget check unanswered]\n" :
 			"[%s budget check done, next after ~%d more tokens, at ~%.0f]\n",
-			r ? "aclr" : "acl", budget, agent_acl_mark[r] + budget);
+			r ? "aclr" : "acl", budget, agent_acl_due(r, budget));
 		agent_output(note);
 		return;
 	}
@@ -2492,7 +2505,7 @@ static void *ec_adone(char *loc, char *cmd, char *arg)
  * budget check, printing nothing: that exchange is discarded. */
 static void *ec_acheck(char *loc, char *cmd, char *arg)
 {
-	static char msg[80];
+	static char msg[96];
 	char *end;
 	long n = 0;
 	/* a budget check answers for its option; else acl, or aclr alone */
@@ -2524,7 +2537,8 @@ static void *ec_acheck(char *loc, char *cmd, char *arg)
 	agent_acl_budget[r] = n;
 	if (!agent_checkpointing) {
 		agent_acl_mark[r] = agent_tokens();
-		snprintf(msg, sizeof(msg), "next budget check after ~%ld more tokens", n);
+		snprintf(msg, sizeof(msg), "next budget check after ~%ld more tokens, at ~%.0f", n,
+				agent_acl_due(r, n));
 		ex_print(msg, msg_ft)
 	}
 	return NULL;
@@ -3422,7 +3436,7 @@ static void agent_run_loop(const char *input)
 					continue;
 				if (!agent_acl_mark[r] || tokens < agent_acl_mark[r])
 					agent_acl_mark[r] = tokens;
-				else if (tokens - agent_acl_mark[r] >= budget) {
+				else if (tokens >= agent_acl_due(r, budget)) {
 					agent_cp_ronly = r;
 					agent_checkpoint_begin(tokens, xa > 0 ? 1 : 2);
 				}
@@ -4062,7 +4076,7 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
 				agent_acl_budget[r] ? " (acheck)" : "");
 			if (agent_acl_mark[r])
 				snprintf(msg + k, sizeof(msg) - k, ", next at ~%.0f",
-					agent_acl_mark[r] + budget);
+					agent_acl_due(r, budget));
 		} else
 			snprintf(msg, sizeof(msg), "%s 0 (off)", name);
 		ex_print(msg, msg_ft)
@@ -13129,10 +13143,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..468a2569
+index 00000000..764ecf40
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5424 @@
+@@ -0,0 +1,5438 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -13301,6 +13315,19 @@ index 00000000..468a2569
 +static double agent_tokens(void)
 +{
 +	return agent_tokens_at(agent_context_bytes());
++}
++
++/* Where acl (r 0) or aclr (r 1) is due: budget tokens past the mark.
++ * A compaction ends the window a budget lives in, so a due point past
++ * aco is pulled back to it: checkpoints and budget checks come before
++ * the compaction, never leak past it. A mark already at aco is past
++ * the window's end; the compaction resets it. */
++static double agent_acl_due(int r, int budget)
++{
++	double due = agent_acl_mark[r] + budget;
++	if (xaco > 0 && agent_acl_mark[r] < xaco && due > xaco)
++		due = xaco;
++	return due;
 +}
 +
 +static void agent_record_usage(cJSON *root, double bytes)
@@ -15493,7 +15520,7 @@ index 00000000..468a2569
 +			"[%s budget check done, checkpoint next]\n" : !answered ?
 +			"[%s budget check unanswered]\n" :
 +			"[%s budget check done, next after ~%d more tokens, at ~%.0f]\n",
-+			r ? "aclr" : "acl", budget, agent_acl_mark[r] + budget);
++			r ? "aclr" : "acl", budget, agent_acl_due(r, budget));
 +		agent_output(note);
 +		return;
 +	}
@@ -15595,7 +15622,7 @@ index 00000000..468a2569
 + * budget check, printing nothing: that exchange is discarded. */
 +static void *ec_acheck(char *loc, char *cmd, char *arg)
 +{
-+	static char msg[80];
++	static char msg[96];
 +	char *end;
 +	long n = 0;
 +	/* a budget check answers for its option; else acl, or aclr alone */
@@ -15627,7 +15654,8 @@ index 00000000..468a2569
 +	agent_acl_budget[r] = n;
 +	if (!agent_checkpointing) {
 +		agent_acl_mark[r] = agent_tokens();
-+		snprintf(msg, sizeof(msg), "next budget check after ~%ld more tokens", n);
++		snprintf(msg, sizeof(msg), "next budget check after ~%ld more tokens, at ~%.0f", n,
++				agent_acl_due(r, n));
 +		ex_print(msg, msg_ft)
 +	}
 +	return NULL;
@@ -16525,7 +16553,7 @@ index 00000000..468a2569
 +					continue;
 +				if (!agent_acl_mark[r] || tokens < agent_acl_mark[r])
 +					agent_acl_mark[r] = tokens;
-+				else if (tokens - agent_acl_mark[r] >= budget) {
++				else if (tokens >= agent_acl_due(r, budget)) {
 +					agent_cp_ronly = r;
 +					agent_checkpoint_begin(tokens, xa > 0 ? 1 : 2);
 +				}
@@ -17165,7 +17193,7 @@ index 00000000..468a2569
 +				agent_acl_budget[r] ? " (acheck)" : "");
 +			if (agent_acl_mark[r])
 +				snprintf(msg + k, sizeof(msg) - k, ", next at ~%.0f",
-+					agent_acl_mark[r] + budget);
++					agent_acl_due(r, budget));
 +		} else
 +			snprintf(msg, sizeof(msg), "%s 0 (off)", name);
 +		ex_print(msg, msg_ft)
