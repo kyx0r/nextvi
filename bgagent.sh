@@ -1140,24 +1140,24 @@ static int agent_spans_reasoned\(struct agent_span \*spans, int cnt\)
 %f+ 	agent_cp_base = -1;
 	agent_cp_bytes = agent_context_bytes\(\);
 	agent_cp_left = INT_MAX;4??0?
-4??+2m 28220reg p OK agent.c:1886:a42sc %? %@2152sc!1q0?
+4??+2m 28220reg p OK agent.c:1928:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	agent_cp_base = -1;.*?
 	agent_cp_bytes = agent_context_bytes\(\);.*?
 (	agent_cp_left = INT_MAX;)7??0?
-grp 07??m 28220reg p OK agent.c:1886:a72sc %? %@2152sc!1q0?
+grp 07??m 28220reg p OK agent.c:1928:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	agent_checkpointing = kind;
 	agent_cp_done = agent_cp_refused = 0;
 	agent_cp = cJSON_CreateArray\(\);.*(	if \(agent_cp_logbuf == 3\))
 		agent_entries\[0] = agent_turn\[0] = 0;
 	/\* The opening message explains these; do not defer them for specs\. \*/8??0?
-grp 08??-4m 28220reg p OK agent.c:1886:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 28220reg p OK agent.c:1928:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		agent_cp_outer\.left = agent_cp_left;
 		agent_cp_open = NULL;
 	}.*(	for \(int i = 0; i < LEN\(cmds\); i\+\+\))
 		exspec_mark\(cmds\[i]\);
 	if \(kind == 3\)9??0?
-grp 09??-7m 28220reg p OK agent.c:1886:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:18862sc %? %@2132sc!0?
+grp 09??-7m 28220reg p OK agent.c:1928:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:19282sc %? %@2132sc!0?
 ?0?
 %f+ 		cJSON_AddItemToArray\(agent_messages, cJSON_Duplicate\(m, 1\)\);
 }
@@ -1171,18 +1171,18 @@ static void agent_checkpoint_end\(void\)
 \{
 	char note\[128], unrated\[112];
 	int k, n, kind = agent_checkpointing, answered = agent_cp_done;2??0?
-2??m 29220reg p OK agent.c:2209:a22sc %? %@2152sc!1q0?
+2??m 29220reg p OK agent.c:2251:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^static void agent_checkpoint_end\(void\)$3??0?
-3??m 29220reg p OK agent.c:2209:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 29220reg p OK agent.c:2251:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 		cJSON_AddItemToArray\(agent_messages, cJSON_Duplicate\(m, 1\)\);
 }
 
 4??0?
-4??+3m 29220reg p OK agent.c:2209:a42sc %? %@2152sc!1q0?
+4??+3m 29220reg p OK agent.c:2251:a42sc %? %@2152sc!1q0?
 %f+ \{
 	char note\[128], unrated\[112];
 	int k, n, kind = agent_checkpointing, answered = agent_cp_done;5??0?
-5??-1m 29220reg p OK agent.c:2209:a52sc %? %@2152sc!1q0?
+5??-1m 29220reg p OK agent.c:2251:a52sc %? %@2152sc!1q0?
 %f+ ...J.O._..dIt..T.....y......_..s.....,.cJS.N....l.ca..\(....\).;
 }
 
@@ -1190,25 +1190,25 @@ static void agent_checkpoint_end\(void\)
 \{
 ....r.n......8]. .n..t......];
 ....... .. .......a.e.....eckpo..ti.g,.a.s.e.ed ..a.....cp.....;6??0?
-6??+3m 29220reg p OK agent.c:2209:a62sc %? %@2152sc!1q0?
+6??+3m 29220reg p OK agent.c:2251:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		cJSON_AddItemToArray\(agent_messages, cJSON_Duplicate\(m, 1\)\);.*?
 }.*?
 .*?
 (static void agent_checkpoint_end\(void\))7??0?
-grp 07??m 29220reg p OK agent.c:2209:a72sc %? %@2152sc!1q0?
+grp 07??m 29220reg p OK agent.c:2251:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	} else
 		cJSON_AddItemToArray\(agent_messages, agent_msg\("user", agent_cp_open\)\);
 	cJSON_ArrayForEach\(m, agent_cp\).*(	if \(!kind\))
 		return;
 	agent_cp_collect\(\);8??0?
-grp 08??-5m 29220reg p OK agent.c:2209:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 29220reg p OK agent.c:2251:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				cJSON_GetStringValue\(cJSON_GetObjectItem\(m, "id"\)\)\);
 			cJSON_AddItemToArray\(agent_messages, result\);
 		}.*(	cJSON_Delete\(agent_cp\);)
 	agent_cp = NULL;
 	cJSON_Delete\(agent_cp_lead\);9??0?
-grp 09??-8m 29220reg p OK agent.c:2209:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:22092sc %? %@2132sc!0?
+grp 09??-8m 29220reg p OK agent.c:2251:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:22512sc %? %@2132sc!0?
 ?0?
 %f+ 	agent_output\(note\);
 }
@@ -1221,20 +1221,20 @@ static void agent_checkpoint_stop\(void\)
 }
 
 4??0?
-4??+2m 30220reg p OK agent.c:2270:a42sc %? %@2152sc!1q0?
+4??+2m 30220reg p OK agent.c:2312:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	if \(\(n = agent_unrated_now\(unrated, sizeof\(unrated\)\)\)\)
 		snprintf\(note \+ k, sizeof\(note\) - k, ", %d unrated", n\);
 	strcat\(note, "]\\n"\);.*(	while \(agent_checkpointing\))
 		agent_checkpoint_end\(\);
 }8??0?
-grp 08??-4m 30220reg p OK agent.c:2270:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 30220reg p OK agent.c:2312:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	agent_acl_mark = agent_tokens\(\);
 	k = snprintf\(note, sizeof\(note\), "\[acl checkpoint done ~%\.0f -> ~%\.0f tokens",
 		agent_tokens_at\(agent_cp_bytes\), agent_acl_mark\);.*(/\* Show a built string to a user one line at a time: ex_print draws a)
  \* single screen line, so a whole multi-line string is unreadable\. The agent
  \* reads its captured tool output, so only a manual run needs splitting\. \*/9??0?
-grp 09??-8m 30220reg p OK agent.c:2270:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:22702sc %? %@2132sc!0?
+grp 09??-8m 30220reg p OK agent.c:2312:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:23122sc %? %@2132sc!0?
 ?0?
 %f+ 	return req;
 }
@@ -1246,20 +1246,20 @@ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 }
 
 4??0?
-4??+2m 31220reg p OK agent.c:2963:a42sc %? %@2152sc!1q0?
+4??+2m 31220reg p OK agent.c:3005:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	for \(int i = 0; i < LEN\(owned\); i\+\+\)
 		while \(cJSON_GetObjectItem\(req, owned\[i]\)\)
 			cJSON_DeleteItemFromObject\(req, owned\[i]\);.*(	sbuf \*err = NULL;)
 	if \(stderr_text\)
 		\*stderr_text = NULL;8??0?
-grp 08??-6m 31220reg p OK agent.c:2963:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 31220reg p OK agent.c:3005:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	}
 	/\* Remove duplicates so providers cannot interpret a shadow value\. \*/
 	const char \*owned\[] = \{"messages", "tools", "stream"};.*(	sbuf_smake\(hdr, 128\))
 	sbuf_str\(hdr, "Authorization: Bearer "\)
 	sbuf_str\(hdr, api_key\)9??0?
-grp 09??-9m 31220reg p OK agent.c:2963:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:29632sc %? %@2132sc!0?
+grp 09??-9m 31220reg p OK agent.c:3005:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:30052sc %? %@2132sc!0?
 ?0?
 %f+ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 \{
@@ -1269,23 +1269,23 @@ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 1??+1m 321q0?
 %f+ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 \{4??0?
-4??+1m 32220reg p OK agent.c:2965:a42sc %? %@2152sc!1q0?
+4??+1m 32220reg p OK agent.c:3007:a42sc %? %@2152sc!1q0?
 grp 1%f+ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\).*?
 (\{)7??0?
-grp 07??m 32220reg p OK agent.c:2965:a72sc %? %@2152sc!1q0?
+grp 07??m 32220reg p OK agent.c:3007:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	for \(int i = 0; i < LEN\(owned\); i\+\+\)
 		while \(cJSON_GetObjectItem\(req, owned\[i]\)\)
 			cJSON_DeleteItemFromObject\(req, owned\[i]\);.*(	sbuf \*err = NULL;)
 	if \(stderr_text\)
 		\*stderr_text = NULL;8??0?
-grp 08??-4m 32220reg p OK agent.c:2965:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 32220reg p OK agent.c:3007:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	}
 	/\* Remove duplicates so providers cannot interpret a shadow value\. \*/
 	const char \*owned\[] = \{"messages", "tools", "stream"};.*(	sbuf_smake\(hdr, 128\))
 	sbuf_str\(hdr, "Authorization: Bearer "\)
 	sbuf_str\(hdr, api_key\)9??0?
-grp 09??-7m 32220reg p OK agent.c:2965:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:29652sc %? %@2132sc!0?
+grp 09??-7m 32220reg p OK agent.c:3007:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:30072sc %? %@2132sc!0?
 ?0?
 %f+ 	free\(out\);
 	return s;
@@ -1297,24 +1297,24 @@ static char \*agent_snapshot\(char \*loc\)
 %f+ 	free\(out\);
 	return s;
 }4??0?
-4??+2m 33220reg p OK agent.c:3015:a42sc %? %@2152sc!1q0?
+4??+2m 33220reg p OK agent.c:3057:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	free\(out\);.*?
 	return s;.*?
 (})7??0?
-grp 07??m 33220reg p OK agent.c:3015:a72sc %? %@2152sc!1q0?
+grp 07??m 33220reg p OK agent.c:3057:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		return NULL;
 	}
 	char \*s = out->s;.*(	int beg = 0, end = lbuf_len\(xb\), o1 = -1, o2 = -1;)
 	char info\[160];
 	sbuf text;8??0?
-grp 08??-4m 33220reg p OK agent.c:3015:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 33220reg p OK agent.c:3057:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	}
 	if \(!out\) \{
 		\*st = -1;.*(	if \(loc && ex_region\(loc, &beg, &end, &o1, &o2\)\) \{)
 		if \(lbuf_len\(xb\) \|\| strcmp\(loc, "%"\)\)
 			return NULL;9??0?
-grp 09??-7m 33220reg p OK agent.c:3015:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:30152sc %? %@2132sc!0?
+grp 09??-7m 33220reg p OK agent.c:3057:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:30572sc %? %@2132sc!0?
 ?0?
 %f+ 	agent_add_user\(agent_messages, input\);
 	agent_log\("USER", input\);
@@ -1326,24 +1326,24 @@ static char \*agent_snapshot\(char \*loc\)
 %f+ 	agent_add_user\(agent_messages, input\);
 	agent_log\("USER", input\);
 	for \(int round = 0; ; \) \{4??0?
-4??+2m 34220reg p OK agent.c:3237:a42sc %? %@2152sc!1q0?
+4??+2m 34220reg p OK agent.c:3279:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	agent_add_user\(agent_messages, input\);.*?
 	agent_log\("USER", input\);.*?
 (	for \(int round = 0; ; \) \{)7??0?
-grp 07??m 34220reg p OK agent.c:3237:a72sc %? %@2152sc!1q0?
+grp 07??m 34220reg p OK agent.c:3279:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		agent_pack_done = 0;
 	agent_cancel = agent_pause = 0;
 	agent_rounds = 0;.*(				"submit to continue"\);)
 			return;
 		}8??0?
-grp 08??-4m 34220reg p OK agent.c:3237:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 34220reg p OK agent.c:3279:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	int st, retries = 0, compacted = 0, unpacked = 0, asked = 0;
 	int goal_due = 0;	/\* agent_goal_ask waits for the request after it \*/
 	if \(agent_packing\).*(		agent_cp_collect\(\);)
 		/\* A question that ended unanswered, as by a pause: the reply it
 		 \* withheld is requested again\. \*/9??0?
-grp 09??-7m 34220reg p OK agent.c:3237:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:32372sc %? %@2132sc!0?
+grp 09??-7m 34220reg p OK agent.c:3279:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:32792sc %? %@2132sc!0?
 ?0?
 %f+ 				agent_shown = 0;
 				agent_tool_dep = xexec_dep \+ 1;
@@ -1357,17 +1357,17 @@ static char \*agent_snapshot\(char \*loc\)
 				int npins = agent_pins\.cnt;
 				unsigned long \*pins = emalloc\(\(npins \+ 1\) \* sizeof\(\*pins\)\);
 				memcpy\(pins, agent_pins\.unread, npins \* sizeof\(\*pins\)\);2??0?
-2??m 35220reg p OK agent.c:3569:a22sc %? %@2152sc!1q0?
+2??m 35220reg p OK agent.c:3611:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^				/\* withheld output reads no pins: restore them \*/$3??0?
-3??m 35220reg p OK agent.c:3569:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 35220reg p OK agent.c:3611:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 				agent_shown = 0;
 				agent_tool_dep = xexec_dep \+ 1;
 				agent_sequence\(\);4??0?
-4??+3m 35220reg p OK agent.c:3569:a42sc %? %@2152sc!1q0?
+4??+3m 35220reg p OK agent.c:3611:a42sc %? %@2152sc!1q0?
 %f+ 				int npins = agent_pins\.cnt;
 				unsigned long \*pins = emalloc\(\(npins \+ 1\) \* sizeof\(\*pins\)\);
 				memcpy\(pins, agent_pins\.unread, npins \* sizeof\(\*pins\)\);5??0?
-5??-1m 35220reg p OK agent.c:3569:a52sc %? %@2152sc!1q0?
+5??-1m 35220reg p OK agent.c:3611:a52sc %? %@2152sc!1q0?
 %f+ ..........s.o.. . ..
 	.	........o....e......x.._..... .;
 ..	...e.......e......
@@ -1375,25 +1375,25 @@ static char \*agent_snapshot\(char \*loc\)
 			..n...p..... .ge.._...s.c.t.
 .	.....i.... .o...\*.... =.....l.c\(...... .......si..o..\*.i.....
 ..		....p.\(p.n.......t...n........, ....s...si.....\*.i.....6??0?
-6??+3m 35220reg p OK agent.c:3569:a62sc %? %@2152sc!1q0?
+6??+3m 35220reg p OK agent.c:3611:a62sc %? %@2152sc!1q0?
 grp 1%f+ 				agent_shown = 0;.*?
 				agent_tool_dep = xexec_dep \+ 1;.*?
 				agent_sequence\(\);.*?
 (				/\* withheld output reads no pins: restore them \*/)7??0?
-grp 07??m 35220reg p OK agent.c:3569:a72sc %? %@2152sc!1q0?
+grp 07??m 35220reg p OK agent.c:3611:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 				agent_capture = out;
 				agent_capture_total = 0;
 				agent_child_status = 0;.*(						free\(agent_show\);)
 						agent_show = emalloc\(out->s_n \+ 1\);
 						memcpy\(agent_show, out->s, out->s_n\);8??0?
-grp 08??-19m 35220reg p OK agent.c:3569:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-19m 35220reg p OK agent.c:3611:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				int savedquit = xquit, savedqprop = xqprop;
 				agent_input_blocked = 0;
 				agent_tool = 1;.*(						agent_show_n = out->s_n;)
 					}
 					snprintf\(msg, sizeof\(msg\),9??0?
-grp 09??-22m 35220reg p OK agent.c:3569:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:35692sc %? %@2132sc!0?
+grp 09??-22m 35220reg p OK agent.c:3611:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:36112sc %? %@2132sc!0?
 ?0?
 %f+ 				err = ex_exec\(command->valuestring\);
 				agent_tool_calls\+\+;
@@ -1409,18 +1409,18 @@ static char \*agent_snapshot\(char \*loc\)
 				if \(withheld\) \{
 					memcpy\(agent_pins\.unread, pins, npins \* sizeof\(\*pins\)\);
 					agent_pins\.cnt = npins;2??0?
-2??m 36220reg p OK agent.c:3576:a22sc %? %@2152sc!1q0?
+2??m 36220reg p OK agent.c:3618:a22sc %? %@2152sc!1q0?
 %f+ 				int withheld = agent_gr_cap\(\) &&
 					agent_capture_total > \(size_t\)xagr;
 				if \(withheld\) \{3??0?
-3??m 36220reg p OK agent.c:3576:a32sc %? %@2152sc!1q0?
+3??m 36220reg p OK agent.c:3618:a32sc %? %@2152sc!1q0?
 %f+ 				err = ex_exec\(command->valuestring\);
 				agent_tool_calls\+\+;
 				agent_sequence\(\);4??0?
-4??+3m 36220reg p OK agent.c:3576:a42sc %? %@2152sc!1q0?
+4??+3m 36220reg p OK agent.c:3618:a42sc %? %@2152sc!1q0?
 %f+ 					memcpy\(agent_pins\.unread, pins, npins \* sizeof\(\*pins\)\);
 					agent_pins\.cnt = npins;5??0?
-5??-3m 36220reg p OK agent.c:3576:a52sc %? %@2152sc!1q0?
+5??-3m 36220reg p OK agent.c:3618:a52sc %? %@2152sc!1q0?
 %f+ ..	.e.r...e._.........an.....l...tri..\);
 	.	...e.t....._.a....\+.
 		.....n..se......\(..
@@ -1429,25 +1429,25 @@ static char \*agent_snapshot\(char \*loc\)
 .	..i.....t.h......
 .....m....y.....t.pin...n.e... ..n., .pi.....si...f.\*pins...
 .	..	..e.._p......t....p....6??0?
-6??+3m 36220reg p OK agent.c:3576:a62sc %? %@2152sc!1q0?
+6??+3m 36220reg p OK agent.c:3618:a62sc %? %@2152sc!1q0?
 grp 1%f+ 				err = ex_exec\(command->valuestring\);.*?
 				agent_tool_calls\+\+;.*?
 				agent_sequence\(\);.*?
 (				int withheld = agent_gr_cap\(\) &&)7??0?
-grp 07??m 36220reg p OK agent.c:3576:a72sc %? %@2152sc!1q0?
+grp 07??m 36220reg p OK agent.c:3618:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 				agent_capture = out;
 				agent_capture_total = 0;
 				agent_child_status = 0;.*(						free\(agent_show\);)
 						agent_show = emalloc\(out->s_n \+ 1\);
 						memcpy\(agent_show, out->s, out->s_n\);8??0?
-grp 08??-12m 36220reg p OK agent.c:3576:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-12m 36220reg p OK agent.c:3618:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				int savedquit = xquit, savedqprop = xqprop;
 				agent_input_blocked = 0;
 				agent_tool = 1;.*(						agent_show_n = out->s_n;)
 					}
 					snprintf\(msg, sizeof\(msg\),9??0?
-grp 09??-15m 36220reg p OK agent.c:3576:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:35762sc %? %@2132sc!0?
+grp 09??-15m 36220reg p OK agent.c:3618:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:36182sc %? %@2132sc!0?
 ?0?
 %f+ 					memcpy\(agent_pins\.unread, pins, npins \* sizeof\(\*pins\)\);
 					agent_pins\.cnt = npins;
@@ -1466,19 +1466,19 @@ static char \*agent_snapshot\(char \*loc\)
 					/\* only withheld output is saved for aout: the
 					 \* agent already has the rest \*/
 					if \(!agent_shown\) \{2??0?
-2??m 37220reg p OK agent.c:3581:a22sc %? %@2152sc!1q0?
+2??m 37220reg p OK agent.c:3623:a22sc %? %@2152sc!1q0?
 %f+ 				}
 				free\(pins\);
 				if \(withheld\) \{
 					char msg\[128];3??0?
-3??m 37220reg p OK agent.c:3581:a32sc %? %@2152sc!1q0?
+3??m 37220reg p OK agent.c:3623:a32sc %? %@2152sc!1q0?
 %f+ 					memcpy\(agent_pins\.unread, pins, npins \* sizeof\(\*pins\)\);
 					agent_pins\.cnt = npins;4??0?
-4??+2m 37220reg p OK agent.c:3581:a42sc %? %@2152sc!1q0?
+4??+2m 37220reg p OK agent.c:3623:a42sc %? %@2152sc!1q0?
 %f+ 					/\* only withheld output is saved for aout: the
 					 \* agent already has the rest \*/
 					if \(!agent_shown\) \{5??0?
-5??-4m 37220reg p OK agent.c:3581:a52sc %? %@2152sc!1q0?
+5??-4m 37220reg p OK agent.c:3623:a52sc %? %@2152sc!1q0?
 %f+ 		..	....p..a...._....\.......,.......n..........e.f\(.p......
 ...	...e.._.......t...n..n.;
 ...	.
@@ -1488,24 +1488,24 @@ static char \*agent_snapshot\(char \*loc\)
 .	.../. o......th.eld..u.p.t i. ..... ....a..t:.t..
 ......\*..g... .l.e.....a..... r....\*.
 	..	.......g.n....o... .6??0?
-6??+2m 37220reg p OK agent.c:3581:a62sc %? %@2152sc!1q0?
+6??+2m 37220reg p OK agent.c:3623:a62sc %? %@2152sc!1q0?
 grp 1%f+ 					memcpy\(agent_pins\.unread, pins, npins \* sizeof\(\*pins\)\);.*?
 					agent_pins\.cnt = npins;.*?
 (				})7??0?
-grp 07??m 37220reg p OK agent.c:3581:a72sc %? %@2152sc!1q0?
+grp 07??m 37220reg p OK agent.c:3623:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 				agent_capture = out;
 				agent_capture_total = 0;
 				agent_child_status = 0;.*(						free\(agent_show\);)
 						agent_show = emalloc\(out->s_n \+ 1\);
 						memcpy\(agent_show, out->s, out->s_n\);8??0?
-grp 08??-7m 37220reg p OK agent.c:3581:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 37220reg p OK agent.c:3623:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				int savedquit = xquit, savedqprop = xqprop;
 				agent_input_blocked = 0;
 				agent_tool = 1;.*(						agent_show_n = out->s_n;)
 					}
 					snprintf\(msg, sizeof\(msg\),9??0?
-grp 09??-10m 37220reg p OK agent.c:3581:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:35812sc %? %@2132sc!0?
+grp 09??-10m 37220reg p OK agent.c:3623:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:36232sc %? %@2132sc!0?
 ?0?
 %f+ 					sbuf_cut\(out, 0\)
 					sbufn_str\(out, msg\)
@@ -1517,24 +1517,24 @@ static char \*agent_snapshot\(char \*loc\)
 %f+ 					sbuf_cut\(out, 0\)
 					sbufn_str\(out, msg\)
 				}4??0?
-4??+2m 38220reg p OK agent.c:3598:a42sc %? %@2152sc!1q0?
+4??+2m 38220reg p OK agent.c:3640:a42sc %? %@2152sc!1q0?
 grp 1%f+ 					sbuf_cut\(out, 0\).*?
 					sbufn_str\(out, msg\).*?
 (				})7??0?
-grp 07??m 38220reg p OK agent.c:3598:a72sc %? %@2152sc!1q0?
+grp 07??m 38220reg p OK agent.c:3640:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 					snprintf\(msg, sizeof\(msg\),
 						"output guardrail: %zu > %d bytes \(aout to view\)",
 						agent_capture_total, xagr\);.*(					agent_input_blocked = 0;)
 					err = "interactive input unavailable during agent execution";
 				}8??0?
-grp 08??-7m 38220reg p OK agent.c:3598:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 38220reg p OK agent.c:3640:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 						memcpy\(agent_show, out->s, out->s_n\);
 						agent_show_n = out->s_n;
 					}.*(			/\* The output comes first, as printed; these lines follow it\. \*/)
 			if \(agent_edited\)
 				agent_edit_report\(result\);9??0?
-grp 09??-11m 38220reg p OK agent.c:3598:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:35982sc %? %@2132sc!0?
+grp 09??-11m 38220reg p OK agent.c:3640:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:36402sc %? %@2132sc!0?
 ?0?
 %f+ 				agent_capture = NULL;
 				agent_tool = 0;
@@ -1546,24 +1546,24 @@ static char \*agent_snapshot\(char \*loc\)
 %f+ 				agent_capture = NULL;
 				agent_tool = 0;
 				agent_sync_pending\(\);4??0?
-4??+2m 40220reg p OK agent.c:3601:a42sc %? %@2152sc!1q0?
+4??+2m 40220reg p OK agent.c:3643:a42sc %? %@2152sc!1q0?
 grp 1%f+ 				agent_capture = NULL;.*?
 				agent_tool = 0;.*?
 (				agent_sync_pending\(\);)7??0?
-grp 07??m 40220reg p OK agent.c:3601:a72sc %? %@2152sc!1q0?
+grp 07??m 40220reg p OK agent.c:3643:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 					snprintf\(msg, sizeof\(msg\),
 						"output guardrail: %zu > %d bytes \(aout to view\)",
 						agent_capture_total, xagr\);.*(					agent_input_blocked = 0;)
 					err = "interactive input unavailable during agent execution";
 				}8??0?
-grp 08??-4m 40220reg p OK agent.c:3601:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 40220reg p OK agent.c:3643:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 						memcpy\(agent_show, out->s, out->s_n\);
 						agent_show_n = out->s_n;
 					}.*(			/\* The output comes first, as printed; these lines follow it\. \*/)
 			if \(agent_edited\)
 				agent_edit_report\(result\);9??0?
-grp 09??-8m 40220reg p OK agent.c:3601:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:36012sc %? %@2132sc!0?
+grp 09??-8m 40220reg p OK agent.c:3643:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:36432sc %? %@2132sc!0?
 ?0?
 %f+ 					agent_packing = 0;
 					compact = 0;
@@ -1575,24 +1575,24 @@ static char \*agent_snapshot\(char \*loc\)
 %f+ 					agent_packing = 0;
 					compact = 0;
 					agent_logbuf = 3;4??0?
-4??+2m 41220reg p OK agent.c:4959:a42sc %? %@2152sc!1q0?
+4??+2m 41220reg p OK agent.c:5000:a42sc %? %@2152sc!1q0?
 grp 1%f+ 					agent_packing = 0;.*?
 					compact = 0;.*?
 (					agent_logbuf = 3;)7??0?
-grp 07??m 41220reg p OK agent.c:4959:a72sc %? %@2152sc!1q0?
+grp 07??m 41220reg p OK agent.c:5000:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 					 \* normal one, so the log to append to is b-4 again\. The
 					 \* preserve above hands the outer logbuf back only when
 					 \* the prompt is left, which would be too late\. \*/.*(			prefix = key == '\''\\n'\'' \? 0 : 2;)
 			sbufn_cut\(line, 0\)
 			if \(prefix\)8??0?
-grp 08??-4m 41220reg p OK agent.c:4959:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 41220reg p OK agent.c:5000:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 						agent_pack_accept\(original\)\) \{
 					exspec_pack\(spec\);
 					/\* Out of pack mode for good: the session goes on as a.*(				sbuf_str\(line, "> "\))
 			ins_init\(is\)
 		}9??0?
-grp 09??-7m 41220reg p OK agent.c:4959:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:49592sc %? %@2132sc!0?
+grp 09??-7m 41220reg p OK agent.c:5000:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:50002sc %? %@2132sc!0?
 ?0?
 %f+ 	return agent_session\(loc, cmd, arg, 0\);
 }
@@ -1605,20 +1605,20 @@ static char \*agent_compact_task\(int browse, char \*arg, int automatic\)
 }
 
 4??0?
-4??+2m 43220reg p OK agent.c:4993:a42sc %? %@2152sc!1q0?
+4??+2m 43220reg p OK agent.c:5034:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	syn_setft\(xb_ft\);
 	return NULL;
 }.*(	struct agent_span \*spans;)
 	int cnt = agent_spans\(&spans\), trimmed = 0, rated;
 	int reasoned = agent_spans_reasoned\(spans, cnt\);8??0?
-grp 08??-4m 43220reg p OK agent.c:4993:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 43220reg p OK agent.c:5034:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		exspec_pack\(spec\);
 	if \(term_owned\)
 		term_done\(\);.*(	unsigned long n, from = browse \? 0 : agent_epoch_floor\(\);)
 	double total = 0;
 	char ln\[400];9??0?
-grp 09??-7m 43220reg p OK agent.c:4993:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:49932sc %? %@2132sc!0?
+grp 09??-7m 43220reg p OK agent.c:5034:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:50342sc %? %@2132sc!0?
 ?0?
 %f+ 			"2 - useful, informs the remaining work: a summary\\n",
 			"3 - essential, a decision, finding or state the task depends on\\n"};
@@ -1628,24 +1628,24 @@ static char \*agent_compact_task\(int browse, char \*arg, int automatic\)
 %f+ 			"2 - useful, informs the remaining work: a summary\\n",
 			"3 - essential, a decision, finding or state the task depends on\\n"};
 		int seen = 0, r, row, unrated = 0;4??0?
-4??+2m 44220reg p OK agent.c:5056:a42sc %? %@2152sc!1q0?
+4??+2m 44220reg p OK agent.c:5097:a42sc %? %@2152sc!1q0?
 grp 1%f+ 			"2 - useful, informs the remaining work: a summary\\n",.*?
 			"3 - essential, a decision, finding or state the task depends on\\n"};.*?
 (		int seen = 0, r, row, unrated = 0;)7??0?
-grp 07??m 44220reg p OK agent.c:5056:a72sc %? %@2152sc!1q0?
+grp 07??m 44220reg p OK agent.c:5097:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		static char \*legend\[] = \{
 			"0 - dead weight: omit\\n",
 			"1 - low, minor, superseded or only mechanics: a phrase at most\\n",.*(			sbuf_str\(task, "\? - judge by content\\n"\))
 		for \(r = 0; r < 4; r\+\+\)
 			if \(seen & 1 << r\)8??0?
-grp 08??-10m 44220reg p OK agent.c:5056:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-10m 44220reg p OK agent.c:5097:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	if \(rated\) \{
 		/\* The legend covers only the ratings listed, each with its
 		 \* weighting; every note is listed, current or trimmed\. \*/.*(				sbuf_str\(task, legend\[r]\))
 		sbuf_chr\(task, '\''\\n'\''\)
 	}9??0?
-grp 09??-13m 44220reg p OK agent.c:5056:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:50562sc %? %@2132sc!0?
+grp 09??-13m 44220reg p OK agent.c:5097:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:50972sc %? %@2132sc!0?
 ?0?
 %f+ 		for \(int i = 0; i < lbuf_len\(notes\); i\+\+\)
 			if \(agent_note_line\(notes->ln\[i], &n, &r\) && \(n >= from \|\|
@@ -1659,39 +1659,39 @@ static char \*agent_compact_task\(int browse, char \*arg, int automatic\)
 				seen \|= 1 << r;
 		for \(int k = 0; k < cnt && !unrated; k\+\+\)
 			unrated = agent_ratable\(spans \+ k\) &&2??0?
-2??m 45220reg p OK agent.c:5058:a22sc %? %@2152sc!1q0?
+2??m 45220reg p OK agent.c:5099:a22sc %? %@2152sc!1q0?
 %f+ 			if \(agent_note_line\(notes->ln\[i], &n, &r\) && \(n >= from \|\|
 					agent_span_numbered\(spans, cnt, n\)\)\)
 				seen \|= 1 << r;3??0?
-3??m 45220reg p OK agent.c:5058:a32sc %? %@2152sc!1q0?
+3??m 45220reg p OK agent.c:5099:a32sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		for \(int i = 0; i < lbuf_len\(notes\); i\+\+\)$4??0?
-4??+1m 45220reg p OK agent.c:5058:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 45220reg p OK agent.c:5099:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ 		for \(int k = 0; k < cnt && !unrated; k\+\+\)
 			unrated = agent_ratable\(spans \+ k\) &&5??0?
-5??-3m 45220reg p OK agent.c:5058:a52sc %? %@2152sc!1q0?
+5??-3m 45220reg p OK agent.c:5099:a52sc %? %@2152sc!1q0?
 %f+ .	..r \(.n..i . .....< .........n...........
 .......a......o.e....e.n..e.-.................. .n .....o....
 	..	..........n.n.....e...p......... ..\).
 ......e......... ..
 ......\(i.t...= ...k.<...t.....u....... ...\)
 ....n..t.......en........e...... \+... ..6??0?
-6??+1m 45220reg p OK agent.c:5058:a62sc %? %@2152sc!1q0?
+6??+1m 45220reg p OK agent.c:5099:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		for \(int i = 0; i < lbuf_len\(notes\); i\+\+\).*?
 (			if \(agent_note_line\(notes->ln\[i], &n, &r\) && \(n >= from \|\|)7??0?
-grp 07??m 45220reg p OK agent.c:5058:a72sc %? %@2152sc!1q0?
+grp 07??m 45220reg p OK agent.c:5099:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		static char \*legend\[] = \{
 			"0 - dead weight: omit\\n",
 			"1 - low, minor, superseded or only mechanics: a phrase at most\\n",.*(			sbuf_str\(task, "\? - judge by content\\n"\))
 		for \(r = 0; r < 4; r\+\+\)
 			if \(seen & 1 << r\)8??0?
-grp 08??-8m 45220reg p OK agent.c:5058:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-8m 45220reg p OK agent.c:5099:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	if \(rated\) \{
 		/\* The legend covers only the ratings listed, each with its
 		 \* weighting; every note is listed, current or trimmed\. \*/.*(				sbuf_str\(task, legend\[r]\))
 		sbuf_chr\(task, '\''\\n'\''\)
 	}9??0?
-grp 09??-11m 45220reg p OK agent.c:5058:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:50582sc %? %@2132sc!0?
+grp 09??-11m 45220reg p OK agent.c:5099:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:50992sc %? %@2132sc!0?
 ?0?
 %f+ 		for \(int k = 0; k < cnt && !unrated; k\+\+\)
 			unrated = agent_ratable\(spans \+ k\) &&
@@ -1701,23 +1701,23 @@ static char \*agent_compact_task\(int browse, char \*arg, int automatic\)
 1??+1m 461q0?
 %f+ 		for \(int k = 0; k < cnt && !unrated; k\+\+\)
 			unrated = agent_ratable\(spans \+ k\) &&4??0?
-4??+1m 46220reg p OK agent.c:5062:a42sc %? %@2152sc!1q0?
+4??+1m 46220reg p OK agent.c:5103:a42sc %? %@2152sc!1q0?
 grp 1%f+ 		for \(int k = 0; k < cnt && !unrated; k\+\+\).*?
 (			unrated = agent_ratable\(spans \+ k\) &&)7??0?
-grp 07??m 46220reg p OK agent.c:5062:a72sc %? %@2152sc!1q0?
+grp 07??m 46220reg p OK agent.c:5103:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		static char \*legend\[] = \{
 			"0 - dead weight: omit\\n",
 			"1 - low, minor, superseded or only mechanics: a phrase at most\\n",.*(			sbuf_str\(task, "\? - judge by content\\n"\))
 		for \(r = 0; r < 4; r\+\+\)
 			if \(seen & 1 << r\)8??0?
-grp 08??-4m 46220reg p OK agent.c:5062:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 46220reg p OK agent.c:5103:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	if \(rated\) \{
 		/\* The legend covers only the ratings listed, each with its
 		 \* weighting; every note is listed, current or trimmed\. \*/.*(				sbuf_str\(task, legend\[r]\))
 		sbuf_chr\(task, '\''\\n'\''\)
 	}9??0?
-grp 09??-7m 46220reg p OK agent.c:5062:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:50622sc %? %@2132sc!0?
+grp 09??-7m 46220reg p OK agent.c:5103:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:51032sc %? %@2132sc!0?
 ?0?
 %f+ 	unsigned long epoch = agent_epoch;
 	if \(agent_start\(\)\)
@@ -1729,24 +1729,24 @@ static char \*agent_compact_task\(int browse, char \*arg, int automatic\)
 %f+ 	unsigned long epoch = agent_epoch;
 	if \(agent_start\(\)\)
 		return agent_init_error;4??0?
-4??+2m 47220reg p OK agent.c:5098:a42sc %? %@2152sc!1q0?
+4??+2m 47220reg p OK agent.c:5139:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	unsigned long epoch = agent_epoch;.*?
 	if \(agent_start\(\)\).*?
 (		return agent_init_error;)7??0?
-grp 07??m 47220reg p OK agent.c:5098:a72sc %? %@2152sc!1q0?
+grp 07??m 47220reg p OK agent.c:5139:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	void \*ret;
 	int browse = !strcmp\(cmd, "apack!"\);.*(	char \*original = agent_text\(tempbufs\[3]\.lb\);)
 	char \*archive = agent_rotate_log\(\);
 	if \(!archive\) \{8??0?
-grp 08??-5m 47220reg p OK agent.c:5098:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 47220reg p OK agent.c:5139:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		sbuf_str\(task, "Return control to the user once complete\.\\n\\033"\)
 	sbufn_ret\(task, task->s\)
 }.*(		return "cannot archive session log";)
 	}
 	/\* Detach the prior conversation so a failed pack can restore it\. \*/9??0?
-grp 09??-10m 47220reg p OK agent.c:5098:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:50982sc %? %@2132sc!0?
+grp 09??-10m 47220reg p OK agent.c:5139:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:51392sc %? %@2132sc!0?
 ?0?
 %f+ 			agent_save\(3\);
 		cJSON_Delete\(history\);
@@ -1758,24 +1758,24 @@ static char \*agent_compact_task\(int browse, char \*arg, int automatic\)
 %f+ 			agent_save\(3\);
 		cJSON_Delete\(history\);
 	}4??0?
-4??+2m 48220reg p OK agent.c:5165:a42sc %? %@2152sc!1q0?
+4??+2m 48220reg p OK agent.c:5206:a42sc %? %@2152sc!1q0?
 grp 1%f+ 			agent_save\(3\);.*?
 		cJSON_Delete\(history\);.*?
 (	})7??0?
-grp 07??m 48220reg p OK agent.c:5165:a72sc %? %@2152sc!1q0?
+grp 07??m 48220reg p OK agent.c:5206:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	} else \{
 		/\* Recursive editing deliberately started a new session\. \*/
 		if \(access\(tempbufs\[3]\.path, F_OK\)\).*(/\* Run the apack task without a prompt\. The live conversation stays detached)
  \* until the pack agent has replaced the log; the exchange is logged to b-8\. \*/
 static int agent_autocompact\(void\)8??0?
-grp 08??-13m 48220reg p OK agent.c:5165:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-13m 48220reg p OK agent.c:5206:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		agent_restore_log\(archive\);
 		cJSON_Delete\(agent_messages\);
 		agent_messages = history;.*(	struct lbuf \*lb = tempbufs\[3]\.lb;)
 	cJSON \*history = agent_messages;
 	struct agent_usage usage = agent_usage;9??0?
-grp 09??-17m 48220reg p OK agent.c:5165:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:51652sc %? %@2132sc!0?
+grp 09??-17m 48220reg p OK agent.c:5206:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:52062sc %? %@2132sc!0?
 ?0?
 %f+ 	unsigned long epoch = agent_epoch, serial = agent_serial;
 	unsigned long rounds = agent_rounds;
@@ -1787,24 +1787,24 @@ static int agent_autocompact\(void\)8??0?
 %f+ 	unsigned long epoch = agent_epoch, serial = agent_serial;
 	unsigned long rounds = agent_rounds;
 	int logbuf = agent_logbuf, browse = xaco_browse;4??0?
-4??+2m 49220reg p OK agent.c:5187:a42sc %? %@2152sc!1q0?
+4??+2m 49220reg p OK agent.c:5228:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	unsigned long epoch = agent_epoch, serial = agent_serial;.*?
 	unsigned long rounds = agent_rounds;.*?
 (	int logbuf = agent_logbuf, browse = xaco_browse;)7??0?
-grp 07??m 49220reg p OK agent.c:5187:a72sc %? %@2152sc!1q0?
+grp 07??m 49220reg p OK agent.c:5228:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	struct lbuf \*lb = tempbufs\[3]\.lb;
 	cJSON \*history = agent_messages;
 	struct agent_usage usage = agent_usage;.*(	exbuf_save\(ex_buf\))
 	char \*original = agent_text\(lb\);
 	char \*task = agent_compact_task\(browse, "", 1\);8??0?
-grp 08??-4m 49220reg p OK agent.c:5187:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 49220reg p OK agent.c:5228:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f>  \* until the pack agent has replaced the log; the exchange is logged to b-8\. \*/
 static int agent_autocompact\(void\)
 \{.*(	char \*archive = agent_rotate_log\(\);)
 	int ok = 0;
 	if \(!archive\) \{9??0?
-grp 09??-7m 49220reg p OK agent.c:5187:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:51872sc %? %@2132sc!0?
+grp 09??-7m 49220reg p OK agent.c:5228:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:52282sc %? %@2132sc!0?
 ?0?
 %f+ 	}
 	agent_rounds = rounds;
@@ -1816,12 +1816,12 @@ static int agent_autocompact\(void\)
 %f+ 	}
 	agent_rounds = rounds;
 	agent_logbuf = logbuf;4??0?
-4??+2m 50220reg p OK agent.c:5265:a42sc %? %@2152sc!1q0?
+4??+2m 50220reg p OK agent.c:5306:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	}.*?
 	agent_rounds = rounds;.*?
 (	agent_logbuf = logbuf;)7??0?
-grp 07??m 50220reg p OK agent.c:5265:a72sc %? %@2152sc!0?
-1;4;7??!219reg agent.c:52652sc %? %@2132sc!0?
+grp 07??m 50220reg p OK agent.c:5306:a72sc %? %@2152sc!0?
+1;4;7??!219reg agent.c:53062sc %? %@2132sc!0?
 '\''1i /* The directory holding the session files b-4 to b-9. The sleeper renames it
  * to lead with the topic the session is about; see agent_adv_name_apply. */
 static char *agent_sessdir;
@@ -1907,8 +1907,8 @@ static char agent_rate_char(int rate)
 		agent_adv_collect();
 		agent_adv_merge();
 	}
-??!219reg agent.c:1886:m282sc %? %@2142sc!0?
-'\''29s/d\(/d_(/??!219reg agent.c:2209:m292sc %? %@2142sc!0?
+??!219reg agent.c:1928:m282sc %? %@2142sc!0?
+'\''29s/d\(/d_(/??!219reg agent.c:2251:m292sc %? %@2142sc!0?
 '\''30i /* The phase is over: entries a checkpoint trimmed or moved have nothing
  * left to rate, so the adversary forgets them. */
 static void agent_checkpoint_end(void)
@@ -1917,12 +1917,12 @@ static void agent_checkpoint_end(void)
 	agent_adv_resync();
 }
 
-??!219reg agent.c:2270:m302sc %? %@2142sc!0?
+??!219reg agent.c:2312:m302sc %? %@2142sc!0?
 '\''31i /* The spear is using the model itself: whatever the sleeper was about to
  * ask waits until the session is done with it. */
-??!219reg agent.c:2963:m312sc %? %@2142sc!0?
+??!219reg agent.c:3005:m312sc %? %@2142sc!0?
 '\''32i 	agent_adv_activity();
-??!219reg agent.c:2965:m322sc %? %@2142sc!0?
+??!219reg agent.c:3007:m322sc %? %@2142sc!0?
 '\''33i /* The adversary: a second model that rates the closed USER and TURN entries
  * of the log; the spear reads the ratings when a kind 1 checkpoint or a
  * compaction opens. It never acts, has no editor access, and shares the
@@ -3473,24 +3473,24 @@ static void agent_adv_forget(void)
 	agent_adv_nstaged = 0;
 	agent_adv_drop(agent_adv_gaveup, &agent_adv_ngaveup, ~0UL);
 }
-??!219reg agent.c:3015:m332sc %? %@2142sc!0?
+??!219reg agent.c:3057:m332sc %? %@2142sc!0?
 '\''34i 		/* The adversary'\''s curl, if any, is read between rounds: it never
 		   blocks the run; its ratings go to b-6 as they come, held only
 		   while a pack or checkpoint owns b-6. */
 		agent_adv_service();
-??!219reg agent.c:3237:m342sc %? %@2142sc!0?
+??!219reg agent.c:3279:m342sc %? %@2142sc!0?
 '\''35c 				/* Withheld output reads no pins: keep a copy to restore. */
-??!219reg agent.c:3569:m352sc %? %@2142sc!0?
+??!219reg agent.c:3611:m352sc %? %@2142sc!0?
 '\''36,#+2c 				if (agent_gr_cap() && agent_capture_total > (size_t)xagr) {
 					char msg[128];
-??!219reg agent.c:3576:m362sc %? %@2142sc!0?
-'\''37,#+3d??!219reg agent.c:3581:m372sc %? %@2142sc!0?
+??!219reg agent.c:3618:m362sc %? %@2142sc!0?
+'\''37,#+3d??!219reg agent.c:3623:m372sc %? %@2142sc!0?
 '\''38i 				free(pins);
-??!219reg agent.c:3598:m382sc %? %@2142sc!0?
+??!219reg agent.c:3640:m382sc %? %@2142sc!0?
 '\''40i 				agent_adv_flush();
-??!219reg agent.c:3601:m402sc %? %@2142sc!0?
+??!219reg agent.c:3643:m402sc %? %@2142sc!0?
 '\''41i 					agent_adv_flush();
-??!219reg agent.c:4959:m412sc %? %@2142sc!0?
+??!219reg agent.c:5000:m412sc %? %@2142sc!0?
 '\''43i /* Entry n if it is an epoch summary span, else 0. */
 static unsigned long agent_epoch_summary(unsigned long n)
 {
@@ -3506,34 +3506,34 @@ static unsigned long agent_epoch_summary(unsigned long n)
 	return 0;
 }
 
-??!219reg agent.c:4993:m432sc %? %@2142sc!0?
+??!219reg agent.c:5034:m432sc %? %@2142sc!0?
 '\''44i 		/* ? stands for no note and a note without a rating. */
-??!219reg agent.c:5056:m442sc %? %@2142sc!0?
+??!219reg agent.c:5097:m442sc %? %@2142sc!0?
 '\''45,#+2c 			if (agent_note_line(notes->ln[i], &n, &r) && n >= from) {
 				if (r >= 0)
 					seen |= 1 << r;
 				else
 					unrated = 1;
 			}
-??!219reg agent.c:5058:m452sc %? %@2142sc!0?
+??!219reg agent.c:5099:m452sc %? %@2142sc!0?
 '\''46i 				!agent_epoch_summary(spans[k].n) &&
-??!219reg agent.c:5062:m462sc %? %@2142sc!0?
+??!219reg agent.c:5103:m462sc %? %@2142sc!0?
 '\''47i 	/* The adversary'\''s staged ratings belong in b-6 before the log is
 	 * summarized: with acl 0 no checkpoint merges them. */
 	agent_adv_preempt();
 	agent_adv_collect();
 	agent_adv_merge();
-??!219reg agent.c:5098:m472sc %? %@2142sc!0?
+??!219reg agent.c:5139:m472sc %? %@2142sc!0?
 '\''48i 	agent_adv_resync();	/* the pack held b-6 */
-??!219reg agent.c:5165:m482sc %? %@2142sc!0?
+??!219reg agent.c:5206:m482sc %? %@2142sc!0?
 '\''49i 	/* The adversary'\''s staged ratings belong in b-6 before the log is
 	 * summarized: with acl 0 no checkpoint merges them. */
 	agent_adv_preempt();
 	agent_adv_collect();
 	agent_adv_merge();
-??!219reg agent.c:5187:m492sc %? %@2142sc!0?
+??!219reg agent.c:5228:m492sc %? %@2142sc!0?
 '\''50i 	agent_adv_resync();	/* the pack held b-6 */
-??!219reg agent.c:5265:m502sc %? %@2142sc!b1m!%ya 98?0?
+??!219reg agent.c:5306:m502sc %? %@2142sc!b1m!%ya 98?0?
 %f> static int agent_resume\(const char \*dir\);
 static char \*agent_init_error;
 static void agent_sync\(struct lbuf \*lb\);
@@ -3623,24 +3623,24 @@ case "\$OS" in5??0?
 %f+                 "the foreground\. After that it runs on in the background: the result\\n" \\
                 "has error 124, its process group and a file receiving later output\.\\n" \\
                 "A later tool result reports its exit status\."\)4??0?
-4??+2m 2220reg p OK cbuild.sh:382:a42sc %? %@2152sc!1q0?
+4??+2m 2220reg p OK cbuild.sh:391:a42sc %? %@2152sc!1q0?
 grp 1%f+                 "the foreground\. After that it runs on in the background: the result\\n" \\.*?
                 "has error 124, its process group and a file receiving later output\.\\n" \\.*?
 (                "A later tool result reports its exit status\."\))7??0?
-grp 07??m 2220reg p OK cbuild.sh:382:a72sc %? %@2152sc!1q0?
+grp 07??m 2220reg p OK cbuild.sh:391:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>             spec\("ato\[0]  Detach long agent shell commands",
                 "No argument toggles between 0 and 30\. 0 disables\.",
                 "A positive value is the seconds an agent shell command may run in\\n" \\.*(                "without printing it during the run\. 2 logs and prints it\."\))
             spec\("ata\[0]  Cap agent thinking by its recent average",
                 "No argument toggles between 0 and 100\. 0 disables\.",8??0?
-grp 08??-4m 2220reg p OK cbuild.sh:382:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 2220reg p OK cbuild.sh:391:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f>                 "No argument toggles between 0 and 4096\. 0 or negative disables\.",
                 "A positive value is the limit in bytes of a tool call output; a\\n" \\
                 "larger output is withheld and aout views it\."\).*(                "A positive value is a percentage: each request is sent that share\\n" \\)
                 "of the average thinking tokens as the ath cap, in place of N\. Each\\n" \\
                 "accepted reply that thought moves the average a quarter of the way\\n" \\9??0?
-grp 09??-7m 2220reg p OK cbuild.sh:382:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg cbuild.sh:3822sc %? %@2132sc!0?
+grp 09??-7m 2220reg p OK cbuild.sh:391:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg cbuild.sh:3912sc %? %@2132sc!0?
 '\''1s/ \\\\/ -pthread \\\\/??!219reg cbuild.sh:49:m12sc %? %@2142sc!0?
 '\''2i             spec("adv[0]  Rate the session log with the adversary",
                 "No argument toggles between 0 and 1. 0 disables.",
@@ -3666,7 +3666,7 @@ case "\$OS" in5??0?
                 "words, at most 48 bytes, so 20261126-232040 becomes\n" \
                 "blockchain_question_20261126-232040; a user-named directory keeps\n" \
                 "its name. ^Z stops the worker with the editor.")
-??!219reg cbuild.sh:382:m22sc %? %@2142sc!b3m!%ya 98?0?
+??!219reg cbuild.sh:391:m22sc %? %@2142sc!b3m!%ya 98?0?
 %f> static char \*endpoint = "http://127\.0\.0\.1:8080/v1/chat/completions";
 static char \*request_extra = "\{}";	/\* extra JSON request fields; arq changes them \*/
 static int request_timeout = 500;
@@ -3693,56 +3693,56 @@ int xaepo;	/\* agent compactions keep earlier summaries as EPOCH entries \(:aepo
 %f+ \(\?:'\''\[0-9]\+\)\|\(\[\.%\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\[0-9]\+\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\)\[ \\t]\*\\
 \(\?:\(\[,;]#\?\)\[ \\t]\*\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\
 \(\?:'\''\[0-9]\+\)\|\(\[\.\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\(\[0-9]\+\)\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\)\*\[ \\t]\*\)\*\)\\
-\(\(pac\|pr\|aco!\?\|acl\|ai\|agr\|ato\|ata\|aepo\|ar\(\?!\^\(\?:etry\|ate\|q\)\)\|aspec\|ish\|err\|fr\|ic\|grp\|mpt\|rr\|shape\|seq\|ts\|td\|order\|hl\[lwpr]\?\|left\|lim\|led\|vis\)\\
+\(\(pac\|pr\|aco!\?\|aclr\?\|ai\|agr\|ato\|ata\|aepo\|ar\(\?!\^\(\?:etry\|ate\|q\)\)\|aspec\|ish\|err\|fr\|ic\|grp\|mpt\|rr\|shape\|seq\|ts\|td\|order\|hl\[lwpr]\?\|left\|lim\|led\|vis\)\\
 \|\[@&!dj]\|m!\?\|=\(\?:\\\\\?\|p\)\{0,1}\|\\\\\?~\|\\\\\?\{1,2}\[\?!]\?\|b\[psx]\?\|p\[uh]\?\|aretry\|aep\|arq\|aout\|aget\|asum\|anote\|arate\|adone\|acheck\|acap\|agoal\|acp\|ali\|auli\|apack!\?\|acm\?\|ast\|ath\|a\[!~]\?\|exspec\|e\[f!]\?!\?\|f\[-\+><tdp]\?\|inc\|i\|sc!\?\|\\
 \(\?:g!\?\|s\)\[ \\t]\?\(\.\)\?\|q!\?\|reg\?\\\\\+\?\|rd\?\|w\(\?:q!\|\[q!]\)\?\|u\[czbd]\|x!\?\|ya\[!\+]\?\|cm!\?\|cd\?\)\?",
 		A\(BL1 \| SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1\)},1??0?
 1??+3m 21q0?
-%f+ \(\(pac\|pr\|aco!\?\|acl\|ai\|agr\|ato\|ata\|aepo\|ar\(\?!\^\(\?:etry\|ate\|q\)\)\|aspec\|ish\|err\|fr\|ic\|grp\|mpt\|rr\|shape\|seq\|ts\|td\|order\|hl\[lwpr]\?\|left\|lim\|led\|vis\)\\
+%f+ \(\(pac\|pr\|aco!\?\|aclr\?\|ai\|agr\|ato\|ata\|aepo\|ar\(\?!\^\(\?:etry\|ate\|q\)\)\|aspec\|ish\|err\|fr\|ic\|grp\|mpt\|rr\|shape\|seq\|ts\|td\|order\|hl\[lwpr]\?\|left\|lim\|led\|vis\)\\
 \|\[@&!dj]\|m!\?\|=\(\?:\\\\\?\|p\)\{0,1}\|\\\\\?~\|\\\\\?\{1,2}\[\?!]\?\|b\[psx]\?\|p\[uh]\?\|aretry\|aep\|arq\|aout\|aget\|asum\|anote\|arate\|adone\|acheck\|acap\|agoal\|acp\|ali\|auli\|apack!\?\|acm\?\|ast\|ath\|a\[!~]\?\|exspec\|e\[f!]\?!\?\|f\[-\+><tdp]\?\|inc\|i\|sc!\?\|\\
 \(\?:g!\?\|s\)\[ \\t]\?\(\.\)\?\|q!\?\|reg\?\\\\\+\?\|rd\?\|w\(\?:q!\|\[q!]\)\?\|u\[czbd]\|x!\?\|ya\[!\+]\?\|cm!\?\|cd\?\)\?",
 		A\(BL1 \| SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1\)},2??0?
-2??m 2220reg p OK conf.c:559:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^\(\(pac\|pr\|aco!\?\|acl\|ai\|agr\|ato\|ata\|aepo\|ar\(\?!\^\(\?:etry\|ate\|q\)\)\|aspec\|ish\|err\|fr\|ic\|grp\|mpt\|rr\|shape\|seq\|ts\|td\|order\|hl\[lwpr]\?\|left\|lim\|led\|vis\)\\$3??0?
-3??m 2220reg p OK conf.c:559:a32sc %? %@2152sc!fr 981qfr 980?
+2??m 2220reg p OK conf.c:560:a22sc %? %@2152sc!1q0?
+;0fr.,$f+ ^\(\(pac\|pr\|aco!\?\|aclr\?\|ai\|agr\|ato\|ata\|aepo\|ar\(\?!\^\(\?:etry\|ate\|q\)\)\|aspec\|ish\|err\|fr\|ic\|grp\|mpt\|rr\|shape\|seq\|ts\|td\|order\|hl\[lwpr]\?\|left\|lim\|led\|vis\)\\$3??0?
+3??m 2220reg p OK conf.c:560:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ \(\?:'\''\[0-9]\+\)\|\(\[\.%\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\[0-9]\+\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\)\[ \\t]\*\\
 \(\?:\(\[,;]#\?\)\[ \\t]\*\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\
 \(\?:'\''\[0-9]\+\)\|\(\[\.\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\(\[0-9]\+\)\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\)\*\[ \\t]\*\)\*\)\\4??0?
-4??+3m 2220reg p OK conf.c:559:a42sc %? %@2152sc!1q0?
+4??+3m 2220reg p OK conf.c:560:a42sc %? %@2152sc!1q0?
 %f+ \|\[@&!dj]\|m!\?\|=\(\?:\\\\\?\|p\)\{0,1}\|\\\\\?~\|\\\\\?\{1,2}\[\?!]\?\|b\[psx]\?\|p\[uh]\?\|aretry\|aep\|arq\|aout\|aget\|asum\|anote\|arate\|adone\|acheck\|acap\|agoal\|acp\|ali\|auli\|apack!\?\|acm\?\|ast\|ath\|a\[!~]\?\|exspec\|e\[f!]\?!\?\|f\[-\+><tdp]\?\|inc\|i\|sc!\?\|\\
 \(\?:g!\?\|s\)\[ \\t]\?\(\.\)\?\|q!\?\|reg\?\\\\\+\?\|rd\?\|w\(\?:q!\|\[q!]\)\?\|u\[czbd]\|x!\?\|ya\[!\+]\?\|cm!\?\|cd\?\)\?",
 		A\(BL1 \| SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1\)},5??0?
-5??-1m 2220reg p OK conf.c:559:a52sc %? %@2152sc!1q0?
-%f+ \(.:..........\[.......-. \\..\*..\)....\(...../%]......\*.0..]............. .t.....\(\?..\^..\\\\....\\......\\.\|........\*.....]..
-..:......\?.. \\t..\(\(..\\.\|.\?.....\\\\...\\...\..\).......\\t..\).\(.....<.\?.\[....\\......\\..\)\*..\|...:......\\]\|....\.\?...\?...
-......-.......\.\$...0.9...]\*...\)....\[.\*........\\t....0.......\\.]....\?...\\...\\\\\|\(...\^..\\\\\\]..\\\\.....\\.....\[.....\)...
-.......r.....\?.........g..a....t.......a..\?..\(.....y...............i..\|.....r..c....\|..t..r...ape\|s.q.....d...der....l..r..\|..........e.\|v..\).
-..@.!..].m!.\|.\(..\\.....\{..1}.\\\\..\|........\[.!.\?....s...\|p...]...........p....\|.out......a....a..........\|..o.........\|a.....g...............i......!..a..\?..st.a....\[.....e...e..e\[f.....\|f..\+..t..]...n.\|....!\?..
-...g!\?\|s.......\(..\?\|.!.....\?\\....r.............].....c...]..!.....!..\?.cm..\|.d\?\)...
-..A\(.L1 ..........RE....,..E. R......, .....R...R........R.. .... C... ..1\)..6??0?
-6??+3m 2220reg p OK conf.c:559:a62sc %? %@2152sc!1q0?
+5??-1m 2220reg p OK conf.c:560:a52sc %? %@2152sc!1q0?
+%f+ ..:................\[..9...]\*.....\?..\[......... ..]\*....... .......\?:..\\..\*....\?..\^.\\\\..........\).\\......t]........]..
+\(............\\....\(.:....\?:......\\....\\...\)\*.\\..\[.\\..........:<..:.\^..\\...\|\\\\\\.\..\)\*..\|>..:..>....]\|...\\.\?...\?.\|\\
+.\?.....9]..\|\(..\$]...-. ..]....\)...\(.-..............\[...]..........\(\?.\[.....\\\\.\(.......\\.]\|\\\\..\.\?..\\....\*...t...\*\).
+......pr...o!.\|.c....a.\|..r.a.o\|.t.\|...o..r\(..\^.\?...r.\|....q.\)\|.....\|....er......c.....mp...........s..\|t......r...\|.......]\?\|....\|.i.\|.e..vi...
+\|........m...=..:....p\)..,...\\..........2...!.......x]\?...uh....r...y..e.\|.....out\|..e..as...a.........e...o....c.e.k\|..ap\|..........a............k.\?......ast...h\|...~..\|ex.pe.\|....].!..f.-...t..]...n..........
+\(...!...\)..\\t.\?....\|.!..re.....\?\|...........\[q........zb....!\?...\[.\+...cm......\)..,
+.	..... ..S.....,.... ..,...,...,.......A.. ..,.RE, .H1..R.,......C....M.....6??0?
+6??+3m 2220reg p OK conf.c:560:a62sc %? %@2152sc!1q0?
 grp 1%f+ \(\?:'\''\[0-9]\+\)\|\(\[\.%\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\[0-9]\+\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\)\[ \\t]\*\\.*?
 \(\?:\(\[,;]#\?\)\[ \\t]\*\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\.*?
 \(\?:'\''\[0-9]\+\)\|\(\[\.\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\(\[0-9]\+\)\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\)\*\[ \\t]\*\)\*\)\\.*?
-(\(\(pac\|pr\|aco!\?\|acl\|ai\|agr\|ato\|ata\|aepo\|ar\(\?!\^\(\?:etry\|ate\|q\)\)\|aspec\|ish\|err\|fr\|ic\|grp\|mpt\|rr\|shape\|seq\|ts\|td\|order\|hl\[lwpr]\?\|left\|lim\|led\|vis\)\\)7??0?
-grp 07??m 2220reg p OK conf.c:559:a72sc %? %@2152sc!1q0?
+(\(\(pac\|pr\|aco!\?\|aclr\?\|ai\|agr\|ato\|ata\|aepo\|ar\(\?!\^\(\?:etry\|ate\|q\)\)\|aspec\|ish\|err\|fr\|ic\|grp\|mpt\|rr\|shape\|seq\|ts\|td\|order\|hl\[lwpr]\?\|left\|lim\|led\|vis\)\\)7??0?
+grp 07??m 2220reg p OK conf.c:560:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	\{ac_ft, "\[\^ \\t-/:-@\[-\^\{-~]\+\(\?:\(\\n\$\)\|\\n\)\|\\n\|\(\[\^\\n]\+\(\\n\)\)",
 		A\(NA, SYN_BGMK\(RE1\), SYN_BGMK\(AY1\), SYN_BGMK\(AY\)\)},
 	\{ac_ft, "\[\^ \\t-/:-@\[-\^\{-~]\+\$\|\(\.\+\$\)", A\(NA, SYN_BGMK\(AY1\)\)},.*(	\{vs_ft, "\.\+", A\(AY1 \| SYN_BD\), 1},)
 	\{vs_ft, "\(\^\[\?/]\)\|\(\\\\\\\\\[<>]\|\\\\\(\\\\\?\[:=!<>#]\|\\\\\[\\\\\^\?\(\(\?:\\\\\\\\\.\?\|\[\^\\\\]]\)\*\)]\|\\\\\[\|\[\.\^\$\\\\\(\)\*\+\|\?]\|\\\\\{\(\[0-9]\*\(,\)\?\[0-9]\*\)\?}\?\)\|\\\\\\\\\(\.\)",
 		A\(SYN_BD, BL1, WH1, GR1, RE1, WH1, YE\)},8??0?
-grp 08??-7m 2220reg p OK conf.c:559:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 2220reg p OK conf.c:560:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{n_ft, "1\(\[ \\t]\*\[1-9]\[ \\t]\*\)9", A\(RE1, MA1 \| SYN_BD\)},
 	\{n_ft, "9\[ \\t]\*\(\[1-9]\[ \\t]\*\)1", A\(RE1, MA1 \| SYN_BD\)},
 	\{n_ft, "\[1-9]", A\(RE1\)},.*(	\{vs_ft, "\(\\\\\\\\\)\(\.\)\(\?:\(-\)\(\?:\(\\\\\\\\\(\.\)\)\|\[\^\\\\\\\\\\\\]]\)\)\?\|\[\^\\\\\\\\\[\^]\(-\)\(\?:\(\\\\\\\\\(\.\)\)\|\.\)\|\\)
 \[\^\\\\\\\\\[\^]\\\\\^\(-\)\(\?:\(\\\\\\\\\(\.\)\)\|\[\^\\\\\\\\]\)\|\\\\\^\(-\)\[\^\\\\\\\\]",
 		A\(GR1 \| SYN_BD \| SYN_ATT, 1, GR1, AY1, YE, WH1, AY1, YE, WH1, AY1, YE, WH1, AY1, YE, WH1\), 2},9??0?
-grp 09??-10m 2220reg p OK conf.c:559:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg conf.c:5592sc %? %@2132sc!0?
+grp 09??-10m 2220reg p OK conf.c:560:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg conf.c:5602sc %? %@2132sc!0?
 '\''1i /* the adversary: a second model that rates closed log entries */
 int xadv;	/* :adv on */
 ??!219reg conf.c:8:m12sc %? %@2142sc!0?
-'\''2s/\|ata/|adv|ata/??!219reg conf.c:559:m22sc %? %@2142sc!b4m!%ya 98?0?
+'\''2s/\|ata/|adv|ata/??!219reg conf.c:560:m22sc %? %@2142sc!b4m!%ya 98?0?
 %f> int xregs_n;			/\* allocated register count \*/
 int xdefreg;			/\* ex default register \*/
 struct buf \*bufs;		/\* main buffers \*/
@@ -3808,7 +3808,7 @@ _EO\(acl, xacl = \*arg \? eo_val\(arg\) : \(xacl \? 0 : 5000\);
 _EO\(acl, xacl = \*arg \? eo_val\(arg\) : \(xacl \? 0 : 5000\);.*?
 (	agent_acl_mark = agent_acl_budget = 0; return NULL;\))7??0?
 grp 07??m 2220reg p OK ex.c:1988:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> EO\(hlp\) EO\(hl\) EO\(lim\) EO\(led\) EO\(vis\) EO\(ar\) EO\(aepo\)
+m 01;0grp 1%f> EO\(hlp\) EO\(hl\) EO\(lim\) EO\(led\) EO\(vis\) EO\(ar\) EO\(aepo\) EO\(aclr\)
 _EO\(ata, xata = \*arg \? MAX\(0, eo_val\(arg\)\) : xata \? 0 : 100; return NULL;\)
 _EO\(agr, xagr = \*arg \? MAX\(0, eo_val\(arg\)\) : xagr \? 0 : 4096; return NULL;\).*(_EO\(hlr,)
 	xhlr = \*arg \? eo_val\(arg\) : !xhlr;
@@ -3822,39 +3822,39 @@ _EO\(agr, xagr = \*arg \? MAX\(0, eo_val\(arg\)\) : xagr \? 0 : 4096; return NUL
 grp 09??-9m 2220reg p OK ex.c:1988:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg ex.c:19882sc %? %@2132sc!0?
 ?0?
-%f+ 	\{"aco!", eo_aco},
-	EO\(aco\),
+%f+ 	EO\(aco\),
+	EO\(aclr\),
 	EO\(acl\),
 	\{"acm", ec_skill},
 	\{"ast", ec_ast},
 	\{"ath", ec_ath},1??0?
 1??+2m 31q0?
-%f+ 	\{"aco!", eo_aco},
-	EO\(aco\),
+%f+ 	EO\(aco\),
+	EO\(aclr\),
 	EO\(acl\),4??0?
-4??+2m 3220reg p OK ex.c:2070:a42sc %? %@2152sc!1q0?
-grp 1%f+ 	\{"aco!", eo_aco},.*?
-	EO\(aco\),.*?
+4??+2m 3220reg p OK ex.c:2071:a42sc %? %@2152sc!1q0?
+grp 1%f+ 	EO\(aco\),.*?
+	EO\(aclr\),.*?
 (	EO\(acl\),)7??0?
-grp 07??m 3220reg p OK ex.c:2070:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> 	\{"acp", ec_acp},
-	\{"ali", ec_acp},
-	\{"auli", ec_acp},.*(	EO\(ata\),)
+grp 07??m 3220reg p OK ex.c:2071:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> 	\{"ali", ec_acp},
+	\{"auli", ec_acp},
+	\{"aco!", eo_aco},.*(	EO\(ata\),)
 	EO\(ato\),
 	EO\(agr\),8??0?
-grp 08??-4m 3220reg p OK ex.c:2070:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> 	\{"asum", ec_asum},
-	\{"aep", ec_aep},
-	\{"arq", ec_arq},.*(	EO\(ai\),)
+grp 08??-4m 3220reg p OK ex.c:2071:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f> 	\{"aep", ec_aep},
+	\{"arq", ec_arq},
+	\{"acp", ec_acp},.*(	EO\(ai\),)
 	EO\(ar\),
 	\{"ac", ec_setacreg},9??0?
-grp 09??-7m 3220reg p OK ex.c:2070:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg ex.c:20702sc %? %@2132sc!0?
+grp 09??-7m 3220reg p OK ex.c:2071:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg ex.c:20712sc %? %@2132sc!0?
 '\''1s/8/9/??!219reg ex.c:46:m12sc %? %@2142sc!0?
 '\''2i _EO(adv, xadv = *arg ? eo_val(arg) : !xadv; agent_adv_toggle(xadv); return NULL;)
 ??!219reg ex.c:1988:m22sc %? %@2142sc!0?
 '\''3i 	EO(adv),
-??!219reg ex.c:2070:m32sc %? %@2142sc!b5m!%ya 98?0?
+??!219reg ex.c:2071:m32sc %? %@2142sc!b5m!%ya 98?0?
 %f> 	"has error 124, its process group and a file receiving later output\.",
 	"A later tool result reports its exit status\.",
 	"",
@@ -3865,158 +3865,158 @@ _EO\(agr, xagr = \*arg \? MAX\(0, eo_val\(arg\)\) : xagr \? 0 : 4096; return NUL
 %f> 	"has error 124, its process group and a file receiving later output\.",
 	"A later tool result reports its exit status\.",
 	"",4??0?
-4??+2m 1220reg p OK exspec.h:1221:a42sc %? %@2152sc!1q0?
+4??+2m 1220reg p OK exspec.h:1234:a42sc %? %@2152sc!1q0?
 grp 1%f> 	"has error 124, its process group and a file receiving later output\.",.*?
 	"A later tool result reports its exit status\.",.*?
 (	"",)7??0?
-grp 07??m 1220reg p OK exspec.h:1221:a72sc %? %@2152sc!1q0?
+grp 07??m 1220reg p OK exspec.h:1234:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	"",
 	"A positive value is the seconds an agent shell command may run in",
 	"the foreground\. After that it runs on in the background: the result",.*(	"0 does not log returned reasoning\. 1 logs it, as part 0 of a turn,",)
 	"without printing it during the run\. 2 logs and prints it\.",
 	"",8??0?
-grp 08??-4m 1220reg p OK exspec.h:1221:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 1220reg p OK exspec.h:1234:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	"",
 	"ato\[0]  Detach long agent shell commands",
 	"No argument toggles between 0 and 30\. 0 disables\.",.*(	"ata\[0]  Cap agent thinking by its recent average",)
 	"No argument toggles between 0 and 100\. 0 disables\.",
 	"",9??0?
-grp 09??-7m 1220reg p OK exspec.h:1221:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg exspec.h:12212sc %? %@2132sc!0?
+grp 09??-7m 1220reg p OK exspec.h:1234:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg exspec.h:12342sc %? %@2132sc!0?
 ?0?
-%f+ 	\{"aepo", "Keep earlier compaction summaries", 1197, 1204, 1, 0},
-	\{"agr", "Control agent output protection", 1205, 1210, 1, 0},
-	\{"ato", "Detach long agent shell commands", 1211, 1218, 1, 0},
-	\{"ar", "Log and display returned agent reasoning", 1219, 1224, 1, 0},
-	\{"ata", "Cap agent thinking by its recent average", 1225, 1249, 1, 0},
-	\{"aspec", "Print ex specifications for agents", 1250, 1257, 1, 0},
-	\{"ai", "Indent new lines", 1258, 1261, 1, 0},
-	\{"ic", "Ignore case in regular expressions", 1262, 1263, 1, 0},
-	\{"ish", "Interactive shell", 1264, 1279, 1, 0},
-	\{"grp", "Regex search group", 1280, 1288, 1, 0},
-	\{"hl", "Highlight text based on rules defined in conf\.c", 1289, 1292, 1, 0},
-	\{"hlr", "Highlight text in reverse direction", 1293, 1294, 1, 0},
-	\{"hll", "Highlight current line based on filetype hl", 1294, 1295, 1, 0},
-	\{"hlp", "Highlight \\"\[]\\" \\"\(\)\\" \\"\{}\\" pairs based on filetype hl", 1295, 1296, 1, 0},
-	\{"hlw", "Highlight current word based on filetype hl", 1296, 1297, 1, 0},
-	\{"led", "Enable all terminal output", 1297, 1298, 1, 0},
-	\{"vis", "Control startup flags", 1299, 1310, 1, 0},
-	\{"mpt", "Control vi prompts", 1311, 1321, 1, 0},
-	\{"order", "Reorder characters based on rules defined in conf\.c", 1322, 1324, 1, 0},
-	\{"shape", "Perform Arabic script letter shaping", 1324, 1326, 1, 0},
-	\{"pac", "Print autocomplete suggestions on the fly", 1326, 1327, 1, 0},
-	\{"ts", "Number of spaces used to represent a tab", 1327, 1328, 1, 0},
-	\{"td", "Current text direction context", 1328, 1334, 1, 0},
-	\{"pr", "Print register", 1335, 1351, 1, 0},
-	\{"fr", "Find register", 1352, 1364, 1, 0},
-	\{"rr", "Record register", 1365, 1378, 1, 0},
-	\{"lim", "Line length render limit", 1379, 1394, 1, 0},
-	\{"seq", "Control Undo/Redo", 1395, 1407, 1, 0},
-	\{"left", "Control horizontal scroll", 1408, 1413, 1, 0},
-	\{"err", "Control ex errors", 1414, 1426, 1, 0},
+%f+ 	\{"aepo", "Keep earlier compaction summaries", 1210, 1217, 1, 0},
+	\{"agr", "Control agent output protection", 1218, 1223, 1, 0},
+	\{"ato", "Detach long agent shell commands", 1224, 1231, 1, 0},
+	\{"ar", "Log and display returned agent reasoning", 1232, 1237, 1, 0},
+	\{"ata", "Cap agent thinking by its recent average", 1238, 1262, 1, 0},
+	\{"aspec", "Print ex specifications for agents", 1263, 1270, 1, 0},
+	\{"ai", "Indent new lines", 1271, 1274, 1, 0},
+	\{"ic", "Ignore case in regular expressions", 1275, 1276, 1, 0},
+	\{"ish", "Interactive shell", 1277, 1292, 1, 0},
+	\{"grp", "Regex search group", 1293, 1301, 1, 0},
+	\{"hl", "Highlight text based on rules defined in conf\.c", 1302, 1305, 1, 0},
+	\{"hlr", "Highlight text in reverse direction", 1306, 1307, 1, 0},
+	\{"hll", "Highlight current line based on filetype hl", 1307, 1308, 1, 0},
+	\{"hlp", "Highlight \\"\[]\\" \\"\(\)\\" \\"\{}\\" pairs based on filetype hl", 1308, 1309, 1, 0},
+	\{"hlw", "Highlight current word based on filetype hl", 1309, 1310, 1, 0},
+	\{"led", "Enable all terminal output", 1310, 1311, 1, 0},
+	\{"vis", "Control startup flags", 1312, 1323, 1, 0},
+	\{"mpt", "Control vi prompts", 1324, 1334, 1, 0},
+	\{"order", "Reorder characters based on rules defined in conf\.c", 1335, 1337, 1, 0},
+	\{"shape", "Perform Arabic script letter shaping", 1337, 1339, 1, 0},
+	\{"pac", "Print autocomplete suggestions on the fly", 1339, 1340, 1, 0},
+	\{"ts", "Number of spaces used to represent a tab", 1340, 1341, 1, 0},
+	\{"td", "Current text direction context", 1341, 1347, 1, 0},
+	\{"pr", "Print register", 1348, 1364, 1, 0},
+	\{"fr", "Find register", 1365, 1377, 1, 0},
+	\{"rr", "Record register", 1378, 1391, 1, 0},
+	\{"lim", "Line length render limit", 1392, 1407, 1, 0},
+	\{"seq", "Control Undo/Redo", 1408, 1420, 1, 0},
+	\{"left", "Control horizontal scroll", 1421, 1426, 1, 0},
+	\{"err", "Control ex errors", 1427, 1439, 1, 0},
 };1??0?
 1??+3m 21q0?
-%f+ 	\{"ar", "Log and display returned agent reasoning", 1219, 1224, 1, 0},
-	\{"ata", "Cap agent thinking by its recent average", 1225, 1249, 1, 0},
-	\{"aspec", "Print ex specifications for agents", 1250, 1257, 1, 0},
-	\{"ai", "Indent new lines", 1258, 1261, 1, 0},
-	\{"ic", "Ignore case in regular expressions", 1262, 1263, 1, 0},
-	\{"ish", "Interactive shell", 1264, 1279, 1, 0},
-	\{"grp", "Regex search group", 1280, 1288, 1, 0},
-	\{"hl", "Highlight text based on rules defined in conf\.c", 1289, 1292, 1, 0},
-	\{"hlr", "Highlight text in reverse direction", 1293, 1294, 1, 0},
-	\{"hll", "Highlight current line based on filetype hl", 1294, 1295, 1, 0},
-	\{"hlp", "Highlight \\"\[]\\" \\"\(\)\\" \\"\{}\\" pairs based on filetype hl", 1295, 1296, 1, 0},
-	\{"hlw", "Highlight current word based on filetype hl", 1296, 1297, 1, 0},
-	\{"led", "Enable all terminal output", 1297, 1298, 1, 0},
-	\{"vis", "Control startup flags", 1299, 1310, 1, 0},
-	\{"mpt", "Control vi prompts", 1311, 1321, 1, 0},
-	\{"order", "Reorder characters based on rules defined in conf\.c", 1322, 1324, 1, 0},
-	\{"shape", "Perform Arabic script letter shaping", 1324, 1326, 1, 0},
-	\{"pac", "Print autocomplete suggestions on the fly", 1326, 1327, 1, 0},
-	\{"ts", "Number of spaces used to represent a tab", 1327, 1328, 1, 0},
-	\{"td", "Current text direction context", 1328, 1334, 1, 0},
-	\{"pr", "Print register", 1335, 1351, 1, 0},
-	\{"fr", "Find register", 1352, 1364, 1, 0},
-	\{"rr", "Record register", 1365, 1378, 1, 0},
-	\{"lim", "Line length render limit", 1379, 1394, 1, 0},
-	\{"seq", "Control Undo/Redo", 1395, 1407, 1, 0},
-	\{"left", "Control horizontal scroll", 1408, 1413, 1, 0},
-	\{"err", "Control ex errors", 1414, 1426, 1, 0},
+%f+ 	\{"ar", "Log and display returned agent reasoning", 1232, 1237, 1, 0},
+	\{"ata", "Cap agent thinking by its recent average", 1238, 1262, 1, 0},
+	\{"aspec", "Print ex specifications for agents", 1263, 1270, 1, 0},
+	\{"ai", "Indent new lines", 1271, 1274, 1, 0},
+	\{"ic", "Ignore case in regular expressions", 1275, 1276, 1, 0},
+	\{"ish", "Interactive shell", 1277, 1292, 1, 0},
+	\{"grp", "Regex search group", 1293, 1301, 1, 0},
+	\{"hl", "Highlight text based on rules defined in conf\.c", 1302, 1305, 1, 0},
+	\{"hlr", "Highlight text in reverse direction", 1306, 1307, 1, 0},
+	\{"hll", "Highlight current line based on filetype hl", 1307, 1308, 1, 0},
+	\{"hlp", "Highlight \\"\[]\\" \\"\(\)\\" \\"\{}\\" pairs based on filetype hl", 1308, 1309, 1, 0},
+	\{"hlw", "Highlight current word based on filetype hl", 1309, 1310, 1, 0},
+	\{"led", "Enable all terminal output", 1310, 1311, 1, 0},
+	\{"vis", "Control startup flags", 1312, 1323, 1, 0},
+	\{"mpt", "Control vi prompts", 1324, 1334, 1, 0},
+	\{"order", "Reorder characters based on rules defined in conf\.c", 1335, 1337, 1, 0},
+	\{"shape", "Perform Arabic script letter shaping", 1337, 1339, 1, 0},
+	\{"pac", "Print autocomplete suggestions on the fly", 1339, 1340, 1, 0},
+	\{"ts", "Number of spaces used to represent a tab", 1340, 1341, 1, 0},
+	\{"td", "Current text direction context", 1341, 1347, 1, 0},
+	\{"pr", "Print register", 1348, 1364, 1, 0},
+	\{"fr", "Find register", 1365, 1377, 1, 0},
+	\{"rr", "Record register", 1378, 1391, 1, 0},
+	\{"lim", "Line length render limit", 1392, 1407, 1, 0},
+	\{"seq", "Control Undo/Redo", 1408, 1420, 1, 0},
+	\{"left", "Control horizontal scroll", 1421, 1426, 1, 0},
+	\{"err", "Control ex errors", 1427, 1439, 1, 0},
 };2??0?
-2??m 2220reg p OK exspec.h:1587:a22sc %? %@2152sc!1q0?
-%f+ 	\{"ar", "Log and display returned agent reasoning", 1219, 1224, 1, 0},
-	\{"ata", "Cap agent thinking by its recent average", 1225, 1249, 1, 0},
-	\{"aspec", "Print ex specifications for agents", 1250, 1257, 1, 0},
-	\{"ai", "Indent new lines", 1258, 1261, 1, 0},
-	\{"ic", "Ignore case in regular expressions", 1262, 1263, 1, 0},
-	\{"ish", "Interactive shell", 1264, 1279, 1, 0},
-	\{"grp", "Regex search group", 1280, 1288, 1, 0},
-	\{"hl", "Highlight text based on rules defined in conf\.c", 1289, 1292, 1, 0},
-	\{"hlr", "Highlight text in reverse direction", 1293, 1294, 1, 0},
-	\{"hll", "Highlight current line based on filetype hl", 1294, 1295, 1, 0},
-	\{"hlp", "Highlight \\"\[]\\" \\"\(\)\\" \\"\{}\\" pairs based on filetype hl", 1295, 1296, 1, 0},
-	\{"hlw", "Highlight current word based on filetype hl", 1296, 1297, 1, 0},
-	\{"led", "Enable all terminal output", 1297, 1298, 1, 0},
-	\{"vis", "Control startup flags", 1299, 1310, 1, 0},
-	\{"mpt", "Control vi prompts", 1311, 1321, 1, 0},
-	\{"order", "Reorder characters based on rules defined in conf\.c", 1322, 1324, 1, 0},
-	\{"shape", "Perform Arabic script letter shaping", 1324, 1326, 1, 0},
-	\{"pac", "Print autocomplete suggestions on the fly", 1326, 1327, 1, 0},
-	\{"ts", "Number of spaces used to represent a tab", 1327, 1328, 1, 0},
-	\{"td", "Current text direction context", 1328, 1334, 1, 0},
-	\{"pr", "Print register", 1335, 1351, 1, 0},
-	\{"fr", "Find register", 1352, 1364, 1, 0},
-	\{"rr", "Record register", 1365, 1378, 1, 0},
-	\{"lim", "Line length render limit", 1379, 1394, 1, 0},
-	\{"seq", "Control Undo/Redo", 1395, 1407, 1, 0},
-	\{"left", "Control horizontal scroll", 1408, 1413, 1, 0},
-	\{"err", "Control ex errors", 1414, 1426, 1, 0},3??0?
-3??m 2220reg p OK exspec.h:1587:a32sc %? %@2152sc!1q0?
-%f+ 	\{"aepo", "Keep earlier compaction summaries", 1197, 1204, 1, 0},
-	\{"agr", "Control agent output protection", 1205, 1210, 1, 0},
-	\{"ato", "Detach long agent shell commands", 1211, 1218, 1, 0},4??0?
-4??+3m 2220reg p OK exspec.h:1587:a42sc %? %@2152sc!1q0?
+2??m 2220reg p OK exspec.h:1601:a22sc %? %@2152sc!1q0?
+%f+ 	\{"ar", "Log and display returned agent reasoning", 1232, 1237, 1, 0},
+	\{"ata", "Cap agent thinking by its recent average", 1238, 1262, 1, 0},
+	\{"aspec", "Print ex specifications for agents", 1263, 1270, 1, 0},
+	\{"ai", "Indent new lines", 1271, 1274, 1, 0},
+	\{"ic", "Ignore case in regular expressions", 1275, 1276, 1, 0},
+	\{"ish", "Interactive shell", 1277, 1292, 1, 0},
+	\{"grp", "Regex search group", 1293, 1301, 1, 0},
+	\{"hl", "Highlight text based on rules defined in conf\.c", 1302, 1305, 1, 0},
+	\{"hlr", "Highlight text in reverse direction", 1306, 1307, 1, 0},
+	\{"hll", "Highlight current line based on filetype hl", 1307, 1308, 1, 0},
+	\{"hlp", "Highlight \\"\[]\\" \\"\(\)\\" \\"\{}\\" pairs based on filetype hl", 1308, 1309, 1, 0},
+	\{"hlw", "Highlight current word based on filetype hl", 1309, 1310, 1, 0},
+	\{"led", "Enable all terminal output", 1310, 1311, 1, 0},
+	\{"vis", "Control startup flags", 1312, 1323, 1, 0},
+	\{"mpt", "Control vi prompts", 1324, 1334, 1, 0},
+	\{"order", "Reorder characters based on rules defined in conf\.c", 1335, 1337, 1, 0},
+	\{"shape", "Perform Arabic script letter shaping", 1337, 1339, 1, 0},
+	\{"pac", "Print autocomplete suggestions on the fly", 1339, 1340, 1, 0},
+	\{"ts", "Number of spaces used to represent a tab", 1340, 1341, 1, 0},
+	\{"td", "Current text direction context", 1341, 1347, 1, 0},
+	\{"pr", "Print register", 1348, 1364, 1, 0},
+	\{"fr", "Find register", 1365, 1377, 1, 0},
+	\{"rr", "Record register", 1378, 1391, 1, 0},
+	\{"lim", "Line length render limit", 1392, 1407, 1, 0},
+	\{"seq", "Control Undo/Redo", 1408, 1420, 1, 0},
+	\{"left", "Control horizontal scroll", 1421, 1426, 1, 0},
+	\{"err", "Control ex errors", 1427, 1439, 1, 0},3??0?
+3??m 2220reg p OK exspec.h:1601:a32sc %? %@2152sc!1q0?
+%f+ 	\{"aepo", "Keep earlier compaction summaries", 1210, 1217, 1, 0},
+	\{"agr", "Control agent output protection", 1218, 1223, 1, 0},
+	\{"ato", "Detach long agent shell commands", 1224, 1231, 1, 0},4??0?
+4??+3m 2220reg p OK exspec.h:1601:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^};$5??0?
-5??-27m 2220reg p OK exspec.h:1587:a52sc %? %@2152sc!fr 981qfr 980?
-%f+ .....p."....... ..r..e. .........n...........,..........4.... ...
-......"...C.....l.........tp........c....". ...5. 1.... .. .}.
-...a......D.t.c.......ag.nt.s.e.........d....1.1...............
-......,...o.......isp...........d...en.....s.n...". ..1.. ............
-..".t.....C.. ..e...thi............ ....nt ...r..... .2......4.........
-.\{".s......"P.... ...s.......a.......or .................... ......
-	...i......de.t ..............5......1........
-	\{......".g..........i...e.......x....s...s.....6......3. ......
-..............r.c.........l"...2.4,..2.9........
-.......,....g......rc. ...........0..128.,..,.0..
-....... ..ig...... ........ed......... .....e. .n.c..f.............9....,...,
-	......,."..g..ig......t ........s.........o.....29.....9....,....
-	."h.l...........ht......nt lin....s..... fil.t.......,.1............. ...
-.\{.h..",..............\[... ....."..".}.".p.......... on .......e.......2... 1...........
-.\{.............i.........n.....d......... f....... ..",..2....12... ......
-	........".....e..ll....m.....ou..........7....... ......
-........."....r.. s...... f.......1.99, .31.. 1.....
-	....... .....r...vi........".........3..........
-	\{......"....e....r.c....ct..s......... ru....d..i.....n......c.,...2......4. .,....
-	."...............m...a..c........l.................3.............0}.
-	..p..". ...i...a..oc.m...........s.i.....n.......................1....,
-.."......N..b.r..f.....e.............r............,..327....... .....,
-.\{"..",....rr.................................. .3.......0}.
-..........r.n..r.gi..er"....3....3... ....}.
-......, ..i...r.g.s.er.........1..4.... ...
-.\{".......e.o....................13.8.....0..
-.\{...m.. ......l.ng........r..i...",....9....9......0..
-....................../...o"..1..5. ..... ......
-......t..."......l............scr.............4.3. .,...,
-.....r................r...s......4,......... ...
-}.6??0?
-6??+3m 2220reg p OK exspec.h:1587:a62sc %? %@2152sc!1q0?
-grp 1%f+ 	\{"aepo", "Keep earlier compaction summaries", 1197, 1204, 1, 0},.*?
-	\{"agr", "Control agent output protection", 1205, 1210, 1, 0},.*?
-	\{"ato", "Detach long agent shell commands", 1211, 1218, 1, 0},.*?
-(	\{"ar", "Log and display returned agent reasoning", 1219, 1224, 1, 0},)7??0?
-grp 07??m 2220reg p OK exspec.h:1587:a72sc %? %@2152sc!0?
-1;2;3;4;5;6;7??!219reg exspec.h:15872sc %? %@2132sc!0?
+5??-27m 2220reg p OK exspec.h:1601:a52sc %? %@2152sc!fr 981qfr 980?
+%f+ .....p....".....e..l..r ......t.o. s..m.....". ....,....7,.1, 0..
+	\{....",....ntr.. ..........ut.p..t.c.i.... ..... 12.., .,....
+...a.... .D.ta.. l.....g.....h...................,.......1...}.
+.\{.a..........nd...s.l...r.tu.n...a...t.........g.,....2,.1.37..1...}.
+.\{........... .......hi................e.. ......e"..1238. 1.........},
+.\{.....c"....r.....x.....if.c.......f.......t..........1.....1.....
+.\{..i.. ..n...t.n...l.n.... 1.... .27.,......,
+.."...,....n..e.c.....n r.g..a...........n.". .27.. ......1..0.,
+....sh.,......r.cti.. ....l......7, ........ ...
+.......,..R.g.. s...c...r..p"..1.93....0., 1.....
+	...l",....gh..g.. t..t....e..on ........f.n...in..o..\......3..,...... ...0..
+.......,....g........... in r...r.. .i....i..". .3..,.1.07..1...}.
+	....... ....h..g...cu.......... b..e.... .....yp...... .3.7...3.8, ......
+.....p.. "...h...h.....].. ..\(....\\...\\"...irs...........i...y....."......,........,....
+..".lw".............cu.......o...ba..d .n fil....e .............1.. 1..0.,
+......",........ .......m.....o..p........0,..3....1. ...
+	..........ont..l.......p fl..s.,....2....23,.......
+...........o....l..i.....pt.....3..,...3...1..0.,
+.."o...r......or........ac.e.. ......o....... ......d.in....f\.c.. ..3.. ....,..,....
+.\{...a.e.,.".e.fo.. ..............l..... .h.....".........33..... ...
+.."...........................u.g...i... ..............3..,....., ...0..
+..".... .Nu........s..ces...e. .o.....esen. . t..". ...0..1......,.0.,
+......,.....r.n..t... d....t.o..cont..t.. ..... ...7..., ...
+...p...."P..nt.....s.er......8.....4..1. 0..
+	\{..r",.".... .......... ..65. 1.77...,.0..
+	."..., ..e..r. ...........1.7.,......... ..,
+	..l........n..leng.....nd...l..i."........1.0.........
+..".e.".."..ntr....n../...o"................ 0..
+....ef."...Con.....h.r.zo.....s.r..l.. ..2., ..2.. 1..0.,
+	...............l .x.e......,....7,...3....,..},
+};6??0?
+6??+3m 2220reg p OK exspec.h:1601:a62sc %? %@2152sc!1q0?
+grp 1%f+ 	\{"aepo", "Keep earlier compaction summaries", 1210, 1217, 1, 0},.*?
+	\{"agr", "Control agent output protection", 1218, 1223, 1, 0},.*?
+	\{"ato", "Detach long agent shell commands", 1224, 1231, 1, 0},.*?
+(	\{"ar", "Log and display returned agent reasoning", 1232, 1237, 1, 0},)7??0?
+grp 07??m 2220reg p OK exspec.h:1601:a72sc %? %@2152sc!0?
+1;2;3;4;5;6;7??!219reg exspec.h:16012sc %? %@2132sc!0?
 '\''1i 	"adv[0]  Rate the session log with the adversary",
 	"No argument toggles between 0 and 1. 0 disables.",
 	"",
@@ -4043,36 +4043,36 @@ _EO\(agr, xagr = \*arg \? MAX\(0, eo_val\(arg\)\) : xagr \? 0 : 4096; return NUL
 	"blockchain_question_20261126-232040; a user-named directory keeps",
 	"its name. ^Z stops the worker with the editor.",
 	"",
-??!219reg exspec.h:1221:m12sc %? %@2142sc!0?
-'\''2,#+26c 	{"adv", "Rate the session log with the adversary", 1219, 1244, 1, 0},
-	{"ar", "Log and display returned agent reasoning", 1245, 1250, 1, 0},
-	{"ata", "Cap agent thinking by its recent average", 1251, 1275, 1, 0},
-	{"aspec", "Print ex specifications for agents", 1276, 1283, 1, 0},
-	{"ai", "Indent new lines", 1284, 1287, 1, 0},
-	{"ic", "Ignore case in regular expressions", 1288, 1289, 1, 0},
-	{"ish", "Interactive shell", 1290, 1305, 1, 0},
-	{"grp", "Regex search group", 1306, 1314, 1, 0},
-	{"hl", "Highlight text based on rules defined in conf.c", 1315, 1318, 1, 0},
-	{"hlr", "Highlight text in reverse direction", 1319, 1320, 1, 0},
-	{"hll", "Highlight current line based on filetype hl", 1320, 1321, 1, 0},
-	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1321, 1322, 1, 0},
-	{"hlw", "Highlight current word based on filetype hl", 1322, 1323, 1, 0},
-	{"led", "Enable all terminal output", 1323, 1324, 1, 0},
-	{"vis", "Control startup flags", 1325, 1336, 1, 0},
-	{"mpt", "Control vi prompts", 1337, 1347, 1, 0},
-	{"order", "Reorder characters based on rules defined in conf.c", 1348, 1350, 1, 0},
-	{"shape", "Perform Arabic script letter shaping", 1350, 1352, 1, 0},
-	{"pac", "Print autocomplete suggestions on the fly", 1352, 1353, 1, 0},
-	{"ts", "Number of spaces used to represent a tab", 1353, 1354, 1, 0},
-	{"td", "Current text direction context", 1354, 1360, 1, 0},
-	{"pr", "Print register", 1361, 1377, 1, 0},
-	{"fr", "Find register", 1378, 1390, 1, 0},
-	{"rr", "Record register", 1391, 1404, 1, 0},
-	{"lim", "Line length render limit", 1405, 1420, 1, 0},
-	{"seq", "Control Undo/Redo", 1421, 1433, 1, 0},
-	{"left", "Control horizontal scroll", 1434, 1439, 1, 0},
-	{"err", "Control ex errors", 1440, 1452, 1, 0},
-??!219reg exspec.h:1587:m22sc %? %@2142sc!b6m!%ya 98?0?
+??!219reg exspec.h:1234:m12sc %? %@2142sc!0?
+'\''2,#+26c 	{"adv", "Rate the session log with the adversary", 1232, 1257, 1, 0},
+	{"ar", "Log and display returned agent reasoning", 1258, 1263, 1, 0},
+	{"ata", "Cap agent thinking by its recent average", 1264, 1288, 1, 0},
+	{"aspec", "Print ex specifications for agents", 1289, 1296, 1, 0},
+	{"ai", "Indent new lines", 1297, 1300, 1, 0},
+	{"ic", "Ignore case in regular expressions", 1301, 1302, 1, 0},
+	{"ish", "Interactive shell", 1303, 1318, 1, 0},
+	{"grp", "Regex search group", 1319, 1327, 1, 0},
+	{"hl", "Highlight text based on rules defined in conf.c", 1328, 1331, 1, 0},
+	{"hlr", "Highlight text in reverse direction", 1332, 1333, 1, 0},
+	{"hll", "Highlight current line based on filetype hl", 1333, 1334, 1, 0},
+	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1334, 1335, 1, 0},
+	{"hlw", "Highlight current word based on filetype hl", 1335, 1336, 1, 0},
+	{"led", "Enable all terminal output", 1336, 1337, 1, 0},
+	{"vis", "Control startup flags", 1338, 1349, 1, 0},
+	{"mpt", "Control vi prompts", 1350, 1360, 1, 0},
+	{"order", "Reorder characters based on rules defined in conf.c", 1361, 1363, 1, 0},
+	{"shape", "Perform Arabic script letter shaping", 1363, 1365, 1, 0},
+	{"pac", "Print autocomplete suggestions on the fly", 1365, 1366, 1, 0},
+	{"ts", "Number of spaces used to represent a tab", 1366, 1367, 1, 0},
+	{"td", "Current text direction context", 1367, 1373, 1, 0},
+	{"pr", "Print register", 1374, 1390, 1, 0},
+	{"fr", "Find register", 1391, 1403, 1, 0},
+	{"rr", "Record register", 1404, 1417, 1, 0},
+	{"lim", "Line length render limit", 1418, 1433, 1, 0},
+	{"seq", "Control Undo/Redo", 1434, 1446, 1, 0},
+	{"left", "Control horizontal scroll", 1447, 1452, 1, 0},
+	{"err", "Control ex errors", 1453, 1465, 1, 0},
+??!219reg exspec.h:1601:m22sc %? %@2142sc!b6m!%ya 98?0?
 %f> 	tibuf_cnt \+= n;
 }
 
@@ -4279,7 +4279,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 77bd0123..2c9dfbd1 100644
+index 4406bf38..3a28c1c3 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -16,6 +16,16 @@ static unsigned long agent_tool_calls;	/* ex tool calls executed, cumulative */
@@ -4512,7 +4512,7 @@ index 77bd0123..2c9dfbd1 100644
  			sbuf_str(sb, ln)
  			/* A sentence whose own entry is removed, or listed without
  			 * its note, shows on the first entry that names it, unless
-@@ -1884,6 +1922,13 @@ static void agent_checkpoint_begin(double tokens, int kind)
+@@ -1926,6 +1964,13 @@ static void agent_checkpoint_begin(double tokens, int kind)
  	agent_cp_base = -1;
  	agent_cp_bytes = agent_context_bytes();
  	agent_cp_left = INT_MAX;
@@ -4526,7 +4526,7 @@ index 77bd0123..2c9dfbd1 100644
  	agent_cp_logbuf = agent_logbuf;
  	agent_logbuf = 7;
  	/* A question in b-8 continues the numbering of what it interrupted. */
-@@ -2206,7 +2251,7 @@ static void agent_cp_build(void)
+@@ -2248,7 +2293,7 @@ static void agent_cp_build(void)
  		cJSON_AddItemToArray(agent_messages, cJSON_Duplicate(m, 1));
  }
  
@@ -4535,7 +4535,7 @@ index 77bd0123..2c9dfbd1 100644
  {
  	char note[128], unrated[112];
  	int k, n, kind = agent_checkpointing, answered = agent_cp_done;
-@@ -2268,6 +2313,14 @@ static void agent_checkpoint_end(void)
+@@ -2310,6 +2355,14 @@ static void agent_checkpoint_end(void)
  	agent_output(note);
  }
  
@@ -4550,7 +4550,7 @@ index 77bd0123..2c9dfbd1 100644
  /* End a question together with what it interrupted. */
  static void agent_checkpoint_stop(void)
  {
-@@ -2961,8 +3014,11 @@ static cJSON *agent_config(void)
+@@ -3003,8 +3056,11 @@ static cJSON *agent_config(void)
  	return req;
  }
  
@@ -4562,7 +4562,7 @@ index 77bd0123..2c9dfbd1 100644
  	char hdrpath[] = "/tmp/nextvi-header-XXXXXX", timeout[32], hdrarg[80];
  	int fd = mkstemp(hdrpath);
  	sbuf *out = NULL;
-@@ -3013,6 +3069,1556 @@ ret:
+@@ -3055,6 +3111,1556 @@ ret:
  	free(out);
  	return s;
  }
@@ -6119,7 +6119,7 @@ index 77bd0123..2c9dfbd1 100644
  
  static char *agent_snapshot(char *loc)
  {
-@@ -3235,6 +4841,10 @@ static void agent_run_loop(const char *input)
+@@ -3277,6 +4883,10 @@ static void agent_run_loop(const char *input)
  	agent_add_user(agent_messages, input);
  	agent_log("USER", input);
  	for (int round = 0; ; ) {
@@ -6130,7 +6130,7 @@ index 77bd0123..2c9dfbd1 100644
  		/* Stop before requesting a reply whose calls could not run. */
  		if (max_tool_rounds && round == max_tool_rounds) {
  			agent_log("NOTICE", "maximum tool rounds reached; "
-@@ -3566,22 +5176,17 @@ reply:
+@@ -3608,22 +5218,17 @@ reply:
  				agent_shown = 0;
  				agent_tool_dep = xexec_dep + 1;
  				agent_sequence();
@@ -6156,7 +6156,7 @@ index 77bd0123..2c9dfbd1 100644
  					/* only withheld output is saved for aout: the
  					 * agent already has the rest */
  					if (!agent_shown) {
-@@ -3596,9 +5201,11 @@ reply:
+@@ -3638,9 +5243,11 @@ reply:
  					sbuf_cut(out, 0)
  					sbufn_str(out, msg)
  				}
@@ -6168,7 +6168,7 @@ index 77bd0123..2c9dfbd1 100644
  				if (agent_input_blocked) {
  					xquit = savedquit;
  					xqprop = savedqprop;
-@@ -4957,6 +6564,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -4998,6 +6605,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  					agent_packing = 0;
  					compact = 0;
  					agent_logbuf = 3;
@@ -6176,7 +6176,7 @@ index 77bd0123..2c9dfbd1 100644
  				}
  				agent_cancel = 0;
  			}
-@@ -4991,6 +6599,21 @@ static void *ec_agent(char *loc, char *cmd, char *arg)
+@@ -5032,6 +6640,21 @@ static void *ec_agent(char *loc, char *cmd, char *arg)
  	return agent_session(loc, cmd, arg, 0);
  }
  
@@ -6198,7 +6198,7 @@ index 77bd0123..2c9dfbd1 100644
  static char *agent_compact_task(int browse, char *arg, int automatic)
  {
  	struct lbuf *notes = tempbufs[5].lb;
-@@ -5054,12 +6677,17 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
+@@ -5095,12 +6718,17 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
  			"2 - useful, informs the remaining work: a summary\n",
  			"3 - essential, a decision, finding or state the task depends on\n"};
  		int seen = 0, r, row, unrated = 0;
@@ -6219,7 +6219,7 @@ index 77bd0123..2c9dfbd1 100644
  				!agent_note(spans[k].n, &r, &row);
  		sbuf_str(task, "Ratings:\n")
  		if (unrated)
-@@ -5096,6 +6724,11 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
+@@ -5137,6 +6765,11 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
  	unsigned long epoch = agent_epoch;
  	if (agent_start())
  		return agent_init_error;
@@ -6231,7 +6231,7 @@ index 77bd0123..2c9dfbd1 100644
  	char *task = agent_compact_task(browse, arg, 0);
  	/* Indices survive buffer-array growth during tool calls. */
  	int savedtemp = istempbuf(ex_buf);
-@@ -5163,6 +6796,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
+@@ -5204,6 +6837,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
  			agent_save(3);
  		cJSON_Delete(history);
  	}
@@ -6239,7 +6239,7 @@ index 77bd0123..2c9dfbd1 100644
  	if (savedtemp)
  		temp_switch(savedbuf, 0);
  	else if (savedbuf < xbufcur) {
-@@ -5185,6 +6819,11 @@ static int agent_autocompact(void)
+@@ -5226,6 +6860,11 @@ static int agent_autocompact(void)
  	unsigned long epoch = agent_epoch, serial = agent_serial;
  	unsigned long rounds = agent_rounds;
  	int logbuf = agent_logbuf, browse = xaco_browse;
@@ -6251,7 +6251,7 @@ index 77bd0123..2c9dfbd1 100644
  	/* Store indices rather than pointers: a tool can grow the buffer array. */
  	int savedtemp = istempbuf(ex_buf);
  	int savedbuf = savedtemp ? ex_buf - tempbufs : ex_buf - bufs;
-@@ -5263,6 +6902,7 @@ done:
+@@ -5304,6 +6943,7 @@ done:
  	}
  	agent_rounds = rounds;
  	agent_logbuf = logbuf;
@@ -6283,7 +6283,7 @@ index bb586407..825483a7 100644
  static void agent_capture_add(const char *s, int n);
  static int agent_interrupted(void);
 diff --git a/cbuild.sh b/cbuild.sh
-index 3ff80468..74ff1198 100755
+index 26e477d4..1a7da513 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
 @@ -46,7 +46,7 @@ CFLAGS="\
@@ -6295,7 +6295,7 @@ index 3ff80468..74ff1198 100755
  $CFLAGS"
  
  case "$OS" in
-@@ -380,6 +380,30 @@ spec() {
+@@ -389,6 +389,30 @@ spec() {
                  "the foreground. After that it runs on in the background: the result\n" \
                  "has error 124, its process group and a file receiving later output.\n" \
                  "A later tool result reports its exit status.")
@@ -6327,7 +6327,7 @@ index 3ff80468..74ff1198 100755
                  "No argument logically inverts the option.",
                  "0 does not log returned reasoning. 1 logs it, as part 0 of a turn,\n" \
 diff --git a/conf.c b/conf.c
-index 65bf1218..d21be6b0 100644
+index ca15068c..56b6e765 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -6,6 +6,8 @@ static char *api_key = "local";
@@ -6339,17 +6339,17 @@ index 65bf1218..d21be6b0 100644
  
  /* Percent of the ath token cap a reply's thinking must use to count as cut */
  static int think_cut = 90;
-@@ -556,7 +558,7 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
+@@ -557,7 +559,7 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
  (?:'[0-9]+)|([.%$]|[0-9 \t]*)?))(?:([-*-+/%])[ \t]*[0-9]+[ \t]*)*(?:[ \t]*\\|(?:[^|\\\\]|\\\\.?)*\\|?[ \t]*)*)[ \t]*\
  (?:([,;]#?)[ \t]*((?:\\|(?:[^|\\\\]|\\\\.?)*\\|?[ \t]*)*(?:(?:<(?:[^<\\\\]|\\\\.?)*<?|>(?:[^>\\\\]|\\\\.?)*>?)|\
  (?:'[0-9]+)|([.$]|[0-9 \t]*)?))(?:([-*-+/%])[ \t]*([0-9]+)[ \t]*)*(?:[ \t]*\\|(?:[^|\\\\]|\\\\.?)*\\|?)*[ \t]*)*)\
--((pac|pr|aco!?|acl|ai|agr|ato|ata|aepo|ar(?!^(?:etry|ate|q))|aspec|ish|err|fr|ic|grp|mpt|rr|shape|seq|ts|td|order|hl[lwpr]?|left|lim|led|vis)\
-+((pac|pr|aco!?|acl|ai|agr|ato|adv|ata|aepo|ar(?!^(?:etry|ate|q))|aspec|ish|err|fr|ic|grp|mpt|rr|shape|seq|ts|td|order|hl[lwpr]?|left|lim|led|vis)\
+-((pac|pr|aco!?|aclr?|ai|agr|ato|ata|aepo|ar(?!^(?:etry|ate|q))|aspec|ish|err|fr|ic|grp|mpt|rr|shape|seq|ts|td|order|hl[lwpr]?|left|lim|led|vis)\
++((pac|pr|aco!?|aclr?|ai|agr|ato|adv|ata|aepo|ar(?!^(?:etry|ate|q))|aspec|ish|err|fr|ic|grp|mpt|rr|shape|seq|ts|td|order|hl[lwpr]?|left|lim|led|vis)\
  |[@&!dj]|m!?|=(?:\\?|p){0,1}|\\?~|\\?{1,2}[?!]?|b[psx]?|p[uh]?|aretry|aep|arq|aout|aget|asum|anote|arate|adone|acheck|acap|agoal|acp|ali|auli|apack!?|acm?|ast|ath|a[!~]?|exspec|e[f!]?!?|f[-+><tdp]?|inc|i|sc!?|\
  (?:g!?|s)[ \t]?(.)?|q!?|reg?\\+?|rd?|w(?:q!|[q!])?|u[czbd]|x!?|ya[!+]?|cm!?|cd?)?",
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
 diff --git a/ex.c b/ex.c
-index c298a006..96a73888 100644
+index 4989f270..b3e44117 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -43,7 +43,7 @@ sbuf **xregs;			/* string registers */
@@ -6369,19 +6369,19 @@ index c298a006..96a73888 100644
  
  _EO(ts, xts = *arg ? eo_val(arg) : !xts; xts = MAX(0, xts); RST_NULL(0, 1, 2) return NULL;)
  _EO(td, xtd = *arg ? eo_val(arg) : !xtd; RST_NULL(0, 1) return NULL;)
-@@ -2068,6 +2069,7 @@ static struct excmd excmds[] = {
- 	{"aco!", eo_aco},
+@@ -2069,6 +2070,7 @@ static struct excmd excmds[] = {
  	EO(aco),
+ 	EO(aclr),
  	EO(acl),
 +	EO(adv),
  	{"acm", ec_skill},
  	{"ast", ec_ast},
  	{"ath", ec_ath},
 diff --git a/exspec.h b/exspec.h
-index 66f284d2..a211858a 100644
+index fa8a6cbc..7f15ba4a 100644
 --- a/exspec.h
 +++ b/exspec.h
-@@ -1219,6 +1219,32 @@ static char *exspec_lines[] = {
+@@ -1232,6 +1232,32 @@ static char *exspec_lines[] = {
  	"has error 124, its process group and a file receiving later output.",
  	"A later tool result reports its exit status.",
  	"",
@@ -6414,65 +6414,65 @@ index 66f284d2..a211858a 100644
  	"ar[1]  Log and display returned agent reasoning",
  	"No argument logically inverts the option.",
  	"",
-@@ -1584,31 +1610,32 @@ static struct {
- 	{"aepo", "Keep earlier compaction summaries", 1197, 1204, 1, 0},
- 	{"agr", "Control agent output protection", 1205, 1210, 1, 0},
- 	{"ato", "Detach long agent shell commands", 1211, 1218, 1, 0},
--	{"ar", "Log and display returned agent reasoning", 1219, 1224, 1, 0},
--	{"ata", "Cap agent thinking by its recent average", 1225, 1249, 1, 0},
--	{"aspec", "Print ex specifications for agents", 1250, 1257, 1, 0},
--	{"ai", "Indent new lines", 1258, 1261, 1, 0},
--	{"ic", "Ignore case in regular expressions", 1262, 1263, 1, 0},
--	{"ish", "Interactive shell", 1264, 1279, 1, 0},
--	{"grp", "Regex search group", 1280, 1288, 1, 0},
--	{"hl", "Highlight text based on rules defined in conf.c", 1289, 1292, 1, 0},
--	{"hlr", "Highlight text in reverse direction", 1293, 1294, 1, 0},
--	{"hll", "Highlight current line based on filetype hl", 1294, 1295, 1, 0},
--	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1295, 1296, 1, 0},
--	{"hlw", "Highlight current word based on filetype hl", 1296, 1297, 1, 0},
--	{"led", "Enable all terminal output", 1297, 1298, 1, 0},
--	{"vis", "Control startup flags", 1299, 1310, 1, 0},
--	{"mpt", "Control vi prompts", 1311, 1321, 1, 0},
--	{"order", "Reorder characters based on rules defined in conf.c", 1322, 1324, 1, 0},
--	{"shape", "Perform Arabic script letter shaping", 1324, 1326, 1, 0},
--	{"pac", "Print autocomplete suggestions on the fly", 1326, 1327, 1, 0},
--	{"ts", "Number of spaces used to represent a tab", 1327, 1328, 1, 0},
--	{"td", "Current text direction context", 1328, 1334, 1, 0},
--	{"pr", "Print register", 1335, 1351, 1, 0},
--	{"fr", "Find register", 1352, 1364, 1, 0},
--	{"rr", "Record register", 1365, 1378, 1, 0},
--	{"lim", "Line length render limit", 1379, 1394, 1, 0},
--	{"seq", "Control Undo/Redo", 1395, 1407, 1, 0},
--	{"left", "Control horizontal scroll", 1408, 1413, 1, 0},
--	{"err", "Control ex errors", 1414, 1426, 1, 0},
-+	{"adv", "Rate the session log with the adversary", 1219, 1244, 1, 0},
-+	{"ar", "Log and display returned agent reasoning", 1245, 1250, 1, 0},
-+	{"ata", "Cap agent thinking by its recent average", 1251, 1275, 1, 0},
-+	{"aspec", "Print ex specifications for agents", 1276, 1283, 1, 0},
-+	{"ai", "Indent new lines", 1284, 1287, 1, 0},
-+	{"ic", "Ignore case in regular expressions", 1288, 1289, 1, 0},
-+	{"ish", "Interactive shell", 1290, 1305, 1, 0},
-+	{"grp", "Regex search group", 1306, 1314, 1, 0},
-+	{"hl", "Highlight text based on rules defined in conf.c", 1315, 1318, 1, 0},
-+	{"hlr", "Highlight text in reverse direction", 1319, 1320, 1, 0},
-+	{"hll", "Highlight current line based on filetype hl", 1320, 1321, 1, 0},
-+	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1321, 1322, 1, 0},
-+	{"hlw", "Highlight current word based on filetype hl", 1322, 1323, 1, 0},
-+	{"led", "Enable all terminal output", 1323, 1324, 1, 0},
-+	{"vis", "Control startup flags", 1325, 1336, 1, 0},
-+	{"mpt", "Control vi prompts", 1337, 1347, 1, 0},
-+	{"order", "Reorder characters based on rules defined in conf.c", 1348, 1350, 1, 0},
-+	{"shape", "Perform Arabic script letter shaping", 1350, 1352, 1, 0},
-+	{"pac", "Print autocomplete suggestions on the fly", 1352, 1353, 1, 0},
-+	{"ts", "Number of spaces used to represent a tab", 1353, 1354, 1, 0},
-+	{"td", "Current text direction context", 1354, 1360, 1, 0},
-+	{"pr", "Print register", 1361, 1377, 1, 0},
-+	{"fr", "Find register", 1378, 1390, 1, 0},
-+	{"rr", "Record register", 1391, 1404, 1, 0},
-+	{"lim", "Line length render limit", 1405, 1420, 1, 0},
-+	{"seq", "Control Undo/Redo", 1421, 1433, 1, 0},
-+	{"left", "Control horizontal scroll", 1434, 1439, 1, 0},
-+	{"err", "Control ex errors", 1440, 1452, 1, 0},
+@@ -1598,31 +1624,32 @@ static struct {
+ 	{"aepo", "Keep earlier compaction summaries", 1210, 1217, 1, 0},
+ 	{"agr", "Control agent output protection", 1218, 1223, 1, 0},
+ 	{"ato", "Detach long agent shell commands", 1224, 1231, 1, 0},
+-	{"ar", "Log and display returned agent reasoning", 1232, 1237, 1, 0},
+-	{"ata", "Cap agent thinking by its recent average", 1238, 1262, 1, 0},
+-	{"aspec", "Print ex specifications for agents", 1263, 1270, 1, 0},
+-	{"ai", "Indent new lines", 1271, 1274, 1, 0},
+-	{"ic", "Ignore case in regular expressions", 1275, 1276, 1, 0},
+-	{"ish", "Interactive shell", 1277, 1292, 1, 0},
+-	{"grp", "Regex search group", 1293, 1301, 1, 0},
+-	{"hl", "Highlight text based on rules defined in conf.c", 1302, 1305, 1, 0},
+-	{"hlr", "Highlight text in reverse direction", 1306, 1307, 1, 0},
+-	{"hll", "Highlight current line based on filetype hl", 1307, 1308, 1, 0},
+-	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1308, 1309, 1, 0},
+-	{"hlw", "Highlight current word based on filetype hl", 1309, 1310, 1, 0},
+-	{"led", "Enable all terminal output", 1310, 1311, 1, 0},
+-	{"vis", "Control startup flags", 1312, 1323, 1, 0},
+-	{"mpt", "Control vi prompts", 1324, 1334, 1, 0},
+-	{"order", "Reorder characters based on rules defined in conf.c", 1335, 1337, 1, 0},
+-	{"shape", "Perform Arabic script letter shaping", 1337, 1339, 1, 0},
+-	{"pac", "Print autocomplete suggestions on the fly", 1339, 1340, 1, 0},
+-	{"ts", "Number of spaces used to represent a tab", 1340, 1341, 1, 0},
+-	{"td", "Current text direction context", 1341, 1347, 1, 0},
+-	{"pr", "Print register", 1348, 1364, 1, 0},
+-	{"fr", "Find register", 1365, 1377, 1, 0},
+-	{"rr", "Record register", 1378, 1391, 1, 0},
+-	{"lim", "Line length render limit", 1392, 1407, 1, 0},
+-	{"seq", "Control Undo/Redo", 1408, 1420, 1, 0},
+-	{"left", "Control horizontal scroll", 1421, 1426, 1, 0},
+-	{"err", "Control ex errors", 1427, 1439, 1, 0},
++	{"adv", "Rate the session log with the adversary", 1232, 1257, 1, 0},
++	{"ar", "Log and display returned agent reasoning", 1258, 1263, 1, 0},
++	{"ata", "Cap agent thinking by its recent average", 1264, 1288, 1, 0},
++	{"aspec", "Print ex specifications for agents", 1289, 1296, 1, 0},
++	{"ai", "Indent new lines", 1297, 1300, 1, 0},
++	{"ic", "Ignore case in regular expressions", 1301, 1302, 1, 0},
++	{"ish", "Interactive shell", 1303, 1318, 1, 0},
++	{"grp", "Regex search group", 1319, 1327, 1, 0},
++	{"hl", "Highlight text based on rules defined in conf.c", 1328, 1331, 1, 0},
++	{"hlr", "Highlight text in reverse direction", 1332, 1333, 1, 0},
++	{"hll", "Highlight current line based on filetype hl", 1333, 1334, 1, 0},
++	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1334, 1335, 1, 0},
++	{"hlw", "Highlight current word based on filetype hl", 1335, 1336, 1, 0},
++	{"led", "Enable all terminal output", 1336, 1337, 1, 0},
++	{"vis", "Control startup flags", 1338, 1349, 1, 0},
++	{"mpt", "Control vi prompts", 1350, 1360, 1, 0},
++	{"order", "Reorder characters based on rules defined in conf.c", 1361, 1363, 1, 0},
++	{"shape", "Perform Arabic script letter shaping", 1363, 1365, 1, 0},
++	{"pac", "Print autocomplete suggestions on the fly", 1365, 1366, 1, 0},
++	{"ts", "Number of spaces used to represent a tab", 1366, 1367, 1, 0},
++	{"td", "Current text direction context", 1367, 1373, 1, 0},
++	{"pr", "Print register", 1374, 1390, 1, 0},
++	{"fr", "Find register", 1391, 1403, 1, 0},
++	{"rr", "Record register", 1404, 1417, 1, 0},
++	{"lim", "Line length render limit", 1418, 1433, 1, 0},
++	{"seq", "Control Undo/Redo", 1434, 1446, 1, 0},
++	{"left", "Control horizontal scroll", 1447, 1452, 1, 0},
++	{"err", "Control ex errors", 1453, 1465, 1, 0},
  };
 diff --git a/term.c b/term.c
 index 4668eda9..ddcc8703 100644
