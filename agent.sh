@@ -1202,42 +1202,37 @@ static char *agent_epoch_commit(const char *original, const char *summary)
 	sbuf_nul(body)
 	agent_frame(body->s, id, end);
 	sbuf_smake(sb, 1024)
-	unsigned long *epochs = emalloc((cnt + 1) * sizeof(*epochs));
-	for (k = 0; k < cnt; k++) {
-		epochs[k] = 0;
-		if (xaepo && spans[k].role == AE_EPOCH) {
-			epochs[k] = spans[k].n;
+	for (k = 0; xaepo && k < cnt; k++)
+		if (spans[k].role == AE_EPOCH)
 			for (int i = spans[k].beg; i < spans[k].end; i++)
 				sbuf_str(sb, lb->ln[i])
-		}
-	}
 	snprintf(head, sizeof(head), "EPOCH %lu%s\n", n, id);
 	sbuf_str(sb, head)
 	sbuf_str(sb, body->s)
 	sbufn_str(sb, end)
 	free(body->s);
-	free(spans);
 	preserve(int, agent_syncing, agent_syncing = 1;)
 	lbuf_edit(lb, sb->s, 0, lbuf_len(lb), 0, 0);
 	/* Kept summaries lose their rating as epochs stack: their note goes
 	 * back to "N ? note" for the next checkpoint to rate them again. */
 	for (k = 0; xaepo && k < cnt; k++) {
 		int r, row;
-		char *note;
-		if (epochs[k] && (note = agent_note(epochs[k], &r, &row))) {
-			char *t = agent_note_text(note);
-			size_t len = strcspn(t, "\n");
-			char *text = emalloc(len + 1);
-			memcpy(text, t, len);
-			text[len] = '\''\0'\'';
-			if (len)
-				agent_note_set(epochs[k], -1, text);
-			else
-				lbuf_edit(tempbufs[5].lb, NULL, row, row + 1, 0, 0);
-			free(text);
+		char *note, *t;
+		size_t len;
+		if (spans[k].role != AE_EPOCH ||
+				!(note = agent_note(spans[k].n, &r, &row)))
+			continue;
+		t = agent_note_text(note);
+		if (!(len = strcspn(t, "\n"))) {
+			lbuf_edit(tempbufs[5].lb, NULL, row, row + 1, 0, 0);
+			continue;
 		}
+		t = sdup(t, len);
+		t[len] = '\''\0'\'';
+		agent_note_set(spans[k].n, -1, t);
+		free(t);
 	}
-	free(epochs);
+	free(spans);
 	snprintf(head, sizeof(head), "EPOCH %lu\n", n);
 	lbuf_edit(tempbufs[5].lb, head, lbuf_len(tempbufs[5].lb),
 		lbuf_len(tempbufs[5].lb), 0, 0);
@@ -1556,6 +1551,13 @@ static struct agent_pins {
  * unless the call output is withheld */
 static int agent_aout_ran;
 
+static void agent_show_pins_free(void)
+{
+	free(agent_show_pins);
+	agent_show_pins = NULL;
+	agent_show_npins = 0;
+}
+
 static void agent_pins_collect(void)
 {
 	struct agent_span *spans;
@@ -1757,16 +1759,17 @@ static void agent_entry_list(sbuf *sb, struct agent_span *spans, int cnt,
 		listed++;
 		agent_span_head(ln, sizeof(ln), spans + k, reasoned);
 		sbuf_str(sb, ln)
-		if (spans[k].role == AE_EPOCH && !agent_note(spans[k].n, &r, &row) &&
-				(note = agent_note_stale(spans[k].n, &row))) {
-			/* an old summary, rated again: its earlier note */
-			sbuf_str(sb, " ? ")
-			sbuf_mem(sb, note, strcspn(note, "\n"))
-		} else if (spans[k].role == AE_EPOCH && !agent_note(spans[k].n, &r, &row)) {
-			snprintf(ln, sizeof(ln),
-				"%s compaction summary that replaced entries 1-%lu",
-				unrated ? " ?" : "", spans[k].n - 1);
-			sbuf_str(sb, ln)
+		if (spans[k].role == AE_EPOCH && !agent_note(spans[k].n, &r, &row)) {
+			/* an old summary, rated again, shows its earlier note */
+			if ((note = agent_note_stale(spans[k].n, &row))) {
+				sbuf_str(sb, " ? ")
+				sbuf_mem(sb, note, strcspn(note, "\n"))
+			} else {
+				snprintf(ln, sizeof(ln),
+					"%s compaction summary that replaced entries 1-%lu",
+					unrated ? " ?" : "", spans[k].n - 1);
+				sbuf_str(sb, ln)
+			}
 		} else if (agent_ratable(spans + k) && (note = agent_note(spans[k].n, &r, &row))) {
 			snprintf(ln, sizeof(ln), " %d", r);
 			sbuf_str(sb, ln)
@@ -3734,32 +3737,25 @@ reply:
 					agent_capture_total > (size_t)xagr;
 				if (withheld) {
 					/* the pins it read go with the output to
-					 * aout: any aout of it reads them */
-					int nread = 0;
-					unsigned long *read = emalloc((npins + 1) * sizeof(*read));
-					for (int i = 0; i < npins; i++) {
-						int j;
-						for (j = 0; j < agent_pins.cnt &&
-							agent_pins.unread[j] != pins[i]; j++);
-						if (j == agent_pins.cnt)
-							read[nread++] = pins[i];
+					 * aout: any aout of it reads them; an aout
+					 * that ran here was withheld too, so
+					 * agent_show and its pins stay */
+					if (!agent_shown) {
+						agent_show_pins_free();
+						agent_show_pins = emalloc((npins + 1) *
+							sizeof(*agent_show_pins));
+						for (int i = 0, j; i < npins; i++) {
+							for (j = 0; j < agent_pins.cnt &&
+								agent_pins.unread[j] != pins[i]; j++);
+							if (j == agent_pins.cnt)
+								agent_show_pins[agent_show_npins++] = pins[i];
+						}
 					}
 					memcpy(agent_pins.unread, pins, npins * sizeof(*pins));
 					agent_pins.cnt = npins;
-					/* an aout that ran here was withheld too:
-					 * agent_show and its pins stay */
-					if (!agent_shown) {
-						free(agent_show_pins);
-						agent_show_pins = read;
-						agent_show_npins = nread;
-					} else
-						free(read);
-				} else if (agent_aout_ran) {
+				} else if (agent_aout_ran)
 					/* an aout reached the agent: its pins are read */
-					free(agent_show_pins);
-					agent_show_pins = NULL;
-					agent_show_npins = 0;
-				}
+					agent_show_pins_free();
 				agent_aout_ran = 0;
 				free(pins);
 				if (withheld) {
@@ -4462,11 +4458,8 @@ static void *ec_aout(char *loc, char *cmd, char *arg)
 		agent_pin_read(agent_show_pins[i]);
 	if (agent_capture)
 		agent_aout_ran = 1;
-	else {
-		free(agent_show_pins);
-		agent_show_pins = NULL;
-		agent_show_npins = 0;
-	}
+	else
+		agent_show_pins_free();
 	return NULL;
 }
 
@@ -13136,10 +13129,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..316eaf44
+index 00000000..468a2569
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5431 @@
+@@ -0,0 +1,5424 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -14312,42 +14305,37 @@ index 00000000..316eaf44
 +	sbuf_nul(body)
 +	agent_frame(body->s, id, end);
 +	sbuf_smake(sb, 1024)
-+	unsigned long *epochs = emalloc((cnt + 1) * sizeof(*epochs));
-+	for (k = 0; k < cnt; k++) {
-+		epochs[k] = 0;
-+		if (xaepo && spans[k].role == AE_EPOCH) {
-+			epochs[k] = spans[k].n;
++	for (k = 0; xaepo && k < cnt; k++)
++		if (spans[k].role == AE_EPOCH)
 +			for (int i = spans[k].beg; i < spans[k].end; i++)
 +				sbuf_str(sb, lb->ln[i])
-+		}
-+	}
 +	snprintf(head, sizeof(head), "EPOCH %lu%s\n", n, id);
 +	sbuf_str(sb, head)
 +	sbuf_str(sb, body->s)
 +	sbufn_str(sb, end)
 +	free(body->s);
-+	free(spans);
 +	preserve(int, agent_syncing, agent_syncing = 1;)
 +	lbuf_edit(lb, sb->s, 0, lbuf_len(lb), 0, 0);
 +	/* Kept summaries lose their rating as epochs stack: their note goes
 +	 * back to "N ? note" for the next checkpoint to rate them again. */
 +	for (k = 0; xaepo && k < cnt; k++) {
 +		int r, row;
-+		char *note;
-+		if (epochs[k] && (note = agent_note(epochs[k], &r, &row))) {
-+			char *t = agent_note_text(note);
-+			size_t len = strcspn(t, "\n");
-+			char *text = emalloc(len + 1);
-+			memcpy(text, t, len);
-+			text[len] = '\0';
-+			if (len)
-+				agent_note_set(epochs[k], -1, text);
-+			else
-+				lbuf_edit(tempbufs[5].lb, NULL, row, row + 1, 0, 0);
-+			free(text);
++		char *note, *t;
++		size_t len;
++		if (spans[k].role != AE_EPOCH ||
++				!(note = agent_note(spans[k].n, &r, &row)))
++			continue;
++		t = agent_note_text(note);
++		if (!(len = strcspn(t, "\n"))) {
++			lbuf_edit(tempbufs[5].lb, NULL, row, row + 1, 0, 0);
++			continue;
 +		}
++		t = sdup(t, len);
++		t[len] = '\0';
++		agent_note_set(spans[k].n, -1, t);
++		free(t);
 +	}
-+	free(epochs);
++	free(spans);
 +	snprintf(head, sizeof(head), "EPOCH %lu\n", n);
 +	lbuf_edit(tempbufs[5].lb, head, lbuf_len(tempbufs[5].lb),
 +		lbuf_len(tempbufs[5].lb), 0, 0);
@@ -14666,6 +14654,13 @@ index 00000000..316eaf44
 + * unless the call output is withheld */
 +static int agent_aout_ran;
 +
++static void agent_show_pins_free(void)
++{
++	free(agent_show_pins);
++	agent_show_pins = NULL;
++	agent_show_npins = 0;
++}
++
 +static void agent_pins_collect(void)
 +{
 +	struct agent_span *spans;
@@ -14867,16 +14862,17 @@ index 00000000..316eaf44
 +		listed++;
 +		agent_span_head(ln, sizeof(ln), spans + k, reasoned);
 +		sbuf_str(sb, ln)
-+		if (spans[k].role == AE_EPOCH && !agent_note(spans[k].n, &r, &row) &&
-+				(note = agent_note_stale(spans[k].n, &row))) {
-+			/* an old summary, rated again: its earlier note */
-+			sbuf_str(sb, " ? ")
-+			sbuf_mem(sb, note, strcspn(note, "\n"))
-+		} else if (spans[k].role == AE_EPOCH && !agent_note(spans[k].n, &r, &row)) {
-+			snprintf(ln, sizeof(ln),
-+				"%s compaction summary that replaced entries 1-%lu",
-+				unrated ? " ?" : "", spans[k].n - 1);
-+			sbuf_str(sb, ln)
++		if (spans[k].role == AE_EPOCH && !agent_note(spans[k].n, &r, &row)) {
++			/* an old summary, rated again, shows its earlier note */
++			if ((note = agent_note_stale(spans[k].n, &row))) {
++				sbuf_str(sb, " ? ")
++				sbuf_mem(sb, note, strcspn(note, "\n"))
++			} else {
++				snprintf(ln, sizeof(ln),
++					"%s compaction summary that replaced entries 1-%lu",
++					unrated ? " ?" : "", spans[k].n - 1);
++				sbuf_str(sb, ln)
++			}
 +		} else if (agent_ratable(spans + k) && (note = agent_note(spans[k].n, &r, &row))) {
 +			snprintf(ln, sizeof(ln), " %d", r);
 +			sbuf_str(sb, ln)
@@ -16844,32 +16840,25 @@ index 00000000..316eaf44
 +					agent_capture_total > (size_t)xagr;
 +				if (withheld) {
 +					/* the pins it read go with the output to
-+					 * aout: any aout of it reads them */
-+					int nread = 0;
-+					unsigned long *read = emalloc((npins + 1) * sizeof(*read));
-+					for (int i = 0; i < npins; i++) {
-+						int j;
-+						for (j = 0; j < agent_pins.cnt &&
-+							agent_pins.unread[j] != pins[i]; j++);
-+						if (j == agent_pins.cnt)
-+							read[nread++] = pins[i];
++					 * aout: any aout of it reads them; an aout
++					 * that ran here was withheld too, so
++					 * agent_show and its pins stay */
++					if (!agent_shown) {
++						agent_show_pins_free();
++						agent_show_pins = emalloc((npins + 1) *
++							sizeof(*agent_show_pins));
++						for (int i = 0, j; i < npins; i++) {
++							for (j = 0; j < agent_pins.cnt &&
++								agent_pins.unread[j] != pins[i]; j++);
++							if (j == agent_pins.cnt)
++								agent_show_pins[agent_show_npins++] = pins[i];
++						}
 +					}
 +					memcpy(agent_pins.unread, pins, npins * sizeof(*pins));
 +					agent_pins.cnt = npins;
-+					/* an aout that ran here was withheld too:
-+					 * agent_show and its pins stay */
-+					if (!agent_shown) {
-+						free(agent_show_pins);
-+						agent_show_pins = read;
-+						agent_show_npins = nread;
-+					} else
-+						free(read);
-+				} else if (agent_aout_ran) {
++				} else if (agent_aout_ran)
 +					/* an aout reached the agent: its pins are read */
-+					free(agent_show_pins);
-+					agent_show_pins = NULL;
-+					agent_show_npins = 0;
-+				}
++					agent_show_pins_free();
 +				agent_aout_ran = 0;
 +				free(pins);
 +				if (withheld) {
@@ -17572,11 +17561,8 @@ index 00000000..316eaf44
 +		agent_pin_read(agent_show_pins[i]);
 +	if (agent_capture)
 +		agent_aout_ran = 1;
-+	else {
-+		free(agent_show_pins);
-+		agent_show_pins = NULL;
-+		agent_show_npins = 0;
-+	}
++	else
++		agent_show_pins_free();
 +	return NULL;
 +}
 +
