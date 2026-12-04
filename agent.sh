@@ -3878,8 +3878,8 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
 	ex_print(msg, msg_ft)
 	snprintf(msg, sizeof(msg), "request    %.240s", request_extra ? request_extra : "");
 	ex_print(msg, msg_ft)
-	snprintf(msg, sizeof(msg), "autocompact %s, %d input tokens (%s)",
-		xaco ? "on" : "off", xaco, xaco_browse ? "aco! browse" : "aco loaded log");
+	snprintf(msg, sizeof(msg), "autocompact %s, %d input tokens (%s, aepo %d)",
+		xaco ? "on" : "off", xaco, xaco_browse ? "aco! browse" : "aco loaded log", xaepo);
 	ex_print(msg, msg_ft)
 	if (!agent_think_up)
 		agent_think_rebase();
@@ -4017,6 +4017,8 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
 	else
 		snprintf(msg, sizeof(msg), "limits     unlimited rounds, %d sec timeout, "
 			"guardrail %d, detach %d sec", request_timeout, xagr, xato);
+	ex_print(msg, msg_ft)
+	snprintf(msg, sizeof(msg), "options    ar %d, ish %d", xar, xish);
 	ex_print(msg, msg_ft)
 	snprintf(msg, sizeof(msg), "session    %s", tempbufs[3].path);
 	ex_print(msg, msg_ft)
@@ -4170,8 +4172,6 @@ static void *ec_aep(char *loc, char *cmd, char *arg)
 		if (*npath)
 			strcpy(path, npath);
 	}
-
-
 	char nb[sizeof(buf)];
 	n = snprintf(nb, sizeof(nb), "%s%s%s%s", sch, host, port, path);
 	if (n >= (int)sizeof(nb))
@@ -14480,7 +14480,7 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..cfe92258
+index 00000000..77bd0123
 --- /dev/null
 +++ b/agent.c
 @@ -0,0 +1,5269 @@
@@ -18332,8 +18332,8 @@ index 00000000..cfe92258
 +	ex_print(msg, msg_ft)
 +	snprintf(msg, sizeof(msg), "request    %.240s", request_extra ? request_extra : "");
 +	ex_print(msg, msg_ft)
-+	snprintf(msg, sizeof(msg), "autocompact %s, %d input tokens (%s)",
-+		xaco ? "on" : "off", xaco, xaco_browse ? "aco! browse" : "aco loaded log");
++	snprintf(msg, sizeof(msg), "autocompact %s, %d input tokens (%s, aepo %d)",
++		xaco ? "on" : "off", xaco, xaco_browse ? "aco! browse" : "aco loaded log", xaepo);
 +	ex_print(msg, msg_ft)
 +	if (!agent_think_up)
 +		agent_think_rebase();
@@ -18471,6 +18471,8 @@ index 00000000..cfe92258
 +	else
 +		snprintf(msg, sizeof(msg), "limits     unlimited rounds, %d sec timeout, "
 +			"guardrail %d, detach %d sec", request_timeout, xagr, xato);
++	ex_print(msg, msg_ft)
++	snprintf(msg, sizeof(msg), "options    ar %d, ish %d", xar, xish);
 +	ex_print(msg, msg_ft)
 +	snprintf(msg, sizeof(msg), "session    %s", tempbufs[3].path);
 +	ex_print(msg, msg_ft)
@@ -18624,8 +18626,6 @@ index 00000000..cfe92258
 +		if (*npath)
 +			strcpy(path, npath);
 +	}
-+
-+
 +	char nb[sizeof(buf)];
 +	n = snprintf(nb, sizeof(nb), "%s%s%s%s", sch, host, port, path);
 +	if (n >= (int)sizeof(nb))
