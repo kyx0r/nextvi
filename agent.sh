@@ -3730,10 +3730,9 @@ reply:
 				agent_pack_done && agent_pins.cnt) {
 			sbuf_smake(msg, 512)
 			sbuf_str(msg, "Not finished: entries rated 3 are pinned and "
-				"must be read before the pack can end. Read each with "
-				"aget, a part at a time if output is withheld, then "
-				"record the summary again with asum, with what they hold. "
-				"Unread:")
+				"must be read before the pack can end.\n Read each with "
+				"aget, then record the summary again with asum."
+				"\nUnread:")
 			for (int i = 0; i < agent_pins.cnt; i++) {
 				char id[32];
 				snprintf(id, sizeof(id), " %lu", agent_pins.unread[i]);
@@ -14480,10 +14479,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..77bd0123
+index 00000000..39274543
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5269 @@
+@@ -0,0 +1,5268 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -18184,10 +18183,9 @@ index 00000000..77bd0123
 +				agent_pack_done && agent_pins.cnt) {
 +			sbuf_smake(msg, 512)
 +			sbuf_str(msg, "Not finished: entries rated 3 are pinned and "
-+				"must be read before the pack can end. Read each with "
-+				"aget, a part at a time if output is withheld, then "
-+				"record the summary again with asum, with what they hold. "
-+				"Unread:")
++				"must be read before the pack can end.\n Read each with "
++				"aget, then record the summary again with asum."
++				"\nUnread:")
 +			for (int i = 0; i < agent_pins.cnt; i++) {
 +				char id[32];
 +				snprintf(id, sizeof(id), " %lu", agent_pins.unread[i]);
