@@ -554,7 +554,8 @@ static int agent_mkdir(char *path)
 static void agent_history(int edited)
 {
 	agent_usage.anchored = 0;
-	agent_acl_mark = agent_acl_budget = 0;
+	agent_acl_mark[0] = agent_acl_mark[1] = 0;
+	agent_acl_budget[0] = agent_acl_budget[1] = 0;
 	agent_log_edited = 1;
 	char *s = agent_text(tempbufs[4].lb);
 	cJSON_Delete(agent_messages);
@@ -830,7 +831,7 @@ static int agent_part_header(char *ln, unsigned long turn, int lastidx, int *idx
 
 static int agent_live(void)
 {
-	return xacl && agent_logbuf == 3 && !agent_packing && agent_messages;
+	return (xacl || xaclr) && agent_logbuf == 3 && !agent_packing && agent_messages;
 }
 
 /* A log entry; role 0, number 0 is the text before the first header. */
@@ -1681,7 +1682,7 @@ static void agent_span_head(char *ln, int size, struct agent_span *s, int reason
 		t[AP_EX], t[AP_RESULT], sum);
 }
 
-/* One line per b-4 entry: agent_span_head, " N" (b-4 line) with lines, then
+/* One line per b-4 entry: agent_span_head, then
  * the rating or ? of turns, USER and EPOCH entries, with the note (an EPOCH
  * without one says what it replaced); with trimmed,
  * the notes of trimmed entries in number order among
@@ -1690,7 +1691,7 @@ static void agent_span_head(char *ln, int size, struct agent_span *s, int reason
  * and, outside a checkpoint, where the agent cannot note them, USER entries
  * are not among the largest. */
 static void agent_entry_list(sbuf *sb, struct agent_span *spans, int cnt,
-		int lines, int all, int unrated, int trimmed, int reasoned,
+		int all, int unrated, int trimmed, int reasoned,
 		unsigned long from)
 {
 	int top[5], ntop = 0, listed = 0, r, row, nmoved = 0, trow = 0;
@@ -1705,14 +1706,10 @@ static void agent_entry_list(sbuf *sb, struct agent_span *spans, int cnt,
 		listed++;
 		agent_span_head(ln, sizeof(ln), spans + k, reasoned);
 		sbuf_str(sb, ln)
-		if (lines) {
-			snprintf(ln, sizeof(ln), " %d", spans[k].beg + 1);
-			sbuf_str(sb, ln)
-		}
 		if (spans[k].role == AE_EPOCH && !agent_note(spans[k].n, &r, &row)) {
 			snprintf(ln, sizeof(ln),
-				" compaction summary that replaced entries 1-%lu",
-				spans[k].n - 1);
+				"%s compaction summary that replaced entries 1-%lu",
+				unrated ? " ?" : "", spans[k].n - 1);
 			sbuf_str(sb, ln)
 		} else if (agent_ratable(spans + k) && (note = agent_note(spans[k].n, &r, &row))) {
 			snprintf(ln, sizeof(ln), " %d", r);
@@ -1748,7 +1745,7 @@ static void agent_entry_list(sbuf *sb, struct agent_span *spans, int cnt,
 		sbuf_chr(sb, '\''\n'\'')
 		/* Insert into the five largest, kept in descending order. */
 		if (agent_span_tokens(spans + k) < 50 || (!all &&
-				spans[k].role == AE_USER && (agent_checkpointing != 1 || xaclr)))
+				spans[k].role == AE_USER && (agent_checkpointing != 1 || agent_cp_ronly)))
 			continue;
 		int j = ntop < 5 ? ntop++ : 5;
 		for (; j > 0 && spans[top[j-1]].bytes < spans[k].bytes; j--)
@@ -1791,7 +1788,7 @@ static void agent_cp_status(sbuf *sb, int cp)
 	if (cp) {
 		snprintf(ln, sizeof(ln), "Context checkpoint. Your context is "
 			"rebuilt from the session log entries\nbelow, about %.0f "
-			"tokens. %s\n\n", total, xaclr ? "Rate them, then resume." :
+			"tokens. %s\n\n", total, agent_cp_ronly ? "Rate them, then resume." :
 			"Rate them, trim them, then resume.");
 		sbuf_str(sb, ln)
 	} else {
@@ -1803,7 +1800,7 @@ static void agent_cp_status(sbuf *sb, int cp)
 	snprintf(ln, sizeof(ln), "role entry %stext+commands+results=tokens "
 		"rating note\n\n", reasoned ? "reasoning+" : "");
 	sbuf_str(sb, ln)
-	agent_entry_list(sb, spans, cnt, 0, 0, 1, 0, reasoned, 0);
+	agent_entry_list(sb, spans, cnt, 0, 1, 0, reasoned, 0);
 	if (agent_unrated(spans, cnt, unrated, sizeof(unrated))) {
 		sbuf_str(sb, "Unrated: ")
 		sbuf_str(sb, unrated)
@@ -1913,7 +1910,7 @@ static void agent_cp_rate_instructions(sbuf *sb)
 /* The checkpoint guide for the acl mode: rate and trim, or aclr rate only. */
 static void agent_cp_instructions(sbuf *sb)
 {
-	if (xaclr)
+	if (agent_cp_ronly)
 		agent_cp_rate_instructions(sb);
 	else
 		agent_cp_trim_instructions(sb);
@@ -1922,7 +1919,7 @@ static void agent_cp_instructions(sbuf *sb)
 /* The budget check message: a checkpoint now or more tokens first. */
 static char *agent_budget_open(void)
 {
-	char *s = emalloc(512), *act = xaclr ? "rate" : "trim";
+	char *s = emalloc(512), *act = agent_cp_ronly ? "rate" : "trim";
 	int k = sprintf(s, "Stop working on the current task and complete this "
 		"budget check.\n~%.0f", agent_tokens_at(agent_cp_bytes));
 	if (xaco)
@@ -1975,7 +1972,8 @@ static void agent_checkpoint_begin(double tokens, int kind)
 		snprintf(note, sizeof(note), "[ath thinking cut at ~%.0f of "
 			"%d tokens]\n", tokens, agent_think_was);
 	else
-		snprintf(note, sizeof(note), "[acl %s ~%.0f tokens]\n",
+		snprintf(note, sizeof(note), "[%s %s ~%.0f tokens]\n",
+			agent_cp_ronly ? "aclr" : "acl",
 			kind == 1 ? "checkpoint" : "budget check", tokens);
 	agent_output(note);
 }
@@ -2288,8 +2286,10 @@ static void agent_cp_build(void)
 static void agent_checkpoint_end(void)
 {
 	char note[128], unrated[112];
-	int k, n, kind = agent_checkpointing, answered = agent_cp_done;
-	int budget = agent_acl_budget ? agent_acl_budget : abs(xacl);
+	int k, n;
+	int r = agent_cp_ronly, xa = r ? xaclr : xacl;
+	int budget = agent_acl_budget[r] ? agent_acl_budget[r] : abs(xa);
+	int kind = agent_checkpointing, answered = agent_cp_done;
 	if (!kind)
 		return;
 	agent_cp_collect();
@@ -2326,21 +2326,28 @@ static void agent_checkpoint_end(void)
 	/* Unanswered, a budget check runs again at the next request. */
 	if (kind == 2) {
 		if (answered && !agent_cp_asked)
-			agent_acl_mark = agent_tokens();
+			agent_acl_mark[r] = agent_tokens();
 		snprintf(note, sizeof(note), agent_cp_asked ?
-			"[acl budget check done, checkpoint next]\n" : !answered ?
-			"[acl budget check unanswered]\n" :
-			"[acl budget check done, next after ~%d more tokens, at ~%.0f]\n",
-			budget, agent_acl_mark + budget);
+			"[%s budget check done, checkpoint next]\n" : !answered ?
+			"[%s budget check unanswered]\n" :
+			"[%s budget check done, next after ~%d more tokens, at ~%.0f]\n",
+			r ? "aclr" : "acl", budget, agent_acl_mark[r] + budget);
 		agent_output(note);
 		return;
 	}
-	agent_acl_budget = 0;
-	if (agent_live())
+	agent_acl_budget[r] = 0;
+	/* Only trims edit b-4: a rate-only checkpoint keeps the context as
+	 * sent, so the server cache continues from it. */
+	if (agent_live() && agent_log_edited)
 		agent_reparse();
-	agent_acl_mark = agent_tokens();
-	k = snprintf(note, sizeof(note), "[acl checkpoint done ~%.0f -> ~%.0f tokens",
-		agent_tokens_at(agent_cp_bytes), agent_acl_mark);
+	agent_acl_mark[r] = agent_tokens();
+	/* A trim checkpoint rates too: the rate-only growth restarts from it. */
+	if (!r) {
+		agent_acl_mark[1] = agent_acl_mark[0];
+		agent_acl_budget[1] = 0;
+	}
+	k = snprintf(note, sizeof(note), "[%s checkpoint done ~%.0f -> ~%.0f tokens",
+		r ? "aclr" : "acl", agent_tokens_at(agent_cp_bytes), agent_acl_mark[r]);
 	if ((n = agent_unrated_now(unrated, sizeof(unrated))))
 		snprintf(note + k, sizeof(note) - k, ", %d unrated", n);
 	strcat(note, "]\n");
@@ -2429,31 +2436,35 @@ static void *ec_acheck(char *loc, char *cmd, char *arg)
 	static char msg[80];
 	char *end;
 	long n = 0;
+	/* a budget check answers for its option; else acl, or aclr alone */
+	int r = agent_checkpointing == 2 ? agent_cp_ronly : !xacl;
+	int xa = r ? xaclr : xacl;
 	if (*loc)
 		return "acheck takes no range";
 	if (*arg) {
 		n = strtol(arg, &end, 10);
 		if (*end || n <= 0 || n > INT_MAX)
 			return "acheck takes a positive token count";
-		if (xacl >= 0)
-			return "acheck N needs negative acl";
+		if (xa >= 0)
+			return r ? "acheck N needs negative aclr" :
+				"acheck N needs negative acl";
 	}
-	if (!xacl)
-		return "acheck needs acl set";
+	if (!xa)
+		return "acheck needs acl or aclr set";
 	if (agent_checkpointing == 1)
 		return "checkpoint already in progress";
 	agent_cp_done = agent_checkpointing == 2;
 	if (!n) {
 		agent_cp_asked = 1;
+		agent_cp_ronly = r;
 		if (!agent_cp_done)
 			ex_print("checkpoint starts before the next request", msg_ft)
 		return NULL;
 	}
 	/* A budget check sets the mark when it ends. */
-	agent_acl_budget = n;
-	if (!agent_checkpointing)
-		agent_acl_mark = agent_tokens();
-	if (!agent_cp_done) {
+	agent_acl_budget[r] = n;
+	if (!agent_checkpointing) {
+		agent_acl_mark[r] = agent_tokens();
 		snprintf(msg, sizeof(msg), "next budget check after ~%ld more tokens", n);
 		ex_print(msg, msg_ft)
 	}
@@ -3332,20 +3343,31 @@ static void agent_run_loop(const char *input)
 		if (agent_live() && agent_log_edited)
 			agent_reparse();
 		/* acl checkpoints once the context grows by acl tokens from
-		 * the mark: the last checkpoint or the smallest context since.
-		 * acl < 0 runs a budget check instead, after -acl tokens or those
-		 * the agent chose with acheck N. Both come before aco, and wait
-		 * for the reply that replaces a withheld one: its cap and note
-		 * are not for them. */
+		 * the mark: the last checkpoint or the smallest context since;
+		 * aclr does the same with its own mark and budget, but its
+		 * checkpoint only rates (agent_cp_ronly). acl goes first and
+		 * its checkpoint moves the aclr mark too. A negative value
+		 * runs a budget check instead, after -acl/-aclr tokens or
+		 * those the agent chose with acheck N. All come before aco,
+		 * and wait for the reply that replaces a withheld one: its cap
+		 * and note are not for them. */
 		if (agent_live() && !agent_checkpointing && !asked) {
 			double tokens = agent_tokens();
-			int budget = agent_acl_budget ? agent_acl_budget : abs(xacl);
+			/* acheck: agent_cp_ronly is still the budget check'\''s */
 			if (agent_cp_asked)
 				agent_checkpoint_begin(tokens, 1);
-			else if (!agent_acl_mark || tokens < agent_acl_mark)
-				agent_acl_mark = tokens;
-			else if (tokens - agent_acl_mark >= budget)
-				agent_checkpoint_begin(tokens, xacl > 0 ? 1 : 2);
+			for (int r = 0; r < 2 && !agent_checkpointing; r++) {
+				int xa = r ? xaclr : xacl;
+				int budget = agent_acl_budget[r] ? agent_acl_budget[r] : abs(xa);
+				if (!xa)
+					continue;
+				if (!agent_acl_mark[r] || tokens < agent_acl_mark[r])
+					agent_acl_mark[r] = tokens;
+				else if (tokens - agent_acl_mark[r] >= budget) {
+					agent_cp_ronly = r;
+					agent_checkpoint_begin(tokens, xa > 0 ? 1 : 2);
+				}
+			}
 		}
 		agent_cp_asked = 0;
 		/* aco: only complete tool batches get here. Pack agents never
@@ -3728,7 +3750,7 @@ reply:
 			free(result->s);
 		}
 		/* A turn of deferrals only shows specs; rate it for the checkpoint. */
-		if (index && deferred == index && xacl &&
+		if (index && deferred == index && (xacl || xaclr) &&
 				agent_logbuf == 3 && !agent_note(turn, &r, &row)) {
 			char note[96];
 			snprintf(note, sizeof(note), "deferred; printed the %s spec "
@@ -3951,19 +3973,24 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
 			snprintf(msg + k, sizeof(msg) - k, "; ata caps at %d%% of it", xata);
 		ex_print(msg, msg_ft)
 	}
-	if (xacl) {
-		int budget = agent_acl_budget ? agent_acl_budget : abs(xacl);
-		int k = snprintf(msg, sizeof(msg), "acl        %d, context rebuilt "
-			"from b-4 at checkpoints and log edits, %s after %d tokens%s",
-			xacl, xacl > 0 ? "checkpoint" : "budget check", budget,
-			agent_acl_budget ? " (acheck)" : "");
-		if (agent_acl_mark)
-			snprintf(msg + k, sizeof(msg) - k, ", next at ~%.0f",
-				agent_acl_mark + budget);
-	} else
-		strcpy(msg, "acl        0 (off)");
-	ex_print(msg, msg_ft)
-	if (xacl || lbuf_len(tempbufs[5].lb)) {
+	for (int r = 0; r < 2; r++) {
+		int xa = r ? xaclr : xacl;
+		char *name = r ? "aclr      " : "acl       ";
+		if (xa) {
+			int budget = agent_acl_budget[r] ? agent_acl_budget[r] : abs(xa);
+			int k = snprintf(msg, sizeof(msg), "%s %d, %s, %s after %d "
+				"tokens%s", name, xa, r ? "ratings only, context kept" :
+				"context rebuilt from b-4 at checkpoints and log edits",
+				xa > 0 ? "checkpoint" : "budget check", budget,
+				agent_acl_budget[r] ? " (acheck)" : "");
+			if (agent_acl_mark[r])
+				snprintf(msg + k, sizeof(msg) - k, ", next at ~%.0f",
+					agent_acl_mark[r] + budget);
+		} else
+			snprintf(msg, sizeof(msg), "%s 0 (off)", name);
+		ex_print(msg, msg_ft)
+	}
+	if (xacl || xaclr || lbuf_len(tempbufs[5].lb)) {
 		char unrated[112];
 		int n = agent_unrated_now(unrated, sizeof(unrated)), removed = 0;
 		int epochs = 0;
@@ -4867,7 +4894,7 @@ static void *ec_arate(char *loc, char *cmd, char *arg)
 			agent_span_role(agent_span_rated(spans, cnt, lo)), lo, *arg);
 	ex_print(msg, msg_ft)
 	/* A checkpoint drops dead weight from the log at once. */
-	if (*arg == '\''0'\'' && agent_checkpointing == 1 && !xaclr)
+	if (*arg == '\''0'\'' && agent_checkpointing == 1 && !agent_cp_ronly)
 		agent_trim_turns(spans, cnt, sel, list ? nums : NULL);
 done:
 	free(sel);
@@ -5114,13 +5141,11 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
 		if (reasoned)
 			sbuf_str(task, "reasoning+")
 		sbuf_str(task, "text+commands+results=tokens")
-		if (browse)
-			sbuf_str(task, " line")
 		if (rated)
 			sbuf_str(task, " rating note")
 		sbuf_chr(task, '\''\n'\'')
 		sbuf_chr(task, '\''\n'\'')
-		agent_entry_list(task, spans, cnt, browse, 1, rated, trimmed > 0,
+		agent_entry_list(task, spans, cnt, 1, rated, trimmed > 0,
 			reasoned, from);
 	}
 	if (rated) {
@@ -5358,10 +5383,15 @@ static char *agent_show;
 static size_t agent_show_n;
 static int agent_shown;		/* the tool call ran or deferred aout */
 static sbuf *agent_capture;	/* collects the tool call output */
-/* estimated context tokens acl growth is measured from; 0 unset */
-static double agent_acl_mark;
-/* acl < 0: growth to the next budget check, set by acheck N; 0 is -acl */
-static int agent_acl_budget;
+/* estimated context tokens acl/aclr growth is measured from; 0 unset;
+ * index 0 is acl, 1 is aclr */
+static double agent_acl_mark[2];
+/* acl/aclr < 0: growth to the next budget check, set by acheck N; 0 is
+ * -acl or -aclr */
+static int agent_acl_budget[2];
+/* the running checkpoint or budget check is for aclr (1, rate-only, no
+ * trimming) or acl (0); also the agent_acl_mark/budget index */
+static int agent_cp_ronly;
 /* 1: checkpoint, only log trimming runs until adone;
  * 2: acl < 0 budget check, only acheck runs;
  * 3: ath N,M thinking question, only acap runs; it interrupts the task, a
@@ -9182,28 +9212,28 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "minor, superseded or only mechanics; 2 useful, informs the remaining\n" \
                 "work; 3 essential, a decision, finding or state the task depends on.\n" \
                 "During an acl checkpoint, rating 0 also moves the turns to b-7,\n" \
-                "reported as by anote, unless aclr is set. With acl set, the harness\n" \
+                "reported as by anote, except in an aclr one. With acl or aclr set, the harness\n" \
                 "rates 1 an unrated turn whose every command aspec deferred. Ratings\n" \
                 "show in ali and checkpoint lists and are given to apack. b-6 is\n" \
                 "saved as notes in the session directory.\n\n" \
                 "Example: rate the turn of entry 52\n:52arate 1 read vi.c lines 1-260, nothing relevant")
             spec("adone", "End an agent checkpoint",
-                "Ends the acl checkpoint; the interrupted request resumes with the\n" \
-                "context rebuilt from the log, trimmed unless aclr is set. While\n" \
+                "Ends the acl or aclr checkpoint; the interrupted request resumes,\n" \
+                "the context rebuilt from the log only if trims edited it. While\n" \
                 "turns with commands are unrated it is refused, up to twice in a row\n" \
                 "without new ratings. Takes no range or argument. Errors outside a\n" \
                 "checkpoint.")
             spec("acheck", "Start an agent checkpoint or set its budget",
-                "With acl set, starts a checkpoint before the next\n" \
+                "With acl set (else aclr), starts a checkpoint before the next\n" \
                 "request, once the current tool batch completes. With a token count N\n" \
-                "and negative acl, the next budget check comes after N tokens of\n" \
-                "growth from now instead. Either ends a budget check, where only\n" \
-                "acheck runs. Takes no range. Errors with acl off or\n" \
-                "during a checkpoint.\n\n" \
+                "and that option negative, the next budget check comes after N tokens\n" \
+                "of growth from now instead. Either ends a budget check, where only\n" \
+                "acheck runs, and then acts for the option of that check. Takes no range.\n" \
+                "Errors with acl and aclr off or during a checkpoint.\n\n" \
                 "Example: continue for about 20000 more tokens\n:acheck 20000")
             spec("acp", "Print the agent checkpoint instructions",
                 "Prints the commands, rating scale and trimming instructions sent at\n" \
-                "the start of an acl checkpoint; with aclr, rating instructions only.\n" \
+                "the start of an acl checkpoint; in an aclr one, rating instructions only.\n" \
                 "Takes no range or argument. Exempt from agr. As an agent tool,\n" \
                 "errors outside a checkpoint.")
             spec("ali", "Print the agent session log entry list",
@@ -9338,13 +9368,20 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "interrupted, runs again at the next request. N may pass aco, which\n" \
                 "stays the limit; a compaction drops the budget.\n\n" \
                 "Example: checkpoint every 5000 tokens of growth\n:acl 5000")
-            spec("aclr[0]  Make acl checkpoints rate only",
-                "No argument logically inverts the option. 0 disables.",
-                "An acl checkpoint then asks only for ratings: anote does not run,\n" \
-                "arate 0 keeps the turn, and the instructions leave out trimming.\n" \
-                "Ratings still show in later checkpoints and compaction. Budget\n" \
-                "checks and their timing are unchanged.\n\n" \
-                "Example: rate only at each checkpoint\n:aclr 1")
+            spec("aclr[0]  Run rate-only agent checkpoints as the context grows",
+                "A positive value is the tokens of estimated context growth between\n" \
+                "rate-only checkpoints; a negative one leaves them to the agent\n" \
+                "through budget checks, counting from -aclr. No argument enables at\n" \
+                "5000 or toggles off. 0 disables.",
+                "Works as acl with its own mark and budget, but its checkpoint asks\n" \
+                "only for ratings: anote does not run, arate 0 keeps the turn, the\n" \
+                "instructions leave out trimming, and the context stays as sent, so\n" \
+                "the prompt cache holds. acl is checked first; an acl checkpoint also\n" \
+                "restarts the aclr growth. acheck answers the running budget check,\n" \
+                "else acts for acl, or for aclr when acl is off. Ratings show in\n" \
+                "later checkpoints and compaction.\n\n" \
+                "Example: rate at 10000 tokens of growth, rate and trim at 20000\n" \
+                ":aclr 10000:acl 20000")
             spec("aco[0]  Automatically compact using the loaded session log",
                 "A positive argument is the estimated input-token threshold; 0 or\n" \
                 "negative disables. No argument enables at 85000 or toggles off.\n" \
@@ -9526,7 +9563,7 @@ int xata;	/* agent thinking cap, percent of its recent average (:ata); 0 disable
 int xar = 1;	/* agent reasoning (:ar): 0 dropped, 1 logged, 2 logged and displayed */
 int xaco;	/* autocompact input-token threshold; 0 disables */
 int xacl;	/* agent context checkpoints (:acl); 0 off, positive growth tokens, negative budget check */
-int xaclr;	/* acl checkpoints only rate entries, no trims (:aclr) */
+int xaclr;	/* rate-only checkpoints (:aclr), no trims; 0 off, positive growth tokens, negative budget check */
 static int xaco_browse;	/* last selected mode: aco! rather than aco */
 
 /* Complete specifications shown to the agent in place of the README ones.
@@ -11367,9 +11404,7 @@ static void *ec_exspec(char *loc, char *cmd, char *arg)
 		}
 		ex_print("", msg_ft)
 		for (option = 0; option <= 1; option++) {
-			if (option)
-				ex_print("", msg_ft)
-			ex_print(option ? "EX OPTIONS" : "EX COMMANDS", msg_ft)
+			int shown = 0;	/* the header waits for an entry to list */
 			for (i = 0; i < LEN(exspec_cmds); i++) {
 				if (exspec_cmds[i].option != option)
 					continue;
@@ -11379,6 +11414,11 @@ static void *ec_exspec(char *loc, char *cmd, char *arg)
 							break;
 					if (k == LEN(agent_cmds))
 						continue;
+				}
+				if (!shown++) {
+					if (option)
+						ex_print("", msg_ft)
+					ex_print(option ? "EX OPTIONS" : "EX COMMANDS", msg_ft)
 				}
 				snprintf(msg, sizeof(msg), "%s  %s",
 					exspec_cmds[i].name, exspec_cmds[i].desc);
@@ -11445,12 +11485,14 @@ static int exspec_agent(char *cmd)
 
 ??!219reg ex.c:1639:m262sc %? %@2142sc!0?
 '\''27s/\(e/(aspec) EO(e/??!219reg ex.c:1707:m272sc %? %@2142sc!0?
-'\''28c EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar) EO(aepo) EO(aclr)
+'\''28c EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar) EO(aepo)
 _EO(ata, xata = *arg ? MAX(0, eo_val(arg)) : xata ? 0 : 100; return NULL;)
 _EO(agr, xagr = *arg ? MAX(0, eo_val(arg)) : xagr ? 0 : 4096; return NULL;)
 _EO(ato, xato = *arg ? MAX(0, eo_val(arg)) : xato ? 0 : 30; return NULL;)
 _EO(acl, xacl = *arg ? eo_val(arg) : (xacl ? 0 : 5000);
-	agent_acl_mark = agent_acl_budget = 0; return NULL;)
+	agent_acl_mark[0] = agent_acl_budget[0] = 0; return NULL;)
+_EO(aclr, xaclr = *arg ? eo_val(arg) : (xaclr ? 0 : 5000);
+	agent_acl_mark[1] = agent_acl_budget[1] = 0; return NULL;)
 ??!219reg ex.c:1709:m282sc %? %@2142sc!0?
 '\''29i _EO(aco,
 	int browse = strchr(cmd, '\''!'\'') != NULL;
@@ -11541,7 +11583,7 @@ For forward or backward search+print try:\n\
 			tail = "\na is not append; use i: Ni inserts after line N (exspec i)";
 	} else if (c->ec == ec_aout)		/* guardrail recovery is always allowed */
 		return NULL;
-	else if (agent_checkpointing == 1 && xaclr && c->ec == ec_anote)
+	else if (agent_checkpointing == 1 && agent_cp_ronly && c->ec == ec_anote)
 		why = "the rate-only checkpoint; rate with arate, then adone";
 	else if (agent_checkpointing == 1 && c->ec != ec_anote &&
 			c->ec != ec_arate && c->ec != ec_adone && c->ec != ec_acp)
@@ -12997,10 +13039,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..3503489b
+index 00000000..6da47d0a
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5315 @@
+@@ -0,0 +1,5340 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -13525,7 +13567,8 @@ index 00000000..3503489b
 +static void agent_history(int edited)
 +{
 +	agent_usage.anchored = 0;
-+	agent_acl_mark = agent_acl_budget = 0;
++	agent_acl_mark[0] = agent_acl_mark[1] = 0;
++	agent_acl_budget[0] = agent_acl_budget[1] = 0;
 +	agent_log_edited = 1;
 +	char *s = agent_text(tempbufs[4].lb);
 +	cJSON_Delete(agent_messages);
@@ -13801,7 +13844,7 @@ index 00000000..3503489b
 +
 +static int agent_live(void)
 +{
-+	return xacl && agent_logbuf == 3 && !agent_packing && agent_messages;
++	return (xacl || xaclr) && agent_logbuf == 3 && !agent_packing && agent_messages;
 +}
 +
 +/* A log entry; role 0, number 0 is the text before the first header. */
@@ -14652,7 +14695,7 @@ index 00000000..3503489b
 +		t[AP_EX], t[AP_RESULT], sum);
 +}
 +
-+/* One line per b-4 entry: agent_span_head, " N" (b-4 line) with lines, then
++/* One line per b-4 entry: agent_span_head, then
 + * the rating or ? of turns, USER and EPOCH entries, with the note (an EPOCH
 + * without one says what it replaced); with trimmed,
 + * the notes of trimmed entries in number order among
@@ -14661,7 +14704,7 @@ index 00000000..3503489b
 + * and, outside a checkpoint, where the agent cannot note them, USER entries
 + * are not among the largest. */
 +static void agent_entry_list(sbuf *sb, struct agent_span *spans, int cnt,
-+		int lines, int all, int unrated, int trimmed, int reasoned,
++		int all, int unrated, int trimmed, int reasoned,
 +		unsigned long from)
 +{
 +	int top[5], ntop = 0, listed = 0, r, row, nmoved = 0, trow = 0;
@@ -14676,14 +14719,10 @@ index 00000000..3503489b
 +		listed++;
 +		agent_span_head(ln, sizeof(ln), spans + k, reasoned);
 +		sbuf_str(sb, ln)
-+		if (lines) {
-+			snprintf(ln, sizeof(ln), " %d", spans[k].beg + 1);
-+			sbuf_str(sb, ln)
-+		}
 +		if (spans[k].role == AE_EPOCH && !agent_note(spans[k].n, &r, &row)) {
 +			snprintf(ln, sizeof(ln),
-+				" compaction summary that replaced entries 1-%lu",
-+				spans[k].n - 1);
++				"%s compaction summary that replaced entries 1-%lu",
++				unrated ? " ?" : "", spans[k].n - 1);
 +			sbuf_str(sb, ln)
 +		} else if (agent_ratable(spans + k) && (note = agent_note(spans[k].n, &r, &row))) {
 +			snprintf(ln, sizeof(ln), " %d", r);
@@ -14719,7 +14758,7 @@ index 00000000..3503489b
 +		sbuf_chr(sb, '\n')
 +		/* Insert into the five largest, kept in descending order. */
 +		if (agent_span_tokens(spans + k) < 50 || (!all &&
-+				spans[k].role == AE_USER && (agent_checkpointing != 1 || xaclr)))
++				spans[k].role == AE_USER && (agent_checkpointing != 1 || agent_cp_ronly)))
 +			continue;
 +		int j = ntop < 5 ? ntop++ : 5;
 +		for (; j > 0 && spans[top[j-1]].bytes < spans[k].bytes; j--)
@@ -14762,7 +14801,7 @@ index 00000000..3503489b
 +	if (cp) {
 +		snprintf(ln, sizeof(ln), "Context checkpoint. Your context is "
 +			"rebuilt from the session log entries\nbelow, about %.0f "
-+			"tokens. %s\n\n", total, xaclr ? "Rate them, then resume." :
++			"tokens. %s\n\n", total, agent_cp_ronly ? "Rate them, then resume." :
 +			"Rate them, trim them, then resume.");
 +		sbuf_str(sb, ln)
 +	} else {
@@ -14774,7 +14813,7 @@ index 00000000..3503489b
 +	snprintf(ln, sizeof(ln), "role entry %stext+commands+results=tokens "
 +		"rating note\n\n", reasoned ? "reasoning+" : "");
 +	sbuf_str(sb, ln)
-+	agent_entry_list(sb, spans, cnt, 0, 0, 1, 0, reasoned, 0);
++	agent_entry_list(sb, spans, cnt, 0, 1, 0, reasoned, 0);
 +	if (agent_unrated(spans, cnt, unrated, sizeof(unrated))) {
 +		sbuf_str(sb, "Unrated: ")
 +		sbuf_str(sb, unrated)
@@ -14884,7 +14923,7 @@ index 00000000..3503489b
 +/* The checkpoint guide for the acl mode: rate and trim, or aclr rate only. */
 +static void agent_cp_instructions(sbuf *sb)
 +{
-+	if (xaclr)
++	if (agent_cp_ronly)
 +		agent_cp_rate_instructions(sb);
 +	else
 +		agent_cp_trim_instructions(sb);
@@ -14893,7 +14932,7 @@ index 00000000..3503489b
 +/* The budget check message: a checkpoint now or more tokens first. */
 +static char *agent_budget_open(void)
 +{
-+	char *s = emalloc(512), *act = xaclr ? "rate" : "trim";
++	char *s = emalloc(512), *act = agent_cp_ronly ? "rate" : "trim";
 +	int k = sprintf(s, "Stop working on the current task and complete this "
 +		"budget check.\n~%.0f", agent_tokens_at(agent_cp_bytes));
 +	if (xaco)
@@ -14946,7 +14985,8 @@ index 00000000..3503489b
 +		snprintf(note, sizeof(note), "[ath thinking cut at ~%.0f of "
 +			"%d tokens]\n", tokens, agent_think_was);
 +	else
-+		snprintf(note, sizeof(note), "[acl %s ~%.0f tokens]\n",
++		snprintf(note, sizeof(note), "[%s %s ~%.0f tokens]\n",
++			agent_cp_ronly ? "aclr" : "acl",
 +			kind == 1 ? "checkpoint" : "budget check", tokens);
 +	agent_output(note);
 +}
@@ -15259,8 +15299,10 @@ index 00000000..3503489b
 +static void agent_checkpoint_end(void)
 +{
 +	char note[128], unrated[112];
-+	int k, n, kind = agent_checkpointing, answered = agent_cp_done;
-+	int budget = agent_acl_budget ? agent_acl_budget : abs(xacl);
++	int k, n;
++	int r = agent_cp_ronly, xa = r ? xaclr : xacl;
++	int budget = agent_acl_budget[r] ? agent_acl_budget[r] : abs(xa);
++	int kind = agent_checkpointing, answered = agent_cp_done;
 +	if (!kind)
 +		return;
 +	agent_cp_collect();
@@ -15297,21 +15339,28 @@ index 00000000..3503489b
 +	/* Unanswered, a budget check runs again at the next request. */
 +	if (kind == 2) {
 +		if (answered && !agent_cp_asked)
-+			agent_acl_mark = agent_tokens();
++			agent_acl_mark[r] = agent_tokens();
 +		snprintf(note, sizeof(note), agent_cp_asked ?
-+			"[acl budget check done, checkpoint next]\n" : !answered ?
-+			"[acl budget check unanswered]\n" :
-+			"[acl budget check done, next after ~%d more tokens, at ~%.0f]\n",
-+			budget, agent_acl_mark + budget);
++			"[%s budget check done, checkpoint next]\n" : !answered ?
++			"[%s budget check unanswered]\n" :
++			"[%s budget check done, next after ~%d more tokens, at ~%.0f]\n",
++			r ? "aclr" : "acl", budget, agent_acl_mark[r] + budget);
 +		agent_output(note);
 +		return;
 +	}
-+	agent_acl_budget = 0;
-+	if (agent_live())
++	agent_acl_budget[r] = 0;
++	/* Only trims edit b-4: a rate-only checkpoint keeps the context as
++	 * sent, so the server cache continues from it. */
++	if (agent_live() && agent_log_edited)
 +		agent_reparse();
-+	agent_acl_mark = agent_tokens();
-+	k = snprintf(note, sizeof(note), "[acl checkpoint done ~%.0f -> ~%.0f tokens",
-+		agent_tokens_at(agent_cp_bytes), agent_acl_mark);
++	agent_acl_mark[r] = agent_tokens();
++	/* A trim checkpoint rates too: the rate-only growth restarts from it. */
++	if (!r) {
++		agent_acl_mark[1] = agent_acl_mark[0];
++		agent_acl_budget[1] = 0;
++	}
++	k = snprintf(note, sizeof(note), "[%s checkpoint done ~%.0f -> ~%.0f tokens",
++		r ? "aclr" : "acl", agent_tokens_at(agent_cp_bytes), agent_acl_mark[r]);
 +	if ((n = agent_unrated_now(unrated, sizeof(unrated))))
 +		snprintf(note + k, sizeof(note) - k, ", %d unrated", n);
 +	strcat(note, "]\n");
@@ -15400,31 +15449,35 @@ index 00000000..3503489b
 +	static char msg[80];
 +	char *end;
 +	long n = 0;
++	/* a budget check answers for its option; else acl, or aclr alone */
++	int r = agent_checkpointing == 2 ? agent_cp_ronly : !xacl;
++	int xa = r ? xaclr : xacl;
 +	if (*loc)
 +		return "acheck takes no range";
 +	if (*arg) {
 +		n = strtol(arg, &end, 10);
 +		if (*end || n <= 0 || n > INT_MAX)
 +			return "acheck takes a positive token count";
-+		if (xacl >= 0)
-+			return "acheck N needs negative acl";
++		if (xa >= 0)
++			return r ? "acheck N needs negative aclr" :
++				"acheck N needs negative acl";
 +	}
-+	if (!xacl)
-+		return "acheck needs acl set";
++	if (!xa)
++		return "acheck needs acl or aclr set";
 +	if (agent_checkpointing == 1)
 +		return "checkpoint already in progress";
 +	agent_cp_done = agent_checkpointing == 2;
 +	if (!n) {
 +		agent_cp_asked = 1;
++		agent_cp_ronly = r;
 +		if (!agent_cp_done)
 +			ex_print("checkpoint starts before the next request", msg_ft)
 +		return NULL;
 +	}
 +	/* A budget check sets the mark when it ends. */
-+	agent_acl_budget = n;
-+	if (!agent_checkpointing)
-+		agent_acl_mark = agent_tokens();
-+	if (!agent_cp_done) {
++	agent_acl_budget[r] = n;
++	if (!agent_checkpointing) {
++		agent_acl_mark[r] = agent_tokens();
 +		snprintf(msg, sizeof(msg), "next budget check after ~%ld more tokens", n);
 +		ex_print(msg, msg_ft)
 +	}
@@ -16303,20 +16356,31 @@ index 00000000..3503489b
 +		if (agent_live() && agent_log_edited)
 +			agent_reparse();
 +		/* acl checkpoints once the context grows by acl tokens from
-+		 * the mark: the last checkpoint or the smallest context since.
-+		 * acl < 0 runs a budget check instead, after -acl tokens or those
-+		 * the agent chose with acheck N. Both come before aco, and wait
-+		 * for the reply that replaces a withheld one: its cap and note
-+		 * are not for them. */
++		 * the mark: the last checkpoint or the smallest context since;
++		 * aclr does the same with its own mark and budget, but its
++		 * checkpoint only rates (agent_cp_ronly). acl goes first and
++		 * its checkpoint moves the aclr mark too. A negative value
++		 * runs a budget check instead, after -acl/-aclr tokens or
++		 * those the agent chose with acheck N. All come before aco,
++		 * and wait for the reply that replaces a withheld one: its cap
++		 * and note are not for them. */
 +		if (agent_live() && !agent_checkpointing && !asked) {
 +			double tokens = agent_tokens();
-+			int budget = agent_acl_budget ? agent_acl_budget : abs(xacl);
++			/* acheck: agent_cp_ronly is still the budget check's */
 +			if (agent_cp_asked)
 +				agent_checkpoint_begin(tokens, 1);
-+			else if (!agent_acl_mark || tokens < agent_acl_mark)
-+				agent_acl_mark = tokens;
-+			else if (tokens - agent_acl_mark >= budget)
-+				agent_checkpoint_begin(tokens, xacl > 0 ? 1 : 2);
++			for (int r = 0; r < 2 && !agent_checkpointing; r++) {
++				int xa = r ? xaclr : xacl;
++				int budget = agent_acl_budget[r] ? agent_acl_budget[r] : abs(xa);
++				if (!xa)
++					continue;
++				if (!agent_acl_mark[r] || tokens < agent_acl_mark[r])
++					agent_acl_mark[r] = tokens;
++				else if (tokens - agent_acl_mark[r] >= budget) {
++					agent_cp_ronly = r;
++					agent_checkpoint_begin(tokens, xa > 0 ? 1 : 2);
++				}
++			}
 +		}
 +		agent_cp_asked = 0;
 +		/* aco: only complete tool batches get here. Pack agents never
@@ -16699,7 +16763,7 @@ index 00000000..3503489b
 +			free(result->s);
 +		}
 +		/* A turn of deferrals only shows specs; rate it for the checkpoint. */
-+		if (index && deferred == index && xacl &&
++		if (index && deferred == index && (xacl || xaclr) &&
 +				agent_logbuf == 3 && !agent_note(turn, &r, &row)) {
 +			char note[96];
 +			snprintf(note, sizeof(note), "deferred; printed the %s spec "
@@ -16922,19 +16986,24 @@ index 00000000..3503489b
 +			snprintf(msg + k, sizeof(msg) - k, "; ata caps at %d%% of it", xata);
 +		ex_print(msg, msg_ft)
 +	}
-+	if (xacl) {
-+		int budget = agent_acl_budget ? agent_acl_budget : abs(xacl);
-+		int k = snprintf(msg, sizeof(msg), "acl        %d, context rebuilt "
-+			"from b-4 at checkpoints and log edits, %s after %d tokens%s",
-+			xacl, xacl > 0 ? "checkpoint" : "budget check", budget,
-+			agent_acl_budget ? " (acheck)" : "");
-+		if (agent_acl_mark)
-+			snprintf(msg + k, sizeof(msg) - k, ", next at ~%.0f",
-+				agent_acl_mark + budget);
-+	} else
-+		strcpy(msg, "acl        0 (off)");
-+	ex_print(msg, msg_ft)
-+	if (xacl || lbuf_len(tempbufs[5].lb)) {
++	for (int r = 0; r < 2; r++) {
++		int xa = r ? xaclr : xacl;
++		char *name = r ? "aclr      " : "acl       ";
++		if (xa) {
++			int budget = agent_acl_budget[r] ? agent_acl_budget[r] : abs(xa);
++			int k = snprintf(msg, sizeof(msg), "%s %d, %s, %s after %d "
++				"tokens%s", name, xa, r ? "ratings only, context kept" :
++				"context rebuilt from b-4 at checkpoints and log edits",
++				xa > 0 ? "checkpoint" : "budget check", budget,
++				agent_acl_budget[r] ? " (acheck)" : "");
++			if (agent_acl_mark[r])
++				snprintf(msg + k, sizeof(msg) - k, ", next at ~%.0f",
++					agent_acl_mark[r] + budget);
++		} else
++			snprintf(msg, sizeof(msg), "%s 0 (off)", name);
++		ex_print(msg, msg_ft)
++	}
++	if (xacl || xaclr || lbuf_len(tempbufs[5].lb)) {
 +		char unrated[112];
 +		int n = agent_unrated_now(unrated, sizeof(unrated)), removed = 0;
 +		int epochs = 0;
@@ -17838,7 +17907,7 @@ index 00000000..3503489b
 +			agent_span_role(agent_span_rated(spans, cnt, lo)), lo, *arg);
 +	ex_print(msg, msg_ft)
 +	/* A checkpoint drops dead weight from the log at once. */
-+	if (*arg == '0' && agent_checkpointing == 1 && !xaclr)
++	if (*arg == '0' && agent_checkpointing == 1 && !agent_cp_ronly)
 +		agent_trim_turns(spans, cnt, sel, list ? nums : NULL);
 +done:
 +	free(sel);
@@ -18085,13 +18154,11 @@ index 00000000..3503489b
 +		if (reasoned)
 +			sbuf_str(task, "reasoning+")
 +		sbuf_str(task, "text+commands+results=tokens")
-+		if (browse)
-+			sbuf_str(task, " line")
 +		if (rated)
 +			sbuf_str(task, " rating note")
 +		sbuf_chr(task, '\n')
 +		sbuf_chr(task, '\n')
-+		agent_entry_list(task, spans, cnt, browse, 1, rated, trimmed > 0,
++		agent_entry_list(task, spans, cnt, 1, rated, trimmed > 0,
 +			reasoned, from);
 +	}
 +	if (rated) {
@@ -18318,10 +18385,10 @@ index 00000000..3503489b
 +}
 diff --git a/agent.h b/agent.h
 new file mode 100644
-index 00000000..bb586407
+index 00000000..94d81577
 --- /dev/null
 +++ b/agent.h
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,56 @@
 +/* agent.c: embedded request loop and editor integration */
 +static int agent_tool;		/* an agent tool call is executing */
 +/* agent_cancel: 1 exits the session, 2 interrupts the current run. */
@@ -18334,10 +18401,15 @@ index 00000000..bb586407
 +static size_t agent_show_n;
 +static int agent_shown;		/* the tool call ran or deferred aout */
 +static sbuf *agent_capture;	/* collects the tool call output */
-+/* estimated context tokens acl growth is measured from; 0 unset */
-+static double agent_acl_mark;
-+/* acl < 0: growth to the next budget check, set by acheck N; 0 is -acl */
-+static int agent_acl_budget;
++/* estimated context tokens acl/aclr growth is measured from; 0 unset;
++ * index 0 is acl, 1 is aclr */
++static double agent_acl_mark[2];
++/* acl/aclr < 0: growth to the next budget check, set by acheck N; 0 is
++ * -acl or -aclr */
++static int agent_acl_budget[2];
++/* the running checkpoint or budget check is for aclr (1, rate-only, no
++ * trimming) or acl (0); also the agent_acl_mark/budget index */
++static int agent_cp_ronly;
 +/* 1: checkpoint, only log trimming runs until adone;
 + * 2: acl < 0 budget check, only acheck runs;
 + * 3: ath N,M thinking question, only acap runs; it interrupts the task, a
@@ -21883,10 +21955,10 @@ index 00000000..cab5feb4
 +
 +#endif
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c..f35caad8 100755
+index c836c94c..fdb2a22b 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
-@@ -65,6 +65,370 @@ build() {
+@@ -65,6 +65,377 @@ build() {
      }
  }
  
@@ -22021,28 +22093,28 @@ index c836c94c..f35caad8 100755
 +                "minor, superseded or only mechanics; 2 useful, informs the remaining\n" \
 +                "work; 3 essential, a decision, finding or state the task depends on.\n" \
 +                "During an acl checkpoint, rating 0 also moves the turns to b-7,\n" \
-+                "reported as by anote, unless aclr is set. With acl set, the harness\n" \
++                "reported as by anote, except in an aclr one. With acl or aclr set, the harness\n" \
 +                "rates 1 an unrated turn whose every command aspec deferred. Ratings\n" \
 +                "show in ali and checkpoint lists and are given to apack. b-6 is\n" \
 +                "saved as notes in the session directory.\n\n" \
 +                "Example: rate the turn of entry 52\n:52arate 1 read vi.c lines 1-260, nothing relevant")
 +            spec("adone", "End an agent checkpoint",
-+                "Ends the acl checkpoint; the interrupted request resumes with the\n" \
-+                "context rebuilt from the log, trimmed unless aclr is set. While\n" \
++                "Ends the acl or aclr checkpoint; the interrupted request resumes,\n" \
++                "the context rebuilt from the log only if trims edited it. While\n" \
 +                "turns with commands are unrated it is refused, up to twice in a row\n" \
 +                "without new ratings. Takes no range or argument. Errors outside a\n" \
 +                "checkpoint.")
 +            spec("acheck", "Start an agent checkpoint or set its budget",
-+                "With acl set, starts a checkpoint before the next\n" \
++                "With acl set (else aclr), starts a checkpoint before the next\n" \
 +                "request, once the current tool batch completes. With a token count N\n" \
-+                "and negative acl, the next budget check comes after N tokens of\n" \
-+                "growth from now instead. Either ends a budget check, where only\n" \
-+                "acheck runs. Takes no range. Errors with acl off or\n" \
-+                "during a checkpoint.\n\n" \
++                "and that option negative, the next budget check comes after N tokens\n" \
++                "of growth from now instead. Either ends a budget check, where only\n" \
++                "acheck runs, and then acts for the option of that check. Takes no range.\n" \
++                "Errors with acl and aclr off or during a checkpoint.\n\n" \
 +                "Example: continue for about 20000 more tokens\n:acheck 20000")
 +            spec("acp", "Print the agent checkpoint instructions",
 +                "Prints the commands, rating scale and trimming instructions sent at\n" \
-+                "the start of an acl checkpoint; with aclr, rating instructions only.\n" \
++                "the start of an acl checkpoint; in an aclr one, rating instructions only.\n" \
 +                "Takes no range or argument. Exempt from agr. As an agent tool,\n" \
 +                "errors outside a checkpoint.")
 +            spec("ali", "Print the agent session log entry list",
@@ -22177,13 +22249,20 @@ index c836c94c..f35caad8 100755
 +                "interrupted, runs again at the next request. N may pass aco, which\n" \
 +                "stays the limit; a compaction drops the budget.\n\n" \
 +                "Example: checkpoint every 5000 tokens of growth\n:acl 5000")
-+            spec("aclr[0]  Make acl checkpoints rate only",
-+                "No argument logically inverts the option. 0 disables.",
-+                "An acl checkpoint then asks only for ratings: anote does not run,\n" \
-+                "arate 0 keeps the turn, and the instructions leave out trimming.\n" \
-+                "Ratings still show in later checkpoints and compaction. Budget\n" \
-+                "checks and their timing are unchanged.\n\n" \
-+                "Example: rate only at each checkpoint\n:aclr 1")
++            spec("aclr[0]  Run rate-only agent checkpoints as the context grows",
++                "A positive value is the tokens of estimated context growth between\n" \
++                "rate-only checkpoints; a negative one leaves them to the agent\n" \
++                "through budget checks, counting from -aclr. No argument enables at\n" \
++                "5000 or toggles off. 0 disables.",
++                "Works as acl with its own mark and budget, but its checkpoint asks\n" \
++                "only for ratings: anote does not run, arate 0 keeps the turn, the\n" \
++                "instructions leave out trimming, and the context stays as sent, so\n" \
++                "the prompt cache holds. acl is checked first; an acl checkpoint also\n" \
++                "restarts the aclr growth. acheck answers the running budget check,\n" \
++                "else acts for acl, or for aclr when acl is off. Ratings show in\n" \
++                "later checkpoints and compaction.\n\n" \
++                "Example: rate at 10000 tokens of growth, rate and trim at 20000\n" \
++                ":aclr 10000:acl 20000")
 +            spec("aco[0]  Automatically compact using the loaded session log",
 +                "A positive argument is the estimated input-token threshold; 0 or\n" \
 +                "negative disables. No argument enables at 85000 or toggles off.\n" \
@@ -22257,7 +22336,7 @@ index c836c94c..f35caad8 100755
  install() {
      run rm -f "$DESTDIR$PREFIX/bin/vi" 2> /dev/null
      command -v "$STRIP" >/dev/null 2>&1 && run "$STRIP" vi
-@@ -74,7 +438,7 @@ install() {
+@@ -74,7 +445,7 @@ install() {
  }
  
  print_usage() {
@@ -22266,7 +22345,7 @@ index c836c94c..f35caad8 100755
      echo "Options may be shortened to a prefix"
      exit "$1"
  }
-@@ -82,6 +446,9 @@ print_usage() {
+@@ -82,6 +453,9 @@ print_usage() {
  # Argument processing
  while [ $# -gt 0 ] || [ "$1" = "" ]; do
      case "$1" in
@@ -22276,7 +22355,7 @@ index c836c94c..f35caad8 100755
      i*)
          shift
          [ -x ./vi ] && install && exit 0 || build && install && exit 0
-@@ -105,7 +472,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
+@@ -105,7 +479,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
              fi
          fi
          # Start build process
@@ -22307,7 +22386,7 @@ index c836c94c..f35caad8 100755
      p*)
          shift
 diff --git a/conf.c b/conf.c
-index 2888d7c6..ca15068c 100644
+index 2888d7c6..f23d0e61 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -1,5 +1,265 @@
@@ -22330,7 +22409,7 @@ index 2888d7c6..ca15068c 100644
 +int xar = 1;	/* agent reasoning (:ar): 0 dropped, 1 logged, 2 logged and displayed */
 +int xaco;	/* autocompact input-token threshold; 0 disables */
 +int xacl;	/* agent context checkpoints (:acl); 0 off, positive growth tokens, negative budget check */
-+int xaclr;	/* acl checkpoints only rate entries, no trims (:aclr) */
++int xaclr;	/* rate-only checkpoints (:aclr), no trims; 0 off, positive growth tokens, negative budget check */
 +static int xaco_browse;	/* last selected mode: aco! rather than aco */
 +
 +/* Complete specifications shown to the agent in place of the README ones.
@@ -22588,7 +22667,7 @@ index 2888d7c6..ca15068c 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index 2d8518dd..4989f270 100644
+index 2d8518dd..9265038b 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -22886,7 +22965,7 @@ index 2d8518dd..4989f270 100644
  		ret = inv ? ret ? NULL : xuerr : ret;
  	}
  	return ret;
-@@ -1637,6 +1740,177 @@ static void *ec_specials(char *loc, char *cmd, char *arg)
+@@ -1637,6 +1740,180 @@ static void *ec_specials(char *loc, char *cmd, char *arg)
  	return NULL;
  }
  
@@ -22985,9 +23064,7 @@ index 2d8518dd..4989f270 100644
 +		}
 +		ex_print("", msg_ft)
 +		for (option = 0; option <= 1; option++) {
-+			if (option)
-+				ex_print("", msg_ft)
-+			ex_print(option ? "EX OPTIONS" : "EX COMMANDS", msg_ft)
++			int shown = 0;	/* the header waits for an entry to list */
 +			for (i = 0; i < LEN(exspec_cmds); i++) {
 +				if (exspec_cmds[i].option != option)
 +					continue;
@@ -22997,6 +23074,11 @@ index 2d8518dd..4989f270 100644
 +							break;
 +					if (k == LEN(agent_cmds))
 +						continue;
++				}
++				if (!shown++) {
++					if (option)
++						ex_print("", msg_ft)
++					ex_print(option ? "EX OPTIONS" : "EX COMMANDS", msg_ft)
 +				}
 +				snprintf(msg, sizeof(msg), "%s  %s",
 +					exspec_cmds[i].name, exspec_cmds[i].desc);
@@ -23064,7 +23146,7 @@ index 2d8518dd..4989f270 100644
  void ex_regesc(sbuf *sb, char *beg, char *end, int ex)
  {
  	for (; beg < end; beg++) {
-@@ -1704,9 +1978,14 @@ static void *eo_##opt(char *loc, char *cmd, char *arg) { inner }
+@@ -1704,9 +1981,16 @@ static void *eo_##opt(char *loc, char *cmd, char *arg) { inner }
  #define EO(opt) \
  	_EO(opt, x##opt = *arg ? eo_val(arg) : !x##opt; return NULL;)
  
@@ -23072,16 +23154,18 @@ index 2d8518dd..4989f270 100644
 +EO(pac) EO(pr) EO(ai) EO(aspec) EO(err) EO(fr) EO(ish) EO(ic) EO(mpt)
  EO(rr) EO(shape) EO(seq) EO(order) EO(hll) EO(hlw)
 -EO(hlp) EO(hl) EO(lim) EO(led) EO(vis)
-+EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar) EO(aepo) EO(aclr)
++EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar) EO(aepo)
 +_EO(ata, xata = *arg ? MAX(0, eo_val(arg)) : xata ? 0 : 100; return NULL;)
 +_EO(agr, xagr = *arg ? MAX(0, eo_val(arg)) : xagr ? 0 : 4096; return NULL;)
 +_EO(ato, xato = *arg ? MAX(0, eo_val(arg)) : xato ? 0 : 30; return NULL;)
 +_EO(acl, xacl = *arg ? eo_val(arg) : (xacl ? 0 : 5000);
-+	agent_acl_mark = agent_acl_budget = 0; return NULL;)
++	agent_acl_mark[0] = agent_acl_budget[0] = 0; return NULL;)
++_EO(aclr, xaclr = *arg ? eo_val(arg) : (xaclr ? 0 : 5000);
++	agent_acl_mark[1] = agent_acl_budget[1] = 0; return NULL;)
  
  _EO(ts, xts = *arg ? eo_val(arg) : !xts; xts = MAX(0, xts); RST_NULL(0, 1, 2) return NULL;)
  _EO(td, xtd = *arg ? eo_val(arg) : !xtd; RST_NULL(0, 1) return NULL;)
-@@ -1732,18 +2011,25 @@ _EO(left,
+@@ -1732,18 +2016,25 @@ _EO(left,
  	return NULL;
  )
  
@@ -23111,7 +23195,7 @@ index 2d8518dd..4989f270 100644
  	{"=", ec_num},
  	{"???", ec_while},
  	{"?""?!", ec_while},
-@@ -1760,8 +2046,42 @@ static struct excmd {
+@@ -1760,8 +2051,42 @@ static struct excmd {
  	{"pu", ec_put},
  	{"ph", ec_setenc},
  	{"p", ec_print},
@@ -23154,7 +23238,7 @@ index 2d8518dd..4989f270 100644
  	EO(err),
  	{"ef!", ec_fuzz},
  	{"ef", ec_fuzz},
-@@ -1929,6 +2249,77 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
+@@ -1929,6 +2254,77 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
  	return src;
  }
  
@@ -23196,7 +23280,7 @@ index 2d8518dd..4989f270 100644
 +			tail = "\na is not append; use i: Ni inserts after line N (exspec i)";
 +	} else if (c->ec == ec_aout)		/* guardrail recovery is always allowed */
 +		return NULL;
-+	else if (agent_checkpointing == 1 && xaclr && c->ec == ec_anote)
++	else if (agent_checkpointing == 1 && agent_cp_ronly && c->ec == ec_anote)
 +		why = "the rate-only checkpoint; rate with arate, then adone";
 +	else if (agent_checkpointing == 1 && c->ec != ec_anote &&
 +			c->ec != ec_arate && c->ec != ec_adone && c->ec != ec_acp)
@@ -23232,7 +23316,7 @@ index 2d8518dd..4989f270 100644
  /* execute a single ex command chain */
  void *ex_exec(const char *ln)
  {
-@@ -1941,8 +2332,20 @@ void *ex_exec(const char *ln)
+@@ -1941,8 +2337,20 @@ void *ex_exec(const char *ln)
  	sbuf_smake(sb, 128)
  	do {
  		sbuf_cut(sb, 0)
@@ -23254,7 +23338,7 @@ index 2d8518dd..4989f270 100644
  		xpret = ret;
  		if (ret && ret != xuerr && xerr & 1) {
  			ex_print(ret, msg_ft)
-@@ -1961,7 +2364,9 @@ void *ex_exec(const char *ln)
+@@ -1961,7 +2369,9 @@ void *ex_exec(const char *ln)
  			xcid_free();
  		xqprop = 0;
  	}
