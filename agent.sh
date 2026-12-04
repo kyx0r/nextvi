@@ -1497,7 +1497,8 @@ static int agent_unrated_now(char *buf, int size)
 }
 
 /* A browsing pack (apack!, aco!) cannot stop until it has aget every live
- * entry rated 3: unread lists the ones it has not, read ones removed. */
+ * entry rated 3, a "same as" rating counting as its main entry: unread
+ * lists the ones it has not, read ones removed. */
 static struct agent_pins {
 	unsigned long *unread;
 	int cnt;
@@ -1506,15 +1507,28 @@ static struct agent_pins {
 static void agent_pins_collect(void)
 {
 	struct agent_span *spans;
-	int cnt = agent_spans(&spans), r, row;
+	int cnt = agent_spans(&spans), r, row, i;
+	unsigned long n, m;
+	char *note;
 	agent_pins.cnt = 0;
-	for (int k = 0; k < cnt; k++)
-		if (agent_ratable(spans + k) &&
-				agent_note(spans[k].n, &r, &row) && r == 3) {
-			agent_pins.unread = erealloc(agent_pins.unread,
-				(agent_pins.cnt + 1) * sizeof(*agent_pins.unread));
-			agent_pins.unread[agent_pins.cnt++] = spans[k].n;
-		}
+	for (int k = 0; k < cnt; k++) {
+		if (!agent_ratable(spans + k) ||
+				!(note = agent_note(spans[k].n, &r, &row)) || r != 3)
+			continue;
+		/* A "same as entry N" rating shares the text of N: reading
+		 * the main entry covers it, so pin that one instead. */
+		n = spans[k].n;
+		for (int j = 0; j < 16 && (m = agent_note_ref(note)) &&
+				agent_span_rated(spans, cnt, m) &&
+				(note = agent_note(m, &r, &row)); j++)
+			n = m;
+		for (i = 0; i < agent_pins.cnt && agent_pins.unread[i] != n; i++);
+		if (i < agent_pins.cnt)
+			continue;
+		agent_pins.unread = erealloc(agent_pins.unread,
+			(agent_pins.cnt + 1) * sizeof(*agent_pins.unread));
+		agent_pins.unread[agent_pins.cnt++] = n;
+	}
 	free(spans);
 }
 
@@ -3763,7 +3777,7 @@ reply:
 				agent_pack_done && agent_pins.cnt) {
 			sbuf_smake(msg, 512)
 			sbuf_str(msg, "Not finished: entries rated 3 are pinned and "
-				"must be read before the pack can end.\n Read each with "
+				"must be read before the pack can end.\nRead each with "
 				"aget, then record the summary again with asum."
 				"\nUnread:")
 			for (int i = 0; i < agent_pins.cnt; i++) {
@@ -14539,10 +14553,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..35c5da8b
+index 00000000..3503489b
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5301 @@
+@@ -0,0 +1,5315 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -16010,7 +16024,8 @@ index 00000000..35c5da8b
 +}
 +
 +/* A browsing pack (apack!, aco!) cannot stop until it has aget every live
-+ * entry rated 3: unread lists the ones it has not, read ones removed. */
++ * entry rated 3, a "same as" rating counting as its main entry: unread
++ * lists the ones it has not, read ones removed. */
 +static struct agent_pins {
 +	unsigned long *unread;
 +	int cnt;
@@ -16019,15 +16034,28 @@ index 00000000..35c5da8b
 +static void agent_pins_collect(void)
 +{
 +	struct agent_span *spans;
-+	int cnt = agent_spans(&spans), r, row;
++	int cnt = agent_spans(&spans), r, row, i;
++	unsigned long n, m;
++	char *note;
 +	agent_pins.cnt = 0;
-+	for (int k = 0; k < cnt; k++)
-+		if (agent_ratable(spans + k) &&
-+				agent_note(spans[k].n, &r, &row) && r == 3) {
-+			agent_pins.unread = erealloc(agent_pins.unread,
-+				(agent_pins.cnt + 1) * sizeof(*agent_pins.unread));
-+			agent_pins.unread[agent_pins.cnt++] = spans[k].n;
-+		}
++	for (int k = 0; k < cnt; k++) {
++		if (!agent_ratable(spans + k) ||
++				!(note = agent_note(spans[k].n, &r, &row)) || r != 3)
++			continue;
++		/* A "same as entry N" rating shares the text of N: reading
++		 * the main entry covers it, so pin that one instead. */
++		n = spans[k].n;
++		for (int j = 0; j < 16 && (m = agent_note_ref(note)) &&
++				agent_span_rated(spans, cnt, m) &&
++				(note = agent_note(m, &r, &row)); j++)
++			n = m;
++		for (i = 0; i < agent_pins.cnt && agent_pins.unread[i] != n; i++);
++		if (i < agent_pins.cnt)
++			continue;
++		agent_pins.unread = erealloc(agent_pins.unread,
++			(agent_pins.cnt + 1) * sizeof(*agent_pins.unread));
++		agent_pins.unread[agent_pins.cnt++] = n;
++	}
 +	free(spans);
 +}
 +
@@ -18276,7 +18304,7 @@ index 00000000..35c5da8b
 +				agent_pack_done && agent_pins.cnt) {
 +			sbuf_smake(msg, 512)
 +			sbuf_str(msg, "Not finished: entries rated 3 are pinned and "
-+				"must be read before the pack can end.\n Read each with "
++				"must be read before the pack can end.\nRead each with "
 +				"aget, then record the summary again with asum."
 +				"\nUnread:")
 +			for (int i = 0; i < agent_pins.cnt; i++) {
