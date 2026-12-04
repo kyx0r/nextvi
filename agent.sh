@@ -1734,7 +1734,7 @@ static void agent_entry_list(sbuf *sb, struct agent_span *spans, int cnt,
 		sbuf_chr(sb, '\''\n'\'')
 		/* Insert into the five largest, kept in descending order. */
 		if (agent_span_tokens(spans + k) < 50 || (!all &&
-				spans[k].role == AE_USER && agent_checkpointing != 1))
+				spans[k].role == AE_USER && (agent_checkpointing != 1 || xaclr)))
 			continue;
 		int j = ntop < 5 ? ntop++ : 5;
 		for (; j > 0 && spans[top[j-1]].bytes < spans[k].bytes; j--)
@@ -1777,7 +1777,8 @@ static void agent_cp_status(sbuf *sb, int cp)
 	if (cp) {
 		snprintf(ln, sizeof(ln), "Context checkpoint. Your context is "
 			"rebuilt from the session log entries\nbelow, about %.0f "
-			"tokens. Rate them, trim them, then resume.\n\n", total);
+			"tokens. %s\n\n", total, xaclr ? "Rate them, then resume." :
+			"Rate them, trim them, then resume.");
 		sbuf_str(sb, ln)
 	} else {
 		snprintf(ln, sizeof(ln), "The session log holds about %.0f "
@@ -1853,7 +1854,7 @@ static const char agent_cp_trim[] =
 	"keep findings, note them with text.\n";
 
 /* The checkpoint guide: the commands, then the steps in order. */
-static void agent_cp_instructions(sbuf *sb)
+static void agent_cp_trim_instructions(sbuf *sb)
 {
 	char unrated[112];
 	sbuf_str(sb, agent_cp_turns)
@@ -1866,29 +1867,70 @@ static void agent_cp_instructions(sbuf *sb)
 		sbuf_str(sb, agent_cp_trim)
 }
 
+static const char agent_cp_rate_turns[] =
+	"Only these ex commands run during the checkpoint, so decide from your\n"
+	"context. Each command is its own ex tool call; a reply can hold several\n"
+	"calls. Commands written as text do not run. N,M is a range from N\n"
+	"through M; three or more numbers, N,M,K, are a list of turns.\n"
+	"N[,M]arate R sentence\n"
+	"  rate the TURN entries; the sentence says what the turn did and\n"
+	"  found; no entry is removed\n"
+	"adone\n"
+	"  keep the ratings and resume the task\n"
+	"\n";
+
+static const char agent_cp_rate[] =
+	"Rate the unrated turns, e.g.\n"
+	"53arate 2 justification: ...\n"
+	"\n"
+	"Then end the checkpoint, e.g.\n"
+	"adone\n"
+	"\n"
+	"This exchange is not kept; ratings show in later checkpoints and\n"
+	"compaction.\n";
+
+/* The rate-only checkpoint guide (aclr): no trims. */
+static void agent_cp_rate_instructions(sbuf *sb)
+{
+	sbuf_str(sb, agent_cp_rate_turns)
+	sbuf_str(sb, agent_cp_rate)
+}
+
+/* The checkpoint guide for the acl mode: rate and trim, or aclr rate only. */
+static void agent_cp_instructions(sbuf *sb)
+{
+	if (xaclr)
+		agent_cp_rate_instructions(sb);
+	else
+		agent_cp_trim_instructions(sb);
+}
+
 /* The budget check message: asks for an estimate first, then between a
  * checkpoint now and more tokens. */
 static char *agent_budget_open(void)
 {
-	char *s = emalloc(512);
+	char *s = emalloc(512), *act = xaclr ? "rate" : "trim";
 	int k = sprintf(s, "Stop working on the current task and complete this "
 		"budget check.\n~%.0f", agent_tokens_at(agent_cp_bytes));
 	if (xaco)
 		k += sprintf(s + k, "/%d", xaco);
-	k += sprintf(s + k, agent_acl_budget ?
-		" tokens. Call the ex tool: command acheck to trim the session log, "
-		"or acheck N to defer it for N tokens." :
-		" tokens. Estimate the tokens this task needs and call the ex tool "
-		"with command acheck N.");
+	if (agent_acl_budget)
+		k += sprintf(s + k, " tokens. Call the ex tool: command acheck to "
+			"%s the session log, or acheck N to defer it for N tokens.", act);
+	else
+		k += sprintf(s + k, " tokens. Estimate the tokens this task needs "
+			"and call the ex tool with command acheck N.");
 	if (xaco)
 		k += sprintf(s + k, "\nAn N reaching past %d runs the task until "
 			"compaction.", xaco);
 	/* N stays a placeholder: a number here would anchor the estimate. */
-	strcpy(s + k, agent_acl_budget ? "\nExample ex command to trim the session log now:\n"
-		"acheck\nExample ex command to defer it for N tokens:\n"
-		"acheck N" :
-		"\nExample ex command, the rest of the task needs N tokens:\n"
-		"acheck N");
+	if (agent_acl_budget)
+		sprintf(s + k, "\nExample ex command to %s the session log now:\n"
+			"acheck\nExample ex command to defer it for N tokens:\n"
+			"acheck N", act);
+	else
+		strcpy(s + k, "\nExample ex command, the rest of the task needs N "
+			"tokens:\nacheck N");
 	return s;
 }
 
@@ -4820,7 +4862,7 @@ static void *ec_arate(char *loc, char *cmd, char *arg)
 			agent_span_role(agent_span_rated(spans, cnt, lo)), lo, *arg);
 	ex_print(msg, msg_ft)
 	/* A checkpoint drops dead weight from the log at once. */
-	if (*arg == '\''0'\'' && agent_checkpointing == 1)
+	if (*arg == '\''0'\'' && agent_checkpointing == 1 && !xaclr)
 		agent_trim_turns(spans, cnt, sel, list ? nums : NULL);
 done:
 	free(sel);
@@ -9085,16 +9127,17 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "minor, superseded or only mechanics; 2 useful, informs the remaining\n" \
                 "work; 3 essential, a decision, finding or state the task depends on.\n" \
                 "During an acl checkpoint, rating 0 also moves the turns to b-7,\n" \
-                "reported as by anote. With acl set, the harness\n" \
+                "reported as by anote, unless aclr is set. With acl set, the harness\n" \
                 "rates 1 an unrated turn whose every command aspec deferred. Ratings\n" \
                 "show in ali and checkpoint lists and are given to apack. b-6 is\n" \
                 "saved as notes in the session directory.\n\n" \
                 "Example: rate the turn of entry 52\n:52arate 1 read vi.c lines 1-260, nothing relevant")
             spec("adone", "End an agent checkpoint",
                 "Ends the acl checkpoint; the interrupted request resumes with the\n" \
-                "context rebuilt from the trimmed log. While turns with commands are\n" \
-                "unrated it is refused, up to twice in a row without new ratings.\n" \
-                "Takes no range or argument. Errors outside a checkpoint.")
+                "context rebuilt from the log, trimmed unless aclr is set. While\n" \
+                "turns with commands are unrated it is refused, up to twice in a row\n" \
+                "without new ratings. Takes no range or argument. Errors outside a\n" \
+                "checkpoint.")
             spec("acheck", "Start an agent checkpoint or set its budget",
                 "With acl set, starts a checkpoint before the next\n" \
                 "request, once the current tool batch completes. With a token count N\n" \
@@ -9105,8 +9148,9 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "Example: continue for about 20000 more tokens\n:acheck 20000")
             spec("acp", "Print the agent checkpoint instructions",
                 "Prints the commands, rating scale and trimming instructions sent at\n" \
-                "the start of an acl checkpoint. Takes no range or argument. Exempt\n" \
-                "from agr. As an agent tool, errors outside a checkpoint.")
+                "the start of an acl checkpoint; with aclr, rating instructions only.\n" \
+                "Takes no range or argument. Exempt from agr. As an agent tool,\n" \
+                "errors outside a checkpoint.")
             spec("ali", "Print the agent session log entry list",
                 "Prints one line per USER and TURN entry of the session log (b-4):\n" \
                 "role, number and estimated tokens. A turn with several parts shows\n" \
@@ -9239,6 +9283,13 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "interrupted, runs again at the next request. N may pass aco, which\n" \
                 "stays the limit; a compaction drops the budget.\n\n" \
                 "Example: checkpoint every 5000 tokens of growth\n:acl 5000")
+            spec("aclr[0]  Make acl checkpoints rate only",
+                "No argument logically inverts the option. 0 disables.",
+                "An acl checkpoint then asks only for ratings: anote does not run,\n" \
+                "arate 0 keeps the turn, and the instructions leave out trimming.\n" \
+                "Ratings still show in later checkpoints and compaction. Budget\n" \
+                "checks and their timing are unchanged.\n\n" \
+                "Example: rate only at each checkpoint\n:aclr 1")
             spec("aco[0]  Automatically compact using the loaded session log",
                 "A positive argument is the estimated input-token threshold; 0 or\n" \
                 "negative disables. No argument enables at 85000 or toggles off.\n" \
@@ -9397,6 +9448,7 @@ int xata;	/* agent thinking cap, percent of its recent average (:ata); 0 disable
 int xar = 1;	/* agent reasoning (:ar): 0 dropped, 1 logged, 2 logged and displayed */
 int xaco;	/* autocompact input-token threshold; 0 disables */
 int xacl;	/* agent context checkpoints (:acl); 0 off, positive growth tokens, negative budget check */
+int xaclr;	/* acl checkpoints only rate entries, no trims (:aclr) */
 static int xaco_browse;	/* last selected mode: aco! rather than aco */
 
 /* Complete specifications shown to the agent in place of the README ones.
@@ -9640,7 +9692,7 @@ static struct {
 };
 
 ??!219reg conf.c:2:m12sc %? %@2142sc!0?
-'\''2,#+1c ((pac|pr|aco!?|acl|ai|agr|ato|ata|aepo|ar(?!^(?:etry|ate|q))|aspec|ish|err|fr|ic|grp|mpt|rr|shape|seq|ts|td|order|hl[lwpr]?|left|lim|led|vis)\
+'\''2,#+1c ((pac|pr|aco!?|aclr?|ai|agr|ato|ata|aepo|ar(?!^(?:etry|ate|q))|aspec|ish|err|fr|ic|grp|mpt|rr|shape|seq|ts|td|order|hl[lwpr]?|left|lim|led|vis)\
 |[@&!dj]|m!?|=(?:\\?|p){0,1}|\\?~|\\?{1,2}[?!]?|b[psx]?|p[uh]?|aretry|aep|arq|aout|aget|asum|anote|arate|adone|acheck|acap|agoal|acp|ali|auli|apack!?|acm?|ast|ath|a[!~]?|exspec|e[f!]?!?|f[-+><tdp]?|inc|i|sc!?|\
 ??!219reg conf.c:300:m22sc %? %@2142sc!b6m!%ya 98?0?
 %f> int xts = 8;			/\* number of spaces for tab \*/
@@ -11315,7 +11367,7 @@ static int exspec_agent(char *cmd)
 
 ??!219reg ex.c:1639:m262sc %? %@2142sc!0?
 '\''27s/\(e/(aspec) EO(e/??!219reg ex.c:1707:m272sc %? %@2142sc!0?
-'\''28c EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar) EO(aepo)
+'\''28c EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar) EO(aepo) EO(aclr)
 _EO(ata, xata = *arg ? MAX(0, eo_val(arg)) : xata ? 0 : 100; return NULL;)
 _EO(agr, xagr = *arg ? MAX(0, eo_val(arg)) : xagr ? 0 : 4096; return NULL;)
 _EO(ato, xato = *arg ? MAX(0, eo_val(arg)) : xato ? 0 : 30; return NULL;)
@@ -11357,6 +11409,7 @@ _EO(acl, xacl = *arg ? eo_val(arg) : (xacl ? 0 : 5000);
 	{"auli", ec_acp},
 	{"aco!", eo_aco},
 	EO(aco),
+	EO(aclr),
 	EO(acl),
 	{"acm", ec_skill},
 	{"ast", ec_ast},
@@ -11410,6 +11463,8 @@ For forward or backward search+print try:\n\
 			tail = "\na is not append; use i: Ni inserts after line N (exspec i)";
 	} else if (c->ec == ec_aout)		/* guardrail recovery is always allowed */
 		return NULL;
+	else if (agent_checkpointing == 1 && xaclr && c->ec == ec_anote)
+		why = "the rate-only checkpoint; rate with arate, then adone";
 	else if (agent_checkpointing == 1 && c->ec != ec_anote &&
 			c->ec != ec_arate && c->ec != ec_adone && c->ec != ec_acp)
 		why = "the checkpoint; acp command prints the instructions";
@@ -12449,7 +12504,7 @@ static char *exspec_lines[] = {
 	"minor, superseded or only mechanics; 2 useful, informs the remaining",
 	"work; 3 essential, a decision, finding or state the task depends on.",
 	"During an acl checkpoint, rating 0 also moves the turns to b-7,",
-	"reported as by anote. With acl set, the harness",
+	"reported as by anote, unless aclr is set. With acl set, the harness",
 	"rates 1 an unrated turn whose every command aspec deferred. Ratings",
 	"show in ali and checkpoint lists and are given to apack. b-6 is",
 	"saved as notes in the session directory.",
@@ -12461,9 +12516,10 @@ static char *exspec_lines[] = {
 	"End an agent checkpoint",
 	"",
 	"Ends the acl checkpoint; the interrupted request resumes with the",
-	"context rebuilt from the trimmed log. While turns with commands are",
-	"unrated it is refused, up to twice in a row without new ratings.",
-	"Takes no range or argument. Errors outside a checkpoint.",
+	"context rebuilt from the log, trimmed unless aclr is set. While",
+	"turns with commands are unrated it is refused, up to twice in a row",
+	"without new ratings. Takes no range or argument. Errors outside a",
+	"checkpoint.",
 	"",
 	"acheck",
 	"Start an agent checkpoint or set its budget",
@@ -12482,8 +12538,9 @@ static char *exspec_lines[] = {
 	"Print the agent checkpoint instructions",
 	"",
 	"Prints the commands, rating scale and trimming instructions sent at",
-	"the start of an acl checkpoint. Takes no range or argument. Exempt",
-	"from agr. As an agent tool, errors outside a checkpoint.",
+	"the start of an acl checkpoint; with aclr, rating instructions only.",
+	"Takes no range or argument. Exempt from agr. As an agent tool,",
+	"errors outside a checkpoint.",
 	"",
 	"ali",
 	"Print the agent session log entry list",
@@ -12729,6 +12786,17 @@ static char *exspec_lines[] = {
 	"",
 	"Example: checkpoint every 5000 tokens of growth",
 	"acl 5000",
+	"",
+	"aclr[0]  Make acl checkpoints rate only",
+	"No argument logically inverts the option. 0 disables.",
+	"",
+	"An acl checkpoint then asks only for ratings: anote does not run,",
+	"arate 0 keeps the turn, and the instructions leave out trimming.",
+	"Ratings still show in later checkpoints and compaction. Budget",
+	"checks and their timing are unchanged.",
+	"",
+	"Example: rate only at each checkpoint",
+	"aclr 1",
 	"",
 	"aco[0]  Automatically compact using the loaded session log",
 	"A positive argument is the estimated input-token threshold; 0 or",
@@ -13111,57 +13179,58 @@ static struct {
 	{"anote", "Replace or remove agent session log entries", 838, 867, 0, 0},
 	{"aget", "Print agent session log entries, trimmed ones included", 868, 884, 0, 0},
 	{"arate", "Rate agent turns in the notes buffer", 885, 905, 0, 0},
-	{"adone", "End an agent checkpoint", 906, 913, 0, 0},
-	{"acheck", "Start an agent checkpoint or set its budget", 914, 926, 0, 0},
-	{"acp", "Print the agent checkpoint instructions", 927, 933, 0, 0},
-	{"ali", "Print the agent session log entry list", 934, 945, 0, 0},
-	{"auli", "Print the unrated agent session log turns", 946, 952, 0, 0},
-	{"ast", "Print agent status and token usage", 953, 962, 0, 0},
-	{"ath", "Set the agent thinking cap and effort", 963, 989, 0, 0},
-	{"acap", "Raise the agent thinking cap for one reply", 990, 1009, 0, 0},
-	{"agoal", "Set or clear the agent goal", 1010, 1028, 0, 0},
-	{"aep", "Set the agent endpoint", 1029, 1049, 0, 0},
-	{"arq", "Set the agent request fields", 1050, 1067, 0, 0},
-	{"ac", "Set autocomplete filter regex", 1068, 1076, 0, 0},
-	{"sc", "Set ex special characters", 1077, 1087, 0, 0},
-	{"sc!", "Set ex special characters", 1088, 1095, 0, 0},
-	{"uc", "Toggle multi-byte UTF-8 decoding", 1096, 1103, 0, 0},
-	{"uz", "Toggle zero-width character placeholders", 1104, 1107, 0, 0},
-	{"ub", "Toggle multi-codepoint sequence placeholders", 1108, 1112, 0, 0},
-	{"ph", "Redefine placeholders", 1113, 1129, 0, 0},
-	{"acl", "Checkpoint the agent context as it grows", 1138, 1178, 1, 0},
-	{"aco", "Automatically compact using the loaded session log", 1179, 1189, 1, 0},
-	{"aco!", "Automatically compact by browsing the session log", 1190, 1196, 1, 0},
-	{"aepo", "Keep earlier compaction summaries", 1197, 1204, 1, 0},
-	{"agr", "Control agent output protection", 1205, 1210, 1, 0},
-	{"ato", "Detach long agent shell commands", 1211, 1218, 1, 0},
-	{"ar", "Log and display returned agent reasoning", 1219, 1224, 1, 0},
-	{"ata", "Cap agent thinking by its recent average", 1225, 1249, 1, 0},
-	{"aspec", "Print ex specifications for agents", 1250, 1257, 1, 0},
-	{"ai", "Indent new lines", 1258, 1261, 1, 0},
-	{"ic", "Ignore case in regular expressions", 1262, 1263, 1, 0},
-	{"ish", "Interactive shell", 1264, 1279, 1, 0},
-	{"grp", "Regex search group", 1280, 1288, 1, 0},
-	{"hl", "Highlight text based on rules defined in conf.c", 1289, 1292, 1, 0},
-	{"hlr", "Highlight text in reverse direction", 1293, 1294, 1, 0},
-	{"hll", "Highlight current line based on filetype hl", 1294, 1295, 1, 0},
-	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1295, 1296, 1, 0},
-	{"hlw", "Highlight current word based on filetype hl", 1296, 1297, 1, 0},
-	{"led", "Enable all terminal output", 1297, 1298, 1, 0},
-	{"vis", "Control startup flags", 1299, 1310, 1, 0},
-	{"mpt", "Control vi prompts", 1311, 1321, 1, 0},
-	{"order", "Reorder characters based on rules defined in conf.c", 1322, 1324, 1, 0},
-	{"shape", "Perform Arabic script letter shaping", 1324, 1326, 1, 0},
-	{"pac", "Print autocomplete suggestions on the fly", 1326, 1327, 1, 0},
-	{"ts", "Number of spaces used to represent a tab", 1327, 1328, 1, 0},
-	{"td", "Current text direction context", 1328, 1334, 1, 0},
-	{"pr", "Print register", 1335, 1351, 1, 0},
-	{"fr", "Find register", 1352, 1364, 1, 0},
-	{"rr", "Record register", 1365, 1378, 1, 0},
-	{"lim", "Line length render limit", 1379, 1394, 1, 0},
-	{"seq", "Control Undo/Redo", 1395, 1407, 1, 0},
-	{"left", "Control horizontal scroll", 1408, 1413, 1, 0},
-	{"err", "Control ex errors", 1414, 1426, 1, 0},
+	{"adone", "End an agent checkpoint", 906, 914, 0, 0},
+	{"acheck", "Start an agent checkpoint or set its budget", 915, 927, 0, 0},
+	{"acp", "Print the agent checkpoint instructions", 928, 935, 0, 0},
+	{"ali", "Print the agent session log entry list", 936, 947, 0, 0},
+	{"auli", "Print the unrated agent session log turns", 948, 954, 0, 0},
+	{"ast", "Print agent status and token usage", 955, 964, 0, 0},
+	{"ath", "Set the agent thinking cap and effort", 965, 991, 0, 0},
+	{"acap", "Raise the agent thinking cap for one reply", 992, 1011, 0, 0},
+	{"agoal", "Set or clear the agent goal", 1012, 1030, 0, 0},
+	{"aep", "Set the agent endpoint", 1031, 1051, 0, 0},
+	{"arq", "Set the agent request fields", 1052, 1069, 0, 0},
+	{"ac", "Set autocomplete filter regex", 1070, 1078, 0, 0},
+	{"sc", "Set ex special characters", 1079, 1089, 0, 0},
+	{"sc!", "Set ex special characters", 1090, 1097, 0, 0},
+	{"uc", "Toggle multi-byte UTF-8 decoding", 1098, 1105, 0, 0},
+	{"uz", "Toggle zero-width character placeholders", 1106, 1109, 0, 0},
+	{"ub", "Toggle multi-codepoint sequence placeholders", 1110, 1114, 0, 0},
+	{"ph", "Redefine placeholders", 1115, 1131, 0, 0},
+	{"acl", "Checkpoint the agent context as it grows", 1140, 1180, 1, 0},
+	{"aclr", "Make acl checkpoints rate only", 1181, 1191, 1, 0},
+	{"aco", "Automatically compact using the loaded session log", 1192, 1202, 1, 0},
+	{"aco!", "Automatically compact by browsing the session log", 1203, 1209, 1, 0},
+	{"aepo", "Keep earlier compaction summaries", 1210, 1217, 1, 0},
+	{"agr", "Control agent output protection", 1218, 1223, 1, 0},
+	{"ato", "Detach long agent shell commands", 1224, 1231, 1, 0},
+	{"ar", "Log and display returned agent reasoning", 1232, 1237, 1, 0},
+	{"ata", "Cap agent thinking by its recent average", 1238, 1262, 1, 0},
+	{"aspec", "Print ex specifications for agents", 1263, 1270, 1, 0},
+	{"ai", "Indent new lines", 1271, 1274, 1, 0},
+	{"ic", "Ignore case in regular expressions", 1275, 1276, 1, 0},
+	{"ish", "Interactive shell", 1277, 1292, 1, 0},
+	{"grp", "Regex search group", 1293, 1301, 1, 0},
+	{"hl", "Highlight text based on rules defined in conf.c", 1302, 1305, 1, 0},
+	{"hlr", "Highlight text in reverse direction", 1306, 1307, 1, 0},
+	{"hll", "Highlight current line based on filetype hl", 1307, 1308, 1, 0},
+	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1308, 1309, 1, 0},
+	{"hlw", "Highlight current word based on filetype hl", 1309, 1310, 1, 0},
+	{"led", "Enable all terminal output", 1310, 1311, 1, 0},
+	{"vis", "Control startup flags", 1312, 1323, 1, 0},
+	{"mpt", "Control vi prompts", 1324, 1334, 1, 0},
+	{"order", "Reorder characters based on rules defined in conf.c", 1335, 1337, 1, 0},
+	{"shape", "Perform Arabic script letter shaping", 1337, 1339, 1, 0},
+	{"pac", "Print autocomplete suggestions on the fly", 1339, 1340, 1, 0},
+	{"ts", "Number of spaces used to represent a tab", 1340, 1341, 1, 0},
+	{"td", "Current text direction context", 1341, 1347, 1, 0},
+	{"pr", "Print register", 1348, 1364, 1, 0},
+	{"fr", "Find register", 1365, 1377, 1, 0},
+	{"rr", "Record register", 1378, 1391, 1, 0},
+	{"lim", "Line length render limit", 1392, 1407, 1, 0},
+	{"seq", "Control Undo/Redo", 1408, 1420, 1, 0},
+	{"left", "Control horizontal scroll", 1421, 1426, 1, 0},
+	{"err", "Control ex errors", 1427, 1439, 1, 0},
 };
 ??!219reg exspec.h:-1:m2sc %? %@2142sc!b9m!%ya 98?0?
 %f> 		free\(sb->s\);
@@ -14479,10 +14548,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..39274543
+index 00000000..4406bf38
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5268 @@
+@@ -0,0 +1,5310 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -16187,7 +16256,7 @@ index 00000000..39274543
 +		sbuf_chr(sb, '\n')
 +		/* Insert into the five largest, kept in descending order. */
 +		if (agent_span_tokens(spans + k) < 50 || (!all &&
-+				spans[k].role == AE_USER && agent_checkpointing != 1))
++				spans[k].role == AE_USER && (agent_checkpointing != 1 || xaclr)))
 +			continue;
 +		int j = ntop < 5 ? ntop++ : 5;
 +		for (; j > 0 && spans[top[j-1]].bytes < spans[k].bytes; j--)
@@ -16230,7 +16299,8 @@ index 00000000..39274543
 +	if (cp) {
 +		snprintf(ln, sizeof(ln), "Context checkpoint. Your context is "
 +			"rebuilt from the session log entries\nbelow, about %.0f "
-+			"tokens. Rate them, trim them, then resume.\n\n", total);
++			"tokens. %s\n\n", total, xaclr ? "Rate them, then resume." :
++			"Rate them, trim them, then resume.");
 +		sbuf_str(sb, ln)
 +	} else {
 +		snprintf(ln, sizeof(ln), "The session log holds about %.0f "
@@ -16306,7 +16376,7 @@ index 00000000..39274543
 +	"keep findings, note them with text.\n";
 +
 +/* The checkpoint guide: the commands, then the steps in order. */
-+static void agent_cp_instructions(sbuf *sb)
++static void agent_cp_trim_instructions(sbuf *sb)
 +{
 +	char unrated[112];
 +	sbuf_str(sb, agent_cp_turns)
@@ -16319,29 +16389,70 @@ index 00000000..39274543
 +		sbuf_str(sb, agent_cp_trim)
 +}
 +
++static const char agent_cp_rate_turns[] =
++	"Only these ex commands run during the checkpoint, so decide from your\n"
++	"context. Each command is its own ex tool call; a reply can hold several\n"
++	"calls. Commands written as text do not run. N,M is a range from N\n"
++	"through M; three or more numbers, N,M,K, are a list of turns.\n"
++	"N[,M]arate R sentence\n"
++	"  rate the TURN entries; the sentence says what the turn did and\n"
++	"  found; no entry is removed\n"
++	"adone\n"
++	"  keep the ratings and resume the task\n"
++	"\n";
++
++static const char agent_cp_rate[] =
++	"Rate the unrated turns, e.g.\n"
++	"53arate 2 justification: ...\n"
++	"\n"
++	"Then end the checkpoint, e.g.\n"
++	"adone\n"
++	"\n"
++	"This exchange is not kept; ratings show in later checkpoints and\n"
++	"compaction.\n";
++
++/* The rate-only checkpoint guide (aclr): no trims. */
++static void agent_cp_rate_instructions(sbuf *sb)
++{
++	sbuf_str(sb, agent_cp_rate_turns)
++	sbuf_str(sb, agent_cp_rate)
++}
++
++/* The checkpoint guide for the acl mode: rate and trim, or aclr rate only. */
++static void agent_cp_instructions(sbuf *sb)
++{
++	if (xaclr)
++		agent_cp_rate_instructions(sb);
++	else
++		agent_cp_trim_instructions(sb);
++}
++
 +/* The budget check message: asks for an estimate first, then between a
 + * checkpoint now and more tokens. */
 +static char *agent_budget_open(void)
 +{
-+	char *s = emalloc(512);
++	char *s = emalloc(512), *act = xaclr ? "rate" : "trim";
 +	int k = sprintf(s, "Stop working on the current task and complete this "
 +		"budget check.\n~%.0f", agent_tokens_at(agent_cp_bytes));
 +	if (xaco)
 +		k += sprintf(s + k, "/%d", xaco);
-+	k += sprintf(s + k, agent_acl_budget ?
-+		" tokens. Call the ex tool: command acheck to trim the session log, "
-+		"or acheck N to defer it for N tokens." :
-+		" tokens. Estimate the tokens this task needs and call the ex tool "
-+		"with command acheck N.");
++	if (agent_acl_budget)
++		k += sprintf(s + k, " tokens. Call the ex tool: command acheck to "
++			"%s the session log, or acheck N to defer it for N tokens.", act);
++	else
++		k += sprintf(s + k, " tokens. Estimate the tokens this task needs "
++			"and call the ex tool with command acheck N.");
 +	if (xaco)
 +		k += sprintf(s + k, "\nAn N reaching past %d runs the task until "
 +			"compaction.", xaco);
 +	/* N stays a placeholder: a number here would anchor the estimate. */
-+	strcpy(s + k, agent_acl_budget ? "\nExample ex command to trim the session log now:\n"
-+		"acheck\nExample ex command to defer it for N tokens:\n"
-+		"acheck N" :
-+		"\nExample ex command, the rest of the task needs N tokens:\n"
-+		"acheck N");
++	if (agent_acl_budget)
++		sprintf(s + k, "\nExample ex command to %s the session log now:\n"
++			"acheck\nExample ex command to defer it for N tokens:\n"
++			"acheck N", act);
++	else
++		strcpy(s + k, "\nExample ex command, the rest of the task needs N "
++			"tokens:\nacheck N");
 +	return s;
 +}
 +
@@ -19273,7 +19384,7 @@ index 00000000..39274543
 +			agent_span_role(agent_span_rated(spans, cnt, lo)), lo, *arg);
 +	ex_print(msg, msg_ft)
 +	/* A checkpoint drops dead weight from the log at once. */
-+	if (*arg == '0' && agent_checkpointing == 1)
++	if (*arg == '0' && agent_checkpointing == 1 && !xaclr)
 +		agent_trim_turns(spans, cnt, sel, list ? nums : NULL);
 +done:
 +	free(sel);
@@ -23318,10 +23429,10 @@ index 00000000..cab5feb4
 +
 +#endif
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c..3ff80468 100755
+index c836c94c..26e477d4 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
-@@ -65,6 +65,361 @@ build() {
+@@ -65,6 +65,370 @@ build() {
      }
  }
  
@@ -23456,16 +23567,17 @@ index c836c94c..3ff80468 100755
 +                "minor, superseded or only mechanics; 2 useful, informs the remaining\n" \
 +                "work; 3 essential, a decision, finding or state the task depends on.\n" \
 +                "During an acl checkpoint, rating 0 also moves the turns to b-7,\n" \
-+                "reported as by anote. With acl set, the harness\n" \
++                "reported as by anote, unless aclr is set. With acl set, the harness\n" \
 +                "rates 1 an unrated turn whose every command aspec deferred. Ratings\n" \
 +                "show in ali and checkpoint lists and are given to apack. b-6 is\n" \
 +                "saved as notes in the session directory.\n\n" \
 +                "Example: rate the turn of entry 52\n:52arate 1 read vi.c lines 1-260, nothing relevant")
 +            spec("adone", "End an agent checkpoint",
 +                "Ends the acl checkpoint; the interrupted request resumes with the\n" \
-+                "context rebuilt from the trimmed log. While turns with commands are\n" \
-+                "unrated it is refused, up to twice in a row without new ratings.\n" \
-+                "Takes no range or argument. Errors outside a checkpoint.")
++                "context rebuilt from the log, trimmed unless aclr is set. While\n" \
++                "turns with commands are unrated it is refused, up to twice in a row\n" \
++                "without new ratings. Takes no range or argument. Errors outside a\n" \
++                "checkpoint.")
 +            spec("acheck", "Start an agent checkpoint or set its budget",
 +                "With acl set, starts a checkpoint before the next\n" \
 +                "request, once the current tool batch completes. With a token count N\n" \
@@ -23476,8 +23588,9 @@ index c836c94c..3ff80468 100755
 +                "Example: continue for about 20000 more tokens\n:acheck 20000")
 +            spec("acp", "Print the agent checkpoint instructions",
 +                "Prints the commands, rating scale and trimming instructions sent at\n" \
-+                "the start of an acl checkpoint. Takes no range or argument. Exempt\n" \
-+                "from agr. As an agent tool, errors outside a checkpoint.")
++                "the start of an acl checkpoint; with aclr, rating instructions only.\n" \
++                "Takes no range or argument. Exempt from agr. As an agent tool,\n" \
++                "errors outside a checkpoint.")
 +            spec("ali", "Print the agent session log entry list",
 +                "Prints one line per USER and TURN entry of the session log (b-4):\n" \
 +                "role, number and estimated tokens. A turn with several parts shows\n" \
@@ -23610,6 +23723,13 @@ index c836c94c..3ff80468 100755
 +                "interrupted, runs again at the next request. N may pass aco, which\n" \
 +                "stays the limit; a compaction drops the budget.\n\n" \
 +                "Example: checkpoint every 5000 tokens of growth\n:acl 5000")
++            spec("aclr[0]  Make acl checkpoints rate only",
++                "No argument logically inverts the option. 0 disables.",
++                "An acl checkpoint then asks only for ratings: anote does not run,\n" \
++                "arate 0 keeps the turn, and the instructions leave out trimming.\n" \
++                "Ratings still show in later checkpoints and compaction. Budget\n" \
++                "checks and their timing are unchanged.\n\n" \
++                "Example: rate only at each checkpoint\n:aclr 1")
 +            spec("aco[0]  Automatically compact using the loaded session log",
 +                "A positive argument is the estimated input-token threshold; 0 or\n" \
 +                "negative disables. No argument enables at 85000 or toggles off.\n" \
@@ -23683,7 +23803,7 @@ index c836c94c..3ff80468 100755
  install() {
      run rm -f "$DESTDIR$PREFIX/bin/vi" 2> /dev/null
      command -v "$STRIP" >/dev/null 2>&1 && run "$STRIP" vi
-@@ -74,7 +429,7 @@ install() {
+@@ -74,7 +438,7 @@ install() {
  }
  
  print_usage() {
@@ -23692,7 +23812,7 @@ index c836c94c..3ff80468 100755
      echo "Options may be shortened to a prefix"
      exit "$1"
  }
-@@ -82,6 +437,9 @@ print_usage() {
+@@ -82,6 +446,9 @@ print_usage() {
  # Argument processing
  while [ $# -gt 0 ] || [ "$1" = "" ]; do
      case "$1" in
@@ -23703,10 +23823,10 @@ index c836c94c..3ff80468 100755
          shift
          [ -x ./vi ] && install && exit 0 || build && install && exit 0
 diff --git a/conf.c b/conf.c
-index 2888d7c6..65bf1218 100644
+index 2888d7c6..ca15068c 100644
 --- a/conf.c
 +++ b/conf.c
-@@ -1,5 +1,264 @@
+@@ -1,5 +1,265 @@
  #include "kmap.h"
  
 +/* Embedded subzeroclaw configuration. NULL log_dir uses $HOME/.nextvi/logs. */
@@ -23726,6 +23846,7 @@ index 2888d7c6..65bf1218 100644
 +int xar = 1;	/* agent reasoning (:ar): 0 dropped, 1 logged, 2 logged and displayed */
 +int xaco;	/* autocompact input-token threshold; 0 disables */
 +int xacl;	/* agent context checkpoints (:acl); 0 off, positive growth tokens, negative budget check */
++int xaclr;	/* acl checkpoints only rate entries, no trims (:aclr) */
 +static int xaco_browse;	/* last selected mode: aco! rather than aco */
 +
 +/* Complete specifications shown to the agent in place of the README ones.
@@ -23971,19 +24092,19 @@ index 2888d7c6..65bf1218 100644
  /* access mode of new files */
  const int conf_mode = 0600;
  #define FTGEN(ft) static char ft##_ft[] = #ft;
-@@ -297,8 +556,8 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
+@@ -297,8 +557,8 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
  (?:'[0-9]+)|([.%$]|[0-9 \t]*)?))(?:([-*-+/%])[ \t]*[0-9]+[ \t]*)*(?:[ \t]*\\|(?:[^|\\\\]|\\\\.?)*\\|?[ \t]*)*)[ \t]*\
  (?:([,;]#?)[ \t]*((?:\\|(?:[^|\\\\]|\\\\.?)*\\|?[ \t]*)*(?:(?:<(?:[^<\\\\]|\\\\.?)*<?|>(?:[^>\\\\]|\\\\.?)*>?)|\
  (?:'[0-9]+)|([.$]|[0-9 \t]*)?))(?:([-*-+/%])[ \t]*([0-9]+)[ \t]*)*(?:[ \t]*\\|(?:[^|\\\\]|\\\\.?)*\\|?)*[ \t]*)*)\
 -((pac|pr|ai|ish|err|fr|ic|grp|mpt|rr|shape|seq|ts|td|order|hl[lwpr]?|left|lim|led|vis)\
 -|[@&!dj]|m!?|=\\?{0,1}|\\?~|\\?{1,2}[?!]?|b[psx]?|p[uh]?|ac|e[f!]?!?|f[-+><tdp]?|inc|i|sc!?|\
-+((pac|pr|aco!?|acl|ai|agr|ato|ata|aepo|ar(?!^(?:etry|ate|q))|aspec|ish|err|fr|ic|grp|mpt|rr|shape|seq|ts|td|order|hl[lwpr]?|left|lim|led|vis)\
++((pac|pr|aco!?|aclr?|ai|agr|ato|ata|aepo|ar(?!^(?:etry|ate|q))|aspec|ish|err|fr|ic|grp|mpt|rr|shape|seq|ts|td|order|hl[lwpr]?|left|lim|led|vis)\
 +|[@&!dj]|m!?|=(?:\\?|p){0,1}|\\?~|\\?{1,2}[?!]?|b[psx]?|p[uh]?|aretry|aep|arq|aout|aget|asum|anote|arate|adone|acheck|acap|agoal|acp|ali|auli|apack!?|acm?|ast|ath|a[!~]?|exspec|e[f!]?!?|f[-+><tdp]?|inc|i|sc!?|\
  (?:g!?|s)[ \t]?(.)?|q!?|reg?\\+?|rd?|w(?:q!|[q!])?|u[czbd]|x!?|ya[!+]?|cm!?|cd?)?",
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index 2d8518dd..c298a006 100644
+index 2d8518dd..4989f270 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -24467,7 +24588,7 @@ index 2d8518dd..c298a006 100644
 +EO(pac) EO(pr) EO(ai) EO(aspec) EO(err) EO(fr) EO(ish) EO(ic) EO(mpt)
  EO(rr) EO(shape) EO(seq) EO(order) EO(hll) EO(hlw)
 -EO(hlp) EO(hl) EO(lim) EO(led) EO(vis)
-+EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar) EO(aepo)
++EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar) EO(aepo) EO(aclr)
 +_EO(ata, xata = *arg ? MAX(0, eo_val(arg)) : xata ? 0 : 100; return NULL;)
 +_EO(agr, xagr = *arg ? MAX(0, eo_val(arg)) : xagr ? 0 : 4096; return NULL;)
 +_EO(ato, xato = *arg ? MAX(0, eo_val(arg)) : xato ? 0 : 30; return NULL;)
@@ -24506,7 +24627,7 @@ index 2d8518dd..c298a006 100644
  	{"=", ec_num},
  	{"???", ec_while},
  	{"?""?!", ec_while},
-@@ -1760,8 +2046,41 @@ static struct excmd {
+@@ -1760,8 +2046,42 @@ static struct excmd {
  	{"pu", ec_put},
  	{"ph", ec_setenc},
  	{"p", ec_print},
@@ -24531,6 +24652,7 @@ index 2d8518dd..c298a006 100644
 +	{"auli", ec_acp},
 +	{"aco!", eo_aco},
 +	EO(aco),
++	EO(aclr),
 +	EO(acl),
 +	{"acm", ec_skill},
 +	{"ast", ec_ast},
@@ -24548,7 +24670,7 @@ index 2d8518dd..c298a006 100644
  	EO(err),
  	{"ef!", ec_fuzz},
  	{"ef", ec_fuzz},
-@@ -1929,6 +2248,75 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
+@@ -1929,6 +2249,77 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
  	return src;
  }
  
@@ -24590,6 +24712,8 @@ index 2d8518dd..c298a006 100644
 +			tail = "\na is not append; use i: Ni inserts after line N (exspec i)";
 +	} else if (c->ec == ec_aout)		/* guardrail recovery is always allowed */
 +		return NULL;
++	else if (agent_checkpointing == 1 && xaclr && c->ec == ec_anote)
++		why = "the rate-only checkpoint; rate with arate, then adone";
 +	else if (agent_checkpointing == 1 && c->ec != ec_anote &&
 +			c->ec != ec_arate && c->ec != ec_adone && c->ec != ec_acp)
 +		why = "the checkpoint; acp command prints the instructions";
@@ -24624,7 +24748,7 @@ index 2d8518dd..c298a006 100644
  /* execute a single ex command chain */
  void *ex_exec(const char *ln)
  {
-@@ -1941,8 +2329,20 @@ void *ex_exec(const char *ln)
+@@ -1941,8 +2332,20 @@ void *ex_exec(const char *ln)
  	sbuf_smake(sb, 128)
  	do {
  		sbuf_cut(sb, 0)
@@ -24646,7 +24770,7 @@ index 2d8518dd..c298a006 100644
  		xpret = ret;
  		if (ret && ret != xuerr && xerr & 1) {
  			ex_print(ret, msg_ft)
-@@ -1961,7 +2361,9 @@ void *ex_exec(const char *ln)
+@@ -1961,7 +2364,9 @@ void *ex_exec(const char *ln)
  			xcid_free();
  		xqprop = 0;
  	}
@@ -24752,10 +24876,10 @@ index 00000000..31004ff5
 +}
 diff --git a/exspec.h b/exspec.h
 new file mode 100644
-index 00000000..66f284d2
+index 00000000..fa8a6cbc
 --- /dev/null
 +++ b/exspec.h
-@@ -0,0 +1,1614 @@
+@@ -0,0 +1,1628 @@
 +/* Generated from README by exspec.awk. */
 +static char *exspec_lines[] = {
 +	"EX PARSING",
@@ -25656,7 +25780,7 @@ index 00000000..66f284d2
 +	"minor, superseded or only mechanics; 2 useful, informs the remaining",
 +	"work; 3 essential, a decision, finding or state the task depends on.",
 +	"During an acl checkpoint, rating 0 also moves the turns to b-7,",
-+	"reported as by anote. With acl set, the harness",
++	"reported as by anote, unless aclr is set. With acl set, the harness",
 +	"rates 1 an unrated turn whose every command aspec deferred. Ratings",
 +	"show in ali and checkpoint lists and are given to apack. b-6 is",
 +	"saved as notes in the session directory.",
@@ -25668,9 +25792,10 @@ index 00000000..66f284d2
 +	"End an agent checkpoint",
 +	"",
 +	"Ends the acl checkpoint; the interrupted request resumes with the",
-+	"context rebuilt from the trimmed log. While turns with commands are",
-+	"unrated it is refused, up to twice in a row without new ratings.",
-+	"Takes no range or argument. Errors outside a checkpoint.",
++	"context rebuilt from the log, trimmed unless aclr is set. While",
++	"turns with commands are unrated it is refused, up to twice in a row",
++	"without new ratings. Takes no range or argument. Errors outside a",
++	"checkpoint.",
 +	"",
 +	"acheck",
 +	"Start an agent checkpoint or set its budget",
@@ -25689,8 +25814,9 @@ index 00000000..66f284d2
 +	"Print the agent checkpoint instructions",
 +	"",
 +	"Prints the commands, rating scale and trimming instructions sent at",
-+	"the start of an acl checkpoint. Takes no range or argument. Exempt",
-+	"from agr. As an agent tool, errors outside a checkpoint.",
++	"the start of an acl checkpoint; with aclr, rating instructions only.",
++	"Takes no range or argument. Exempt from agr. As an agent tool,",
++	"errors outside a checkpoint.",
 +	"",
 +	"ali",
 +	"Print the agent session log entry list",
@@ -25936,6 +26062,17 @@ index 00000000..66f284d2
 +	"",
 +	"Example: checkpoint every 5000 tokens of growth",
 +	"acl 5000",
++	"",
++	"aclr[0]  Make acl checkpoints rate only",
++	"No argument logically inverts the option. 0 disables.",
++	"",
++	"An acl checkpoint then asks only for ratings: anote does not run,",
++	"arate 0 keeps the turn, and the instructions leave out trimming.",
++	"Ratings still show in later checkpoints and compaction. Budget",
++	"checks and their timing are unchanged.",
++	"",
++	"Example: rate only at each checkpoint",
++	"aclr 1",
 +	"",
 +	"aco[0]  Automatically compact using the loaded session log",
 +	"A positive argument is the estimated input-token threshold; 0 or",
@@ -26318,57 +26455,58 @@ index 00000000..66f284d2
 +	{"anote", "Replace or remove agent session log entries", 838, 867, 0, 0},
 +	{"aget", "Print agent session log entries, trimmed ones included", 868, 884, 0, 0},
 +	{"arate", "Rate agent turns in the notes buffer", 885, 905, 0, 0},
-+	{"adone", "End an agent checkpoint", 906, 913, 0, 0},
-+	{"acheck", "Start an agent checkpoint or set its budget", 914, 926, 0, 0},
-+	{"acp", "Print the agent checkpoint instructions", 927, 933, 0, 0},
-+	{"ali", "Print the agent session log entry list", 934, 945, 0, 0},
-+	{"auli", "Print the unrated agent session log turns", 946, 952, 0, 0},
-+	{"ast", "Print agent status and token usage", 953, 962, 0, 0},
-+	{"ath", "Set the agent thinking cap and effort", 963, 989, 0, 0},
-+	{"acap", "Raise the agent thinking cap for one reply", 990, 1009, 0, 0},
-+	{"agoal", "Set or clear the agent goal", 1010, 1028, 0, 0},
-+	{"aep", "Set the agent endpoint", 1029, 1049, 0, 0},
-+	{"arq", "Set the agent request fields", 1050, 1067, 0, 0},
-+	{"ac", "Set autocomplete filter regex", 1068, 1076, 0, 0},
-+	{"sc", "Set ex special characters", 1077, 1087, 0, 0},
-+	{"sc!", "Set ex special characters", 1088, 1095, 0, 0},
-+	{"uc", "Toggle multi-byte UTF-8 decoding", 1096, 1103, 0, 0},
-+	{"uz", "Toggle zero-width character placeholders", 1104, 1107, 0, 0},
-+	{"ub", "Toggle multi-codepoint sequence placeholders", 1108, 1112, 0, 0},
-+	{"ph", "Redefine placeholders", 1113, 1129, 0, 0},
-+	{"acl", "Checkpoint the agent context as it grows", 1138, 1178, 1, 0},
-+	{"aco", "Automatically compact using the loaded session log", 1179, 1189, 1, 0},
-+	{"aco!", "Automatically compact by browsing the session log", 1190, 1196, 1, 0},
-+	{"aepo", "Keep earlier compaction summaries", 1197, 1204, 1, 0},
-+	{"agr", "Control agent output protection", 1205, 1210, 1, 0},
-+	{"ato", "Detach long agent shell commands", 1211, 1218, 1, 0},
-+	{"ar", "Log and display returned agent reasoning", 1219, 1224, 1, 0},
-+	{"ata", "Cap agent thinking by its recent average", 1225, 1249, 1, 0},
-+	{"aspec", "Print ex specifications for agents", 1250, 1257, 1, 0},
-+	{"ai", "Indent new lines", 1258, 1261, 1, 0},
-+	{"ic", "Ignore case in regular expressions", 1262, 1263, 1, 0},
-+	{"ish", "Interactive shell", 1264, 1279, 1, 0},
-+	{"grp", "Regex search group", 1280, 1288, 1, 0},
-+	{"hl", "Highlight text based on rules defined in conf.c", 1289, 1292, 1, 0},
-+	{"hlr", "Highlight text in reverse direction", 1293, 1294, 1, 0},
-+	{"hll", "Highlight current line based on filetype hl", 1294, 1295, 1, 0},
-+	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1295, 1296, 1, 0},
-+	{"hlw", "Highlight current word based on filetype hl", 1296, 1297, 1, 0},
-+	{"led", "Enable all terminal output", 1297, 1298, 1, 0},
-+	{"vis", "Control startup flags", 1299, 1310, 1, 0},
-+	{"mpt", "Control vi prompts", 1311, 1321, 1, 0},
-+	{"order", "Reorder characters based on rules defined in conf.c", 1322, 1324, 1, 0},
-+	{"shape", "Perform Arabic script letter shaping", 1324, 1326, 1, 0},
-+	{"pac", "Print autocomplete suggestions on the fly", 1326, 1327, 1, 0},
-+	{"ts", "Number of spaces used to represent a tab", 1327, 1328, 1, 0},
-+	{"td", "Current text direction context", 1328, 1334, 1, 0},
-+	{"pr", "Print register", 1335, 1351, 1, 0},
-+	{"fr", "Find register", 1352, 1364, 1, 0},
-+	{"rr", "Record register", 1365, 1378, 1, 0},
-+	{"lim", "Line length render limit", 1379, 1394, 1, 0},
-+	{"seq", "Control Undo/Redo", 1395, 1407, 1, 0},
-+	{"left", "Control horizontal scroll", 1408, 1413, 1, 0},
-+	{"err", "Control ex errors", 1414, 1426, 1, 0},
++	{"adone", "End an agent checkpoint", 906, 914, 0, 0},
++	{"acheck", "Start an agent checkpoint or set its budget", 915, 927, 0, 0},
++	{"acp", "Print the agent checkpoint instructions", 928, 935, 0, 0},
++	{"ali", "Print the agent session log entry list", 936, 947, 0, 0},
++	{"auli", "Print the unrated agent session log turns", 948, 954, 0, 0},
++	{"ast", "Print agent status and token usage", 955, 964, 0, 0},
++	{"ath", "Set the agent thinking cap and effort", 965, 991, 0, 0},
++	{"acap", "Raise the agent thinking cap for one reply", 992, 1011, 0, 0},
++	{"agoal", "Set or clear the agent goal", 1012, 1030, 0, 0},
++	{"aep", "Set the agent endpoint", 1031, 1051, 0, 0},
++	{"arq", "Set the agent request fields", 1052, 1069, 0, 0},
++	{"ac", "Set autocomplete filter regex", 1070, 1078, 0, 0},
++	{"sc", "Set ex special characters", 1079, 1089, 0, 0},
++	{"sc!", "Set ex special characters", 1090, 1097, 0, 0},
++	{"uc", "Toggle multi-byte UTF-8 decoding", 1098, 1105, 0, 0},
++	{"uz", "Toggle zero-width character placeholders", 1106, 1109, 0, 0},
++	{"ub", "Toggle multi-codepoint sequence placeholders", 1110, 1114, 0, 0},
++	{"ph", "Redefine placeholders", 1115, 1131, 0, 0},
++	{"acl", "Checkpoint the agent context as it grows", 1140, 1180, 1, 0},
++	{"aclr", "Make acl checkpoints rate only", 1181, 1191, 1, 0},
++	{"aco", "Automatically compact using the loaded session log", 1192, 1202, 1, 0},
++	{"aco!", "Automatically compact by browsing the session log", 1203, 1209, 1, 0},
++	{"aepo", "Keep earlier compaction summaries", 1210, 1217, 1, 0},
++	{"agr", "Control agent output protection", 1218, 1223, 1, 0},
++	{"ato", "Detach long agent shell commands", 1224, 1231, 1, 0},
++	{"ar", "Log and display returned agent reasoning", 1232, 1237, 1, 0},
++	{"ata", "Cap agent thinking by its recent average", 1238, 1262, 1, 0},
++	{"aspec", "Print ex specifications for agents", 1263, 1270, 1, 0},
++	{"ai", "Indent new lines", 1271, 1274, 1, 0},
++	{"ic", "Ignore case in regular expressions", 1275, 1276, 1, 0},
++	{"ish", "Interactive shell", 1277, 1292, 1, 0},
++	{"grp", "Regex search group", 1293, 1301, 1, 0},
++	{"hl", "Highlight text based on rules defined in conf.c", 1302, 1305, 1, 0},
++	{"hlr", "Highlight text in reverse direction", 1306, 1307, 1, 0},
++	{"hll", "Highlight current line based on filetype hl", 1307, 1308, 1, 0},
++	{"hlp", "Highlight \"[]\" \"()\" \"{}\" pairs based on filetype hl", 1308, 1309, 1, 0},
++	{"hlw", "Highlight current word based on filetype hl", 1309, 1310, 1, 0},
++	{"led", "Enable all terminal output", 1310, 1311, 1, 0},
++	{"vis", "Control startup flags", 1312, 1323, 1, 0},
++	{"mpt", "Control vi prompts", 1324, 1334, 1, 0},
++	{"order", "Reorder characters based on rules defined in conf.c", 1335, 1337, 1, 0},
++	{"shape", "Perform Arabic script letter shaping", 1337, 1339, 1, 0},
++	{"pac", "Print autocomplete suggestions on the fly", 1339, 1340, 1, 0},
++	{"ts", "Number of spaces used to represent a tab", 1340, 1341, 1, 0},
++	{"td", "Current text direction context", 1341, 1347, 1, 0},
++	{"pr", "Print register", 1348, 1364, 1, 0},
++	{"fr", "Find register", 1365, 1377, 1, 0},
++	{"rr", "Record register", 1378, 1391, 1, 0},
++	{"lim", "Line length render limit", 1392, 1407, 1, 0},
++	{"seq", "Control Undo/Redo", 1408, 1420, 1, 0},
++	{"left", "Control horizontal scroll", 1421, 1426, 1, 0},
++	{"err", "Control ex errors", 1427, 1439, 1, 0},
 +};
 diff --git a/lbuf.c b/lbuf.c
 index 56cb42c6..f62aad73 100644
