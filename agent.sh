@@ -418,9 +418,13 @@ static void agent_drop_log(char *archive)
 		ex_print("cannot remove archived session log", msg_ft)
 }
 
-/* Lines [beg, end) the tool call edited in agent_edits_lb; sorted, apart. */
-static int (*agent_edits)[2], agent_edits_n, agent_edits_sz;
-static struct lbuf *agent_edits_lb;
+/* Per buffer the tool call edited, in order of first edit: its lines
+ * [beg, end), sorted and apart, and how many lines it edited. */
+static struct agent_edits {
+	struct lbuf *lb;
+	int (*r)[2], n, sz, edited;
+} *agent_edits;
+static int agent_edits_n, agent_edits_sz;
 
 /* Where line x before an edit replacing del lines at pos is after it. */
 static int agent_edit_map(int x, int pos, int del, int d)
@@ -433,48 +437,61 @@ static int agent_edit_map(int x, int pos, int del, int d)
  * before the edit stay, so top-down edits such as g touch only the last. */
 static void agent_edit(struct lbuf *lb, int pos, int del, int ins)
 {
+	struct agent_edits *e;
 	int lo = 0, hi, i, n, d = ins - del, len = lbuf_len(lb);
 	int beg = pos, end = pos + MAX(ins, 1);
 	agent_edited += MAX(del, ins);
-	if (lb != agent_edits_lb || !len) {
-		agent_edits_lb = lb;
-		agent_edits_n = 0;
+	for (i = 0; i < agent_edits_n && agent_edits[i].lb != lb; i++);
+	if (i == agent_edits_n) {
+		if (i == agent_edits_sz) {
+			agent_edits_sz = MAX(4, i * 2);
+			agent_edits = erealloc(agent_edits,
+				agent_edits_sz * sizeof(agent_edits[0]));
+			memset(agent_edits + i, 0,
+				(agent_edits_sz - i) * sizeof(agent_edits[0]));
+		}
+		agent_edits_n++;
+		agent_edits[i].lb = lb;
+		agent_edits[i].n = agent_edits[i].edited = 0;
 	}
-	if (!len)
+	e = agent_edits + i;
+	e->edited += MAX(del, ins);
+	if (!len) {
+		e->n = 0;
 		return;
+	}
 	if (end > len) {
 		beg = len - 1;
 		end = len;
 	}
-	hi = agent_edits_n;
+	hi = e->n;
 	while (lo < hi) {
 		int mid = (lo + hi) / 2;
-		if (agent_edits[mid][1] < beg)
+		if (e->r[mid][1] < beg)
 			lo = mid + 1;
 		else
 			hi = mid;
 	}
-	for (i = lo; i < agent_edits_n; i++) {
-		int b = agent_edit_map(agent_edits[i][0], pos, del, d);
+	for (i = lo; i < e->n; i++) {
+		int b = agent_edit_map(e->r[i][0], pos, del, d);
 		if (b > end)
 			break;
 		beg = MIN(beg, b);
-		end = MAX(end, agent_edit_map(agent_edits[i][1], pos, del, d));
+		end = MAX(end, agent_edit_map(e->r[i][1], pos, del, d));
 	}
-	n = lo + 1 + agent_edits_n - i;
-	if (n > agent_edits_sz) {
-		agent_edits_sz = MAX(16, n * 2);
-		agent_edits = erealloc(agent_edits, agent_edits_sz * sizeof(agent_edits[0]));
+	n = lo + 1 + e->n - i;
+	if (n > e->sz) {
+		e->sz = MAX(16, n * 2);
+		e->r = erealloc(e->r, e->sz * sizeof(e->r[0]));
 	}
-	memmove(agent_edits + lo + 1, agent_edits + i,
-		(agent_edits_n - i) * sizeof(agent_edits[0]));
+	memmove(e->r + lo + 1, e->r + i, (e->n - i) * sizeof(e->r[0]));
 	for (i = lo + 1; i < n; i++) {
-		agent_edits[i][0] += d;
-		agent_edits[i][1] += d;
+		e->r[i][0] += d;
+		e->r[i][1] += d;
 	}
-	agent_edits[lo][0] = beg;
-	agent_edits[lo][1] = end;
-	agent_edits_n = n;
+	e->r[lo][0] = beg;
+	e->r[lo][1] = end;
+	e->n = n;
 }
 
 static void agent_edit_range(sbuf *sb, char *sep, int beg, int end)
@@ -487,22 +504,40 @@ static void agent_edit_range(sbuf *sb, char *sep, int beg, int end)
 	sbuf_str(sb, ln)
 }
 
-/* "edited 40 lines: 3 9,11 ... 70 and 31 more within 3,3980"; 8 shown */
+/* One line per buffer, e.g.
+ * "edited 40 lines in b0: 3 9,11 ... 70 and 31 more within 3,3980";
+ * 8 ranges shown */
 static void agent_edit_report(sbuf *sb)
 {
-	char ln[64];
-	int k, n = agent_edits_n;
-	snprintf(ln, sizeof(ln), "edited %d line%s", agent_edited,
-		agent_edited > 1 ? "s" : "");
-	sbuf_str(sb, ln)
-	for (k = 0; k < n && k < 8; k++)
-		agent_edit_range(sb, k ? " " : ": ", agent_edits[k][0], agent_edits[k][1]);
-	if (n > 8) {
-		snprintf(ln, sizeof(ln), " and %d more within", n - 8);
+	char ln[96];
+	for (int j = 0; j < agent_edits_n; j++) {
+		struct agent_edits *e = agent_edits + j;
+		int k, b, n = e->n;
+		if (!e->edited)
+			continue;
+		for (b = 0; b < xbufcur && bufs[b].lb != e->lb; b++);
+		if (b < xbufcur)
+			snprintf(ln, sizeof(ln), "edited %d line%s in b%d",
+				e->edited, e->edited > 1 ? "s" : "", b);
+		else {
+			for (b = 0; b < LEN(tempbufs) && tempbufs[b].lb != e->lb; b++);
+			if (b < LEN(tempbufs))
+				snprintf(ln, sizeof(ln), "edited %d line%s in b%d",
+					e->edited, e->edited > 1 ? "s" : "", -b - 1);
+			else
+				snprintf(ln, sizeof(ln), "edited %d line%s in a closed buffer",
+					e->edited, e->edited > 1 ? "s" : "");
+		}
 		sbuf_str(sb, ln)
-		agent_edit_range(sb, " ", agent_edits[0][0], agent_edits[n-1][1]);
+		for (k = 0; k < n && k < 8; k++)
+			agent_edit_range(sb, k ? " " : ": ", e->r[k][0], e->r[k][1]);
+		if (n > 8) {
+			snprintf(ln, sizeof(ln), " and %d more within", n - 8);
+			sbuf_str(sb, ln)
+			agent_edit_range(sb, " ", e->r[0][0], e->r[n-1][1]);
+		}
+		sbuf_chr(sb, '\''\n'\'')
 	}
-	sbuf_chr(sb, '\''\n'\'')
 }
 
 /* Bit i-3 marks tempbufs[i] edited during a tool call and not yet saved. */
@@ -3712,7 +3747,6 @@ reply:
 			agent_child_status = 0;
 			agent_edited = 0;
 			agent_edits_n = 0;
-			agent_edits_lb = NULL;
 			sbuf_smake(out, 256)
 			sbuf_smake(result, 256)
 			agent_boundary();
@@ -5469,7 +5503,7 @@ static int agent_tool;		/* an agent tool call is executing */
 /* agent_cancel: 1 exits the session, 2 interrupts the current run. */
 static int agent_cancel, agent_pause;
 static int agent_input_blocked;	/* the tool call tried to read the terminal */
-static int agent_edited;	/* current-buffer lines the tool call edited */
+static int agent_edited;	/* lines the tool call edited, all buffers */
 static int agent_tool_dep;	/* ex_exec depth of the tool call itself */
 /* output of the last tool call that did not run or defer aout */
 static char *agent_show;
@@ -10367,8 +10401,7 @@ static int ex_read\(sbuf \*sb, char \*msg, ins_state \*is, int ps, int flg\)5?
 			ex_print\(ln, msg_ft\)
 		}
 		return NULL;
-	} else if \(n < 0\) \{
-		if \(-n <= LEN\(tempbufs\)\) \{1??0?
+	} else if \(n < 0\) \{1??0?
 1??+2m 141q0?
 %f+ 				c \+ \(char\)bufs\[i]\.lb->modified, bufs\[i]\.path\);
 			ex_print\(ln, msg_ft\)
@@ -10380,17 +10413,151 @@ static int ex_read\(sbuf \*sb, char \*msg, ins_state \*is, int ps, int flg\)5?
 grp 07??m 14220reg p OK ex.c:641:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		for \(int i = 0; i < xbufcur; i\+\+\) \{
 			char c = ex_buf == bufs\+i \? '\''%'\'' : \(ex_pbuf == bufs\+i \? '\''#'\'' : '\'' '\''\);
-			snprintf\(ln, LEN\(ln\), "%d %c %s", i,.*(			temp_switch\(-n-1, 1\);)
-			return NULL;
-		}8??0?
-grp 08??-4m 14220reg p OK ex.c:641:a82sc %? %@2152sc!'\''08??1q0?
+			snprintf\(ln, LEN\(ln\), "%d %c %s", i,.*(	if \(xexec_dep == 1 && xgrec == 1 && !strchr\(cmd, '\''!'\''\) && xquit >= 0\))
+		for \(int i = 0; i < xbufcur; i\+\+\)
+			if \(bufs\[i]\.lb->modified\)8??0?
+grp 08??-16m 14220reg p OK ex.c:641:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	int n = atoi\(arg\);
 	if \(!arg\[0]\) \{
-		char ln\[512];.*(	} else if \(n < xbufcur\) \{)
-		bufs_switchwft\(n\)
-		return NULL;9??0?
-grp 09??-7m 14220reg p OK ex.c:641:a92sc %? %@2152sc!'\''00?
+		char ln\[512];.*(				return "buffers modified";)
+	xquit = !xquit \? 1 : xquit;
+	xqprop = \*loc \? atoi\(loc\) : -1;9??0?
+grp 09??-19m 14220reg p OK ex.c:641:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg ex.c:6412sc %? %@2132sc!0?
+?0?
+%f+ 		return NULL;
+	} else if \(n < 0\) \{
+		if \(-n <= LEN\(tempbufs\)\) \{
+			temp_switch\(-n-1, 1\);
+			return NULL;
+		}
+	} else if \(n < xbufcur\) \{
+		bufs_switchwft\(n\)1??0?
+1??+2m 151q0?
+%f+ 		if \(-n <= LEN\(tempbufs\)\) \{
+			temp_switch\(-n-1, 1\);
+			return NULL;
+		}
+	} else if \(n < xbufcur\) \{
+		bufs_switchwft\(n\)2??0?
+2??m 15220reg p OK ex.c:644:a22sc %? %@2152sc!1q0?
+%f+ 		if \(-n <= LEN\(tempbufs\)\) \{
+			temp_switch\(-n-1, 1\);
+			return NULL;
+		}3??0?
+3??m 15220reg p OK ex.c:644:a32sc %? %@2152sc!1q0?
+%f+ 		return NULL;
+	} else if \(n < 0\) \{4??0?
+4??+2m 15220reg p OK ex.c:644:a42sc %? %@2152sc!1q0?
+%f+ 	} else if \(n < xbufcur\) \{
+		bufs_switchwft\(n\)5??0?
+5??-4m 15220reg p OK ex.c:644:a52sc %? %@2152sc!1q0?
+%f+ .....ur..N.L.;
+.. .....i.....<.0..\{
+.......n..=.................
+...tem._....c.\(....,....
+....e.........;
+	..
+.. e.s.... \(. ......c... \{
+...u...............6??0?
+6??+2m 15220reg p OK ex.c:644:a62sc %? %@2152sc!1q0?
+grp 1%f+ 		return NULL;.*?
+	} else if \(n < 0\) \{.*?
+(		if \(-n <= LEN\(tempbufs\)\) \{)7??0?
+grp 07??m 15220reg p OK ex.c:644:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> 		for \(int i = 0; i < xbufcur; i\+\+\) \{
+			char c = ex_buf == bufs\+i \? '\''%'\'' : \(ex_pbuf == bufs\+i \? '\''#'\'' : '\'' '\''\);
+			snprintf\(ln, LEN\(ln\), "%d %c %s", i,.*(	if \(xexec_dep == 1 && xgrec == 1 && !strchr\(cmd, '\''!'\''\) && xquit >= 0\))
+		for \(int i = 0; i < xbufcur; i\+\+\)
+			if \(bufs\[i]\.lb->modified\)8??0?
+grp 08??-13m 15220reg p OK ex.c:644:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f> 	int n = atoi\(arg\);
+	if \(!arg\[0]\) \{
+		char ln\[512];.*(				return "buffers modified";)
+	xquit = !xquit \? 1 : xquit;
+	xqprop = \*loc \? atoi\(loc\) : -1;9??0?
+grp 09??-16m 15220reg p OK ex.c:644:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg ex.c:6442sc %? %@2132sc!0?
+?0?
+%f+ 	} else if \(n < xbufcur\) \{
+		bufs_switchwft\(n\)
+		return NULL;
+	}1??0?
+1??+2m 161q0?
+%f+ 		return NULL;
+	}2??0?
+2??m 16220reg p OK ex.c:650:a22sc %? %@2152sc!1q0?
+;0fr.,$f+ ^		return NULL;$3??0?
+3??m 16220reg p OK ex.c:650:a32sc %? %@2152sc!fr 981qfr 980?
+%f+ 	} else if \(n < xbufcur\) \{
+		bufs_switchwft\(n\)4??0?
+4??+2m 16220reg p OK ex.c:650:a42sc %? %@2152sc!1q0?
+;0fr.,$f+ ^	}$5??0?
+5??-1m 16220reg p OK ex.c:650:a52sc %? %@2152sc!fr 981qfr 980?
+%f+ ....l.e..f .... ........ \{
+.......s..t........
+..r....n...L..
+.}6??0?
+6??+2m 16220reg p OK ex.c:650:a62sc %? %@2152sc!1q0?
+grp 1%f+ 	} else if \(n < xbufcur\) \{.*?
+		bufs_switchwft\(n\).*?
+(		return NULL;)7??0?
+grp 07??m 16220reg p OK ex.c:650:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> 		for \(int i = 0; i < xbufcur; i\+\+\) \{
+			char c = ex_buf == bufs\+i \? '\''%'\'' : \(ex_pbuf == bufs\+i \? '\''#'\'' : '\'' '\''\);
+			snprintf\(ln, LEN\(ln\), "%d %c %s", i,.*(	if \(xexec_dep == 1 && xgrec == 1 && !strchr\(cmd, '\''!'\''\) && xquit >= 0\))
+		for \(int i = 0; i < xbufcur; i\+\+\)
+			if \(bufs\[i]\.lb->modified\)8??0?
+grp 08??-7m 16220reg p OK ex.c:650:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f> 	int n = atoi\(arg\);
+	if \(!arg\[0]\) \{
+		char ln\[512];.*(				return "buffers modified";)
+	xquit = !xquit \? 1 : xquit;
+	xqprop = \*loc \? atoi\(loc\) : -1;9??0?
+grp 09??-10m 16220reg p OK ex.c:650:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg ex.c:6502sc %? %@2132sc!0?
+?0?
+%f+ 	}
+	return "no such buffer";
+}
+
+static void \*ec_quit\(char \*loc, char \*cmd, char \*arg\)1??0?
+1??+1m 171q0?
+%f+ 	return "no such buffer";
+}
+
+static void \*ec_quit\(char \*loc, char \*cmd, char \*arg\)2??0?
+2??m 17220reg p OK ex.c:652:a22sc %? %@2152sc!1q0?
+;0fr.,$f+ ^	return "no such buffer";$3??0?
+3??m 17220reg p OK ex.c:652:a32sc %? %@2152sc!fr 981qfr 980?
+;0fr.,$f+ ^	}$4??0?
+4??+1m 17220reg p OK ex.c:652:a42sc %? %@2152sc!fr 981qfr 980?
+%f+ }
+
+static void \*ec_quit\(char \*loc, char \*cmd, char \*arg\)5??0?
+5??-1m 17220reg p OK ex.c:652:a52sc %? %@2152sc!1q0?
+%f+ 	.
+.r...r. ....s... ...fe...
+}
+
+.t..i..v..d.\*.c.q..........l....c.....cm., c..r..a.g.6??0?
+6??+1m 17220reg p OK ex.c:652:a62sc %? %@2152sc!1q0?
+grp 1%f+ 	}.*?
+(	return "no such buffer";)7??0?
+grp 07??m 17220reg p OK ex.c:652:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> 		for \(int i = 0; i < xbufcur; i\+\+\) \{
+			char c = ex_buf == bufs\+i \? '\''%'\'' : \(ex_pbuf == bufs\+i \? '\''#'\'' : '\'' '\''\);
+			snprintf\(ln, LEN\(ln\), "%d %c %s", i,.*(	if \(xexec_dep == 1 && xgrec == 1 && !strchr\(cmd, '\''!'\''\) && xquit >= 0\))
+		for \(int i = 0; i < xbufcur; i\+\+\)
+			if \(bufs\[i]\.lb->modified\)8??0?
+grp 08??-5m 17220reg p OK ex.c:652:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f> 	int n = atoi\(arg\);
+	if \(!arg\[0]\) \{
+		char ln\[512];.*(				return "buffers modified";)
+	xquit = !xquit \? 1 : xquit;
+	xqprop = \*loc \? atoi\(loc\) : -1;9??0?
+grp 09??-8m 17220reg p OK ex.c:652:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg ex.c:6522sc %? %@2132sc!0?
 ?0?
 %f+ 
 void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\)
@@ -10398,27 +10565,27 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\)
 	if \(xpr > 0\) \{
 		ex_regput\(xpr, line, 1\);
 		sbuf \*pr = ex_regget\(xpr\);1??0?
-1??+2m 151q0?
+1??+2m 181q0?
 %f+ 
 void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\)
 \{4??0?
-4??+2m 15220reg p OK ex.c:826:a42sc %? %@2152sc!1q0?
+4??+2m 18220reg p OK ex.c:826:a42sc %? %@2152sc!1q0?
 grp 1%f+ .*?
 void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 (\{)7??0?
-grp 07??m 15220reg p OK ex.c:826:a72sc %? %@2152sc!1q0?
+grp 07??m 18220reg p OK ex.c:826:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		term_exec\(arg, strlen\(arg\), cmd\[0]\)
 	return term_sbuf \? NULL : "unsupported command";
 }.*(		if \(flg & 1 && xpr >= '\''A'\'' && xpr <= '\''Z'\'' && pr && pr->s_n &&)
 				pr->s\[pr->s_n-1] != '\''\\n'\''\)
 			ex_regput\(xpr, "\\n", 1\);8??0?
-grp 08??-4m 15220reg p OK ex.c:826:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 18220reg p OK ex.c:826:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> static void \*ec_termexec\(char \*loc, char \*cmd, char \*arg\)
 \{
 	if \(\*arg && term_sbuf\).*(	if \(xvis & 1\) \{)
 		term_write\(line, dstrlen\(line, '\''\\n'\''\)\)
 		term_write\("\\n", 1\)9??0?
-grp 09??-8m 15220reg p OK ex.c:826:a92sc %? %@2152sc!'\''00?
+grp 09??-8m 18220reg p OK ex.c:826:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg ex.c:8262sc %? %@2132sc!0?
 ?0?
 %f+ 				pr->s\[pr->s_n-1] != '\''\\n'\''\)
@@ -10427,27 +10594,27 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 	if \(xvis & 1\) \{
 		term_write\(line, dstrlen\(line, '\''\\n'\''\)\)
 		term_write\("\\n", 1\)1??0?
-1??+2m 161q0?
+1??+2m 191q0?
 %f+ 				pr->s\[pr->s_n-1] != '\''\\n'\''\)
 			ex_regput\(xpr, "\\n", 1\);
 	}4??0?
-4??+2m 16220reg p OK ex.c:833:a42sc %? %@2152sc!1q0?
+4??+2m 19220reg p OK ex.c:833:a42sc %? %@2152sc!1q0?
 grp 1%f+ 				pr->s\[pr->s_n-1] != '\''\\n'\''\).*?
 			ex_regput\(xpr, "\\n", 1\);.*?
 (	})7??0?
-grp 07??m 16220reg p OK ex.c:833:a72sc %? %@2152sc!1q0?
+grp 07??m 19220reg p OK ex.c:833:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		ex_regput\(xpr, line, 1\);
 		sbuf \*pr = ex_regget\(xpr\);
 		if \(flg & 1 && xpr >= '\''A'\'' && xpr <= '\''Z'\'' && pr && pr->s_n &&.*(		return;)
 	}
 	syn_blockhl = -1;8??0?
-grp 08??-4m 16220reg p OK ex.c:833:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 19220reg p OK ex.c:833:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\)
 \{
 	if \(xpr > 0\) \{.*(	if \(flg && !\(xvis & 2\)\) \{)
 		term_pos\(xrows, 0\);
 		if \(\(!xpln && xmpt > 0\) \|\| flg == 2\)9??0?
-grp 09??-7m 16220reg p OK ex.c:833:a92sc %? %@2152sc!'\''00?
+grp 09??-7m 19220reg p OK ex.c:833:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg ex.c:8332sc %? %@2132sc!0?
 ?0?
 %f+ static void \*ec_insert\(char \*loc, char \*cmd, char \*arg\)
@@ -10456,27 +10623,27 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 	sbuf _sb, \*sb = &_sb;
 	if \(!\*loc \|\| \(key = ex_region\(loc, &beg, &end, &o1, &o2\)\)\) \{
 		if \(\*loc && cmd\[0] != '\''c'\'' && beg == -1 && end == 01??0?
-1??+2m 171q0?
+1??+2m 201q0?
 %f+ static void \*ec_insert\(char \*loc, char \*cmd, char \*arg\)
 \{
 	int beg, end = -1, o1 = -1, o2 = -1, ps = 0, key;4??0?
-4??+2m 17220reg p OK ex.c:858:a42sc %? %@2152sc!1q0?
+4??+2m 20220reg p OK ex.c:858:a42sc %? %@2152sc!1q0?
 grp 1%f+ static void \*ec_insert\(char \*loc, char \*cmd, char \*arg\).*?
 \{.*?
 (	int beg, end = -1, o1 = -1, o2 = -1, ps = 0, key;)7??0?
-grp 07??m 17220reg p OK ex.c:858:a72sc %? %@2152sc!1q0?
+grp 07??m 20220reg p OK ex.c:858:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	if \(flg && xvis & 2\)
 		term_chr\('\''\\n'\''\);
 }.*(				&& \(lbuf_len\(xb\) \|\| key == 3\)\))
 			beg = 0;
 		else if \(\*loc && key != 2\)8??0?
-grp 08??-4m 17220reg p OK ex.c:858:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 20220reg p OK ex.c:858:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		syn_setft\(ft\);
 	led_crender\(line, r, c, left, left \+ xcols - c\)
 	restore\(ftidx\).*(	if \(xvis & 1 && \*arg\) \{)
 		sb->s = arg;
 		sb->s_n = 1;9??0?
-grp 09??-13m 17220reg p OK ex.c:858:a92sc %? %@2152sc!'\''00?
+grp 09??-13m 20220reg p OK ex.c:858:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg ex.c:8582sc %? %@2132sc!0?
 ?0?
 %f+ 			end = beg \+ 1;
@@ -10486,22 +10653,22 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 		sb->s = arg;
 		sb->s_n = 1;
 		key = 127;1??0?
-1??+3m 181q0?
+1??+3m 211q0?
 %f+ 	if \(xvis & 1 && \*arg\) \{
 		sb->s = arg;
 		sb->s_n = 1;
 		key = 127;2??0?
-2??m 18220reg p OK ex.c:871:a22sc %? %@2152sc!1q0?
+2??m 21220reg p OK ex.c:871:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	if \(xvis & 1 && \*arg\) \{$3??0?
-3??m 18220reg p OK ex.c:871:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 21220reg p OK ex.c:871:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 			end = beg \+ 1;
 		}
 	}4??0?
-4??+3m 18220reg p OK ex.c:871:a42sc %? %@2152sc!1q0?
+4??+3m 21220reg p OK ex.c:871:a42sc %? %@2152sc!1q0?
 %f+ 		sb->s = arg;
 		sb->s_n = 1;
 		key = 127;5??0?
-5??-1m 18220reg p OK ex.c:871:a52sc %? %@2152sc!1q0?
+5??-1m 21220reg p OK ex.c:871:a52sc %? %@2152sc!1q0?
 %f+ .........b.. ....
 		.
 	.
@@ -10509,24 +10676,24 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 ....-.....ar..
 ....->... ....
 	.k.... ..7.6??0?
-6??+3m 18220reg p OK ex.c:871:a62sc %? %@2152sc!1q0?
+6??+3m 21220reg p OK ex.c:871:a62sc %? %@2152sc!1q0?
 grp 1%f+ 			end = beg \+ 1;.*?
 		}.*?
 	}.*?
 (	if \(xvis & 1 && \*arg\) \{)7??0?
-grp 07??m 18220reg p OK ex.c:871:a72sc %? %@2152sc!1q0?
+grp 07??m 21220reg p OK ex.c:871:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			return xrerr;
 		else \{
 			beg = MAX\(0, MIN\(lbuf_len\(xb\), xrow\)\);.*(		_sbuf_make\(sb, 128,\))
 		if \(\*arg\)
 			term_push\(arg, strlen\(arg\)\);8??0?
-grp 08??-5m 18220reg p OK ex.c:871:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 21220reg p OK ex.c:871:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				&& \(lbuf_len\(xb\) \|\| key == 3\)\)
 			beg = 0;
 		else if \(\*loc && key != 2\).*(		while \(1\) \{)
 			syn_setft\(msg_ft\);
 			if \(\(key = ex_read\(sb, "", NULL, ps, 0\)\) != '\''\\n'\''\)9??0?
-grp 09??-8m 18220reg p OK ex.c:871:a92sc %? %@2152sc!'\''00?
+grp 09??-8m 21220reg p OK ex.c:871:a92sc %? %@2152sc!'\''00?
 1;2;3;4;5;6;7;8;9??!219reg ex.c:8712sc %? %@2132sc!0?
 ?0?
 %f+ static void \*ec_print\(char \*loc, char \*cmd, char \*arg\)
@@ -10539,7 +10706,7 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 		ex_print\(arg, msg_ft\)
 		return NULL;
 	}1??0?
-1??+3m 191q0?
+1??+3m 221q0?
 %f+ 	char \*o, \*ln;
 	if \(!\*cmd && \*arg\)
 		return "unknown command";
@@ -10547,20 +10714,20 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 		ex_print\(arg, msg_ft\)
 		return NULL;
 	}2??0?
-2??m 19220reg p OK ex.c:927:a22sc %? %@2152sc!1q0?
+2??m 22220reg p OK ex.c:927:a22sc %? %@2152sc!1q0?
 %f+ 	char \*o, \*ln;
 	if \(!\*cmd && \*arg\)
 		return "unknown command";
 	if \(\*cmd && \*arg\) \{3??0?
-3??m 19220reg p OK ex.c:927:a32sc %? %@2152sc!1q0?
+3??m 22220reg p OK ex.c:927:a32sc %? %@2152sc!1q0?
 %f+ static void \*ec_print\(char \*loc, char \*cmd, char \*arg\)
 \{
 	int i, beg, end, o1 = -1, o2 = -1;4??0?
-4??+3m 19220reg p OK ex.c:927:a42sc %? %@2152sc!1q0?
+4??+3m 22220reg p OK ex.c:927:a42sc %? %@2152sc!1q0?
 %f+ 		ex_print\(arg, msg_ft\)
 		return NULL;
 	}5??0?
-5??-4m 19220reg p OK ex.c:927:a52sc %? %@2152sc!1q0?
+5??-4m 22220reg p OK ex.c:927:a52sc %? %@2152sc!1q0?
 %f+ .t......... ..._............l....ch....c.., ..a..\*...\)
 \{
 .i....,.b.g,...........-1, o.......
@@ -10571,24 +10738,24 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 	......i....r.,...g....
 ...e.......LL.
 .}6??0?
-6??+3m 19220reg p OK ex.c:927:a62sc %? %@2152sc!1q0?
+6??+3m 22220reg p OK ex.c:927:a62sc %? %@2152sc!1q0?
 grp 1%f+ static void \*ec_print\(char \*loc, char \*cmd, char \*arg\).*?
 \{.*?
 	int i, beg, end, o1 = -1, o2 = -1;.*?
 (	char \*o, \*ln;)7??0?
-grp 07??m 19220reg p OK ex.c:927:a72sc %? %@2152sc!1q0?
+grp 07??m 22220reg p OK ex.c:927:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		free\(sb->s\);
 	return NULL;
 }.*(	if \(\(i = ex_region\(loc, &beg, &end, &o1, &o2\)\)\))
 		return i == 2 && !\*cmd \? NULL : xrerr;
 	if \(o1 >= 0\)8??0?
-grp 08??-7m 19220reg p OK ex.c:927:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 22220reg p OK ex.c:927:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		xoff = o1;
 	ret:
 	if \(sb->s != arg\).*(		xoff = o2 >= 0 \? o2 : o1;)
 	if \(!\*cmd && \*loc\) \{
 		xrow = MAX\(beg, end - 1\);9??0?
-grp 09??-10m 19220reg p OK ex.c:927:a92sc %? %@2152sc!'\''00?
+grp 09??-10m 22220reg p OK ex.c:927:a92sc %? %@2152sc!'\''00?
 1;2;3;4;5;6;7;8;9??!219reg ex.c:9272sc %? %@2132sc!0?
 ?0?
 %f+ 		xrow = MAX\(beg, end - 1\);
@@ -10597,27 +10764,27 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 	rstate = rstates\+1;
 	rstate->s = NULL;
 	for \(i = beg; i < end; i\+\+\) \{1??0?
-1??+2m 201q0?
+1??+2m 231q0?
 %f+ 		xrow = MAX\(beg, end - 1\);
 		return NULL;
 	}4??0?
-4??+2m 20220reg p OK ex.c:941:a42sc %? %@2152sc!1q0?
+4??+2m 23220reg p OK ex.c:941:a42sc %? %@2152sc!1q0?
 grp 1%f+ 		xrow = MAX\(beg, end - 1\);.*?
 		return NULL;.*?
 (	})7??0?
-grp 07??m 20220reg p OK ex.c:941:a72sc %? %@2152sc!1q0?
+grp 07??m 23220reg p OK ex.c:941:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	if \(o1 >= 0\)
 		xoff = o2 >= 0 \? o2 : o1;
 	if \(!\*cmd && \*loc\) \{.*(		ln = lbuf_get\(xb, i\);)
 		if \(o1 >= 0 && o2 >= 0 && beg == end - 1\)
 			o = uc_sub\(ln, o1, o2\);8??0?
-grp 08??-4m 20220reg p OK ex.c:941:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 23220reg p OK ex.c:941:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	}
 	if \(\(i = ex_region\(loc, &beg, &end, &o1, &o2\)\)\)
 		return i == 2 && !\*cmd \? NULL : xrerr;.*(		else if \(o1 >= 0 && i == beg\))
 			o = uc_sub\(ln, o1, -1\);
 		else if \(o2 >= 0 && i == end - 1\)9??0?
-grp 09??-7m 20220reg p OK ex.c:941:a92sc %? %@2152sc!'\''00?
+grp 09??-7m 23220reg p OK ex.c:941:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg ex.c:9412sc %? %@2132sc!0?
 ?0?
 %f+ 			o = uc_sub\(ln, o1, -1\);
@@ -10626,44 +10793,44 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 		else \{
 			ex_cprint\(ln, msg_ft, -1, 0, \*loc \? 0 : xleft, 1\);
 			continue;1??0?
-1??+3m 211q0?
+1??+3m 241q0?
 %f+ 		else \{
 			ex_cprint\(ln, msg_ft, -1, 0, \*loc \? 0 : xleft, 1\);
 			continue;2??0?
-2??m 21220reg p OK ex.c:952:a22sc %? %@2152sc!1q0?
+2??m 24220reg p OK ex.c:952:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		else \{$3??0?
-3??m 21220reg p OK ex.c:952:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 24220reg p OK ex.c:952:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 			o = uc_sub\(ln, o1, -1\);
 		else if \(o2 >= 0 && i == end - 1\)
 			o = uc_sub\(ln, 0, o2\);4??0?
-4??+3m 21220reg p OK ex.c:952:a42sc %? %@2152sc!1q0?
+4??+3m 24220reg p OK ex.c:952:a42sc %? %@2152sc!1q0?
 %f+ 			ex_cprint\(ln, msg_ft, -1, 0, \*loc \? 0 : xleft, 1\);
 			continue;5??0?
-5??-1m 21220reg p OK ex.c:952:a52sc %? %@2152sc!1q0?
+5??-1m 24220reg p OK ex.c:952:a52sc %? %@2152sc!1q0?
 %f+ .	.... .._..b..n. o.,.....
 .	..........2... 0 .& .....e.....1\)
 ...o ........\(...... ..\).
 ..e... .
 ..	e._......\(ln..ms...t...1..0.....c.\?...............
 .....n......6??0?
-6??+3m 21220reg p OK ex.c:952:a62sc %? %@2152sc!1q0?
+6??+3m 24220reg p OK ex.c:952:a62sc %? %@2152sc!1q0?
 grp 1%f+ 			o = uc_sub\(ln, o1, -1\);.*?
 		else if \(o2 >= 0 && i == end - 1\).*?
 			o = uc_sub\(ln, 0, o2\);.*?
 (		else \{)7??0?
-grp 07??m 21220reg p OK ex.c:952:a72sc %? %@2152sc!1q0?
+grp 07??m 24220reg p OK ex.c:952:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		if \(o1 >= 0 && o2 >= 0 && beg == end - 1\)
 			o = uc_sub\(ln, o1, o2\);
 		else if \(o1 >= 0 && i == beg\).*(static void \*ec_delete\(char \*loc, char \*cmd, char \*arg\))
 \{
 	int beg, end, o1 = -1, o2 = -1;8??0?
-grp 08??-13m 21220reg p OK ex.c:952:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-13m 24220reg p OK ex.c:952:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	rstate->s = NULL;
 	for \(i = beg; i < end; i\+\+\) \{
 		ln = lbuf_get\(xb, i\);.*(	char \*p = NULL;)
 	if \(ex_region\(loc, &beg, &end, &o1, &o2\)\)
 		return xrerr;9??0?
-grp 09??-17m 21220reg p OK ex.c:952:a92sc %? %@2152sc!'\''00?
+grp 09??-17m 24220reg p OK ex.c:952:a92sc %? %@2152sc!'\''00?
 1;2;3;4;5;6;7;8;9??!219reg ex.c:9522sc %? %@2132sc!0?
 ?0?
 %f+ 			ex_cprint\(ln, msg_ft, -1, 0, \*loc \? 0 : xleft, 1\);
@@ -10673,23 +10840,23 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 		free\(o\);
 		rstate->s = NULL;
 	}1??0?
-1??+2m 221q0?
+1??+2m 251q0?
 %f+ 		}
 		ex_cprint\(o, msg_ft, -1, 0, 0, 1\);
 		free\(o\);
 		rstate->s = NULL;
 	}2??0?
-2??m 22220reg p OK ex.c:955:a22sc %? %@2152sc!1q0?
+2??m 25220reg p OK ex.c:955:a22sc %? %@2152sc!1q0?
 %f+ 		}
 		ex_cprint\(o, msg_ft, -1, 0, 0, 1\);3??0?
-3??m 22220reg p OK ex.c:955:a32sc %? %@2152sc!1q0?
+3??m 25220reg p OK ex.c:955:a32sc %? %@2152sc!1q0?
 %f+ 			ex_cprint\(ln, msg_ft, -1, 0, \*loc \? 0 : xleft, 1\);
 			continue;4??0?
-4??+2m 22220reg p OK ex.c:955:a42sc %? %@2152sc!1q0?
+4??+2m 25220reg p OK ex.c:955:a42sc %? %@2152sc!1q0?
 %f+ 		free\(o\);
 		rstate->s = NULL;
 	}5??0?
-5??-2m 22220reg p OK ex.c:955:a52sc %? %@2152sc!1q0?
+5??-2m 25220reg p OK ex.c:955:a52sc %? %@2152sc!1q0?
 %f+ 	..................g_..,...,... ..o....0.:....f......
 ........nu..
 		.
@@ -10697,23 +10864,23 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 ..f..e....
 ..r...............;
 .}6??0?
-6??+2m 22220reg p OK ex.c:955:a62sc %? %@2152sc!1q0?
+6??+2m 25220reg p OK ex.c:955:a62sc %? %@2152sc!1q0?
 grp 1%f+ 			ex_cprint\(ln, msg_ft, -1, 0, \*loc \? 0 : xleft, 1\);.*?
 			continue;.*?
 (		})7??0?
-grp 07??m 22220reg p OK ex.c:955:a72sc %? %@2152sc!1q0?
+grp 07??m 25220reg p OK ex.c:955:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		if \(o1 >= 0 && o2 >= 0 && beg == end - 1\)
 			o = uc_sub\(ln, o1, o2\);
 		else if \(o1 >= 0 && i == beg\).*(static void \*ec_delete\(char \*loc, char \*cmd, char \*arg\))
 \{
 	int beg, end, o1 = -1, o2 = -1;8??0?
-grp 08??-10m 22220reg p OK ex.c:955:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-10m 25220reg p OK ex.c:955:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	rstate->s = NULL;
 	for \(i = beg; i < end; i\+\+\) \{
 		ln = lbuf_get\(xb, i\);.*(	char \*p = NULL;)
 	if \(ex_region\(loc, &beg, &end, &o1, &o2\)\)
 		return xrerr;9??0?
-grp 09??-14m 22220reg p OK ex.c:955:a92sc %? %@2152sc!'\''00?
+grp 09??-14m 25220reg p OK ex.c:955:a92sc %? %@2152sc!'\''00?
 1;2;3;4;5;6;7;8;9??!219reg ex.c:9552sc %? %@2132sc!0?
 ?0?
 %f+ 		free\(o\);
@@ -10722,27 +10889,27 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 	rstate--;
 	xrow = MAX\(beg, end - \(cmd\[0] \|\| loc\[0]\)\);
 	return NULL;1??0?
-1??+2m 231q0?
+1??+2m 261q0?
 %f+ 		free\(o\);
 		rstate->s = NULL;
 	}4??0?
-4??+2m 23220reg p OK ex.c:959:a42sc %? %@2152sc!1q0?
+4??+2m 26220reg p OK ex.c:959:a42sc %? %@2152sc!1q0?
 grp 1%f+ 		free\(o\);.*?
 		rstate->s = NULL;.*?
 (	})7??0?
-grp 07??m 23220reg p OK ex.c:959:a72sc %? %@2152sc!1q0?
+grp 07??m 26220reg p OK ex.c:959:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		if \(o1 >= 0 && o2 >= 0 && beg == end - 1\)
 			o = uc_sub\(ln, o1, o2\);
 		else if \(o1 >= 0 && i == beg\).*(static void \*ec_delete\(char \*loc, char \*cmd, char \*arg\))
 \{
 	int beg, end, o1 = -1, o2 = -1;8??0?
-grp 08??-6m 23220reg p OK ex.c:959:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 26220reg p OK ex.c:959:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	rstate->s = NULL;
 	for \(i = beg; i < end; i\+\+\) \{
 		ln = lbuf_get\(xb, i\);.*(	char \*p = NULL;)
 	if \(ex_region\(loc, &beg, &end, &o1, &o2\)\)
 		return xrerr;9??0?
-grp 09??-10m 23220reg p OK ex.c:959:a92sc %? %@2152sc!'\''00?
+grp 09??-10m 26220reg p OK ex.c:959:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg ex.c:9592sc %? %@2132sc!0?
 ?0?
 %f+ 		return xrerr;
@@ -10753,24 +10920,24 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 	ex_print\(msg, msg_ft\)
 	return NULL;
 }1??0?
-1??+3m 241q0?
+1??+3m 271q0?
 %f+ 	else
 		sprintf\(msg, "%d %d %d %d", arr\[0], arr\[1], arr\[2], arr\[3]\);
 	ex_print\(msg, msg_ft\)
 	return NULL;
 }2??0?
-2??m 24220reg p OK ex.c:1076:a22sc %? %@2152sc!1q0?
+2??m 27220reg p OK ex.c:1076:a22sc %? %@2152sc!1q0?
 %f+ 	else
 		sprintf\(msg, "%d %d %d %d", arr\[0], arr\[1], arr\[2], arr\[3]\);3??0?
-3??m 24220reg p OK ex.c:1076:a32sc %? %@2152sc!1q0?
+3??m 27220reg p OK ex.c:1076:a32sc %? %@2152sc!1q0?
 %f+ 		return xrerr;
 	if \(d < 4\)
 		itoa\(arr\[d], msg\);4??0?
-4??+3m 24220reg p OK ex.c:1076:a42sc %? %@2152sc!1q0?
+4??+3m 27220reg p OK ex.c:1076:a42sc %? %@2152sc!1q0?
 %f+ 	ex_print\(msg, msg_ft\)
 	return NULL;
 }5??0?
-5??-2m 24220reg p OK ex.c:1076:a52sc %? %@2152sc!1q0?
+5??-2m 27220reg p OK ex.c:1076:a52sc %? %@2152sc!1q0?
 %f+ 	....... x..r..
 ... .......
 .	...........,.m..\).
@@ -10779,24 +10946,24 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 ..._........g........\)
 .re.... ....;
 }6??0?
-6??+3m 24220reg p OK ex.c:1076:a62sc %? %@2152sc!1q0?
+6??+3m 27220reg p OK ex.c:1076:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		return xrerr;.*?
 	if \(d < 4\).*?
 		itoa\(arr\[d], msg\);.*?
 (	else)7??0?
-grp 07??m 24220reg p OK ex.c:1076:a72sc %? %@2152sc!1q0?
+grp 07??m 27220reg p OK ex.c:1076:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	int ret = ex_region\(loc, &arr\[0], &arr\[1], &arr\[2], &arr\[3]\);
 	int d = \(unsigned char\)\*arg \^ '\''0'\'';
 	if \(ret && !\(\(\*arg && arg\[1]\) \|\| \(\*arg && d >= 4\)\)\).*(static void \*ec_undoredo\(char \*loc, char \*cmd, char \*arg\))
 \{
 	int ref;8??0?
-grp 08??-6m 24220reg p OK ex.c:1076:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 27220reg p OK ex.c:1076:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	}
 	char msg\[128];
 	int arr\[4] = \{0, 0, -1, -1};.*(	return \(cmd\[0] == '\''u'\'' \? lbuf_undo : lbuf_redo\)\(xb, &ref, &ref\) \?)
 		xuerr : NULL;
 }9??0?
-grp 09??-9m 24220reg p OK ex.c:1076:a92sc %? %@2152sc!'\''00?
+grp 09??-9m 27220reg p OK ex.c:1076:a92sc %? %@2152sc!'\''00?
 1;2;3;4;5;6;7;8;9??!219reg ex.c:10762sc %? %@2132sc!0?
 ?0?
 %f+ 	int count = \*loc \? \(\*loc == '\''\$'\'' \? INT_MAX : atoi\(loc\)\) : 1;
@@ -10805,27 +10972,27 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 		ret = inv \? ret \? NULL : xuerr : ret;
 	}
 	return ret;1??0?
-1??+2m 251q0?
+1??+2m 281q0?
 %f+ 	int count = \*loc \? \(\*loc == '\''\$'\'' \? INT_MAX : atoi\(loc\)\) : 1;
 	for \(; count && !ret; count--\) \{
 		ret = ex_exec\(arg\);4??0?
-4??+2m 25220reg p OK ex.c:1437:a42sc %? %@2152sc!1q0?
+4??+2m 28220reg p OK ex.c:1437:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	int count = \*loc \? \(\*loc == '\''\$'\'' \? INT_MAX : atoi\(loc\)\) : 1;.*?
 	for \(; count && !ret; count--\) \{.*?
 (		ret = ex_exec\(arg\);)7??0?
-grp 07??m 25220reg p OK ex.c:1437:a72sc %? %@2152sc!1q0?
+grp 07??m 28220reg p OK ex.c:1437:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		return !ret && \*arg \? ex_exec\(arg\) : ret;
 	} else if \(!\*arg\)
 		return ret;.*(static void \*ec_join\(char \*loc, char \*cmd, char \*arg\))
 \{
 	int beg, end, o2 = 0;8??0?
-grp 08??-6m 25220reg p OK ex.c:1437:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 28220reg p OK ex.c:1437:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		}
 	} else if \(isdq\) \{
 		ret = \(xpret != NULL\) \^ inv \? xuerr : NULL;.*(	if \(ex_vregion\(loc, &beg, &end\)\))
 		return xrerr;
 	xrow = beg;9??0?
-grp 09??-9m 25220reg p OK ex.c:1437:a92sc %? %@2152sc!'\''00?
+grp 09??-9m 28220reg p OK ex.c:1437:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg ex.c:14372sc %? %@2132sc!0?
 ?0?
 %f+ 	return NULL;
@@ -10834,24 +11001,24 @@ void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\).*?
 void ex_regesc\(sbuf \*sb, char \*beg, char \*end, int ex\)
 \{
 	for \(; beg < end; beg\+\+\) \{1??0?
-1??+2m 261q0?
+1??+2m 291q0?
 %f+ 	return NULL;
 }
 
 4??0?
-4??+2m 26220reg p OK ex.c:1639:a42sc %? %@2152sc!1q0?
+4??+2m 29220reg p OK ex.c:1639:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			\*sp\[j] = cmd\[2] \? 0 : "\\\\:%!"\[j];
 	for \(; \*arg && i < LEN\(sp\); i\+\+\)
 		\*sp\[i] = \*arg\+\+;.*(		if \(\*beg == '\''\\\\'\''\) \{)
 			/\* class form is safe in any layer \*/
 			sbuf_str\(sb, "\[\\\\\\\\]"\)8??0?
-grp 08??-4m 26220reg p OK ex.c:1639:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 29220reg p OK ex.c:1639:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			\*sp\[i] = cmd\[2] \? 0 : "\\\\:%!"\[i];
 	} else
 		for \(int j = 0; j < LEN\(sp\); j\+\+\).*(		if \(ex && \(\*beg == xsep \|\| \*beg == xexp \|\| \*beg == xexe\)\))
 			sbuf_chr\(sb, xesc\)
 		else if \(strchr\("!%\{\[\(\)\.\?\^\$\|\*/\+", \*beg\)\)9??0?
-grp 09??-9m 26220reg p OK ex.c:1639:a92sc %? %@2152sc!'\''00?
+grp 09??-9m 29220reg p OK ex.c:1639:a92sc %? %@2152sc!'\''00?
 1;4;8;9??!219reg ex.c:16392sc %? %@2132sc!0?
 ?0?
 %f+ #define EO\(opt\) \\
@@ -10859,42 +11026,42 @@ void ex_regesc\(sbuf \*sb, char \*beg, char \*end, int ex\)
 
 EO\(pac\) EO\(pr\) EO\(ai\) EO\(err\) EO\(fr\) EO\(ish\) EO\(ic\) EO\(mpt\)
 EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\)1??0?
-1??+3m 271q0?
+1??+3m 301q0?
 %f+ EO\(pac\) EO\(pr\) EO\(ai\) EO\(err\) EO\(fr\) EO\(ish\) EO\(ic\) EO\(mpt\)
 EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\)2??0?
-2??m 27220reg p OK ex.c:1707:a22sc %? %@2152sc!1q0?
+2??m 30220reg p OK ex.c:1707:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^EO\(pac\) EO\(pr\) EO\(ai\) EO\(err\) EO\(fr\) EO\(ish\) EO\(ic\) EO\(mpt\)$3??0?
-3??m 27220reg p OK ex.c:1707:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 30220reg p OK ex.c:1707:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ #define EO\(opt\) \\
 	_EO\(opt, x##opt = \*arg \? eo_val\(arg\) : !x##opt; return NULL;\)
 
 4??0?
-4??+3m 27220reg p OK ex.c:1707:a42sc %? %@2152sc!1q0?
+4??+3m 30220reg p OK ex.c:1707:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\)$5??0?
-5??-1m 27220reg p OK ex.c:1707:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 30220reg p OK ex.c:1707:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ ....i.. ..\(.p....
 .......t.....op... .a.. ..e..va..ar.\) :.......t;..........LL;\)
 
 .O..a.. E.........ai\) .O\(.... E........\(.s.\).E..i...E.\(....
 ..\(....EO......\).E...eq..........\).EO.h... ..\(....6??0?
-6??+3m 27220reg p OK ex.c:1707:a62sc %? %@2152sc!1q0?
+6??+3m 30220reg p OK ex.c:1707:a62sc %? %@2152sc!1q0?
 grp 1%f+ #define EO\(opt\) \\.*?
 	_EO\(opt, x##opt = \*arg \? eo_val\(arg\) : !x##opt; return NULL;\).*?
 .*?
 (EO\(pac\) EO\(pr\) EO\(ai\) EO\(err\) EO\(fr\) EO\(ish\) EO\(ic\) EO\(mpt\))7??0?
-grp 07??m 27220reg p OK ex.c:1707:a72sc %? %@2152sc!1q0?
+grp 07??m 30220reg p OK ex.c:1707:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	return uc_isdigit\(\*arg\) \|\| \(\*arg == '\''-'\'' && uc_isdigit\(arg\[1]\)\) \?
 		atoi\(arg\) : \(unsigned char\)\*arg;
 }.*(_EO\(hlr,)
 	xhlr = \*arg \? eo_val\(arg\) : !xhlr;
 	led_ext \*p = led_extfind\(ext_hlr\);8??0?
-grp 08??-8m 27220reg p OK ex.c:1707:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-8m 30220reg p OK ex.c:1707:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		x->att\[j\+1] = syn_merge\(x->att\[j\+1], conf_hlrev\);
 	}
 }.*(	if \(xhlr && !p\))
 		led_extreg\(\)->ext_func = ext_hlr;
 	else if \(!xhlr && p\)9??0?
-grp 09??-11m 27220reg p OK ex.c:1707:a92sc %? %@2152sc!'\''00?
+grp 09??-11m 30220reg p OK ex.c:1707:a92sc %? %@2152sc!'\''00?
 1;2;3;4;5;6;7;8;9??!219reg ex.c:17072sc %? %@2132sc!0?
 ?0?
 %f+ EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\)
@@ -10902,41 +11069,41 @@ EO\(hlp\) EO\(hl\) EO\(lim\) EO\(led\) EO\(vis\)
 
 _EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 1, 2\) return NULL;\)
 _EO\(td, xtd = \*arg \? eo_val\(arg\) : !xtd; RST_NULL\(0, 1\) return NULL;\)1??0?
-1??+1m 281q0?
+1??+1m 311q0?
 %f+ EO\(hlp\) EO\(hl\) EO\(lim\) EO\(led\) EO\(vis\)
 
 _EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 1, 2\) return NULL;\)
 _EO\(td, xtd = \*arg \? eo_val\(arg\) : !xtd; RST_NULL\(0, 1\) return NULL;\)2??0?
-2??m 28220reg p OK ex.c:1709:a22sc %? %@2152sc!1q0?
+2??m 31220reg p OK ex.c:1709:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^EO\(hlp\) EO\(hl\) EO\(lim\) EO\(led\) EO\(vis\)$3??0?
-3??m 28220reg p OK ex.c:1709:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 31220reg p OK ex.c:1709:a32sc %? %@2152sc!fr 981qfr 980?
 ;0fr.,$f+ ^EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\)$4??0?
-4??+1m 28220reg p OK ex.c:1709:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 31220reg p OK ex.c:1709:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ 
 _EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 1, 2\) return NULL;\)
 _EO\(td, xtd = \*arg \? eo_val\(arg\) : !xtd; RST_NULL\(0, 1\) return NULL;\)5??0?
-5??-1m 28220reg p OK ex.c:1709:a52sc %? %@2152sc!1q0?
+5??-1m 31220reg p OK ex.c:1709:a52sc %? %@2152sc!1q0?
 %f+ .O..r......hap...........E.\(.r......O...l....\(h..\)
 E.....\)...\(... .......................
 
 _..\(... ..... ..r..\?.....................x...=.M..\(0..xt..;...T_.........,.2..r...r....L..\)
 ............=..ar..\?.e.............!...;...........,.....et.r....L...6??0?
-6??+1m 28220reg p OK ex.c:1709:a62sc %? %@2152sc!1q0?
+6??+1m 31220reg p OK ex.c:1709:a62sc %? %@2152sc!1q0?
 grp 1%f+ EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\).*?
 (EO\(hlp\) EO\(hl\) EO\(lim\) EO\(led\) EO\(vis\))7??0?
-grp 07??m 28220reg p OK ex.c:1709:a72sc %? %@2152sc!1q0?
+grp 07??m 31220reg p OK ex.c:1709:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	return uc_isdigit\(\*arg\) \|\| \(\*arg == '\''-'\'' && uc_isdigit\(arg\[1]\)\) \?
 		atoi\(arg\) : \(unsigned char\)\*arg;
 }.*(_EO\(hlr,)
 	xhlr = \*arg \? eo_val\(arg\) : !xhlr;
 	led_ext \*p = led_extfind\(ext_hlr\);8??0?
-grp 08??-6m 28220reg p OK ex.c:1709:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 31220reg p OK ex.c:1709:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		x->att\[j\+1] = syn_merge\(x->att\[j\+1], conf_hlrev\);
 	}
 }.*(	if \(xhlr && !p\))
 		led_extreg\(\)->ext_func = ext_hlr;
 	else if \(!xhlr && p\)9??0?
-grp 09??-9m 28220reg p OK ex.c:1709:a92sc %? %@2152sc!'\''00?
+grp 09??-9m 31220reg p OK ex.c:1709:a92sc %? %@2152sc!'\''00?
 1;2;3;4;5;6;7;8;9??!219reg ex.c:17092sc %? %@2132sc!0?
 ?0?
 %f+ 	return NULL;
@@ -10946,24 +11113,24 @@ _..\(... ..... ..r..\?.....................x...=.M..\(0..xt..;...T_.........,.2.
 #define EO\(opt\) \{#opt, eo_##opt}
 
 1??0?
-1??+2m 291q0?
+1??+2m 321q0?
 %f+ 	return NULL;
 \)
 
 4??0?
-4??+2m 29220reg p OK ex.c:1734:a42sc %? %@2152sc!1q0?
+4??+2m 32220reg p OK ex.c:1734:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		xleft = atoi\(arg\);
 	else if \(lbuf_get\(xb, xrow\)\)
 		xleft = ren_position\(lbuf_get\(xb, xrow\)\)->pos\[MIN\(xoff, rstate->n\)];.*(	\{"\?\?", ec_while},)
 	\{"\?!", ec_while},
 	\{"\?~", ec_xcid},8??0?
-grp 08??-16m 29220reg p OK ex.c:1734:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-16m 32220reg p OK ex.c:1734:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	if \(\*loc\)
 		xleft = \(xcols / 2\) \* atoi\(loc\);
 	else if \(\*arg\).*(	\{"\?", ec_while},)
 	\{"bp", ec_setpath},
 	\{"bs", ec_bufsave},9??0?
-grp 09??-19m 29220reg p OK ex.c:1734:a92sc %? %@2152sc!'\''00?
+grp 09??-19m 32220reg p OK ex.c:1734:a92sc %? %@2152sc!'\''00?
 1;4;8;9??!219reg ex.c:17342sc %? %@2132sc!0?
 ?0?
 %f+ #define EO\(opt\) \{#opt, eo_##opt}
@@ -10976,7 +11143,7 @@ static struct excmd \{
 	\{"@", ec_termexec},
 	\{"&", ec_termexec},
 	\{"!", ec_exec},1??0?
-1??+3m 301q0?
+1??+3m 331q0?
 %f+ static struct excmd \{
 	char \*name;
 	void \*\(\*ec\)\(char \*loc, char \*cmd, char \*arg\);
@@ -10984,20 +11151,20 @@ static struct excmd \{
 	\{"@", ec_termexec},
 	\{"&", ec_termexec},
 	\{"!", ec_exec},2??0?
-2??m 30220reg p OK ex.c:1739:a22sc %? %@2152sc!1q0?
+2??m 33220reg p OK ex.c:1739:a22sc %? %@2152sc!1q0?
 %f+ static struct excmd \{
 	char \*name;
 	void \*\(\*ec\)\(char \*loc, char \*cmd, char \*arg\);
 } excmds\[] = \{3??0?
-3??m 30220reg p OK ex.c:1739:a32sc %? %@2152sc!1q0?
+3??m 33220reg p OK ex.c:1739:a32sc %? %@2152sc!1q0?
 %f+ #define EO\(opt\) \{#opt, eo_##opt}
 
 /\* commands & opts must be sorted longest of its kind topmost \*/4??0?
-4??+3m 30220reg p OK ex.c:1739:a42sc %? %@2152sc!1q0?
+4??+3m 33220reg p OK ex.c:1739:a42sc %? %@2152sc!1q0?
 %f+ 	\{"@", ec_termexec},
 	\{"&", ec_termexec},
 	\{"!", ec_exec},5??0?
-5??-4m 30220reg p OK ex.c:1739:a52sc %? %@2152sc!1q0?
+5??-4m 33220reg p OK ex.c:1739:a52sc %? %@2152sc!1q0?
 %f+ ..e......O.o... ....., ...##op.}
 
 .\*....m...s.. ...s ..st..e.....ed.l.n.e.t........ki.d.........\*.
@@ -11008,24 +11175,24 @@ static struct excmd \{
 	..... ...t.......}.
 	\{"."......e..ex....
 	...",.e........6??0?
-6??+3m 30220reg p OK ex.c:1739:a62sc %? %@2152sc!1q0?
+6??+3m 33220reg p OK ex.c:1739:a62sc %? %@2152sc!1q0?
 grp 1%f+ #define EO\(opt\) \{#opt, eo_##opt}.*?
 .*?
 /\* commands & opts must be sorted longest of its kind topmost \*/.*?
 (static struct excmd \{)7??0?
-grp 07??m 30220reg p OK ex.c:1739:a72sc %? %@2152sc!1q0?
+grp 07??m 33220reg p OK ex.c:1739:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		xleft = atoi\(arg\);
 	else if \(lbuf_get\(xb, xrow\)\)
 		xleft = ren_position\(lbuf_get\(xb, xrow\)\)->pos\[MIN\(xoff, rstate->n\)];.*(	\{"\?\?", ec_while},)
 	\{"\?!", ec_while},
 	\{"\?~", ec_xcid},8??0?
-grp 08??-11m 30220reg p OK ex.c:1739:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-11m 33220reg p OK ex.c:1739:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	if \(\*loc\)
 		xleft = \(xcols / 2\) \* atoi\(loc\);
 	else if \(\*arg\).*(	\{"\?", ec_while},)
 	\{"bp", ec_setpath},
 	\{"bs", ec_bufsave},9??0?
-grp 09??-14m 30220reg p OK ex.c:1739:a92sc %? %@2152sc!'\''00?
+grp 09??-14m 33220reg p OK ex.c:1739:a92sc %? %@2152sc!'\''00?
 1;2;3;4;5;6;7;8;9??!219reg ex.c:17392sc %? %@2132sc!0?
 ?0?
 %f+ 	\{"&", ec_termexec},
@@ -11034,94 +11201,94 @@ static struct excmd \{
 	\{"=", ec_num},
 	\{"\?\?\?", ec_while},
 	\{"\?""\?!", ec_while},1??0?
-1??+2m 311q0?
+1??+2m 341q0?
 %f+ 	\{"&", ec_termexec},
 	\{"!", ec_exec},
 	\{"=\?", ec_num},4??0?
-4??+2m 31220reg p OK ex.c:1746:a42sc %? %@2152sc!1q0?
+4??+2m 34220reg p OK ex.c:1746:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	\{"&", ec_termexec},.*?
 	\{"!", ec_exec},.*?
 (	\{"=\?", ec_num},)7??0?
-grp 07??m 31220reg p OK ex.c:1746:a72sc %? %@2152sc!1q0?
+grp 07??m 34220reg p OK ex.c:1746:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		xleft = atoi\(arg\);
 	else if \(lbuf_get\(xb, xrow\)\)
 		xleft = ren_position\(lbuf_get\(xb, xrow\)\)->pos\[MIN\(xoff, rstate->n\)];.*(	\{"\?\?", ec_while},)
 	\{"\?!", ec_while},
 	\{"\?~", ec_xcid},8??0?
-grp 08??-4m 31220reg p OK ex.c:1746:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 34220reg p OK ex.c:1746:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	if \(\*loc\)
 		xleft = \(xcols / 2\) \* atoi\(loc\);
 	else if \(\*arg\).*(	\{"\?", ec_while},)
 	\{"bp", ec_setpath},
 	\{"bs", ec_bufsave},9??0?
-grp 09??-7m 31220reg p OK ex.c:1746:a92sc %? %@2152sc!'\''00?
+grp 09??-7m 34220reg p OK ex.c:1746:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg ex.c:17462sc %? %@2132sc!0?
 ?0?
 %f+ 	\{"pu", ec_put},
 	\{"ph", ec_setenc},
 	\{"p", ec_print},
 	EO\(ai\),1??0?
-1??+2m 321q0?
+1??+2m 351q0?
 %f+ 	\{"pu", ec_put},
 	\{"ph", ec_setenc},
 	\{"p", ec_print},4??0?
-4??+2m 32220reg p OK ex.c:1762:a42sc %? %@2152sc!1q0?
+4??+2m 35220reg p OK ex.c:1762:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	\{"pu", ec_put},.*?
 	\{"ph", ec_setenc},.*?
 (	\{"p", ec_print},)7??0?
-grp 07??m 32220reg p OK ex.c:1762:a72sc %? %@2152sc!1q0?
+grp 07??m 35220reg p OK ex.c:1762:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	\{"b", ec_buffer},
 	EO\(pac\),
 	EO\(pr\),.*(	\{"e!", ec_edit},)
 	\{"e", ec_edit},
 	\{"ft", ec_ft},8??0?
-grp 08??-6m 32220reg p OK ex.c:1762:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 35220reg p OK ex.c:1762:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{"bp", ec_setpath},
 	\{"bs", ec_bufsave},
 	\{"bx", ec_setbufsmax},.*(	\{"fd", ec_setdir},)
 	\{"fp", ec_setdir},
 	EO\(fr\),9??0?
-grp 09??-9m 32220reg p OK ex.c:1762:a92sc %? %@2152sc!'\''00?
+grp 09??-9m 35220reg p OK ex.c:1762:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg ex.c:17622sc %? %@2132sc!0?
 ?0?
 %f+ 	EO\(ai\),
 	\{"ac", ec_setacreg},1??0?
-1??m 331q0?
+1??m 361q0?
 ;0fr.,$f+ ^	EO\(ai\),$4??0?
-4??m 33220reg p OK ex.c:1763:a42sc %? %@2152sc!fr 981qfr 980?
+4??m 36220reg p OK ex.c:1763:a42sc %? %@2152sc!fr 981qfr 980?
 m 01;0grp 1%f> 	\{"b", ec_buffer},
 	EO\(pac\),
 	EO\(pr\),.*(	\{"e!", ec_edit},)
 	\{"e", ec_edit},
 	\{"ft", ec_ft},8??0?
-grp 08??-5m 33220reg p OK ex.c:1763:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 36220reg p OK ex.c:1763:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{"bp", ec_setpath},
 	\{"bs", ec_bufsave},
 	\{"bx", ec_setbufsmax},.*(	\{"fd", ec_setdir},)
 	\{"fp", ec_setdir},
 	EO\(fr\),9??0?
-grp 09??-8m 33220reg p OK ex.c:1763:a92sc %? %@2152sc!'\''00?
+grp 09??-8m 36220reg p OK ex.c:1763:a92sc %? %@2152sc!'\''00?
 1;4;8;9??!219reg ex.c:17632sc %? %@2132sc!0?
 ?0?
 %f+ 	\{"ac", ec_setacreg},
 	EO\(err\),
 	\{"ef!", ec_fuzz},
 	\{"ef", ec_fuzz},1??0?
-1??m 341q0?
+1??m 371q0?
 ;0fr.,$f+ ^	\{"ac", ec_setacreg},$4??0?
-4??m 34220reg p OK ex.c:1764:a42sc %? %@2152sc!fr 981qfr 980?
+4??m 37220reg p OK ex.c:1764:a42sc %? %@2152sc!fr 981qfr 980?
 m 01;0grp 1%f> 	\{"b", ec_buffer},
 	EO\(pac\),
 	EO\(pr\),.*(	\{"e!", ec_edit},)
 	\{"e", ec_edit},
 	\{"ft", ec_ft},8??0?
-grp 08??-4m 34220reg p OK ex.c:1764:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 37220reg p OK ex.c:1764:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{"bp", ec_setpath},
 	\{"bs", ec_bufsave},
 	\{"bx", ec_setbufsmax},.*(	\{"fd", ec_setdir},)
 	\{"fp", ec_setdir},
 	EO\(fr\),9??0?
-grp 09??-7m 34220reg p OK ex.c:1764:a92sc %? %@2152sc!'\''00?
+grp 09??-7m 37220reg p OK ex.c:1764:a92sc %? %@2152sc!'\''00?
 1;4;8;9??!219reg ex.c:17642sc %? %@2132sc!0?
 ?0?
 %f+ 	return src;
@@ -11130,24 +11297,24 @@ static struct excmd \{
 /\* execute a single ex command chain \*/
 void \*ex_exec\(const char \*ln\)
 \{1??0?
-1??+2m 351q0?
+1??+2m 381q0?
 %f+ 	return src;
 }
 
 4??0?
-4??+2m 35220reg p OK ex.c:1931:a42sc %? %@2152sc!1q0?
+4??+2m 38220reg p OK ex.c:1931:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	}
 	if \(\*src == '\'' '\'' \|\| \*src == '\''\\t'\''\)
 		src\+\+;.*(	int arg, idx = 0;)
 	char \*ret = NULL;
 	preserve\(int, xquit, xquit = 0;\)8??0?
-grp 08??-4m 35220reg p OK ex.c:1931:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 38220reg p OK ex.c:1931:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			src \+= j;
 			break;
 		}.*(		lbuf_mark\(xb, '\''\*'\'', xrow, xoff\);)
 	xexec_dep\+\+;
 	sbuf_smake\(sb, 128\)9??0?
-grp 09??-8m 35220reg p OK ex.c:1931:a92sc %? %@2152sc!'\''00?
+grp 09??-8m 38220reg p OK ex.c:1931:a92sc %? %@2152sc!'\''00?
 1;4;8;9??!219reg ex.c:19312sc %? %@2132sc!0?
 ?0?
 %f+ 	sbuf_smake\(sb, 128\)
@@ -11155,62 +11322,62 @@ void \*ex_exec\(const char \*ln\)
 		sbuf_cut\(sb, 0\)
 		ln = ex_arg\(ex_cmd\(ln, sb, &idx\), sb, &arg\);
 		ret = excmds\[idx]\.ec\(sb->s, excmds\[idx]\.name, sb->s \+ arg\);1??0?
-1??+3m 361q0?
+1??+3m 401q0?
 %f+ 		ln = ex_arg\(ex_cmd\(ln, sb, &idx\), sb, &arg\);
 		ret = excmds\[idx]\.ec\(sb->s, excmds\[idx]\.name, sb->s \+ arg\);2??0?
-2??m 36220reg p OK ex.c:1944:a22sc %? %@2152sc!1q0?
+2??m 40220reg p OK ex.c:1944:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		ln = ex_arg\(ex_cmd\(ln, sb, &idx\), sb, &arg\);$3??0?
-3??m 36220reg p OK ex.c:1944:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 40220reg p OK ex.c:1944:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	sbuf_smake\(sb, 128\)
 	do \{
 		sbuf_cut\(sb, 0\)4??0?
-4??+3m 36220reg p OK ex.c:1944:a42sc %? %@2152sc!1q0?
+4??+3m 40220reg p OK ex.c:1944:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		ret = excmds\[idx]\.ec\(sb->s, excmds\[idx]\.name, sb->s \+ arg\);$5??0?
-5??-1m 36220reg p OK ex.c:1944:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 40220reg p OK ex.c:1944:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ ...u.......\(.....2..
 .d...
 ............b..0.
 ...n ..e..ar.....cmd\(.n,.s.. ...x\)..... ......
 		..t ....c...\[......c......,.....ds\[.dx]..am..............\);6??0?
-6??+3m 36220reg p OK ex.c:1944:a62sc %? %@2152sc!1q0?
+6??+3m 40220reg p OK ex.c:1944:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	sbuf_smake\(sb, 128\).*?
 	do \{.*?
 		sbuf_cut\(sb, 0\).*?
 (		ln = ex_arg\(ex_cmd\(ln, sb, &idx\), sb, &arg\);)7??0?
-grp 07??m 36220reg p OK ex.c:1944:a72sc %? %@2152sc!1q0?
+grp 07??m 40220reg p OK ex.c:1944:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	if \(!xexec_dep\)
 		lbuf_mark\(xb, '\''\*'\'', xrow, xoff\);
 	xexec_dep\+\+;.*(			ret = xuerr;)
 		}
 		if \(ret && xerr & 2\)8??0?
-grp 08??-5m 36220reg p OK ex.c:1944:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 40220reg p OK ex.c:1944:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	int arg, idx = 0;
 	char \*ret = NULL;
 	preserve\(int, xquit, xquit = 0;\).*(			break;)
 	} while \(\*ln && !xquit\);
 	free\(sb->s\);9??0?
-grp 09??-8m 36220reg p OK ex.c:1944:a92sc %? %@2152sc!'\''00?
+grp 09??-8m 40220reg p OK ex.c:1944:a92sc %? %@2152sc!'\''00?
 1;2;3;4;5;6;7;8;9??!219reg ex.c:19442sc %? %@2132sc!0?
 ?0?
 %f+ 		ret = excmds\[idx]\.ec\(sb->s, excmds\[idx]\.name, sb->s \+ arg\);
 		xpret = ret;
 		if \(ret && ret != xuerr && xerr & 1\) \{
 			ex_print\(ret, msg_ft\)1??0?
-1??m 371q0?
+1??m 411q0?
 ;0fr.,$f+ ^		ret = excmds\[idx]\.ec\(sb->s, excmds\[idx]\.name, sb->s \+ arg\);$4??0?
-4??m 37220reg p OK ex.c:1945:a42sc %? %@2152sc!fr 981qfr 980?
+4??m 41220reg p OK ex.c:1945:a42sc %? %@2152sc!fr 981qfr 980?
 m 01;0grp 1%f> 	if \(!xexec_dep\)
 		lbuf_mark\(xb, '\''\*'\'', xrow, xoff\);
 	xexec_dep\+\+;.*(			ret = xuerr;)
 		}
 		if \(ret && xerr & 2\)8??0?
-grp 08??-4m 37220reg p OK ex.c:1945:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 41220reg p OK ex.c:1945:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	int arg, idx = 0;
 	char \*ret = NULL;
 	preserve\(int, xquit, xquit = 0;\).*(			break;)
 	} while \(\*ln && !xquit\);
 	free\(sb->s\);9??0?
-grp 09??-7m 37220reg p OK ex.c:1945:a92sc %? %@2152sc!'\''00?
+grp 09??-7m 41220reg p OK ex.c:1945:a92sc %? %@2152sc!'\''00?
 1;4;8;9??!219reg ex.c:19452sc %? %@2132sc!0?
 ?0?
 %f+ 			xcid_free\(\);
@@ -11220,22 +11387,22 @@ void \*ex_exec\(const char \*ln\)
 }
 
 /\* ex main loop \*/1??0?
-1??+3m 381q0?
+1??+3m 431q0?
 %f+ 	return xerr & 4 \? NULL : ret;
 }
 
 /\* ex main loop \*/2??0?
-2??m 38220reg p OK ex.c:1964:a22sc %? %@2152sc!1q0?
+2??m 43220reg p OK ex.c:1964:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	return xerr & 4 \? NULL : ret;$3??0?
-3??m 38220reg p OK ex.c:1964:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 43220reg p OK ex.c:1964:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 			xcid_free\(\);
 		xqprop = 0;
 	}4??0?
-4??+3m 38220reg p OK ex.c:1964:a42sc %? %@2152sc!1q0?
+4??+3m 43220reg p OK ex.c:1964:a42sc %? %@2152sc!1q0?
 %f+ }
 
 /\* ex main loop \*/5??0?
-5??-1m 38220reg p OK ex.c:1964:a52sc %? %@2152sc!1q0?
+5??-1m 43220reg p OK ex.c:1964:a52sc %? %@2152sc!1q0?
 %f+ .	..........\(..
 ...qp... ....
 .}
@@ -11243,24 +11410,24 @@ void \*ex_exec\(const char \*ln\)
 }
 
 .......a...l..p...6??0?
-6??+3m 38220reg p OK ex.c:1964:a62sc %? %@2152sc!1q0?
+6??+3m 43220reg p OK ex.c:1964:a62sc %? %@2152sc!1q0?
 grp 1%f+ 			xcid_free\(\);.*?
 		xqprop = 0;.*?
 	}.*?
 (	return xerr & 4 \? NULL : ret;)7??0?
-grp 07??m 38220reg p OK ex.c:1964:a72sc %? %@2152sc!1q0?
+grp 07??m 43220reg p OK ex.c:1964:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		restore\(xquit\)
 	if \(!xexec_dep\) \{
 		if \(xcid && !xcid_keep\).*(void ex\(void\))
 \{
 	xgrec\+\+;8??0?
-grp 08??-4m 38220reg p OK ex.c:1964:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 43220reg p OK ex.c:1964:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	xexec_dep--;
 	if \(\(xquit > 0 && \(xexec_dep \|\| xqprop >= 0\) && --xqprop < 0\)
 			\|\| tmpxquit < -256\).*(	int esc = 0;)
 	sbuf_smake\(sb, xcols\)
 	while \(!xquit\) \{9??0?
-grp 09??-7m 38220reg p OK ex.c:1964:a92sc %? %@2152sc!'\''00?
+grp 09??-7m 43220reg p OK ex.c:1964:a92sc %? %@2152sc!'\''00?
 1;2;3;4;5;6;7;8;9??!219reg ex.c:19642sc %? %@2132sc!0?
 '\''1i int xaspec = 1;			/* print each ex spec once for agents */
 ??!219reg ex.c:16:m12sc %? %@2142sc!0?
@@ -11341,22 +11508,35 @@ static char xaerr[128];
 				ex_print(ln, msg_ft)
 			}
 ??!219reg ex.c:641:m142sc %? %@2142sc!0?
-'\''15i 	if (agent_capture) {
+'\''15,#+3c 		if (-n > LEN(tempbufs))
+			return "no such buffer";
+		temp_switch(-n-1, 1);
+??!219reg ex.c:644:m152sc %? %@2142sc!0?
+'\''16c 	} else
+		return "no such buffer";
+	if (agent_tool) {
+		char msg[512];
+		snprintf(msg, sizeof(msg), "switched to %s buffer",
+			xb_path[0] ? xb_path : "unnamed");
+		ex_print(msg, bar_ft)
+??!219reg ex.c:650:m162sc %? %@2142sc!0?
+'\''17s/"no such buffer"/NULL/??!219reg ex.c:652:m172sc %? %@2142sc!0?
+'\''18i 	if (agent_capture) {
 		size_t len = strlen(line);
 		agent_capture_add(line, len);
 		if (flg && (!len || line[len-1] != '\''\n'\''))
 			agent_capture_add("\n", 1);
 	}
-??!219reg ex.c:826:m152sc %? %@2142sc!0?
-'\''16i 	if (agent_capture)
+??!219reg ex.c:826:m182sc %? %@2142sc!0?
+'\''19i 	if (agent_capture)
 		return;
-??!219reg ex.c:833:m162sc %? %@2142sc!0?
-'\''17i 	if (agent_tool && !*arg)
+??!219reg ex.c:833:m192sc %? %@2142sc!0?
+'\''20i 	if (agent_tool && !*arg)
 		return "insert/change requires supplied text";
-??!219reg ex.c:858:m172sc %? %@2142sc!0?
-?'\''18s/xvis & 1/(xvis & 1 || agent_tool)/1??1??1q'\''18s/(\(.*1)/(\1 || agent_tool)/2??2??'\''18220reg p OK ex.c:871:s22sc %? %@2162sc!0?
-1;2??!219reg ex.c:871:m182sc %? %@2142sc!0?
-'\''19,#+3c 	char *o, *ln, num[16];
+??!219reg ex.c:858:m202sc %? %@2142sc!0?
+?'\''21s/xvis & 1/(xvis & 1 || agent_tool)/1??1??1q'\''21s/(\(.*1)/(\1 || agent_tool)/2??2??'\''21220reg p OK ex.c:871:s22sc %? %@2162sc!0?
+1;2??!219reg ex.c:871:m212sc %? %@2142sc!0?
+'\''22,#+3c 	char *o, *ln, num[16];
 	sbuf *nb = NULL;
 	if (!*cmd && *arg) {
 		/* without chaining, a leading : is not a separator */
@@ -11371,12 +11551,12 @@ static char xaerr[128];
 		return xuerr;
 	}
 	if (*cmd == '\''p'\'' && *arg) {
-??!219reg ex.c:927:m192sc %? %@2142sc!0?
-'\''20i 	if (cmd[0] == '\''='\'')
+??!219reg ex.c:927:m222sc %? %@2142sc!0?
+'\''23i 	if (cmd[0] == '\''='\'')
 		sbuf_make(nb, 128)
-??!219reg ex.c:941:m202sc %? %@2142sc!0?
-'\''21s/ \{/ if (!nb) {/??!219reg ex.c:952:m212sc %? %@2142sc!0?
-'\''22,#+1c 		} else
+??!219reg ex.c:941:m232sc %? %@2142sc!0?
+'\''24s/ \{/ if (!nb) {/??!219reg ex.c:952:m242sc %? %@2142sc!0?
+'\''25,#+1c 		} else
 			o = NULL;
 		if (nb) {
 			/* one string: agent capture adds a newline per print */
@@ -11387,11 +11567,11 @@ static char xaerr[128];
 			ex_cprint(nb->s, msg_ft, -1, 0, 0, 1);
 		} else
 			ex_cprint(o, msg_ft, -1, 0, 0, 1);
-??!219reg ex.c:955:m222sc %? %@2142sc!0?
-'\''23i 	if (nb)
+??!219reg ex.c:955:m252sc %? %@2142sc!0?
+'\''26i 	if (nb)
 		sbuf_free(nb)
-??!219reg ex.c:959:m232sc %? %@2142sc!0?
-'\''24,#+1c 	else {
+??!219reg ex.c:959:m262sc %? %@2142sc!0?
+'\''27,#+1c 	else {
 		if (agent_tool) {
 			int n = sprintf(msg, "beg: %d end: %d", arr[0], arr[1]);
 			if (arr[2] != -1)
@@ -11401,11 +11581,11 @@ static char xaerr[128];
 		} else
 			sprintf(msg, "%d %d %d %d", arr[0], arr[1], arr[2], arr[3]);
 	}
-??!219reg ex.c:1076:m242sc %? %@2142sc!0?
-'\''25i 		if (agent_interrupted())
+??!219reg ex.c:1076:m272sc %? %@2142sc!0?
+'\''28i 		if (agent_interrupted())
 			break;
-??!219reg ex.c:1437:m252sc %? %@2142sc!0?
-'\''26i struct excmd {
+??!219reg ex.c:1437:m282sc %? %@2142sc!0?
+'\''29i struct excmd {
 	char *name;
 	void *(*ec)(char *loc, char *cmd, char *arg);
 };
@@ -11582,9 +11762,9 @@ static int exspec_agent(char *cmd)
 	return 0;
 }
 
-??!219reg ex.c:1639:m262sc %? %@2142sc!0?
-'\''27s/\(e/(aspec) EO(e/??!219reg ex.c:1707:m272sc %? %@2142sc!0?
-'\''28c EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar) EO(aepo)
+??!219reg ex.c:1639:m292sc %? %@2142sc!0?
+'\''30s/\(e/(aspec) EO(e/??!219reg ex.c:1707:m302sc %? %@2142sc!0?
+'\''31c EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar) EO(aepo)
 _EO(ata, xata = *arg ? MAX(0, eo_val(arg)) : xata ? 0 : 100; return NULL;)
 _EO(agr, xagr = *arg ? MAX(0, eo_val(arg)) : xagr ? 0 : 4096; return NULL;)
 _EO(ato, xato = *arg ? MAX(0, eo_val(arg)) : xato ? 0 : 30; return NULL;)
@@ -11592,8 +11772,8 @@ _EO(acl, xacl = *arg ? eo_val(arg) : (xacl ? 0 : 5000);
 	agent_acl_mark[0] = agent_acl_budget[0] = 0; return NULL;)
 _EO(aclr, xaclr = *arg ? eo_val(arg) : (xaclr ? 0 : 5000);
 	agent_acl_mark[1] = agent_acl_budget[1] = 0; return NULL;)
-??!219reg ex.c:1709:m282sc %? %@2142sc!0?
-'\''29i _EO(aco,
+??!219reg ex.c:1709:m312sc %? %@2142sc!0?
+'\''32i _EO(aco,
 	int browse = strchr(cmd, '\''!'\'') != NULL;
 	int value = *arg ? eo_val(arg) :
 		(xaco && xaco_browse == browse ? 0 : 85000);
@@ -11602,12 +11782,12 @@ _EO(aclr, xaclr = *arg ? eo_val(arg) : (xaclr ? 0 : 5000);
 	return NULL;
 )
 
-??!219reg ex.c:1734:m292sc %? %@2142sc!0?
-'\''30,#+3c static struct excmd excmds[] = {
-??!219reg ex.c:1739:m302sc %? %@2142sc!0?
-'\''31i 	{"=p", ec_print},
-??!219reg ex.c:1746:m312sc %? %@2142sc!0?
-'\''32i 	{"aretry", ec_aretry},
+??!219reg ex.c:1734:m322sc %? %@2142sc!0?
+'\''33,#+3c static struct excmd excmds[] = {
+??!219reg ex.c:1739:m332sc %? %@2142sc!0?
+'\''34i 	{"=p", ec_print},
+??!219reg ex.c:1746:m342sc %? %@2142sc!0?
+'\''35i 	{"aretry", ec_aretry},
 	{"apack!", ec_compact},
 	{"apack", ec_compact},
 	EO(aspec),
@@ -11636,15 +11816,15 @@ _EO(aclr, xaclr = *arg ? eo_val(arg) : (xaclr ? 0 : 5000);
 	EO(ata),
 	EO(ato),
 	EO(agr),
-??!219reg ex.c:1762:m322sc %? %@2142sc!0?
-'\''33i 	EO(ar),
-??!219reg ex.c:1763:m332sc %? %@2142sc!0?
-'\''34i 	{"a!", ec_agent},
+??!219reg ex.c:1762:m352sc %? %@2142sc!0?
+'\''36i 	EO(ar),
+??!219reg ex.c:1763:m362sc %? %@2142sc!0?
+'\''37i 	{"a!", ec_agent},
 	{"a~", ec_agent},
 	{"a", ec_agent},
 	{"exspec", ec_exspec},
-??!219reg ex.c:1764:m342sc %? %@2142sc!0?
-'\''35i /* Whether range loc has a / that no number follows, outside search and
+??!219reg ex.c:1764:m372sc %? %@2142sc!0?
+'\''38i /* Whether range loc has a / that no number follows, outside search and
  * subcommand blocks: agents write /regex/ for a search out of habit. */
 static char *agent_bare_div(char *loc)
 {
@@ -11715,8 +11895,8 @@ static int agent_defer(struct excmd *c, sbuf *sb, int arg)
 	return defer;
 }
 
-??!219reg ex.c:1931:m352sc %? %@2142sc!0?
-'\''36c 		if (agent_tool && agent_boundary())
+??!219reg ex.c:1931:m382sc %? %@2142sc!0?
+'\''40c 		if (agent_tool && agent_boundary())
 			break;
 		ln = ex_cmd(ln, sb, &idx);
 		if (agent_tool && (ret = agent_gate(excmds + idx, sb->s)))
@@ -11727,14 +11907,14 @@ static int agent_defer(struct excmd *c, sbuf *sb, int arg)
 		if (agent_tool && excmds[idx].ec != ec_aretry &&
 				agent_defer(excmds + idx, sb, arg))
 			continue;
-??!219reg ex.c:1944:m362sc %? %@2142sc!0?
-'\''37i 		if (agent_interrupted())
+??!219reg ex.c:1944:m402sc %? %@2142sc!0?
+'\''41i 		if (agent_interrupted())
 			break;
-??!219reg ex.c:1945:m372sc %? %@2142sc!0?
-'\''38c 	if (agent_interrupted())
+??!219reg ex.c:1945:m412sc %? %@2142sc!0?
+'\''43c 	if (agent_interrupted())
 		return "agent execution interrupted";
 	return !agent_tool && xerr & 4 ? NULL : ret;
-??!219reg ex.c:1964:m382sc %? %@2142sc!b7m!0?
+??!219reg ex.c:1964:m432sc %? %@2142sc!b7m!0?
 i # Embed the rendered README without indentation or example prompt colons.
 function quote(s,    i, c, out) {
 	out = "\""
@@ -11911,7 +12091,7 @@ void lbuf_saved\(struct lbuf \*lb, int clear\)
 			lopt_done\(&lb->hist\[i]\);9??0?
 grp 09??-7m 3220reg p OK lbuf.c:453:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg lbuf.c:4532sc %? %@2132sc!0?
-'\''1i 	if (agent_tool && lb == xb)
+'\''1i 	if (agent_tool && !agent_syncing && !agent_logging)
 		agent_edit(lb, beg, lo->n_del, lo->n_ins);
 	agent_sync(lb);
 ??!219reg lbuf.c:229:m12sc %? %@2142sc!0?
@@ -13138,10 +13318,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..9a2574ef
+index 00000000..bca5c2bb
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5433 @@
+@@ -0,0 +1,5467 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -13530,9 +13710,13 @@ index 00000000..9a2574ef
 +		ex_print("cannot remove archived session log", msg_ft)
 +}
 +
-+/* Lines [beg, end) the tool call edited in agent_edits_lb; sorted, apart. */
-+static int (*agent_edits)[2], agent_edits_n, agent_edits_sz;
-+static struct lbuf *agent_edits_lb;
++/* Per buffer the tool call edited, in order of first edit: its lines
++ * [beg, end), sorted and apart, and how many lines it edited. */
++static struct agent_edits {
++	struct lbuf *lb;
++	int (*r)[2], n, sz, edited;
++} *agent_edits;
++static int agent_edits_n, agent_edits_sz;
 +
 +/* Where line x before an edit replacing del lines at pos is after it. */
 +static int agent_edit_map(int x, int pos, int del, int d)
@@ -13545,48 +13729,61 @@ index 00000000..9a2574ef
 + * before the edit stay, so top-down edits such as g touch only the last. */
 +static void agent_edit(struct lbuf *lb, int pos, int del, int ins)
 +{
++	struct agent_edits *e;
 +	int lo = 0, hi, i, n, d = ins - del, len = lbuf_len(lb);
 +	int beg = pos, end = pos + MAX(ins, 1);
 +	agent_edited += MAX(del, ins);
-+	if (lb != agent_edits_lb || !len) {
-+		agent_edits_lb = lb;
-+		agent_edits_n = 0;
++	for (i = 0; i < agent_edits_n && agent_edits[i].lb != lb; i++);
++	if (i == agent_edits_n) {
++		if (i == agent_edits_sz) {
++			agent_edits_sz = MAX(4, i * 2);
++			agent_edits = erealloc(agent_edits,
++				agent_edits_sz * sizeof(agent_edits[0]));
++			memset(agent_edits + i, 0,
++				(agent_edits_sz - i) * sizeof(agent_edits[0]));
++		}
++		agent_edits_n++;
++		agent_edits[i].lb = lb;
++		agent_edits[i].n = agent_edits[i].edited = 0;
 +	}
-+	if (!len)
++	e = agent_edits + i;
++	e->edited += MAX(del, ins);
++	if (!len) {
++		e->n = 0;
 +		return;
++	}
 +	if (end > len) {
 +		beg = len - 1;
 +		end = len;
 +	}
-+	hi = agent_edits_n;
++	hi = e->n;
 +	while (lo < hi) {
 +		int mid = (lo + hi) / 2;
-+		if (agent_edits[mid][1] < beg)
++		if (e->r[mid][1] < beg)
 +			lo = mid + 1;
 +		else
 +			hi = mid;
 +	}
-+	for (i = lo; i < agent_edits_n; i++) {
-+		int b = agent_edit_map(agent_edits[i][0], pos, del, d);
++	for (i = lo; i < e->n; i++) {
++		int b = agent_edit_map(e->r[i][0], pos, del, d);
 +		if (b > end)
 +			break;
 +		beg = MIN(beg, b);
-+		end = MAX(end, agent_edit_map(agent_edits[i][1], pos, del, d));
++		end = MAX(end, agent_edit_map(e->r[i][1], pos, del, d));
 +	}
-+	n = lo + 1 + agent_edits_n - i;
-+	if (n > agent_edits_sz) {
-+		agent_edits_sz = MAX(16, n * 2);
-+		agent_edits = erealloc(agent_edits, agent_edits_sz * sizeof(agent_edits[0]));
++	n = lo + 1 + e->n - i;
++	if (n > e->sz) {
++		e->sz = MAX(16, n * 2);
++		e->r = erealloc(e->r, e->sz * sizeof(e->r[0]));
 +	}
-+	memmove(agent_edits + lo + 1, agent_edits + i,
-+		(agent_edits_n - i) * sizeof(agent_edits[0]));
++	memmove(e->r + lo + 1, e->r + i, (e->n - i) * sizeof(e->r[0]));
 +	for (i = lo + 1; i < n; i++) {
-+		agent_edits[i][0] += d;
-+		agent_edits[i][1] += d;
++		e->r[i][0] += d;
++		e->r[i][1] += d;
 +	}
-+	agent_edits[lo][0] = beg;
-+	agent_edits[lo][1] = end;
-+	agent_edits_n = n;
++	e->r[lo][0] = beg;
++	e->r[lo][1] = end;
++	e->n = n;
 +}
 +
 +static void agent_edit_range(sbuf *sb, char *sep, int beg, int end)
@@ -13599,22 +13796,40 @@ index 00000000..9a2574ef
 +	sbuf_str(sb, ln)
 +}
 +
-+/* "edited 40 lines: 3 9,11 ... 70 and 31 more within 3,3980"; 8 shown */
++/* One line per buffer, e.g.
++ * "edited 40 lines in b0: 3 9,11 ... 70 and 31 more within 3,3980";
++ * 8 ranges shown */
 +static void agent_edit_report(sbuf *sb)
 +{
-+	char ln[64];
-+	int k, n = agent_edits_n;
-+	snprintf(ln, sizeof(ln), "edited %d line%s", agent_edited,
-+		agent_edited > 1 ? "s" : "");
-+	sbuf_str(sb, ln)
-+	for (k = 0; k < n && k < 8; k++)
-+		agent_edit_range(sb, k ? " " : ": ", agent_edits[k][0], agent_edits[k][1]);
-+	if (n > 8) {
-+		snprintf(ln, sizeof(ln), " and %d more within", n - 8);
++	char ln[96];
++	for (int j = 0; j < agent_edits_n; j++) {
++		struct agent_edits *e = agent_edits + j;
++		int k, b, n = e->n;
++		if (!e->edited)
++			continue;
++		for (b = 0; b < xbufcur && bufs[b].lb != e->lb; b++);
++		if (b < xbufcur)
++			snprintf(ln, sizeof(ln), "edited %d line%s in b%d",
++				e->edited, e->edited > 1 ? "s" : "", b);
++		else {
++			for (b = 0; b < LEN(tempbufs) && tempbufs[b].lb != e->lb; b++);
++			if (b < LEN(tempbufs))
++				snprintf(ln, sizeof(ln), "edited %d line%s in b%d",
++					e->edited, e->edited > 1 ? "s" : "", -b - 1);
++			else
++				snprintf(ln, sizeof(ln), "edited %d line%s in a closed buffer",
++					e->edited, e->edited > 1 ? "s" : "");
++		}
 +		sbuf_str(sb, ln)
-+		agent_edit_range(sb, " ", agent_edits[0][0], agent_edits[n-1][1]);
++		for (k = 0; k < n && k < 8; k++)
++			agent_edit_range(sb, k ? " " : ": ", e->r[k][0], e->r[k][1]);
++		if (n > 8) {
++			snprintf(ln, sizeof(ln), " and %d more within", n - 8);
++			sbuf_str(sb, ln)
++			agent_edit_range(sb, " ", e->r[0][0], e->r[n-1][1]);
++		}
++		sbuf_chr(sb, '\n')
 +	}
-+	sbuf_chr(sb, '\n')
 +}
 +
 +/* Bit i-3 marks tempbufs[i] edited during a tool call and not yet saved. */
@@ -16824,7 +17039,6 @@ index 00000000..9a2574ef
 +			agent_child_status = 0;
 +			agent_edited = 0;
 +			agent_edits_n = 0;
-+			agent_edits_lb = NULL;
 +			sbuf_smake(out, 256)
 +			sbuf_smake(result, 256)
 +			agent_boundary();
@@ -18577,7 +18791,7 @@ index 00000000..9a2574ef
 +}
 diff --git a/agent.h b/agent.h
 new file mode 100644
-index 00000000..1686a6b1
+index 00000000..91911816
 --- /dev/null
 +++ b/agent.h
 @@ -0,0 +1,59 @@
@@ -18586,7 +18800,7 @@ index 00000000..1686a6b1
 +/* agent_cancel: 1 exits the session, 2 interrupts the current run. */
 +static int agent_cancel, agent_pause;
 +static int agent_input_blocked;	/* the tool call tried to read the terminal */
-+static int agent_edited;	/* current-buffer lines the tool call edited */
++static int agent_edited;	/* lines the tool call edited, all buffers */
 +static int agent_tool_dep;	/* ex_exec depth of the tool call itself */
 +/* output of the last tool call that did not run or defer aout */
 +static char *agent_show;
@@ -22862,7 +23076,7 @@ index 2888d7c6..f23d0e61 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index 2d8518dd..3541ce46 100644
+index 2d8518dd..540feb42 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -23014,7 +23228,7 @@ index 2d8518dd..3541ce46 100644
  	if (!arg[0]) {
  		char ln[512];
  		for (int i = 0; i < xbufcur; i++) {
-@@ -639,6 +691,13 @@ static void *ec_buffer(char *loc, char *cmd, char *arg)
+@@ -639,17 +691,29 @@ static void *ec_buffer(char *loc, char *cmd, char *arg)
  				c + (char)bufs[i].lb->modified, bufs[i].path);
  			ex_print(ln, msg_ft)
  		}
@@ -23027,8 +23241,30 @@ index 2d8518dd..3541ce46 100644
 +			}
  		return NULL;
  	} else if (n < 0) {
- 		if (-n <= LEN(tempbufs)) {
-@@ -824,6 +883,12 @@ static void *ec_termexec(char *loc, char *cmd, char *arg)
+-		if (-n <= LEN(tempbufs)) {
+-			temp_switch(-n-1, 1);
+-			return NULL;
+-		}
++		if (-n > LEN(tempbufs))
++			return "no such buffer";
++		temp_switch(-n-1, 1);
+ 	} else if (n < xbufcur) {
+ 		bufs_switchwft(n)
+-		return NULL;
++	} else
++		return "no such buffer";
++	if (agent_tool) {
++		char msg[512];
++		snprintf(msg, sizeof(msg), "switched to %s buffer",
++			xb_path[0] ? xb_path : "unnamed");
++		ex_print(msg, bar_ft)
+ 	}
+-	return "no such buffer";
++	return NULL;
+ }
+ 
+ static void *ec_quit(char *loc, char *cmd, char *arg)
+@@ -824,6 +888,12 @@ static void *ec_termexec(char *loc, char *cmd, char *arg)
  
  void ex_cprint(char *line, char *ft, int r, int c, int left, int flg)
  {
@@ -23041,7 +23277,7 @@ index 2d8518dd..3541ce46 100644
  	if (xpr > 0) {
  		ex_regput(xpr, line, 1);
  		sbuf *pr = ex_regget(xpr);
-@@ -831,6 +896,8 @@ void ex_cprint(char *line, char *ft, int r, int c, int left, int flg)
+@@ -831,6 +901,8 @@ void ex_cprint(char *line, char *ft, int r, int c, int left, int flg)
  				pr->s[pr->s_n-1] != '\n')
  			ex_regput(xpr, "\n", 1);
  	}
@@ -23050,7 +23286,7 @@ index 2d8518dd..3541ce46 100644
  	if (xvis & 1) {
  		term_write(line, dstrlen(line, '\n'))
  		term_write("\n", 1)
-@@ -856,6 +923,8 @@ void ex_cprint(char *line, char *ft, int r, int c, int left, int flg)
+@@ -856,6 +928,8 @@ void ex_cprint(char *line, char *ft, int r, int c, int left, int flg)
  static void *ec_insert(char *loc, char *cmd, char *arg)
  {
  	int beg, end = -1, o1 = -1, o2 = -1, ps = 0, key;
@@ -23059,7 +23295,7 @@ index 2d8518dd..3541ce46 100644
  	sbuf _sb, *sb = &_sb;
  	if (!*loc || (key = ex_region(loc, &beg, &end, &o1, &o2))) {
  		if (*loc && cmd[0] != 'c' && beg == -1 && end == 0
-@@ -868,7 +937,7 @@ static void *ec_insert(char *loc, char *cmd, char *arg)
+@@ -868,7 +942,7 @@ static void *ec_insert(char *loc, char *cmd, char *arg)
  			end = beg + 1;
  		}
  	}
@@ -23068,7 +23304,7 @@ index 2d8518dd..3541ce46 100644
  		sb->s = arg;
  		sb->s_n = 1;
  		key = 127;
-@@ -924,10 +993,21 @@ static void *ec_insert(char *loc, char *cmd, char *arg)
+@@ -924,10 +998,21 @@ static void *ec_insert(char *loc, char *cmd, char *arg)
  static void *ec_print(char *loc, char *cmd, char *arg)
  {
  	int i, beg, end, o1 = -1, o2 = -1;
@@ -23094,7 +23330,7 @@ index 2d8518dd..3541ce46 100644
  		ex_print(arg, msg_ft)
  		return NULL;
  	}
-@@ -939,6 +1019,8 @@ static void *ec_print(char *loc, char *cmd, char *arg)
+@@ -939,6 +1024,8 @@ static void *ec_print(char *loc, char *cmd, char *arg)
  		xrow = MAX(beg, end - 1);
  		return NULL;
  	}
@@ -23103,7 +23339,7 @@ index 2d8518dd..3541ce46 100644
  	rstate = rstates+1;
  	rstate->s = NULL;
  	for (i = beg; i < end; i++) {
-@@ -949,14 +1031,25 @@ static void *ec_print(char *loc, char *cmd, char *arg)
+@@ -949,14 +1036,25 @@ static void *ec_print(char *loc, char *cmd, char *arg)
  			o = uc_sub(ln, o1, -1);
  		else if (o2 >= 0 && i == end - 1)
  			o = uc_sub(ln, 0, o2);
@@ -23132,7 +23368,7 @@ index 2d8518dd..3541ce46 100644
  	rstate--;
  	xrow = MAX(beg, end - (cmd[0] || loc[0]));
  	return NULL;
-@@ -1073,8 +1166,16 @@ static void *ec_num(char *loc, char *cmd, char *arg)
+@@ -1073,8 +1171,16 @@ static void *ec_num(char *loc, char *cmd, char *arg)
  		return xrerr;
  	if (d < 4)
  		itoa(arr[d], msg);
@@ -23151,7 +23387,7 @@ index 2d8518dd..3541ce46 100644
  	ex_print(msg, msg_ft)
  	return NULL;
  }
-@@ -1435,6 +1536,8 @@ static void *ec_while(char *loc, char *cmd, char *arg)
+@@ -1435,6 +1541,8 @@ static void *ec_while(char *loc, char *cmd, char *arg)
  	int count = *loc ? (*loc == '$' ? INT_MAX : atoi(loc)) : 1;
  	for (; count && !ret; count--) {
  		ret = ex_exec(arg);
@@ -23160,7 +23396,7 @@ index 2d8518dd..3541ce46 100644
  		ret = inv ? ret ? NULL : xuerr : ret;
  	}
  	return ret;
-@@ -1637,6 +1740,183 @@ static void *ec_specials(char *loc, char *cmd, char *arg)
+@@ -1637,6 +1745,183 @@ static void *ec_specials(char *loc, char *cmd, char *arg)
  	return NULL;
  }
  
@@ -23344,7 +23580,7 @@ index 2d8518dd..3541ce46 100644
  void ex_regesc(sbuf *sb, char *beg, char *end, int ex)
  {
  	for (; beg < end; beg++) {
-@@ -1704,9 +1984,16 @@ static void *eo_##opt(char *loc, char *cmd, char *arg) { inner }
+@@ -1704,9 +1989,16 @@ static void *eo_##opt(char *loc, char *cmd, char *arg) { inner }
  #define EO(opt) \
  	_EO(opt, x##opt = *arg ? eo_val(arg) : !x##opt; return NULL;)
  
@@ -23363,7 +23599,7 @@ index 2d8518dd..3541ce46 100644
  
  _EO(ts, xts = *arg ? eo_val(arg) : !xts; xts = MAX(0, xts); RST_NULL(0, 1, 2) return NULL;)
  _EO(td, xtd = *arg ? eo_val(arg) : !xtd; RST_NULL(0, 1) return NULL;)
-@@ -1732,18 +2019,25 @@ _EO(left,
+@@ -1732,18 +2024,25 @@ _EO(left,
  	return NULL;
  )
  
@@ -23393,7 +23629,7 @@ index 2d8518dd..3541ce46 100644
  	{"=", ec_num},
  	{"???", ec_while},
  	{"?""?!", ec_while},
-@@ -1760,8 +2054,42 @@ static struct excmd {
+@@ -1760,8 +2059,42 @@ static struct excmd {
  	{"pu", ec_put},
  	{"ph", ec_setenc},
  	{"p", ec_print},
@@ -23436,7 +23672,7 @@ index 2d8518dd..3541ce46 100644
  	EO(err),
  	{"ef!", ec_fuzz},
  	{"ef", ec_fuzz},
-@@ -1929,6 +2257,77 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
+@@ -1929,6 +2262,77 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
  	return src;
  }
  
@@ -23514,7 +23750,7 @@ index 2d8518dd..3541ce46 100644
  /* execute a single ex command chain */
  void *ex_exec(const char *ln)
  {
-@@ -1941,8 +2340,20 @@ void *ex_exec(const char *ln)
+@@ -1941,8 +2345,20 @@ void *ex_exec(const char *ln)
  	sbuf_smake(sb, 128)
  	do {
  		sbuf_cut(sb, 0)
@@ -23536,7 +23772,7 @@ index 2d8518dd..3541ce46 100644
  		xpret = ret;
  		if (ret && ret != xuerr && xerr & 1) {
  			ex_print(ret, msg_ft)
-@@ -1961,7 +2372,9 @@ void *ex_exec(const char *ln)
+@@ -1961,7 +2377,9 @@ void *ex_exec(const char *ln)
  			xcid_free();
  		xqprop = 0;
  	}
@@ -23641,14 +23877,14 @@ index 00000000..31004ff5
 +	print "};"
 +}
 diff --git a/lbuf.c b/lbuf.c
-index 56cb42c6..f62aad73 100644
+index 56cb42c6..88269c3f 100644
 --- a/lbuf.c
 +++ b/lbuf.c
 @@ -227,6 +227,9 @@ void lbuf_edit(struct lbuf *lb, char *buf, int beg, int end, int o1, int o2)
  		free(sb->s);
  	else
  		lo->ins = (char**)sb->s;
-+	if (agent_tool && lb == xb)
++	if (agent_tool && !agent_syncing && !agent_logging)
 +		agent_edit(lb, beg, lo->n_del, lo->n_ins);
 +	agent_sync(lb);
  }
