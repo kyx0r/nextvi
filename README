@@ -462,7 +462,8 @@ compaction appends its summary to b-4 as a new EPOCH entry after the
 earlier ones, which are kept, and only other entries are replaced; with
 0, the default, a compaction replaces all of b-4, earlier EPOCH entries
 included. A kept summary loses its rating as the summaries stack, its
-note going back to "N ? note" for the next checkpoint to rate again.
+note going back to "N ? note" for the next checkpoint, or the background
+adversary (bgagent.sh) in idle time, to rate again.
 A browsing pack ("apack!", "aco!") does not end until every live entry
 rated 3 has been read: those entries are pinned, an arate "same as entry
 N" rating counts as its main entry N, and each is read with "aget". A
@@ -561,13 +562,20 @@ The new option "adv", the ex command ":adv", turns it on; no argument
 toggles 0 and 1 and it is off by default. With 1 the worker rates the
 closed USER and TURN entries of b-4 at or above the last EPOCH, oldest
 first, one entry per request, so a compaction drops what it covered.
+It also rates the EPOCH summaries: the newest one, and with aepo 1 the
+older ones kept below it, whose note a compaction set back to "N ? note";
+it rates those over the "?", and a reply without a rating gives up on the
+summary rather than put a "?" back.
 Skipped are the entries the agent rated itself, ones still queued or
-staged and ones it gave up on. The newest 64 ratings of b-6 and the
-staged ones ride along as context. A rating is 0 to 3, as arate gives it,
-with one short sentence; a reply that carries no rating stages as "?" for
-the agent to rate. An entry is never asked twice. Ratings stage in memory
-until an acl checkpoint or a compaction merges them into b-6, where
-arate reads and replaces them; ali and the checkpoint lists show them.
+staged and ones it gave up on. The newest 64 ratings of b-6 for live
+entries and the staged ones ride along as context. A rating is 0 to 3, as
+arate gives it, with one short sentence; a reply that carries no rating
+stages as "?" for the agent to rate. An entry is never asked twice, except
+a kept summary each time a compaction unrates it. A rating goes into b-6
+as soon as it comes in, where arate reads and replaces it and ali and the
+checkpoint lists show it; it waits in memory only while b-6 is held, by a
+checkpoint or compaction under way, a tool call, a save or a session not
+yet ready, and goes in when the hold ends.
 
 There is no second endpoint: the worker shares the agent endpoint and the
 agent owns it, so one request is in flight at a time. The worker wakes and
