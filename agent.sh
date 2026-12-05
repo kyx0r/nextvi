@@ -77,8 +77,7 @@ static char agent_pack_retry[] =
 	"asum Goal: ...\nDone: ...\nNext: ...";
 /* Pack prompts carry the asum usage because its spec is not deferred. */
 static char agent_pack_example[] =
-	"\nRecord the summary with asum in one ex call. Do not edit b-4: the\n"
-	"harness writes the summary there once you stop. Text after \"asum \" is\n"
+	"\nRecord the summary with asum in one ex call. Text after \"asum \" is\n"
 	"literal; newlines separate lines; no terminator. A later asum replaces\n"
 	"the summary.\n"
 	"Example: a three-line summary\n"
@@ -5220,14 +5219,10 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
 		trimmed += agent_note_trimmed(notes->ln[i], spans, cnt, &n) &&
 			n >= from;
 	sbuf_smake(task, 512)
-	sbuf_str(task, "The current buffer is b-4, which contains a log of the session.\n")
 	if (browse)
-		sbuf_str(task,
-		"The log has not been loaded into your context. Do not read the\n"
-		"entire buffer into context.\n")
+		sbuf_str(task, "The session log has not been loaded into your context.\n")
 	else
-		sbuf_str(task,
-		"The log is in your context. Do not read the current buffer into context.\n")
+		sbuf_str(task, "The session log is in your context.\n")
 	if (cnt || trimmed) {
 		snprintf(ln, sizeof(ln), "The log holds ~%.0f tokens.\n", total);
 		sbuf_str(task, ln)
@@ -13143,10 +13138,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..764ecf40
+index 00000000..9a2574ef
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5438 @@
+@@ -0,0 +1,5433 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -13194,8 +13189,7 @@ index 00000000..764ecf40
 +	"asum Goal: ...\nDone: ...\nNext: ...";
 +/* Pack prompts carry the asum usage because its spec is not deferred. */
 +static char agent_pack_example[] =
-+	"\nRecord the summary with asum in one ex call. Do not edit b-4: the\n"
-+	"harness writes the summary there once you stop. Text after \"asum \" is\n"
++	"\nRecord the summary with asum in one ex call. Text after \"asum \" is\n"
 +	"literal; newlines separate lines; no terminator. A later asum replaces\n"
 +	"the summary.\n"
 +	"Example: a three-line summary\n"
@@ -18337,14 +18331,10 @@ index 00000000..764ecf40
 +		trimmed += agent_note_trimmed(notes->ln[i], spans, cnt, &n) &&
 +			n >= from;
 +	sbuf_smake(task, 512)
-+	sbuf_str(task, "The current buffer is b-4, which contains a log of the session.\n")
 +	if (browse)
-+		sbuf_str(task,
-+		"The log has not been loaded into your context. Do not read the\n"
-+		"entire buffer into context.\n")
++		sbuf_str(task, "The session log has not been loaded into your context.\n")
 +	else
-+		sbuf_str(task,
-+		"The log is in your context. Do not read the current buffer into context.\n")
++		sbuf_str(task, "The session log is in your context.\n")
 +	if (cnt || trimmed) {
 +		snprintf(ln, sizeof(ln), "The log holds ~%.0f tokens.\n", total);
 +		sbuf_str(task, ln)
