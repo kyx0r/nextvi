@@ -453,6 +453,22 @@ The new ex command "apack" to compact the conversation using current agent
 context.
 The new ex command "apack!" to compact the conversation by starting a
 fresh agent.
+The new ex command "asum text" records the compaction summary while apack
+or an automatic compaction runs; when it ends the harness writes the text
+to b-4 as an EPOCH entry replacing the log, and a later asum replaces it.
+Its specification is not deferred, so one call records it.
+The new ex option "aepo" stacks compaction summaries: with 1 each
+compaction appends its summary to b-4 as a new EPOCH entry after the
+earlier ones, which are kept, and only other entries are replaced; with
+0, the default, a compaction replaces all of b-4, earlier EPOCH entries
+included. A kept summary loses its rating as the summaries stack, its
+note going back to "N ? note" for the next checkpoint to rate again.
+A browsing pack ("apack!", "aco!") does not end until every live entry
+rated 3 has been read: those entries are pinned, an arate "same as entry
+N" rating counts as its main entry N, and each is read with "aget". A
+withheld tool output reads no pins, but an "aout" of it does. Until then
+the pack refuses to end and lists the unread entries; read them and
+record the summary again with asum.
 The new ex command "acm" toggles the caveman response style skill.
 The new ex command "=p" prints lines with line numbers.
 
@@ -469,12 +485,24 @@ checkpoint to the agent through budget checks: once the context has
 grown by -N tokens it asks for the tokens the rest of the task needs,
 "acheck" checkpoints and "acheck N" defers N more tokens. "aco" may
 compact first and stays the backstop.
+The new ex option "aclr" runs rate-only checkpoints as the context
+grows, as acl does but with its own mark and budget: its checkpoint asks
+only for ratings, anote does not run, arate 0 keeps the turn, the
+instructions leave out trimming, and the context stays as sent, so the
+prompt cache holds. acl is checked first, and an acl checkpoint also
+restarts the aclr growth. No argument enables at 5000 or toggles off;
+0 disables. "acheck" answers the budget check running, else acts for
+acl, or for aclr when acl is off. Its ratings reach later checkpoints
+and compactions.
+A due point past "aco" is pulled back to it for both options, so a
+checkpoint or a budget check runs before the compaction instead of
+after it; a mark already at aco is reset by the compaction.
 The new ex command "acheck [N]" starts a checkpoint or sets the budget of
 the next check.
 
 Checkpoint commands:
-"N[,M]arate R text" rates turns 0-3; 0 moves them to the
-discarded buffer at checkpoint.
+"N[,M]arate R text" rates turns and EPOCH summaries 0-3; 0 moves them to
+the discarded buffer at an acl checkpoint and keeps them in an aclr one.
 "N[,M]anote [text]" replaces entries with a note or removes them.
 "ali" prints the session log entry list with sizes and ratings; "auli"
 prints only the unrated turns; "acp" prints the checkpoint
@@ -488,6 +516,9 @@ The new ex option "aco" automatically uses "apack" command once specified
 token threshold has been reached. Default is 85k.
 The new ex option "aco!" automatically uses "apack!" command once specified
 token threshold has been reached. Default is 85k.
+aco and aco! share the threshold; the last one set selects the mode, so
+the automatic compaction browses the log with "apack!" or loads it with
+"apack". "ast" shows the selected mode.
 
 Tool output is protected by an output guardrail. The new ex option "agr"
 sets the tool output limit in bytes shown to the agent, default 4096;
