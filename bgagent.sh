@@ -22,7 +22,7 @@ fi
 ( : > /tmp/p2vi.$$ ) 2>/dev/null && P2VIF=/tmp/p2vi.$$ || P2VIF=./p2vi.$$
 trap 'rm -f "$P2VIF"' EXIT
 
-# Patch: README agent.c agent.h cbuild.sh conf.c ex.c term.c vi.c vi.h
+# Patch: agent.c agent.h cbuild.sh conf.c ex.c term.c vi.c vi.h
 printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1211reg ? %@221'\
 "${DBG1:+213reg ? %@217? %@210215reg ? %@220}\
 ${DBG2:+ya!214ya!216}\
@@ -30,154 +30,6 @@ ${QF1:+210reg vis 2q!1}\
 ${QF2:+ya!221}\
 ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! |:vis 3q1}"\
 'fr 98b0m!%ya 98?0?
-%f> earlier ones, which are kept, and only other entries are replaced; with
-0, the default, a compaction replaces all of b-4, earlier EPOCH entries
-included\. A kept summary loses its rating as the summaries stack, its
-note going back to "N \? note" for the next checkpoint to rate again\.
-A browsing pack \("apack!", "aco!"\) does not end until every live entry
-rated 3 has been read: those entries are pinned, an arate "same as entry
-N" rating counts as its main entry N, and each is read with "aget"\. A1??0?
-1??+3m 11q0?
-%f> note going back to "N \? note" for the next checkpoint to rate again\.
-A browsing pack \("apack!", "aco!"\) does not end until every live entry
-rated 3 has been read: those entries are pinned, an arate "same as entry
-N" rating counts as its main entry N, and each is read with "aget"\. A2??0?
-2??m 1220reg p OK README:465:a22sc %? %@2152sc!1q0?
-;0fr.,$f> ^note going back to "N \? note" for the next checkpoint to rate again\.$3??0?
-3??m 1220reg p OK README:465:a32sc %? %@2152sc!fr 981qfr 980?
-%f> earlier ones, which are kept, and only other entries are replaced; with
-0, the default, a compaction replaces all of b-4, earlier EPOCH entries
-included\. A kept summary loses its rating as the summaries stack, its4??0?
-4??+3m 1220reg p OK README:465:a42sc %? %@2152sc!1q0?
-%f> A browsing pack \("apack!", "aco!"\) does not end until every live entry
-rated 3 has been read: those entries are pinned, an arate "same as entry
-N" rating counts as its main entry N, and each is read with "aget"\. A5??0?
-5??-1m 1220reg p OK README:465:a52sc %? %@2152sc!1q0?
-%f> ea.l... .........c.........t..a....................s...e.rep....d. .i..
-.,.the...f......a........i......l..e......of...4.......er....C........s
-......... A..ep. s....r...o... i.. ...i................i......c....t.
-........n....c...o .N...n..." .....h. .... c..c.p.i.t..o.r.te..ga..\.
-A..r...... pa.. .....c.........!.. d..s..ot.... un... e..r. ..v. ..t..
-......3...s .e.. .e.d..t......nt..e..a.. p.n...,..n .ra.. ...m...s ...r.
-N..rat.n. ...nt.....it. m.i..e...y.N.......ac.... .ea....th..ag......6??0?
-6??+3m 1220reg p OK README:465:a62sc %? %@2152sc!1q0?
-grp 1%f> earlier ones, which are kept, and only other entries are replaced; with.*?
-0, the default, a compaction replaces all of b-4, earlier EPOCH entries.*?
-included\. A kept summary loses its rating as the summaries stack, its.*?
-(note going back to "N \? note" for the next checkpoint to rate again\.)7??0?
-grp 07??m 1220reg p OK README:465:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> Its specification is not deferred, so one call records it\.
-The new ex option "aepo" stacks compaction summaries: with 1 each
-compaction appends its summary to b-4 as a new EPOCH entry after the.*(withheld tool output reads no pins, but an "aout" of it does\. Until then)
-the pack refuses to end and lists the unread entries; read them and
-record the summary again with asum\.8??0?
-grp 08??-4m 1220reg p OK README:465:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> The new ex command "asum text" records the compaction summary while apack
-or an automatic compaction runs; when it ends the harness writes the text
-to b-4 as an EPOCH entry replacing the log, and a later asum replaces it\..*(The new ex option "acl" checkpoints the agent context as it grows, so)
-log edits reach the agent\. It defaults to 0 \(xacl in conf\.c\): with 0
-no checkpoint runs and log edits do not reach the agent; no argument9??0?
-grp 09??-10m 1220reg p OK README:465:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg README:4652sc %? %@2132sc!0?
-?0?
-%f+ toggles 0 and 1 and it is off by default\. With 1 the worker rates the
-closed USER and TURN entries of b-4 at or above the last EPOCH, oldest
-first, one entry per request, so a compaction drops what it covered\.
-Skipped are the entries the agent rated itself, ones still queued or1??0?
-1??+2m 21q0?
-%f+ toggles 0 and 1 and it is off by default\. With 1 the worker rates the
-closed USER and TURN entries of b-4 at or above the last EPOCH, oldest
-first, one entry per request, so a compaction drops what it covered\.4??0?
-4??+2m 2220reg p OK README:563:a42sc %? %@2152sc!1q0?
-grp 1%f+ toggles 0 and 1 and it is off by default\. With 1 the worker rates the.*?
-closed USER and TURN entries of b-4 at or above the last EPOCH, oldest.*?
-(first, one entry per request, so a compaction drops what it covered\.)7??0?
-grp 07??m 2220reg p OK README:563:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> agent\.sh, so run the two as a chain: \./agent\.sh bgagent\.sh
-Requires curl, and endpoint, api_key and request_extra must all be set\.
-advagent\.sh builds on it\..*(There is no second endpoint: the worker shares the agent endpoint and the)
-agent owns it, so one request is in flight at a time\. The worker wakes and
-stops within 250 ms of the agent going idle or busy, and a request in8??0?
-grp 08??-9m 2220reg p OK README:563:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> --------------
-A background adversary: a second model that rates the session log while the
-main agent works, run from its own worker thread\. It applies on top of.*(flight then is cut short and its entry requeued unrated, unless the answer)
-had already come in whole: that is staged all the same, so an entry is not
-paid for twice\. An endpoint that cannot be reached is reported once and9??0?
-grp 09??-12m 2220reg p OK README:563:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg README:5632sc %? %@2132sc!0?
-?0?
-%f+ Skipped are the entries the agent rated itself, ones still queued or
-staged and ones it gave up on\. The newest 64 ratings of b-6 and the
-staged ones ride along as context\. A rating is 0 to 3, as arate gives it,
-with one short sentence; a reply that carries no rating stages as "\?" for
-the agent to rate\. An entry is never asked twice\. Ratings stage in memory
-until an acl checkpoint or a compaction merges them into b-6, where
-arate reads and replaces them; ali and the checkpoint lists show them\.
-
-1??0?
-1??+1m 31q0?
-%f+ staged and ones it gave up on\. The newest 64 ratings of b-6 and the
-staged ones ride along as context\. A rating is 0 to 3, as arate gives it,
-with one short sentence; a reply that carries no rating stages as "\?" for
-the agent to rate\. An entry is never asked twice\. Ratings stage in memory
-until an acl checkpoint or a compaction merges them into b-6, where
-arate reads and replaces them; ali and the checkpoint lists show them\.
-
-2??0?
-2??m 3220reg p OK README:565:a22sc %? %@2152sc!1q0?
-%f+ staged and ones it gave up on\. The newest 64 ratings of b-6 and the
-staged ones ride along as context\. A rating is 0 to 3, as arate gives it,
-with one short sentence; a reply that carries no rating stages as "\?" for
-the agent to rate\. An entry is never asked twice\. Ratings stage in memory3??0?
-3??m 3220reg p OK README:565:a32sc %? %@2152sc!1q0?
-;0fr.,$f+ ^Skipped are the entries the agent rated itself, ones still queued or$4??0?
-4??+1m 3220reg p OK README:565:a42sc %? %@2152sc!fr 981qfr 980?
-%f+ until an acl checkpoint or a compaction merges them into b-6, where
-arate reads and replaces them; ali and the checkpoint lists show them\.
-
-5??0?
-5??-4m 3220reg p OK README:565:a52sc %? %@2152sc!1q0?
-%f+ ....pe......t....n...e..t....g........d......., o... st.....ueu.d...
-.......a....n.. ....... ...... .......e.. .....tin........6.a.d....
-s.ag.d.on.s..... a..n. ..........\. ........ .s . .o 3. .........g.ve..i..
-..th ......... ..nt....... ..............r...... ...i.. .........."....o.
-......ent......... ....n........e.er .s.ed .w.c........g..s..g..i. m..o..
-..... an..c......k.......r.a c...a.t.o.......s .h....... ...,..h...
-..a.. ..a.s.....r...a.es.th..; ... .....h. c.......n..li.t. .... ....\.
-
-6??0?
-6??+1m 3220reg p OK README:565:a62sc %? %@2152sc!1q0?
-grp 1%f+ Skipped are the entries the agent rated itself, ones still queued or.*?
-(staged and ones it gave up on\. The newest 64 ratings of b-6 and the)7??0?
-grp 07??m 3220reg p OK README:565:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> agent\.sh, so run the two as a chain: \./agent\.sh bgagent\.sh
-Requires curl, and endpoint, api_key and request_extra must all be set\.
-advagent\.sh builds on it\..*(There is no second endpoint: the worker shares the agent endpoint and the)
-agent owns it, so one request is in flight at a time\. The worker wakes and
-stops within 250 ms of the agent going idle or busy, and a request in8??0?
-grp 08??-7m 3220reg p OK README:565:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> --------------
-A background adversary: a second model that rates the session log while the
-main agent works, run from its own worker thread\. It applies on top of.*(flight then is cut short and its entry requeued unrated, unless the answer)
-had already come in whole: that is staged all the same, so an entry is not
-paid for twice\. An endpoint that cannot be reached is reported once and9??0?
-grp 09??-10m 3220reg p OK README:565:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg README:5652sc %? %@2132sc!0?
-'\''1c note going back to "N ? note" for the next checkpoint, or the background
-adversary (bgagent.sh) in idle time, to rate again.
-??!219reg README:465:m12sc %? %@2142sc!0?
-'\''2i It also rates the EPOCH summaries: the newest one, and with aepo 1 the
-older ones kept below it, whose note a compaction set back to "N ? note";
-it rates those over the "?", and a reply without a rating gives up on the
-summary rather than put a "?" back.
-??!219reg README:563:m22sc %? %@2142sc!0?
-'\''3,#+3c staged and ones it gave up on. The newest 64 ratings of b-6 for live
-entries and the staged ones ride along as context. A rating is 0 to 3, as
-arate gives it, with one short sentence; a reply that carries no rating
-stages as "?" for the agent to rate. An entry is never asked twice, except
-a kept summary each time a compaction unrates it. Ratings stage in memory
-??!219reg README:565:m32sc %? %@2142sc!b1m!%ya 98?0?
 %f> static size_t agent_capture_total;	/\* tool output bytes, clipped ones included \*/
 #define AGENT_SHOW_MAX \(1 << 20\)	/\* guarded output kept for aout \*/
 
@@ -3915,7 +3767,7 @@ static unsigned long agent_epoch_summary(unsigned long n)
 	agent_adv_merge();
 ??!219reg agent.c:5385:m512sc %? %@2142sc!0?
 '\''52i 	agent_adv_resync();	/* the pack held b-6 */
-??!219reg agent.c:5463:m522sc %? %@2142sc!b2m!%ya 98?0?
+??!219reg agent.c:5463:m522sc %? %@2142sc!b1m!%ya 98?0?
 %f> static int agent_resume\(const char \*dir\);
 static char \*agent_init_error;
 static void agent_sync\(struct lbuf \*lb\);
@@ -3944,7 +3796,7 @@ void agent_adv_activity(void);	/* the spear used the model or the editor */
 static void agent_adv_collect(void);
 static void agent_adv_merge(void);
 static void agent_adv_resync(void);
-??!219reg agent.h:55:m12sc %? %@2142sc!b3m!%ya 98?0?
+??!219reg agent.h:55:m12sc %? %@2142sc!b2m!%ya 98?0?
 %f> -Wno-missing-field-initializers \\
 -Wno-unused-parameter \\
 -Wno-unused-result \\
@@ -4048,7 +3900,7 @@ case "\$OS" in5??0?
                 "words, at most 48 bytes, so 20261126-232040 becomes\n" \
                 "blockchain_question_20261126-232040; a user-named directory keeps\n" \
                 "its name. ^Z stops the worker with the editor.")
-??!219reg cbuild.sh:398:m22sc %? %@2142sc!b4m!%ya 98?0?
+??!219reg cbuild.sh:398:m22sc %? %@2142sc!b3m!%ya 98?0?
 %f> static char \*endpoint = "http://127\.0\.0\.1:8080/v1/chat/completions";
 static char \*request_extra = "\{}";	/\* extra JSON request fields; arq changes them \*/
 static int request_timeout = 500;
@@ -4124,7 +3976,7 @@ int xaepo;	/\* agent compactions keep earlier summaries as EPOCH entries \(:aepo
 '\''1i /* the adversary: a second model that rates closed log entries */
 int xadv;	/* :adv on */
 ??!219reg conf.c:8:m12sc %? %@2142sc!0?
-'\''2s/\|ata/|adv|ata/??!219reg conf.c:560:m22sc %? %@2142sc!b5m!%ya 98?0?
+'\''2s/\|ata/|adv|ata/??!219reg conf.c:560:m22sc %? %@2142sc!b4m!%ya 98?0?
 %f> int xregs_n;			/\* allocated register count \*/
 int xdefreg;			/\* ex default register \*/
 struct buf \*bufs;		/\* main buffers \*/
@@ -4236,7 +4088,7 @@ _EO\(ata, xata = \*arg \? MAX\(0, eo_val\(arg\)\) : xata \? 0 : 100; return NULL
 '\''2i _EO(adv, xadv = *arg ? eo_val(arg) : !xadv; agent_adv_toggle(xadv); return NULL;)
 ??!219reg ex.c:2001:m22sc %? %@2142sc!0?
 '\''3i 	EO(adv),
-??!219reg ex.c:2084:m32sc %? %@2142sc!b6m!%ya 98?0?
+??!219reg ex.c:2084:m32sc %? %@2142sc!b5m!%ya 98?0?
 %f> 	tibuf_cnt \+= n;
 }
 
@@ -4336,7 +4188,7 @@ static int term_wait(void)
 ??!219reg term.c:142:m12sc %? %@2142sc!0?
 ?'\''2s/poll\(&term_ufd, 1, -1/term_wait(/1??1??1q'\''2s/poll\(&(.*)ufd, 1, -1/\1wait(/2??2??'\''2220reg p OK term.c:165:s22sc %? %@2162sc!0?
 1;2??!219reg term.c:165:m22sc %? %@2142sc!0?
-b7m!%ya 98?0?
+b6m!%ya 98?0?
 %f> #include <string\.h>
 #include <dirent\.h>
 #include <signal\.h>
@@ -4380,7 +4232,7 @@ static int term_wait(void)
 ??!219reg vi.c:8:m12sc %? %@2142sc!0?
 '\''2i 	/* stop the adversary'\''s curl on the way out, without waiting */
 	agent_adv_halt();
-??!219reg vi.c:1886:m22sc %? %@2142sc!b8m!%ya 98?0?
+??!219reg vi.c:1886:m22sc %? %@2142sc!b7m!%ya 98?0?
 %f> extern int xregs_n;
 extern int xdefreg;
 extern struct buf \*bufs;
@@ -4430,8 +4282,8 @@ extern int xexec_dep;.*(#define exbuf_load\(buf\) \\)
 	xoff = buf->off; \\9??0?
 grp 09??-7m 1220reg p OK vi.h:525:a92sc %? %@2152sc!'\''00?
 1;2;3;4;5;6;7;8;9??!219reg vi.h:5252sc %? %@2132sc!0?
-'\''1s/8/9/??!219reg vi.h:525:m12sc %? %@2142sc!vis 2b0wb1wb2wb3wb4wb5wb6wb7wb8w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'README' 'agent.c' 'agent.h' 'cbuild.sh' 'conf.c' 'ex.c' 'term.c' 'vi.c' 'vi.h' "$P2VIF"
+'\''1s/8/9/??!219reg vi.h:525:m12sc %? %@2142sc!vis 2b0wb1wb2wb3wb4wb5wb6wb7w2q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -e 'agent.c' 'agent.h' 'cbuild.sh' 'conf.c' 'ex.c' 'term.c' 'vi.c' 'vi.h' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -4442,41 +4294,6 @@ fi
 
 exit 0
 === PATCH2VI PATCH ===
-diff --git a/README b/README
-index e0ce4524..8b21323a 100644
---- a/README
-+++ b/README
-@@ -462,7 +462,8 @@ compaction appends its summary to b-4 as a new EPOCH entry after the
- earlier ones, which are kept, and only other entries are replaced; with
- 0, the default, a compaction replaces all of b-4, earlier EPOCH entries
- included. A kept summary loses its rating as the summaries stack, its
--note going back to "N ? note" for the next checkpoint to rate again.
-+note going back to "N ? note" for the next checkpoint, or the background
-+adversary (bgagent.sh) in idle time, to rate again.
- A browsing pack ("apack!", "aco!") does not end until every live entry
- rated 3 has been read: those entries are pinned, an arate "same as entry
- N" rating counts as its main entry N, and each is read with "aget". A
-@@ -561,11 +562,16 @@ The new option "adv", the ex command ":adv", turns it on; no argument
- toggles 0 and 1 and it is off by default. With 1 the worker rates the
- closed USER and TURN entries of b-4 at or above the last EPOCH, oldest
- first, one entry per request, so a compaction drops what it covered.
-+It also rates the EPOCH summaries: the newest one, and with aepo 1 the
-+older ones kept below it, whose note a compaction set back to "N ? note";
-+it rates those over the "?", and a reply without a rating gives up on the
-+summary rather than put a "?" back.
- Skipped are the entries the agent rated itself, ones still queued or
--staged and ones it gave up on. The newest 64 ratings of b-6 and the
--staged ones ride along as context. A rating is 0 to 3, as arate gives it,
--with one short sentence; a reply that carries no rating stages as "?" for
--the agent to rate. An entry is never asked twice. Ratings stage in memory
-+staged and ones it gave up on. The newest 64 ratings of b-6 for live
-+entries and the staged ones ride along as context. A rating is 0 to 3, as
-+arate gives it, with one short sentence; a reply that carries no rating
-+stages as "?" for the agent to rate. An entry is never asked twice, except
-+a kept summary each time a compaction unrates it. Ratings stage in memory
- until an acl checkpoint or a compaction merges them into b-6, where
- arate reads and replaces them; ali and the checkpoint lists show them.
- 
 diff --git a/agent.c b/agent.c
 index bca5c2bb..3a9666d5 100644
 --- a/agent.c
