@@ -5303,15 +5303,20 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
 		for (int k = 0; k < cnt && !unrated; k++)
 			unrated = agent_ratable(spans + k) &&
 				!agent_note(spans[k].n, &r, &row);
-		sbuf_str(task, "Ratings:\n")
-		if (unrated)
-			sbuf_str(task, "? - judge by content\n")
-		for (r = 0; r < 4; r++)
-			if (seen & 1 << r)
-				sbuf_str(task, legend[r])
-		sbuf_chr(task, '\''\n'\'')
+		/* Without a rating to explain, as after a compaction resets
+		 * them all, the legend is left out. */
+		if (seen) {
+			sbuf_str(task, "Ratings:\n")
+			if (unrated)
+				sbuf_str(task, "? - judge by content\n")
+			for (r = 0; r < 4; r++)
+				if (seen & 1 << r)
+					sbuf_str(task, legend[r])
+			sbuf_chr(task, '\''\n'\'')
+		}
 	}
-	if (cnt || trimmed)
+	/* A loaded log is all in context; only a browsing pack reads entries. */
+	if (browse && (cnt || trimmed))
 		sbuf_str(task, lbuf_len(tempbufs[6].lb) ?
 			"N[,M]aget[parts] prints entries N through M with their headers,\n"
 			"trimmed ones included, kept in full; parts selects part indexes or\n"
@@ -13495,10 +13500,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..e405364d
+index 00000000..953dae41
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5531 @@
+@@ -0,0 +1,5536 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -18772,15 +18777,20 @@ index 00000000..e405364d
 +		for (int k = 0; k < cnt && !unrated; k++)
 +			unrated = agent_ratable(spans + k) &&
 +				!agent_note(spans[k].n, &r, &row);
-+		sbuf_str(task, "Ratings:\n")
-+		if (unrated)
-+			sbuf_str(task, "? - judge by content\n")
-+		for (r = 0; r < 4; r++)
-+			if (seen & 1 << r)
-+				sbuf_str(task, legend[r])
-+		sbuf_chr(task, '\n')
++		/* Without a rating to explain, as after a compaction resets
++		 * them all, the legend is left out. */
++		if (seen) {
++			sbuf_str(task, "Ratings:\n")
++			if (unrated)
++				sbuf_str(task, "? - judge by content\n")
++			for (r = 0; r < 4; r++)
++				if (seen & 1 << r)
++					sbuf_str(task, legend[r])
++			sbuf_chr(task, '\n')
++		}
 +	}
-+	if (cnt || trimmed)
++	/* A loaded log is all in context; only a browsing pack reads entries. */
++	if (browse && (cnt || trimmed))
 +		sbuf_str(task, lbuf_len(tempbufs[6].lb) ?
 +			"N[,M]aget[parts] prints entries N through M with their headers,\n"
 +			"trimmed ones included, kept in full; parts selects part indexes or\n"
