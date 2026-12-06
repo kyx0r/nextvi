@@ -62,6 +62,10 @@ static struct agent_usage {
 	int reported, anchored;
 } agent_usage;
 static int agent_packing, agent_pack_done;
+/* An aepo merge pack is running: its summary replaces the stacked EPOCH
+ * entries rather than stacking after them, and it starts no merge itself. */
+static int agent_merging;
+#define AGENT_EPOCH_KEEP (xaepo > 0 && !agent_merging)
 /* The pack prompt accepted its summary and became a normal session. */
 static int agent_pack_accepted;
 /* Session log text when the current pack started; NULL outside packs. */
@@ -131,6 +135,7 @@ static char agent_goal_ask[] =
 #define AGENT_BAD_TRIES	5	/* malformed-response retries before one nudge */
 static void agent_run(const char *input);
 static int agent_autocompact(void);
+static void agent_epoch_merge(void);
 static void agent_reparse(void);
 
 static const char agent_tools[] =
@@ -1181,7 +1186,7 @@ static size_t agent_epoch_replaced(void)
 	int cnt = agent_spans(&spans);
 	size_t n = 0;
 	for (int k = 0; k < cnt; k++)
-		if (!xaepo || spans[k].role != AE_EPOCH)
+		if (!AGENT_EPOCH_KEEP || spans[k].role != AE_EPOCH)
 			for (int i = spans[k].beg; i < spans[k].end; i++)
 				n += strlen(lb->ln[i]);
 	free(spans);
@@ -1233,10 +1238,10 @@ static char *agent_epoch_commit(const char *original, const char *summary)
 	preserve(int, agent_tool, agent_tool = 0;)
 	/* The replaced entries go to b-7, in runs between kept summaries. */
 	for (k = 0; k < cnt; k = run + 1) {
-		while (k < cnt && xaepo && spans[k].role == AE_EPOCH)
+		while (k < cnt && AGENT_EPOCH_KEEP && spans[k].role == AE_EPOCH)
 			k++;
 		for (run = k; run + 1 < cnt &&
-				!(xaepo && spans[run + 1].role == AE_EPOCH); run++)
+				!(AGENT_EPOCH_KEEP && spans[run + 1].role == AE_EPOCH); run++)
 			;
 		if (k < cnt)
 			agent_discard(lb, spans, k, run);
@@ -1249,7 +1254,7 @@ static char *agent_epoch_commit(const char *original, const char *summary)
 	sbuf_nul(body)
 	agent_frame(body->s, id, end);
 	sbuf_smake(sb, 1024)
-	for (k = 0; xaepo && k < cnt; k++)
+	for (k = 0; AGENT_EPOCH_KEEP && k < cnt; k++)
 		if (spans[k].role == AE_EPOCH)
 			for (int i = spans[k].beg; i < spans[k].end; i++)
 				sbuf_str(sb, lb->ln[i])
@@ -1262,7 +1267,7 @@ static char *agent_epoch_commit(const char *original, const char *summary)
 	lbuf_edit(lb, sb->s, 0, lbuf_len(lb), 0, 0);
 	/* Kept summaries lose their rating as epochs stack: their note goes
 	 * back to "N ? note" for the next checkpoint to rate them again. */
-	for (k = 0; xaepo && k < cnt; k++) {
+	for (k = 0; AGENT_EPOCH_KEEP && k < cnt; k++) {
 		int r, row;
 		char *note, *t;
 		size_t len;
@@ -5197,6 +5202,9 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 					agent_packing = 0;
 					compact = 0;
 					agent_logbuf = 3;
+					/* Inside the pack'\''s ex_buf state; the merge
+					 * restores the buffer it found. */
+					agent_epoch_merge();
 				}
 				agent_cancel = 0;
 			}
@@ -5328,6 +5336,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 	void *ret;
 	int browse = !strcmp(cmd, "apack!");
 	unsigned long epoch = agent_epoch;
+	int merge = 0;
 	if (agent_start())
 		return agent_init_error;
 	char *task = agent_compact_task(browse, arg, 0);
@@ -5374,6 +5383,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 				!(why = agent_epoch_commit(original, summary))) {
 			cJSON_Delete(history);
 			agent_drop_log(archive);
+			merge = 1;
 		} else {
 			if (!ret)
 				ret = why ? why : complete ? "no summary recorded; original "
@@ -5402,6 +5412,8 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 	else if (savedbuf < xbufcur) {
 		bufs_switchwft(savedbuf)
 	}
+	if (merge)
+		agent_epoch_merge();
 	free(summary);
 	free(archive);
 	free(original);
@@ -5411,33 +5423,36 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 
 /* Run the apack task without a prompt. The live conversation stays detached
  * until the pack agent has replaced the log; the exchange is logged to b-8. */
-static int agent_autocompact(void)
+static int agent_headless_pack(int browse, char *arg, char *what)
 {
 	struct lbuf *lb = tempbufs[3].lb;
 	cJSON *history = agent_messages;
 	struct agent_usage usage = agent_usage;
 	unsigned long epoch = agent_epoch, serial = agent_serial;
 	unsigned long rounds = agent_rounds;
-	int logbuf = agent_logbuf, browse = xaco_browse;
+	int logbuf = agent_logbuf;
+	char msg[160];
 	/* Store indices rather than pointers: a tool can grow the buffer array. */
 	int savedtemp = istempbuf(ex_buf);
 	int savedbuf = savedtemp ? ex_buf - tempbufs : ex_buf - bufs;
 	exbuf_save(ex_buf)
 	char *original = agent_text(lb);
-	char *task = agent_compact_task(browse, "", 1);
+	char *task = agent_compact_task(browse, arg, 1);
 	char *archive = agent_rotate_log();
 	int ok = 0;
 	if (!archive) {
 		free(original);
 		free(task);
-		agent_log("NOTICE", "autocompact failed: cannot archive session log");
+		snprintf(msg, sizeof(msg), "%s failed: cannot archive session log", what);
+		agent_log("NOTICE", msg);
 		return 0;
 	}
 
 	agent_logbuf = 7;
 	agent_entries[0] = agent_turn[0] = 0;
-	agent_log("NOTICE", browse ? "autocompact: browsing session log" :
-		"autocompact: summarizing loaded session log");
+	snprintf(msg, sizeof(msg), "%s: %s", what, browse ? "browsing session log" :
+		"summarizing loaded session log");
+	agent_log("NOTICE", msg);
 	if (browse)
 		exspec_reset();
 	int spec = exspec_pack(1);
@@ -5470,21 +5485,18 @@ static int agent_autocompact(void)
 	if (ok) {
 		cJSON_Delete(history);
 		agent_drop_log(archive);
-		agent_log("NOTICE", "autocompact complete; resuming request");
+		snprintf(msg, sizeof(msg), "%s complete", what);
+		agent_log("NOTICE", msg);
 	} else {
 		cJSON_Delete(agent_messages);
 		agent_messages = history;
 		agent_usage = usage;
 		agent_log_restore(original);
 		agent_restore_log(archive);
-		if (why) {
-			char msg[200];
-			snprintf(msg, sizeof(msg), "autocompact failed: %s; original "
-				"history retained. Compact manually or retry.", why);
-			agent_log("NOTICE", msg);
-		} else
-			agent_log("NOTICE", "autocompact failed or cancelled; "
-				"original history retained. Compact manually or retry.");
+		snprintf(msg, sizeof(msg), "%s failed%s%s; original history retained. "
+			"Compact manually or retry.", what, why ? ": " : " or cancelled",
+			why ? why : "");
+		agent_log("NOTICE", msg);
 	}
 done:
 	/* A recursive session may have replaced the conversation while packing. */
@@ -5500,6 +5512,54 @@ done:
 	free(original);
 	free(archive);
 	return ok;
+}
+
+/* Run the apack task without a prompt for aco. A summary it commits may
+ * push the stacked EPOCH entries over aepo, which starts a merge. */
+static int agent_autocompact(void)
+{
+	int ok = agent_headless_pack(xaco_browse, "", "autocompact");
+	if (ok) {
+		agent_epoch_merge();
+		agent_log("NOTICE", "resuming request");
+	}
+	return ok;
+}
+
+/* aepo N budgets the EPOCH entries a compaction stacks in b-4 at ~N tokens
+ * (bytes / 3, as agent_span_tokens). Once a compaction commits and they
+ * exceed it, a headless apack of the loaded log, which then holds only
+ * those EPOCH entries, merges them into one; that pack replaces them all,
+ * to b-7 where aget still reads them, and never starts another merge.
+ * A failed merge leaves them stacked. */
+static void agent_epoch_merge(void)
+{
+	struct agent_span *spans;
+	int cnt, n = 0;
+	double tokens = 0;
+	char arg[640];
+	if (xaepo <= 0 || agent_merging)
+		return;
+	cnt = agent_spans(&spans);
+	for (int k = 0; k < cnt; k++)
+		if (spans[k].role == AE_EPOCH) {
+			n++;
+			tokens += agent_span_tokens(spans + k);
+		}
+	free(spans);
+	if (n < 2 || tokens <= xaepo)
+		return;
+	snprintf(arg, sizeof(arg),
+		"The log holds only compaction summaries: %d EPOCH entries of ~%lu\n"
+		"tokens, over the budget of %d tokens for stacked summaries.\n"
+		"Merge them into one summary, well under %d tokens, in time order.\n"
+		"Keep the key goals, decisions, changes, constraints and unfinished\n"
+		"work that still matter; condense older detail and drop what later\n"
+		"summaries superseded. It replaces every EPOCH entry.\n",
+		n, (unsigned long)tokens, xaepo, xaepo);
+	agent_merging = 1;
+	agent_headless_pack(0, arg, "aepo merge");
+	agent_merging = 0;
 }
 ??!219reg agent.c:-1:m2sc %? %@2142sc!b1m!0?
 i /* agent.c: embedded request loop and editor integration */
@@ -9268,7 +9328,7 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "summary shorter than the log is written back as an EPOCH entry, else\n" \
                 "the old session is restored. On success the notes are archived beside\n" \
                 "the log, b-6 restarts with an EPOCH marker and the replaced entries\n" \
-                "move to b-7; with aepo earlier EPOCH entries are kept. The exchange\n" \
+                "move to b-7; aepo keeps and budgets earlier EPOCH entries. The exchange\n" \
                 "is logged to b-8, saved as asides in the session directory.\n" \
                 "Unavailable as an agent tool.")
             spec("asum text", "Record the compaction summary",
@@ -9530,12 +9590,16 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "Runs apack! instead: fresh context and bounded reads of b-4. The\n" \
                 "request resumes and the editor buffer is restored. ast shows the\n" \
                 "mode and token estimates.")
-            spec("aepo[0]  Keep earlier compaction summaries",
-                "No argument toggles between 0 and 1. 0 disables.",
-                "When set, each compaction appends its summary to b-4 as a new\n" \
-                "EPOCH entry after the earlier ones, which are kept; only other\n" \
-                "entries are replaced. When unset a compaction replaces all of b-4,\n" \
-                "earlier EPOCH entries included.")
+            spec("aepo[0]  Budget stacked compaction summaries",
+                "No argument toggles between 0 and 4000. 0 disables.",
+                "A positive value keeps the summary of each compaction in b-4 as an\n" \
+                "EPOCH entry after the earlier ones; only other entries are replaced.\n" \
+                "It is a budget in tokens (bytes / 3) for those EPOCH entries: once a\n" \
+                "compaction commits and they exceed it, an automatic apack of the\n" \
+                "log, which then holds only EPOCH entries, merges them into one;\n" \
+                "the merged ones move to b-7, where aget reads them. That merge never\n" \
+                "starts another; if it fails they stay stacked. When 0 a compaction\n" \
+                "replaces all of b-4, earlier EPOCH entries included.")
             spec("agr[4096]  Control agent output protection",
                 "No argument toggles between 0 and 4096. 0 or negative disables.",
                 "A positive value is the limit in bytes of a tool call output; a\n" \
@@ -9691,7 +9755,7 @@ static int request_timeout = 500;
 static int think_cut = 90;
 static int max_tool_rounds;	/* tool rounds per run; 0 is unlimited */
 int xagr = 4096;	/* agent output guardrail in bytes (:agr); 0 disables */
-int xaepo;	/* agent compactions keep earlier summaries as EPOCH entries (:aepo) */
+int xaepo;	/* token budget for stacked EPOCH summaries; 0 disables (:aepo) */
 int xato;	/* seconds before an agent shell command is detached (:ato); 0 disables */
 int xata;	/* agent thinking cap, percent of its recent average (:ata); 0 disables */
 int xar = 1;	/* agent reasoning (:ar): 0 dropped, 1 logged, 2 logged and displayed */
@@ -11876,10 +11940,11 @@ static int exspec_agent(char *cmd)
 
 ??!219reg ex.c:1639:m322sc %? %@2142sc!0?
 '\''33s/\(e/(aspec) EO(e/??!219reg ex.c:1707:m332sc %? %@2142sc!0?
-'\''34c EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar) EO(aepo)
+'\''34c EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar)
 _EO(ata, xata = *arg ? MAX(0, eo_val(arg)) : xata ? 0 : 100; return NULL;)
 _EO(agr, xagr = *arg ? MAX(0, eo_val(arg)) : xagr ? 0 : 4096; return NULL;)
 _EO(ato, xato = *arg ? MAX(0, eo_val(arg)) : xato ? 0 : 30; return NULL;)
+_EO(aepo, xaepo = *arg ? MAX(0, eo_val(arg)) : xaepo ? 0 : 4000; return NULL;)
 _EO(acl, xacl = *arg ? eo_val(arg) : (xacl ? 0 : 5000);
 	agent_acl_mark[0] = agent_acl_budget[0] = 0; return NULL;)
 _EO(aclr, xaclr = *arg ? eo_val(arg) : (xaclr ? 0 : 5000);
@@ -13430,10 +13495,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..b0218e82
+index 00000000..e405364d
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5471 @@
+@@ -0,0 +1,5531 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -13466,6 +13531,10 @@ index 00000000..b0218e82
 +	int reported, anchored;
 +} agent_usage;
 +static int agent_packing, agent_pack_done;
++/* An aepo merge pack is running: its summary replaces the stacked EPOCH
++ * entries rather than stacking after them, and it starts no merge itself. */
++static int agent_merging;
++#define AGENT_EPOCH_KEEP (xaepo > 0 && !agent_merging)
 +/* The pack prompt accepted its summary and became a normal session. */
 +static int agent_pack_accepted;
 +/* Session log text when the current pack started; NULL outside packs. */
@@ -13535,6 +13604,7 @@ index 00000000..b0218e82
 +#define AGENT_BAD_TRIES	5	/* malformed-response retries before one nudge */
 +static void agent_run(const char *input);
 +static int agent_autocompact(void);
++static void agent_epoch_merge(void);
 +static void agent_reparse(void);
 +
 +static const char agent_tools[] =
@@ -14585,7 +14655,7 @@ index 00000000..b0218e82
 +	int cnt = agent_spans(&spans);
 +	size_t n = 0;
 +	for (int k = 0; k < cnt; k++)
-+		if (!xaepo || spans[k].role != AE_EPOCH)
++		if (!AGENT_EPOCH_KEEP || spans[k].role != AE_EPOCH)
 +			for (int i = spans[k].beg; i < spans[k].end; i++)
 +				n += strlen(lb->ln[i]);
 +	free(spans);
@@ -14637,10 +14707,10 @@ index 00000000..b0218e82
 +	preserve(int, agent_tool, agent_tool = 0;)
 +	/* The replaced entries go to b-7, in runs between kept summaries. */
 +	for (k = 0; k < cnt; k = run + 1) {
-+		while (k < cnt && xaepo && spans[k].role == AE_EPOCH)
++		while (k < cnt && AGENT_EPOCH_KEEP && spans[k].role == AE_EPOCH)
 +			k++;
 +		for (run = k; run + 1 < cnt &&
-+				!(xaepo && spans[run + 1].role == AE_EPOCH); run++)
++				!(AGENT_EPOCH_KEEP && spans[run + 1].role == AE_EPOCH); run++)
 +			;
 +		if (k < cnt)
 +			agent_discard(lb, spans, k, run);
@@ -14653,7 +14723,7 @@ index 00000000..b0218e82
 +	sbuf_nul(body)
 +	agent_frame(body->s, id, end);
 +	sbuf_smake(sb, 1024)
-+	for (k = 0; xaepo && k < cnt; k++)
++	for (k = 0; AGENT_EPOCH_KEEP && k < cnt; k++)
 +		if (spans[k].role == AE_EPOCH)
 +			for (int i = spans[k].beg; i < spans[k].end; i++)
 +				sbuf_str(sb, lb->ln[i])
@@ -14666,7 +14736,7 @@ index 00000000..b0218e82
 +	lbuf_edit(lb, sb->s, 0, lbuf_len(lb), 0, 0);
 +	/* Kept summaries lose their rating as epochs stack: their note goes
 +	 * back to "N ? note" for the next checkpoint to rate them again. */
-+	for (k = 0; xaepo && k < cnt; k++) {
++	for (k = 0; AGENT_EPOCH_KEEP && k < cnt; k++) {
 +		int r, row;
 +		char *note, *t;
 +		size_t len;
@@ -18601,6 +18671,9 @@ index 00000000..b0218e82
 +					agent_packing = 0;
 +					compact = 0;
 +					agent_logbuf = 3;
++					/* Inside the pack's ex_buf state; the merge
++					 * restores the buffer it found. */
++					agent_epoch_merge();
 +				}
 +				agent_cancel = 0;
 +			}
@@ -18732,6 +18805,7 @@ index 00000000..b0218e82
 +	void *ret;
 +	int browse = !strcmp(cmd, "apack!");
 +	unsigned long epoch = agent_epoch;
++	int merge = 0;
 +	if (agent_start())
 +		return agent_init_error;
 +	char *task = agent_compact_task(browse, arg, 0);
@@ -18778,6 +18852,7 @@ index 00000000..b0218e82
 +				!(why = agent_epoch_commit(original, summary))) {
 +			cJSON_Delete(history);
 +			agent_drop_log(archive);
++			merge = 1;
 +		} else {
 +			if (!ret)
 +				ret = why ? why : complete ? "no summary recorded; original "
@@ -18806,6 +18881,8 @@ index 00000000..b0218e82
 +	else if (savedbuf < xbufcur) {
 +		bufs_switchwft(savedbuf)
 +	}
++	if (merge)
++		agent_epoch_merge();
 +	free(summary);
 +	free(archive);
 +	free(original);
@@ -18815,33 +18892,36 @@ index 00000000..b0218e82
 +
 +/* Run the apack task without a prompt. The live conversation stays detached
 + * until the pack agent has replaced the log; the exchange is logged to b-8. */
-+static int agent_autocompact(void)
++static int agent_headless_pack(int browse, char *arg, char *what)
 +{
 +	struct lbuf *lb = tempbufs[3].lb;
 +	cJSON *history = agent_messages;
 +	struct agent_usage usage = agent_usage;
 +	unsigned long epoch = agent_epoch, serial = agent_serial;
 +	unsigned long rounds = agent_rounds;
-+	int logbuf = agent_logbuf, browse = xaco_browse;
++	int logbuf = agent_logbuf;
++	char msg[160];
 +	/* Store indices rather than pointers: a tool can grow the buffer array. */
 +	int savedtemp = istempbuf(ex_buf);
 +	int savedbuf = savedtemp ? ex_buf - tempbufs : ex_buf - bufs;
 +	exbuf_save(ex_buf)
 +	char *original = agent_text(lb);
-+	char *task = agent_compact_task(browse, "", 1);
++	char *task = agent_compact_task(browse, arg, 1);
 +	char *archive = agent_rotate_log();
 +	int ok = 0;
 +	if (!archive) {
 +		free(original);
 +		free(task);
-+		agent_log("NOTICE", "autocompact failed: cannot archive session log");
++		snprintf(msg, sizeof(msg), "%s failed: cannot archive session log", what);
++		agent_log("NOTICE", msg);
 +		return 0;
 +	}
 +
 +	agent_logbuf = 7;
 +	agent_entries[0] = agent_turn[0] = 0;
-+	agent_log("NOTICE", browse ? "autocompact: browsing session log" :
-+		"autocompact: summarizing loaded session log");
++	snprintf(msg, sizeof(msg), "%s: %s", what, browse ? "browsing session log" :
++		"summarizing loaded session log");
++	agent_log("NOTICE", msg);
 +	if (browse)
 +		exspec_reset();
 +	int spec = exspec_pack(1);
@@ -18874,21 +18954,18 @@ index 00000000..b0218e82
 +	if (ok) {
 +		cJSON_Delete(history);
 +		agent_drop_log(archive);
-+		agent_log("NOTICE", "autocompact complete; resuming request");
++		snprintf(msg, sizeof(msg), "%s complete", what);
++		agent_log("NOTICE", msg);
 +	} else {
 +		cJSON_Delete(agent_messages);
 +		agent_messages = history;
 +		agent_usage = usage;
 +		agent_log_restore(original);
 +		agent_restore_log(archive);
-+		if (why) {
-+			char msg[200];
-+			snprintf(msg, sizeof(msg), "autocompact failed: %s; original "
-+				"history retained. Compact manually or retry.", why);
-+			agent_log("NOTICE", msg);
-+		} else
-+			agent_log("NOTICE", "autocompact failed or cancelled; "
-+				"original history retained. Compact manually or retry.");
++		snprintf(msg, sizeof(msg), "%s failed%s%s; original history retained. "
++			"Compact manually or retry.", what, why ? ": " : " or cancelled",
++			why ? why : "");
++		agent_log("NOTICE", msg);
 +	}
 +done:
 +	/* A recursive session may have replaced the conversation while packing. */
@@ -18904,6 +18981,54 @@ index 00000000..b0218e82
 +	free(original);
 +	free(archive);
 +	return ok;
++}
++
++/* Run the apack task without a prompt for aco. A summary it commits may
++ * push the stacked EPOCH entries over aepo, which starts a merge. */
++static int agent_autocompact(void)
++{
++	int ok = agent_headless_pack(xaco_browse, "", "autocompact");
++	if (ok) {
++		agent_epoch_merge();
++		agent_log("NOTICE", "resuming request");
++	}
++	return ok;
++}
++
++/* aepo N budgets the EPOCH entries a compaction stacks in b-4 at ~N tokens
++ * (bytes / 3, as agent_span_tokens). Once a compaction commits and they
++ * exceed it, a headless apack of the loaded log, which then holds only
++ * those EPOCH entries, merges them into one; that pack replaces them all,
++ * to b-7 where aget still reads them, and never starts another merge.
++ * A failed merge leaves them stacked. */
++static void agent_epoch_merge(void)
++{
++	struct agent_span *spans;
++	int cnt, n = 0;
++	double tokens = 0;
++	char arg[640];
++	if (xaepo <= 0 || agent_merging)
++		return;
++	cnt = agent_spans(&spans);
++	for (int k = 0; k < cnt; k++)
++		if (spans[k].role == AE_EPOCH) {
++			n++;
++			tokens += agent_span_tokens(spans + k);
++		}
++	free(spans);
++	if (n < 2 || tokens <= xaepo)
++		return;
++	snprintf(arg, sizeof(arg),
++		"The log holds only compaction summaries: %d EPOCH entries of ~%lu\n"
++		"tokens, over the budget of %d tokens for stacked summaries.\n"
++		"Merge them into one summary, well under %d tokens, in time order.\n"
++		"Keep the key goals, decisions, changes, constraints and unfinished\n"
++		"work that still matter; condense older detail and drop what later\n"
++		"summaries superseded. It replaces every EPOCH entry.\n",
++		n, (unsigned long)tokens, xaepo, xaepo);
++	agent_merging = 1;
++	agent_headless_pack(0, arg, "aepo merge");
++	agent_merging = 0;
 +}
 diff --git a/agent.h b/agent.h
 new file mode 100644
@@ -22480,10 +22605,10 @@ index 00000000..cab5feb4
 +
 +#endif
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c..fdb2a22b 100755
+index c836c94c..0a1390fc 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
-@@ -65,6 +65,377 @@ build() {
+@@ -65,6 +65,381 @@ build() {
      }
  }
  
@@ -22540,7 +22665,7 @@ index c836c94c..fdb2a22b 100755
 +                "summary shorter than the log is written back as an EPOCH entry, else\n" \
 +                "the old session is restored. On success the notes are archived beside\n" \
 +                "the log, b-6 restarts with an EPOCH marker and the replaced entries\n" \
-+                "move to b-7; with aepo earlier EPOCH entries are kept. The exchange\n" \
++                "move to b-7; aepo keeps and budgets earlier EPOCH entries. The exchange\n" \
 +                "is logged to b-8, saved as asides in the session directory.\n" \
 +                "Unavailable as an agent tool.")
 +            spec("asum text", "Record the compaction summary",
@@ -22802,12 +22927,16 @@ index c836c94c..fdb2a22b 100755
 +                "Runs apack! instead: fresh context and bounded reads of b-4. The\n" \
 +                "request resumes and the editor buffer is restored. ast shows the\n" \
 +                "mode and token estimates.")
-+            spec("aepo[0]  Keep earlier compaction summaries",
-+                "No argument toggles between 0 and 1. 0 disables.",
-+                "When set, each compaction appends its summary to b-4 as a new\n" \
-+                "EPOCH entry after the earlier ones, which are kept; only other\n" \
-+                "entries are replaced. When unset a compaction replaces all of b-4,\n" \
-+                "earlier EPOCH entries included.")
++            spec("aepo[0]  Budget stacked compaction summaries",
++                "No argument toggles between 0 and 4000. 0 disables.",
++                "A positive value keeps the summary of each compaction in b-4 as an\n" \
++                "EPOCH entry after the earlier ones; only other entries are replaced.\n" \
++                "It is a budget in tokens (bytes / 3) for those EPOCH entries: once a\n" \
++                "compaction commits and they exceed it, an automatic apack of the\n" \
++                "log, which then holds only EPOCH entries, merges them into one;\n" \
++                "the merged ones move to b-7, where aget reads them. That merge never\n" \
++                "starts another; if it fails they stay stacked. When 0 a compaction\n" \
++                "replaces all of b-4, earlier EPOCH entries included.")
 +            spec("agr[4096]  Control agent output protection",
 +                "No argument toggles between 0 and 4096. 0 or negative disables.",
 +                "A positive value is the limit in bytes of a tool call output; a\n" \
@@ -22861,7 +22990,7 @@ index c836c94c..fdb2a22b 100755
  install() {
      run rm -f "$DESTDIR$PREFIX/bin/vi" 2> /dev/null
      command -v "$STRIP" >/dev/null 2>&1 && run "$STRIP" vi
-@@ -74,7 +445,7 @@ install() {
+@@ -74,7 +449,7 @@ install() {
  }
  
  print_usage() {
@@ -22870,7 +22999,7 @@ index c836c94c..fdb2a22b 100755
      echo "Options may be shortened to a prefix"
      exit "$1"
  }
-@@ -82,6 +453,9 @@ print_usage() {
+@@ -82,6 +457,9 @@ print_usage() {
  # Argument processing
  while [ $# -gt 0 ] || [ "$1" = "" ]; do
      case "$1" in
@@ -22880,7 +23009,7 @@ index c836c94c..fdb2a22b 100755
      i*)
          shift
          [ -x ./vi ] && install && exit 0 || build && install && exit 0
-@@ -105,7 +479,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
+@@ -105,7 +483,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
              fi
          fi
          # Start build process
@@ -22911,7 +23040,7 @@ index c836c94c..fdb2a22b 100755
      p*)
          shift
 diff --git a/conf.c b/conf.c
-index 2888d7c6..f23d0e61 100644
+index 2888d7c6..b2906de7 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -1,5 +1,265 @@
@@ -22928,7 +23057,7 @@ index 2888d7c6..f23d0e61 100644
 +static int think_cut = 90;
 +static int max_tool_rounds;	/* tool rounds per run; 0 is unlimited */
 +int xagr = 4096;	/* agent output guardrail in bytes (:agr); 0 disables */
-+int xaepo;	/* agent compactions keep earlier summaries as EPOCH entries (:aepo) */
++int xaepo;	/* token budget for stacked EPOCH summaries; 0 disables (:aepo) */
 +int xato;	/* seconds before an agent shell command is detached (:ato); 0 disables */
 +int xata;	/* agent thinking cap, percent of its recent average (:ata); 0 disables */
 +int xar = 1;	/* agent reasoning (:ar): 0 dropped, 1 logged, 2 logged and displayed */
@@ -23192,7 +23321,7 @@ index 2888d7c6..f23d0e61 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index 2d8518dd..12b02beb 100644
+index 2d8518dd..e17beb88 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -23719,7 +23848,7 @@ index 2d8518dd..12b02beb 100644
  void ex_regesc(sbuf *sb, char *beg, char *end, int ex)
  {
  	for (; beg < end; beg++) {
-@@ -1704,9 +1995,16 @@ static void *eo_##opt(char *loc, char *cmd, char *arg) { inner }
+@@ -1704,9 +1995,17 @@ static void *eo_##opt(char *loc, char *cmd, char *arg) { inner }
  #define EO(opt) \
  	_EO(opt, x##opt = *arg ? eo_val(arg) : !x##opt; return NULL;)
  
@@ -23727,10 +23856,11 @@ index 2d8518dd..12b02beb 100644
 +EO(pac) EO(pr) EO(ai) EO(aspec) EO(err) EO(fr) EO(ish) EO(ic) EO(mpt)
  EO(rr) EO(shape) EO(seq) EO(order) EO(hll) EO(hlw)
 -EO(hlp) EO(hl) EO(lim) EO(led) EO(vis)
-+EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar) EO(aepo)
++EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar)
 +_EO(ata, xata = *arg ? MAX(0, eo_val(arg)) : xata ? 0 : 100; return NULL;)
 +_EO(agr, xagr = *arg ? MAX(0, eo_val(arg)) : xagr ? 0 : 4096; return NULL;)
 +_EO(ato, xato = *arg ? MAX(0, eo_val(arg)) : xato ? 0 : 30; return NULL;)
++_EO(aepo, xaepo = *arg ? MAX(0, eo_val(arg)) : xaepo ? 0 : 4000; return NULL;)
 +_EO(acl, xacl = *arg ? eo_val(arg) : (xacl ? 0 : 5000);
 +	agent_acl_mark[0] = agent_acl_budget[0] = 0; return NULL;)
 +_EO(aclr, xaclr = *arg ? eo_val(arg) : (xaclr ? 0 : 5000);
@@ -23738,7 +23868,7 @@ index 2d8518dd..12b02beb 100644
  
  _EO(ts, xts = *arg ? eo_val(arg) : !xts; xts = MAX(0, xts); RST_NULL(0, 1, 2) return NULL;)
  _EO(td, xtd = *arg ? eo_val(arg) : !xtd; RST_NULL(0, 1) return NULL;)
-@@ -1732,18 +2030,25 @@ _EO(left,
+@@ -1732,18 +2031,25 @@ _EO(left,
  	return NULL;
  )
  
@@ -23768,7 +23898,7 @@ index 2d8518dd..12b02beb 100644
  	{"=", ec_num},
  	{"???", ec_while},
  	{"?""?!", ec_while},
-@@ -1760,8 +2065,42 @@ static struct excmd {
+@@ -1760,8 +2066,42 @@ static struct excmd {
  	{"pu", ec_put},
  	{"ph", ec_setenc},
  	{"p", ec_print},
@@ -23811,7 +23941,7 @@ index 2d8518dd..12b02beb 100644
  	EO(err),
  	{"ef!", ec_fuzz},
  	{"ef", ec_fuzz},
-@@ -1929,6 +2268,77 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
+@@ -1929,6 +2269,77 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
  	return src;
  }
  
@@ -23889,7 +24019,7 @@ index 2d8518dd..12b02beb 100644
  /* execute a single ex command chain */
  void *ex_exec(const char *ln)
  {
-@@ -1941,8 +2351,20 @@ void *ex_exec(const char *ln)
+@@ -1941,8 +2352,20 @@ void *ex_exec(const char *ln)
  	sbuf_smake(sb, 128)
  	do {
  		sbuf_cut(sb, 0)
@@ -23911,7 +24041,7 @@ index 2d8518dd..12b02beb 100644
  		xpret = ret;
  		if (ret && ret != xuerr && xerr & 1) {
  			ex_print(ret, msg_ft)
-@@ -1961,7 +2383,9 @@ void *ex_exec(const char *ln)
+@@ -1961,7 +2384,9 @@ void *ex_exec(const char *ln)
  			xcid_free();
  		xqprop = 0;
  	}
