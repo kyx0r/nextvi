@@ -2695,8 +2695,8 @@ static void agent_adv_priors(sbuf *sb)
 		if (agent_adv_staged[i].text)
 			sbuf_str(sb, agent_adv_staged[i].text)
 		sbuf_chr(sb, '\''\n'\'')
+	}
 	free(spans);
-}
 }
 
 /* Its system message: what it is, how to rate, what it already decided and
@@ -5273,8 +5273,8 @@ index 953dae41..2398de78 100644
 +		if (agent_adv_staged[i].text)
 +			sbuf_str(sb, agent_adv_staged[i].text)
 +		sbuf_chr(sb, '\n')
++	}
 +	free(spans);
-+}
 +}
 +
 +/* Its system message: what it is, how to rate, what it already decided and
