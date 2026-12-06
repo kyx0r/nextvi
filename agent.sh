@@ -11685,7 +11685,7 @@ static char xaerr[128];
 		return "no such buffer";
 	if (agent_tool) {
 		char msg[512];
-		snprintf(msg, sizeof(msg), "switched to %s buffer",
+		snprintf(msg, sizeof(msg), "switched to %s",
 			xb_path[0] ? xb_path : "unnamed");
 		ex_print(msg, bar_ft)
 ??!219reg ex.c:650:m162sc %? %@2142sc!0?
@@ -23046,7 +23046,7 @@ index c836c94c..0a1390fc 100755
      p*)
          shift
 diff --git a/conf.c b/conf.c
-index 2888d7c6..b2906de7 100644
+index 2ca2790d..66966dd7 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -1,5 +1,265 @@
@@ -23327,7 +23327,7 @@ index 2888d7c6..b2906de7 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index 2d8518dd..e17beb88 100644
+index 2d8518dd..f767d57a 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -23506,7 +23506,7 @@ index 2d8518dd..e17beb88 100644
 +		return "no such buffer";
 +	if (agent_tool) {
 +		char msg[512];
-+		snprintf(msg, sizeof(msg), "switched to %s buffer",
++		snprintf(msg, sizeof(msg), "switched to %s",
 +			xb_path[0] ? xb_path : "unnamed");
 +		ex_print(msg, bar_ft)
  	}
