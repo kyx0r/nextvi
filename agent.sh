@@ -5524,10 +5524,8 @@ done:
 static int agent_autocompact(void)
 {
 	int ok = agent_headless_pack(xaco_browse, "", "autocompact");
-	if (ok) {
+	if (ok)
 		agent_epoch_merge();
-		agent_log("NOTICE", "resuming request");
-	}
 	return ok;
 }
 
@@ -13500,10 +13498,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..953dae41
+index 00000000..10661662
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5536 @@
+@@ -0,0 +1,5534 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -18998,10 +18996,8 @@ index 00000000..953dae41
 +static int agent_autocompact(void)
 +{
 +	int ok = agent_headless_pack(xaco_browse, "", "autocompact");
-+	if (ok) {
++	if (ok)
 +		agent_epoch_merge();
-+		agent_log("NOTICE", "resuming request");
-+	}
 +	return ok;
 +}
 +
