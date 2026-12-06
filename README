@@ -454,13 +454,19 @@ context.
 The new ex command "apack!" to compact the conversation by starting a
 fresh agent.
 The new ex command "asum text" records the compaction summary while apack
-or an automatic compaction runs; when it ends the harness writes the text
-to b-4 as an EPOCH entry replacing the log, and a later asum replaces it.
-Its specification is not deferred, so one call records it.
-The new ex option "aepo" stacks compaction summaries: with 1 each
-compaction appends its summary to b-4 as a new EPOCH entry after the
-earlier ones, which are kept, and only other entries are replaced; with
-0, the default, a compaction replaces all of b-4, earlier EPOCH entries
+or an automatic compaction runs; when it ends the harness writes it to
+b-4 as an EPOCH entry replacing the log, or stacking after the earlier
+ones with aepo, and a later asum replaces it. Its specification is not
+deferred, so one call records it.
+The new ex option "aepo" budgets stacked compaction summaries in tokens,
+counted as bytes / 3. With a positive value each compaction appends its
+summary to b-4 as a new EPOCH entry after the earlier ones, which are
+kept, and only other entries are replaced. Once a compaction commits and
+those entries pass the budget, an automatic apack of the log, which then
+holds only EPOCH entries, merges them into one, moving the merged ones to
+b-7, where aget still reads them; that merge starts no other and a failed
+one leaves them stacked. No argument toggles between 0 and 4000. With 0,
+the default, a compaction replaces all of b-4, earlier EPOCH entries
 included. A kept summary loses its rating as the summaries stack, its
 note going back to "N ? note" for the next checkpoint, or the background
 adversary (bgagent.sh) in idle time, to rate again.
@@ -562,7 +568,7 @@ The new option "adv", the ex command ":adv", turns it on; no argument
 toggles 0 and 1 and it is off by default. With 1 the worker rates the
 closed USER and TURN entries of b-4 at or above the last EPOCH, oldest
 first, one entry per request, so a compaction drops what it covered.
-It also rates the EPOCH summaries: the newest one, and with aepo 1 the
+It also rates the EPOCH summaries: the newest one, and with aepo set the
 older ones kept below it, whose note a compaction set back to "N ? note";
 it rates those over the "?", and a reply without a rating gives up on the
 summary rather than put a "?" back.
