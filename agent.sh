@@ -5076,7 +5076,7 @@ static int agent_pack_accept(char *original)
 static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 {
 	char *scope = NULL, *original = NULL;
-	int key, prefix = 2, savedvis = xvis, term_owned = !term_sbuf, spec = 0;
+	int key, savedvis = xvis, term_owned = !term_sbuf, spec = 0;
 	cJSON *config;
 	unsigned long epoch;
 	if (strchr(cmd, '\''!'\''))
@@ -5142,7 +5142,6 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 	preserve(int, xexe, xexe = 0;)
 	sbuf_smake(draft, 128)
 	sbuf_smake(line, 128)
-	sbuf_str(line, "> ")
 	ins_state is;
 	ins_init(is)
 	if (*arg)
@@ -5151,7 +5150,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 		preserve(int, ftidx,)
 		preserve(int, xvis, xvis = (xvis | 2) & ~1;)
 		syn_setft(_ft);
-		key = led_prompt(line, NULL, &xkmap, &is, prefix, 2|LED_AGENT);
+		key = led_prompt(line, NULL, &xkmap, &is, 0, 2|LED_AGENT);
 		restore(xvis)
 		restore(ftidx)
 		if (key == TK_CTL('\''c'\'') || !key)
@@ -5170,7 +5169,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 			agent_resize();
 			agent_redraw(draft->s_n ? draft->s : NULL);
 		} else if (key == '\''\n'\'' || key == 27) {
-			sbuf_str(draft, line->s + prefix)
+			sbuf_str(draft, line->s)
 			if (key == '\''\n'\'') {
 				sbufn_chr(draft, '\''\n'\'')
 				agent_output("\n");
@@ -5215,10 +5214,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 				}
 				agent_cancel = 0;
 			}
-			prefix = key == '\''\n'\'' ? 0 : 2;
 			sbufn_cut(line, 0)
-			if (prefix)
-				sbuf_str(line, "> ")
 			ins_init(is)
 		}
 	}
@@ -13533,10 +13529,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..78ebaad3
+index 00000000..4a1b5058
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5569 @@
+@@ -0,0 +1,5565 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -18583,7 +18579,7 @@ index 00000000..78ebaad3
 +static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 +{
 +	char *scope = NULL, *original = NULL;
-+	int key, prefix = 2, savedvis = xvis, term_owned = !term_sbuf, spec = 0;
++	int key, savedvis = xvis, term_owned = !term_sbuf, spec = 0;
 +	cJSON *config;
 +	unsigned long epoch;
 +	if (strchr(cmd, '!'))
@@ -18649,7 +18645,6 @@ index 00000000..78ebaad3
 +	preserve(int, xexe, xexe = 0;)
 +	sbuf_smake(draft, 128)
 +	sbuf_smake(line, 128)
-+	sbuf_str(line, "> ")
 +	ins_state is;
 +	ins_init(is)
 +	if (*arg)
@@ -18658,7 +18653,7 @@ index 00000000..78ebaad3
 +		preserve(int, ftidx,)
 +		preserve(int, xvis, xvis = (xvis | 2) & ~1;)
 +		syn_setft(_ft);
-+		key = led_prompt(line, NULL, &xkmap, &is, prefix, 2|LED_AGENT);
++		key = led_prompt(line, NULL, &xkmap, &is, 0, 2|LED_AGENT);
 +		restore(xvis)
 +		restore(ftidx)
 +		if (key == TK_CTL('c') || !key)
@@ -18677,7 +18672,7 @@ index 00000000..78ebaad3
 +			agent_resize();
 +			agent_redraw(draft->s_n ? draft->s : NULL);
 +		} else if (key == '\n' || key == 27) {
-+			sbuf_str(draft, line->s + prefix)
++			sbuf_str(draft, line->s)
 +			if (key == '\n') {
 +				sbufn_chr(draft, '\n')
 +				agent_output("\n");
@@ -18722,10 +18717,7 @@ index 00000000..78ebaad3
 +				}
 +				agent_cancel = 0;
 +			}
-+			prefix = key == '\n' ? 0 : 2;
 +			sbufn_cut(line, 0)
-+			if (prefix)
-+				sbuf_str(line, "> ")
 +			ins_init(is)
 +		}
 +	}
