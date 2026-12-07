@@ -5098,7 +5098,10 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 	if (compact) {
 		temp_switch(3, 0);
 		spec = exspec_pack(1);
-		original = agent_text(tempbufs[3].lb);
+		/* A steered headless pack is held to the log it started from. */
+		original = compact == 2 && agent_pack_log ?
+			sdup(agent_pack_log, strlen(agent_pack_log)) :
+			agent_text(tempbufs[3].lb);
 	}
 	if (cmd[1]) {
 		agent_epoch++;
@@ -5126,7 +5129,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 	}
 	epoch = agent_epoch;
 	preserve(int, agent_logbuf, agent_logbuf = compact ? 7 : 3;)
-	if (compact)
+	if (compact == 1)
 		agent_entries[0] = agent_turn[0] = 0;
 	if (term_owned)
 		term_init();
@@ -5194,6 +5197,10 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 				if (compact && !agent_cancel && agent_pack_done && !xquit &&
 						epoch == agent_epoch &&
 						agent_pack_accept(original)) {
+					/* A steered headless pack returns to its caller,
+					 * which resumes the request it interrupted. */
+					if (compact == 2)
+						break;
 					exspec_pack(spec);
 					/* Out of pack mode for good: the session goes on as a
 					 * normal one, so the log to append to is b-4 again. The
@@ -5468,7 +5475,32 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 	agent_pack_log = original;
 	agent_summary = NULL;
 	temp_switch(3, 0);
+
 	agent_run(task);
+	/* An ESC that came after the pack'\''s own clean stop is too late to
+	 * stop anything: its summary stands. */
+	if (agent_cancel == 2 && agent_pack_done && agent_summary)
+		agent_cancel = 0;
+	/* ESC stops the pack as it stops a manual one: the prompt steers it
+	 * in b-8 until its summary is accepted, or ^C gives it up. */
+	int steered = 0, accepted = 0;
+	if (agent_cancel == 2 && !xquit && epoch == agent_epoch &&
+			agent_serial == serial + 1) {
+		int was_accepted = agent_pack_accepted;
+		steered = 1;
+		agent_pack_accepted = 0;
+		agent_session("", "a", "", 2);
+		accepted = agent_pack_accepted;
+		agent_pack_accepted = was_accepted;
+		/* Each steering message is a run of the same pack. */
+		if (epoch == agent_epoch)
+			serial = agent_serial - 1;
+		/* Accepted, the interrupted request resumes from the summary, so
+		 * nothing may still read as a stop; ^C gives up the pack, not the
+		 * session it interrupted. */
+		agent_cancel = accepted ? 0 : 2;
+		agent_pause = 0;
+	}
 	exspec_pack(spec);
 	agent_pins.cnt = 0;
 	agent_pack_log = NULL;
@@ -5483,8 +5515,11 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 		cJSON_Delete(history);
 		goto done;
 	}
-	if (agent_pack_done && !agent_cancel && !agent_pause && !xquit &&
-			summary && !(why = agent_epoch_commit(original, summary)))
+	/* A steered pack the prompt accepted has already committed its summary
+	 * (agent_pack_accept), so it must not be committed again. */
+	if (steered ? accepted : agent_pack_done && !agent_cancel &&
+			!agent_pause && !xquit && summary &&
+			!(why = agent_epoch_commit(original, summary)))
 		ok = 1;
 	free(summary);
 	if (ok) {
@@ -5498,9 +5533,9 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 		agent_usage = usage;
 		agent_log_restore(original);
 		agent_restore_log(archive);
-		snprintf(msg, sizeof(msg), "%s failed%s%s; original history retained. "
-			"Compact manually or retry.", what, why ? ": " : " or cancelled",
-			why ? why : "");
+		snprintf(msg, sizeof(msg), "%s %s%s%s; original history retained",
+			what, steered ? "given up" : agent_cancel == 1 ? "cancelled" :
+			"failed", why ? ": " : "", why ? why : "");
 		agent_log("NOTICE", msg);
 	}
 done:
@@ -13498,10 +13533,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..10661662
+index 00000000..78ebaad3
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5534 @@
+@@ -0,0 +1,5569 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -18570,7 +18605,10 @@ index 00000000..10661662
 +	if (compact) {
 +		temp_switch(3, 0);
 +		spec = exspec_pack(1);
-+		original = agent_text(tempbufs[3].lb);
++		/* A steered headless pack is held to the log it started from. */
++		original = compact == 2 && agent_pack_log ?
++			sdup(agent_pack_log, strlen(agent_pack_log)) :
++			agent_text(tempbufs[3].lb);
 +	}
 +	if (cmd[1]) {
 +		agent_epoch++;
@@ -18598,7 +18636,7 @@ index 00000000..10661662
 +	}
 +	epoch = agent_epoch;
 +	preserve(int, agent_logbuf, agent_logbuf = compact ? 7 : 3;)
-+	if (compact)
++	if (compact == 1)
 +		agent_entries[0] = agent_turn[0] = 0;
 +	if (term_owned)
 +		term_init();
@@ -18666,6 +18704,10 @@ index 00000000..10661662
 +				if (compact && !agent_cancel && agent_pack_done && !xquit &&
 +						epoch == agent_epoch &&
 +						agent_pack_accept(original)) {
++					/* A steered headless pack returns to its caller,
++					 * which resumes the request it interrupted. */
++					if (compact == 2)
++						break;
 +					exspec_pack(spec);
 +					/* Out of pack mode for good: the session goes on as a
 +					 * normal one, so the log to append to is b-4 again. The
@@ -18940,7 +18982,32 @@ index 00000000..10661662
 +	agent_pack_log = original;
 +	agent_summary = NULL;
 +	temp_switch(3, 0);
++
 +	agent_run(task);
++	/* An ESC that came after the pack's own clean stop is too late to
++	 * stop anything: its summary stands. */
++	if (agent_cancel == 2 && agent_pack_done && agent_summary)
++		agent_cancel = 0;
++	/* ESC stops the pack as it stops a manual one: the prompt steers it
++	 * in b-8 until its summary is accepted, or ^C gives it up. */
++	int steered = 0, accepted = 0;
++	if (agent_cancel == 2 && !xquit && epoch == agent_epoch &&
++			agent_serial == serial + 1) {
++		int was_accepted = agent_pack_accepted;
++		steered = 1;
++		agent_pack_accepted = 0;
++		agent_session("", "a", "", 2);
++		accepted = agent_pack_accepted;
++		agent_pack_accepted = was_accepted;
++		/* Each steering message is a run of the same pack. */
++		if (epoch == agent_epoch)
++			serial = agent_serial - 1;
++		/* Accepted, the interrupted request resumes from the summary, so
++		 * nothing may still read as a stop; ^C gives up the pack, not the
++		 * session it interrupted. */
++		agent_cancel = accepted ? 0 : 2;
++		agent_pause = 0;
++	}
 +	exspec_pack(spec);
 +	agent_pins.cnt = 0;
 +	agent_pack_log = NULL;
@@ -18955,8 +19022,11 @@ index 00000000..10661662
 +		cJSON_Delete(history);
 +		goto done;
 +	}
-+	if (agent_pack_done && !agent_cancel && !agent_pause && !xquit &&
-+			summary && !(why = agent_epoch_commit(original, summary)))
++	/* A steered pack the prompt accepted has already committed its summary
++	 * (agent_pack_accept), so it must not be committed again. */
++	if (steered ? accepted : agent_pack_done && !agent_cancel &&
++			!agent_pause && !xquit && summary &&
++			!(why = agent_epoch_commit(original, summary)))
 +		ok = 1;
 +	free(summary);
 +	if (ok) {
@@ -18970,9 +19040,9 @@ index 00000000..10661662
 +		agent_usage = usage;
 +		agent_log_restore(original);
 +		agent_restore_log(archive);
-+		snprintf(msg, sizeof(msg), "%s failed%s%s; original history retained. "
-+			"Compact manually or retry.", what, why ? ": " : " or cancelled",
-+			why ? why : "");
++		snprintf(msg, sizeof(msg), "%s %s%s%s; original history retained",
++			what, steered ? "given up" : agent_cancel == 1 ? "cancelled" :
++			"failed", why ? ": " : "", why ? why : "");
 +		agent_log("NOTICE", msg);
 +	}
 +done:
