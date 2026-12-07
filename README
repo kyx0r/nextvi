@@ -617,6 +617,26 @@ request in flight short and requeues its entry unrated, unless the answer
 had already come in whole: that is staged all the same, so an entry is not
 paid for twice.
 
+bgagent_pass2.sh
+--------------
+A second pass over the bgagent.sh ratings: an adversary reads another
+model's session log and returns a revised rating and note for an entry it
+rated earlier, when less was known. It rates and notes only; it does not
+act. Chain it after bgagent.sh, and after advagent.sh where that is in the
+chain, in which case it asks on the adv endpoint. The chain matters, since
+an unpatched agent.sh reads a stamped note as malformed and ignores it, so
+an entry the second pass rated looks unrated. ":adv" takes a depth, 0 off,
+1 the first pass alone and 2 or more, K, also the second, so a note comes
+due again once K new entries have arrived. The second pass asks only when
+the first has nothing queued nor to ask, taking the oldest note at least K
+entries behind the newest and skipping those removed for good, in the turn
+in progress, or queued, staged, in flight or given up on. A rating is
+written only while the note still carries the stamp the review saw, so an
+":arate" made during a review wins, while a second pass rating does
+replace your own; a reply with no rating is dropped and the entry stays
+unrated. On a fresh or empty session no note is that far behind, so the
+second pass does nothing, which is expected rather than a stall.
+
 lsp.sh
 --------------
 LSP support for Nextvi.
