@@ -2883,11 +2883,11 @@ static void agent_adv_pump(void);
 '\''3i 	if (agent_logbuf == 3)
 		agent_adv_dirty = 1;
 ??!219reg agent.c:1078:m32sc %? %@2142sc!0?
-'\''4i 		/* The spear waits on its model: the adversary'\''s answers are
-		 * taken and its next prompts queued meanwhile, so both models
-		 * work at once. */
-		if (http)
-			agent_adv_pump();
+'\''4i 		/* The spear waits on its model, or a tool runs: the
+		 * adversary'\''s answers are taken and its next prompts queued
+		 * meanwhile, so it keeps working. Ratings that come in while
+		 * agent_tool is set are only staged; the hold flushes them. */
+		agent_adv_pump();
 ??!219reg agent.c:3029:m42sc %? %@2142sc!0?
 '\''5,#+1c /* The spear asks its model; the adversary, on an endpoint of its own, goes
  * on meanwhile, and what it answered so far is collected first. */
@@ -3372,11 +3372,11 @@ index 478df495..97d3c04a 100644
  	clock_gettime(CLOCK_MONOTONIC, &beg);
  	while (!done || fds[0].fd >= 0 || (http && fds[1].fd >= 0)) {
  		agent_reap();
-+		/* The spear waits on its model: the adversary's answers are
-+		 * taken and its next prompts queued meanwhile, so both models
-+		 * work at once. */
-+		if (http)
-+			agent_adv_pump();
++		/* The spear waits on its model, or a tool runs: the
++		 * adversary's answers are taken and its next prompts queued
++		 * meanwhile, so it keeps working. Ratings that come in while
++		 * agent_tool is set are only staged; the hold flushes them. */
++		agent_adv_pump();
  		if (!http && xato > 0 && !killed &&
  				!clock_gettime(CLOCK_MONOTONIC, &now) &&
  				now.tv_sec - beg.tv_sec >= xato) {
