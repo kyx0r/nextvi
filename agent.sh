@@ -360,7 +360,7 @@ static int agent_writeall(int fd, const char *s, size_t n)
 	return 0;
 }
 
-/* While the agent works the cursor line shows a status, ~tokens/aco tk,
+/* While the agent works the cursor line shows a status, ~tokens/aco,
  * where the next output starts; the output erases it first and draws it
  * again once it ends a line. */
 static int agent_status_on, agent_status_shown, agent_status_col0 = 1;
@@ -379,9 +379,9 @@ static void agent_status_draw(void)
 	if (!xled || !agent_status_on || !agent_status_col0)
 		return;
 	if (xaco)
-		n = snprintf(s, sizeof(s), "\r\033[K~%.0f/%d tk", agent_tokens(), xaco);
+		n = snprintf(s, sizeof(s), "\r\033[K~%.0f/%d ", agent_tokens(), xaco);
 	else
-		n = snprintf(s, sizeof(s), "\r\033[K~%.0f tk", agent_tokens());
+		n = snprintf(s, sizeof(s), "\r\033[K~%.0f ", agent_tokens());
 	agent_writeall(STDOUT_FILENO, s, MIN(n, (int)sizeof(s) - 1));
 	agent_status_shown = 1;
 }
@@ -13619,7 +13619,7 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..51741a18
+index 00000000..eef1c1b9
 --- /dev/null
 +++ b/agent.c
 @@ -0,0 +1,5621 @@
@@ -13953,7 +13953,7 @@ index 00000000..51741a18
 +	return 0;
 +}
 +
-+/* While the agent works the cursor line shows a status, ~tokens/aco tk,
++/* While the agent works the cursor line shows a status, ~tokens/aco,
 + * where the next output starts; the output erases it first and draws it
 + * again once it ends a line. */
 +static int agent_status_on, agent_status_shown, agent_status_col0 = 1;
@@ -13972,9 +13972,9 @@ index 00000000..51741a18
 +	if (!xled || !agent_status_on || !agent_status_col0)
 +		return;
 +	if (xaco)
-+		n = snprintf(s, sizeof(s), "\r\033[K~%.0f/%d tk", agent_tokens(), xaco);
++		n = snprintf(s, sizeof(s), "\r\033[K~%.0f/%d ", agent_tokens(), xaco);
 +	else
-+		n = snprintf(s, sizeof(s), "\r\033[K~%.0f tk", agent_tokens());
++		n = snprintf(s, sizeof(s), "\r\033[K~%.0f ", agent_tokens());
 +	agent_writeall(STDOUT_FILENO, s, MIN(n, (int)sizeof(s) - 1));
 +	agent_status_shown = 1;
 +}
