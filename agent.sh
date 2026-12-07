@@ -3295,9 +3295,24 @@ static void agent_redraw(const char *draft)
 	free(sb->s);
 }
 
+/* Hide the cursor while the agent works, tools included, and show it for
+ * vi and the prompt. The flag keeps a repeat call from writing twice.
+ * Cursor state is terminal state, not line-editor output, so this writes
+ * to fd 1 directly instead of through term_write. */
+static int agent_cursor_hidden;
+static int agent_cursor_hid;	/* visibility saved across the recursive vi call */
+static void agent_cursor(int hide)
+{
+	if (agent_cursor_hidden == hide)
+		return;
+	agent_cursor_hidden = hide;
+	write(1, hide ? "\033[?25l" : "\033[?25h", 6);
+}
+
 /* Recurse from the conversation into vi, preserving caller state. */
 static void agent_editor(void)
 {
+	preserve(int, agent_cursor_hid, agent_cursor(0);)
 	preserve(int, xvis, xvis = (xvis | 2) & ~1;)
 	preserve(int, agent_tool, agent_tool = 0;)
 	preserve(sbuf *, agent_capture, agent_capture = NULL;)
@@ -3319,6 +3334,8 @@ static void agent_editor(void)
 	restore(agent_capture)
 	restore(agent_tool)
 	restore(xvis)
+	restore(agent_cursor_hid)
+	agent_cursor(agent_cursor_hid);
 }
 
 static void agent_refresh(void)
@@ -4014,6 +4031,7 @@ reply:
 /* Every exit from a run, including errors, ends a checkpoint phase. */
 static void agent_run(const char *input)
 {
+	agent_cursor(1);
 	agent_run_loop(input);
 	agent_checkpoint_stop();
 	/* A run can end before the reply a raised cap and a note were for. */
@@ -4021,6 +4039,7 @@ static void agent_run(const char *input)
 		agent_think_rebase();
 	agent_think_unnote();
 	agent_think_drop();
+	agent_cursor(0);
 }
 
 /* Add or remove a skill in b-5; want < 0 toggles. */
@@ -5218,6 +5237,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 			ins_init(is)
 		}
 	}
+	agent_cursor(0);
 	agent_output("\n");
 	free(scope);
 	free(original);
@@ -13529,10 +13549,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..4a1b5058
+index 00000000..1fa85c25
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5565 @@
+@@ -0,0 +1,5585 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -16798,9 +16818,24 @@ index 00000000..4a1b5058
 +	free(sb->s);
 +}
 +
++/* Hide the cursor while the agent works, tools included, and show it for
++ * vi and the prompt. The flag keeps a repeat call from writing twice.
++ * Cursor state is terminal state, not line-editor output, so this writes
++ * to fd 1 directly instead of through term_write. */
++static int agent_cursor_hidden;
++static int agent_cursor_hid;	/* visibility saved across the recursive vi call */
++static void agent_cursor(int hide)
++{
++	if (agent_cursor_hidden == hide)
++		return;
++	agent_cursor_hidden = hide;
++	write(1, hide ? "\033[?25l" : "\033[?25h", 6);
++}
++
 +/* Recurse from the conversation into vi, preserving caller state. */
 +static void agent_editor(void)
 +{
++	preserve(int, agent_cursor_hid, agent_cursor(0);)
 +	preserve(int, xvis, xvis = (xvis | 2) & ~1;)
 +	preserve(int, agent_tool, agent_tool = 0;)
 +	preserve(sbuf *, agent_capture, agent_capture = NULL;)
@@ -16822,6 +16857,8 @@ index 00000000..4a1b5058
 +	restore(agent_capture)
 +	restore(agent_tool)
 +	restore(xvis)
++	restore(agent_cursor_hid)
++	agent_cursor(agent_cursor_hid);
 +}
 +
 +static void agent_refresh(void)
@@ -17517,6 +17554,7 @@ index 00000000..4a1b5058
 +/* Every exit from a run, including errors, ends a checkpoint phase. */
 +static void agent_run(const char *input)
 +{
++	agent_cursor(1);
 +	agent_run_loop(input);
 +	agent_checkpoint_stop();
 +	/* A run can end before the reply a raised cap and a note were for. */
@@ -17524,6 +17562,7 @@ index 00000000..4a1b5058
 +		agent_think_rebase();
 +	agent_think_unnote();
 +	agent_think_drop();
++	agent_cursor(0);
 +}
 +
 +/* Add or remove a skill in b-5; want < 0 toggles. */
@@ -18721,6 +18760,7 @@ index 00000000..4a1b5058
 +			ins_init(is)
 +		}
 +	}
++	agent_cursor(0);
 +	agent_output("\n");
 +	free(scope);
 +	free(original);
