@@ -3296,14 +3296,12 @@ static void agent_redraw(const char *draft)
 }
 
 /* Hide the cursor while the agent works, tools included, and show it for
- * vi and the prompt. The flag keeps a repeat call from writing twice.
- * Cursor state is terminal state, not line-editor output, so this writes
- * to fd 1 directly instead of through term_write. */
+ * vi and the prompt. The flag keeps a repeat call from writing twice. */
 static int agent_cursor_hidden;
 static int agent_cursor_hid;	/* visibility saved across the recursive vi call */
 static void agent_cursor(int hide)
 {
-	if (agent_cursor_hidden == hide)
+	if (!xled || agent_cursor_hidden == hide)
 		return;
 	agent_cursor_hidden = hide;
 	write(1, hide ? "\033[?25l" : "\033[?25h", 6);
@@ -4031,7 +4029,6 @@ reply:
 /* Every exit from a run, including errors, ends a checkpoint phase. */
 static void agent_run(const char *input)
 {
-	agent_cursor(1);
 	agent_run_loop(input);
 	agent_checkpoint_stop();
 	/* A run can end before the reply a raised cap and a note were for. */
@@ -4039,7 +4036,6 @@ static void agent_run(const char *input)
 		agent_think_rebase();
 	agent_think_unnote();
 	agent_think_drop();
-	agent_cursor(0);
 }
 
 /* Add or remove a skill in b-5; want < 0 toggles. */
@@ -5203,8 +5199,11 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 				agent_output("\n");
 				if (agent_start())
 					ex_print(agent_init_error, msg_ft)
-				else
+				else {
+					agent_cursor(1);
 					agent_run(draft->s);
+					agent_cursor(0);
+				}
 				sbufn_cut(draft, 0)
 				if (agent_cancel == 1)
 					break;
@@ -13549,10 +13548,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..1fa85c25
+index 00000000..fc940f82
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5585 @@
+@@ -0,0 +1,5584 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -16819,14 +16818,12 @@ index 00000000..1fa85c25
 +}
 +
 +/* Hide the cursor while the agent works, tools included, and show it for
-+ * vi and the prompt. The flag keeps a repeat call from writing twice.
-+ * Cursor state is terminal state, not line-editor output, so this writes
-+ * to fd 1 directly instead of through term_write. */
++ * vi and the prompt. The flag keeps a repeat call from writing twice. */
 +static int agent_cursor_hidden;
 +static int agent_cursor_hid;	/* visibility saved across the recursive vi call */
 +static void agent_cursor(int hide)
 +{
-+	if (agent_cursor_hidden == hide)
++	if (!xled || agent_cursor_hidden == hide)
 +		return;
 +	agent_cursor_hidden = hide;
 +	write(1, hide ? "\033[?25l" : "\033[?25h", 6);
@@ -17554,7 +17551,6 @@ index 00000000..1fa85c25
 +/* Every exit from a run, including errors, ends a checkpoint phase. */
 +static void agent_run(const char *input)
 +{
-+	agent_cursor(1);
 +	agent_run_loop(input);
 +	agent_checkpoint_stop();
 +	/* A run can end before the reply a raised cap and a note were for. */
@@ -17562,7 +17558,6 @@ index 00000000..1fa85c25
 +		agent_think_rebase();
 +	agent_think_unnote();
 +	agent_think_drop();
-+	agent_cursor(0);
 +}
 +
 +/* Add or remove a skill in b-5; want < 0 toggles. */
@@ -18726,8 +18721,11 @@ index 00000000..1fa85c25
 +				agent_output("\n");
 +				if (agent_start())
 +					ex_print(agent_init_error, msg_ft)
-+				else
++				else {
++					agent_cursor(1);
 +					agent_run(draft->s);
++					agent_cursor(0);
++				}
 +				sbufn_cut(draft, 0)
 +				if (agent_cancel == 1)
 +					break;
