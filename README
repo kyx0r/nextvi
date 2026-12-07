@@ -476,6 +476,7 @@ N" rating counts as its main entry N, and each is read with "aget". A
 withheld tool output reads no pins, but an "aout" of it does. Until then
 the pack refuses to end and lists the unread entries; read them and
 record the summary again with asum.
+
 The new ex command "acm" toggles the caveman response style skill.
 The new ex command "=p" prints lines with line numbers.
 
@@ -501,9 +502,7 @@ restarts the aclr growth. No argument enables at 5000 or toggles off;
 0 disables. "acheck" answers the budget check running, else acts for
 acl, or for aclr when acl is off. Its ratings reach later checkpoints
 and compactions.
-A due point past "aco" is pulled back to it for both options, so a
-checkpoint or a budget check runs before the compaction instead of
-after it; a mark already at aco is reset by the compaction.
+
 The new ex command "acheck [N]" starts a checkpoint or sets the budget of
 the next check.
 
