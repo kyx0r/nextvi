@@ -3005,7 +3005,6 @@ static sbuf *agent_process(char **argv, sbuf *input, int *status, int http,
 		return NULL;
 	}
 	if (interactive) {
-		agent_status_erase();
 		old_ttou = signal(SIGTTOU, SIG_IGN);
 		old_ttin = signal(SIGTTIN, SIG_IGN);
 	}
@@ -3138,7 +3137,7 @@ static sbuf *agent_process(char **argv, sbuf *input, int *status, int http,
 			signal(SIGTTOU, old_ttou);
 		if (old_ttin != SIG_ERR)
 			signal(SIGTTIN, old_ttin);
-		/* the status was erased before the fork */
+		/* the child may have drawn over the status */
 		agent_status_draw();
 	}
 	if (http) {
@@ -13645,10 +13644,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..afea2a74
+index 00000000..e9cc5605
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5628 @@
+@@ -0,0 +1,5627 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -16624,7 +16623,6 @@ index 00000000..afea2a74
 +		return NULL;
 +	}
 +	if (interactive) {
-+		agent_status_erase();
 +		old_ttou = signal(SIGTTOU, SIG_IGN);
 +		old_ttin = signal(SIGTTIN, SIG_IGN);
 +	}
@@ -16757,7 +16755,7 @@ index 00000000..afea2a74
 +			signal(SIGTTOU, old_ttou);
 +		if (old_ttin != SIG_ERR)
 +			signal(SIGTTIN, old_ttin);
-+		/* the status was erased before the fork */
++		/* the child may have drawn over the status */
 +		agent_status_draw();
 +	}
 +	if (http) {
