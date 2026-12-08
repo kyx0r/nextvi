@@ -3052,6 +3052,15 @@ static sbuf *agent_process(char **argv, sbuf *input, int *status, int http,
 	clock_gettime(CLOCK_MONOTONIC, &beg);
 	while (!done || fds[0].fd >= 0 || (http && fds[1].fd >= 0)) {
 		agent_reap();
+		/* keep the status up while a tool runs */
+		if (agent_tool && !interactive && xled && agent_status_on &&
+				!agent_status_shown) {
+			if (!agent_status_col0) {
+				agent_writeall(STDOUT_FILENO, "\n", 1);
+				agent_status_col0 = 1;
+			}
+			agent_status_draw();
+		}
 		if (!http && xato > 0 && !killed &&
 				!clock_gettime(CLOCK_MONOTONIC, &now) &&
 				now.tv_sec - beg.tv_sec >= xato) {
@@ -13619,10 +13628,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..eef1c1b9
+index 00000000..53112819
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5621 @@
+@@ -0,0 +1,5630 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -16645,6 +16654,15 @@ index 00000000..eef1c1b9
 +	clock_gettime(CLOCK_MONOTONIC, &beg);
 +	while (!done || fds[0].fd >= 0 || (http && fds[1].fd >= 0)) {
 +		agent_reap();
++		/* keep the status up while a tool runs */
++		if (agent_tool && !interactive && xled && agent_status_on &&
++				!agent_status_shown) {
++			if (!agent_status_col0) {
++				agent_writeall(STDOUT_FILENO, "\n", 1);
++				agent_status_col0 = 1;
++			}
++			agent_status_draw();
++		}
 +		if (!http && xato > 0 && !killed &&
 +				!clock_gettime(CLOCK_MONOTONIC, &now) &&
 +				now.tv_sec - beg.tv_sec >= xato) {
