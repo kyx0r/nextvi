@@ -62,6 +62,10 @@ static struct agent_usage {
 	int reported, anchored;
 } agent_usage;
 static int agent_packing, agent_pack_done;
+/* A browsing pack (apack!, or aco with browsing) is running. Past aco it
+ * may only finish: agent_pack_over() gates every command but asum, aget
+ * and aout, and the run loop steers it to record the summary. */
+static int agent_pack_browse;
 /* An aepo merge pack is running: its summary replaces the stacked EPOCH
  * entries rather than stacking after them, and it starts no merge itself. */
 static int agent_merging;
@@ -202,6 +206,13 @@ static double agent_tokens_at(double bytes)
 static double agent_tokens(void)
 {
 	return agent_tokens_at(agent_context_bytes());
+}
+
+/* A browsing pack has grown past aco: it may only finish. */
+static int agent_pack_over(void)
+{
+	return agent_packing && agent_pack_browse && agent_pack_log &&
+		!agent_checkpointing && xaco > 0 && agent_tokens() >= xaco;
 }
 
 /* Where acl (r 0) or aclr (r 1) is due: budget tokens past the mark.
@@ -3487,6 +3498,7 @@ static void agent_run_loop(const char *input)
 	cJSON *req, *root, *message, *calls, *tc;
 	char *body, *stderr_text;
 	int st, retries = 0, compacted = 0, unpacked = 0, asked = 0;
+	int overpack = 0;	/* the past-aco steer was sent to this pack */
 	int goal_due = 0;	/* agent_goal_ask waits for the request after it */
 	if (agent_packing)
 		agent_pack_done = 0;
@@ -3967,6 +3979,17 @@ reply:
 					epoch != agent_epoch || xquit)
 				return;
 			agent_refresh();
+		}
+		/* A browsing pack past aco is told once to finish; the gate
+		 * keeps refusing everything but asum, aget and aout. */
+		if (has_calls && !overpack && agent_pack_over()) {
+			static char steer[] = "The compaction context is past the aco "
+				"limit. Finish the compaction now: record the summary with "
+				"asum, then stop. Do not continue the task; every command "
+				"but asum, aget and aout is refused.";
+			overpack = 1;
+			cJSON_AddItemToArray(agent_messages, agent_msg("user", steer));
+			agent_log("USER", steer);
 		}
 		agent_rounds = round;
 		/* A pack that stops without recording a summary gets another try. */
@@ -5266,7 +5289,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 					 * normal one, so the log to append to is b-4 again. The
 					 * preserve above hands the outer logbuf back only when
 					 * the prompt is left, which would be too late. */
-					agent_packing = 0;
+					agent_packing = agent_pack_browse = 0;
 					compact = 0;
 					agent_logbuf = 3;
 					/* Inside the pack'\''s ex_buf state; the merge
@@ -5424,10 +5447,12 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 	cJSON *history = agent_messages;
 	struct agent_usage usage = agent_usage;
 	int was_packing = agent_packing, was_done = agent_pack_done;
+	int was_browse = agent_pack_browse;
 	int was_accepted = agent_pack_accepted;
 	char *was_log = agent_pack_log, *was_summary = agent_summary;
 	agent_messages = NULL;
 	agent_packing = 1;
+	agent_pack_browse = browse;
 	agent_pack_done = 0;
 	agent_pack_log = original;
 	agent_summary = NULL;
@@ -5440,6 +5465,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 	agent_pack_log = was_log;
 	agent_summary = was_summary;
 	agent_packing = was_packing;
+	agent_pack_browse = was_browse;
 	agent_pack_done = was_done;
 	/* A pack the prompt accepted has already resumed the session from its
 	 * summary: keep that log, drop the rollback copy and the detached
@@ -5528,6 +5554,7 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 	int spec = exspec_pack(1);
 	agent_messages = NULL;
 	agent_history(!browse);
+	agent_pack_browse = browse;
 	agent_packing = 1;
 	agent_pack_done = 0;
 	agent_pack_log = original;
@@ -5562,6 +5589,7 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 	exspec_pack(spec);
 	agent_pins.cnt = 0;
 	agent_pack_log = NULL;
+	agent_pack_browse = 0;
 	agent_packing = 0;
 	char *summary = agent_summary, *why = NULL;
 	agent_summary = NULL;
@@ -5705,6 +5733,7 @@ static void *ec_aep(char *loc, char *cmd, char *arg);
 static void *ec_arq(char *loc, char *cmd, char *arg);
 static void *ec_ath(char *loc, char *cmd, char *arg);
 static char *agent_think_retry(void);
+static int agent_pack_over(void);
 static void *ec_aout(char *loc, char *cmd, char *arg);
 static void *ec_aget(char *loc, char *cmd, char *arg);
 static void *ec_asum(char *loc, char *cmd, char *arg);
@@ -12145,7 +12174,8 @@ For forward or backward search+print try:\n\
 	else if (agent_checkpointing == 3 && c->ec != ec_acap) {
 		why = "the budget check; only acap N [note] or acap runs";
 		tail = agent_think_retry();
-	}
+	} else if (c->ec != ec_asum && c->ec != ec_aget && agent_pack_over())
+		why = "compaction past aco; record the summary with asum";
 	if (!why)
 		return NULL;
 	snprintf(xaerr, sizeof(xaerr), "%s%sduring %s%s", c->name, *c->name ?
@@ -13644,10 +13674,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..e9cc5605
+index 00000000..55b35c8b
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5627 @@
+@@ -0,0 +1,5655 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -13680,6 +13710,10 @@ index 00000000..e9cc5605
 +	int reported, anchored;
 +} agent_usage;
 +static int agent_packing, agent_pack_done;
++/* A browsing pack (apack!, or aco with browsing) is running. Past aco it
++ * may only finish: agent_pack_over() gates every command but asum, aget
++ * and aout, and the run loop steers it to record the summary. */
++static int agent_pack_browse;
 +/* An aepo merge pack is running: its summary replaces the stacked EPOCH
 + * entries rather than stacking after them, and it starts no merge itself. */
 +static int agent_merging;
@@ -13820,6 +13854,13 @@ index 00000000..e9cc5605
 +static double agent_tokens(void)
 +{
 +	return agent_tokens_at(agent_context_bytes());
++}
++
++/* A browsing pack has grown past aco: it may only finish. */
++static int agent_pack_over(void)
++{
++	return agent_packing && agent_pack_browse && agent_pack_log &&
++		!agent_checkpointing && xaco > 0 && agent_tokens() >= xaco;
 +}
 +
 +/* Where acl (r 0) or aclr (r 1) is due: budget tokens past the mark.
@@ -17105,6 +17146,7 @@ index 00000000..e9cc5605
 +	cJSON *req, *root, *message, *calls, *tc;
 +	char *body, *stderr_text;
 +	int st, retries = 0, compacted = 0, unpacked = 0, asked = 0;
++	int overpack = 0;	/* the past-aco steer was sent to this pack */
 +	int goal_due = 0;	/* agent_goal_ask waits for the request after it */
 +	if (agent_packing)
 +		agent_pack_done = 0;
@@ -17585,6 +17627,17 @@ index 00000000..e9cc5605
 +					epoch != agent_epoch || xquit)
 +				return;
 +			agent_refresh();
++		}
++		/* A browsing pack past aco is told once to finish; the gate
++		 * keeps refusing everything but asum, aget and aout. */
++		if (has_calls && !overpack && agent_pack_over()) {
++			static char steer[] = "The compaction context is past the aco "
++				"limit. Finish the compaction now: record the summary with "
++				"asum, then stop. Do not continue the task; every command "
++				"but asum, aget and aout is refused.";
++			overpack = 1;
++			cJSON_AddItemToArray(agent_messages, agent_msg("user", steer));
++			agent_log("USER", steer);
 +		}
 +		agent_rounds = round;
 +		/* A pack that stops without recording a summary gets another try. */
@@ -18884,7 +18937,7 @@ index 00000000..e9cc5605
 +					 * normal one, so the log to append to is b-4 again. The
 +					 * preserve above hands the outer logbuf back only when
 +					 * the prompt is left, which would be too late. */
-+					agent_packing = 0;
++					agent_packing = agent_pack_browse = 0;
 +					compact = 0;
 +					agent_logbuf = 3;
 +					/* Inside the pack's ex_buf state; the merge
@@ -19042,10 +19095,12 @@ index 00000000..e9cc5605
 +	cJSON *history = agent_messages;
 +	struct agent_usage usage = agent_usage;
 +	int was_packing = agent_packing, was_done = agent_pack_done;
++	int was_browse = agent_pack_browse;
 +	int was_accepted = agent_pack_accepted;
 +	char *was_log = agent_pack_log, *was_summary = agent_summary;
 +	agent_messages = NULL;
 +	agent_packing = 1;
++	agent_pack_browse = browse;
 +	agent_pack_done = 0;
 +	agent_pack_log = original;
 +	agent_summary = NULL;
@@ -19058,6 +19113,7 @@ index 00000000..e9cc5605
 +	agent_pack_log = was_log;
 +	agent_summary = was_summary;
 +	agent_packing = was_packing;
++	agent_pack_browse = was_browse;
 +	agent_pack_done = was_done;
 +	/* A pack the prompt accepted has already resumed the session from its
 +	 * summary: keep that log, drop the rollback copy and the detached
@@ -19146,6 +19202,7 @@ index 00000000..e9cc5605
 +	int spec = exspec_pack(1);
 +	agent_messages = NULL;
 +	agent_history(!browse);
++	agent_pack_browse = browse;
 +	agent_packing = 1;
 +	agent_pack_done = 0;
 +	agent_pack_log = original;
@@ -19180,6 +19237,7 @@ index 00000000..e9cc5605
 +	exspec_pack(spec);
 +	agent_pins.cnt = 0;
 +	agent_pack_log = NULL;
++	agent_pack_browse = 0;
 +	agent_packing = 0;
 +	char *summary = agent_summary, *why = NULL;
 +	agent_summary = NULL;
@@ -19277,10 +19335,10 @@ index 00000000..e9cc5605
 +}
 diff --git a/agent.h b/agent.h
 new file mode 100644
-index 00000000..91911816
+index 00000000..f041e004
 --- /dev/null
 +++ b/agent.h
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,60 @@
 +/* agent.c: embedded request loop and editor integration */
 +static int agent_tool;		/* an agent tool call is executing */
 +/* agent_cancel: 1 exits the session, 2 interrupts the current run. */
@@ -19328,6 +19386,7 @@ index 00000000..91911816
 +static void *ec_arq(char *loc, char *cmd, char *arg);
 +static void *ec_ath(char *loc, char *cmd, char *arg);
 +static char *agent_think_retry(void);
++static int agent_pack_over(void);
 +static void *ec_aout(char *loc, char *cmd, char *arg);
 +static void *ec_aget(char *loc, char *cmd, char *arg);
 +static void *ec_asum(char *loc, char *cmd, char *arg);
@@ -23566,7 +23625,7 @@ index 2ca2790d..66966dd7 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index 2d8518dd..f767d57a 100644
+index 2d8518dd..206880b8 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -24186,7 +24245,7 @@ index 2d8518dd..f767d57a 100644
  	EO(err),
  	{"ef!", ec_fuzz},
  	{"ef", ec_fuzz},
-@@ -1929,6 +2269,77 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
+@@ -1929,6 +2269,78 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
  	return src;
  }
  
@@ -24238,7 +24297,8 @@ index 2d8518dd..f767d57a 100644
 +	else if (agent_checkpointing == 3 && c->ec != ec_acap) {
 +		why = "the budget check; only acap N [note] or acap runs";
 +		tail = agent_think_retry();
-+	}
++	} else if (c->ec != ec_asum && c->ec != ec_aget && agent_pack_over())
++		why = "compaction past aco; record the summary with asum";
 +	if (!why)
 +		return NULL;
 +	snprintf(xaerr, sizeof(xaerr), "%s%sduring %s%s", c->name, *c->name ?
@@ -24264,7 +24324,7 @@ index 2d8518dd..f767d57a 100644
  /* execute a single ex command chain */
  void *ex_exec(const char *ln)
  {
-@@ -1941,8 +2352,20 @@ void *ex_exec(const char *ln)
+@@ -1941,8 +2353,20 @@ void *ex_exec(const char *ln)
  	sbuf_smake(sb, 128)
  	do {
  		sbuf_cut(sb, 0)
@@ -24286,7 +24346,7 @@ index 2d8518dd..f767d57a 100644
  		xpret = ret;
  		if (ret && ret != xuerr && xerr & 1) {
  			ex_print(ret, msg_ft)
-@@ -1961,7 +2384,9 @@ void *ex_exec(const char *ln)
+@@ -1961,7 +2385,9 @@ void *ex_exec(const char *ln)
  			xcid_free();
  		xqprop = 0;
  	}
