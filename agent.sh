@@ -5230,7 +5230,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 	preserve(int, xsep, xsep = 0;)
 	preserve(int, xexp, xexp = 0;)
 	preserve(int, xexe, xexe = 0;)
-	int nogr = compact == 1 && !strcmp(cmd, "apack!");
+	int nogr = compact && agent_pack_browse;
 	preserve(int, xagr, if (nogr) xagr = 0;)
 	sbuf_smake(draft, 128)
 	sbuf_smake(line, 128)
@@ -5579,7 +5579,9 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 	agent_summary = NULL;
 	temp_switch(3, 0);
 
+	preserve(int, xagr, if (browse) xagr = 0;)
 	agent_run(task);
+	restore(xagr)
 	/* An ESC that came after the pack'\''s own clean stop is too late to
 	 * stop anything: its summary stands. */
 	if (agent_cancel == 2 && agent_pack_done && agent_summary)
@@ -13697,10 +13699,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..bea539d9
+index 00000000..bc0e4fa9
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5674 @@
+@@ -0,0 +1,5676 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -18901,7 +18903,7 @@ index 00000000..bea539d9
 +	preserve(int, xsep, xsep = 0;)
 +	preserve(int, xexp, xexp = 0;)
 +	preserve(int, xexe, xexe = 0;)
-+	int nogr = compact == 1 && !strcmp(cmd, "apack!");
++	int nogr = compact && agent_pack_browse;
 +	preserve(int, xagr, if (nogr) xagr = 0;)
 +	sbuf_smake(draft, 128)
 +	sbuf_smake(line, 128)
@@ -19250,7 +19252,9 @@ index 00000000..bea539d9
 +	agent_summary = NULL;
 +	temp_switch(3, 0);
 +
++	preserve(int, xagr, if (browse) xagr = 0;)
 +	agent_run(task);
++	restore(xagr)
 +	/* An ESC that came after the pack's own clean stop is too late to
 +	 * stop anything: its summary stands. */
 +	if (agent_cancel == 2 && agent_pack_done && agent_summary)
