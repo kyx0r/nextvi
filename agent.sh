@@ -77,6 +77,8 @@ static char *agent_pack_log;
 /* The summary asum recorded during the pack; the harness writes it to b-4
  * once the pack is accepted. NULL until asum runs. */
 static char *agent_summary;
+/* asum recorded a summary in the turn being run. */
+static int agent_summed;
 static char agent_pack_retry[] =
 	"You returned control, but no summary was recorded.\n"
 	"Record it with asum in one ex call, then stop. Text after \"asum \" is\n"
@@ -3799,6 +3801,7 @@ reply:
 		}
 		if (cJSON_IsString(content) && *content->valuestring)
 			agent_turn_part(1, content->valuestring);
+		agent_summed = 0;
 		int base = cJSON_GetArraySize(agent_messages), index = 0;
 		int deferred = 0, r, row;
 		unsigned long turn = 0;
@@ -3958,6 +3961,8 @@ reply:
 		}
 		agent_turn_close();
 		int has_calls = cJSON_GetArraySize(calls);
+		/* Read now: a pause below may run a nested session. */
+		int summed = agent_summed;
 		cJSON *finish = cJSON_GetObjectItem(cJSON_GetArrayItem(
 			cJSON_GetObjectItem(root, "choices"), 0), "finish_reason");
 		/* The answer to a question does not end the pack it interrupted. */
@@ -3981,8 +3986,10 @@ reply:
 			agent_refresh();
 		}
 		/* A browsing pack past aco is told once to finish; the gate
-		 * keeps refusing everything but asum and aget. */
-		if (has_calls && !overpack && agent_pack_over()) {
+		 * keeps refusing everything but asum and aget. A turn that
+		 * recorded the summary is not told to do it again. */
+		if (has_calls && !summed && !overpack &&
+				agent_pack_over()) {
 			static char steer[] = "The compaction context is past the aco "
 				"limit.\nFinish the compaction now: record the summary with "
 				"asum, then stop.\nDo not continue the task; every command "
@@ -4717,6 +4724,7 @@ static void *ec_asum(char *loc, char *cmd, char *arg)
 		return "asum needs the summary text";
 	free(agent_summary);
 	agent_summary = sdup(arg, strlen(arg));
+	agent_summed = 1;
 	for (char *s = arg; *s; s++)
 		lines += *s == '\''\n'\'' && s[1];
 	snprintf(msg, sizeof(msg), "summary recorded: %d lines, ~%.0f tokens; "
@@ -13699,10 +13707,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..bc0e4fa9
+index 00000000..c4263035
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5676 @@
+@@ -0,0 +1,5684 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -13750,6 +13758,8 @@ index 00000000..bc0e4fa9
 +/* The summary asum recorded during the pack; the harness writes it to b-4
 + * once the pack is accepted. NULL until asum runs. */
 +static char *agent_summary;
++/* asum recorded a summary in the turn being run. */
++static int agent_summed;
 +static char agent_pack_retry[] =
 +	"You returned control, but no summary was recorded.\n"
 +	"Record it with asum in one ex call, then stop. Text after \"asum \" is\n"
@@ -17472,6 +17482,7 @@ index 00000000..bc0e4fa9
 +		}
 +		if (cJSON_IsString(content) && *content->valuestring)
 +			agent_turn_part(1, content->valuestring);
++		agent_summed = 0;
 +		int base = cJSON_GetArraySize(agent_messages), index = 0;
 +		int deferred = 0, r, row;
 +		unsigned long turn = 0;
@@ -17631,6 +17642,8 @@ index 00000000..bc0e4fa9
 +		}
 +		agent_turn_close();
 +		int has_calls = cJSON_GetArraySize(calls);
++		/* Read now: a pause below may run a nested session. */
++		int summed = agent_summed;
 +		cJSON *finish = cJSON_GetObjectItem(cJSON_GetArrayItem(
 +			cJSON_GetObjectItem(root, "choices"), 0), "finish_reason");
 +		/* The answer to a question does not end the pack it interrupted. */
@@ -17654,8 +17667,10 @@ index 00000000..bc0e4fa9
 +			agent_refresh();
 +		}
 +		/* A browsing pack past aco is told once to finish; the gate
-+		 * keeps refusing everything but asum and aget. */
-+		if (has_calls && !overpack && agent_pack_over()) {
++		 * keeps refusing everything but asum and aget. A turn that
++		 * recorded the summary is not told to do it again. */
++		if (has_calls && !summed && !overpack &&
++				agent_pack_over()) {
 +			static char steer[] = "The compaction context is past the aco "
 +				"limit.\nFinish the compaction now: record the summary with "
 +				"asum, then stop.\nDo not continue the task; every command "
@@ -18390,6 +18405,7 @@ index 00000000..bc0e4fa9
 +		return "asum needs the summary text";
 +	free(agent_summary);
 +	agent_summary = sdup(arg, strlen(arg));
++	agent_summed = 1;
 +	for (char *s = arg; *s; s++)
 +		lines += *s == '\n' && s[1];
 +	snprintf(msg, sizeof(msg), "summary recorded: %d lines, ~%.0f tokens; "
