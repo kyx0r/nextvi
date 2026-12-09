@@ -3891,7 +3891,7 @@ reply:
 						agent_show_n = out->s_n;
 					}
 					snprintf(msg, sizeof(msg),
-						"output guardrail: %zu > %d bytes (aout to view)",
+						"agr guardrail: %zu > %d bytes (aout to view)",
 						agent_capture_total, xagr);
 					sbuf_cut(out, 0)
 					sbufn_str(out, msg)
@@ -5123,6 +5123,15 @@ done:
 	return ret;
 }
 
+/* Whether the pack'\''s run has ended it: its own clean stop, or a recorded
+ * summary with no pinned entry left unread. How the run that recorded it
+ * stopped, with a text-only turn or not, does not matter; the summary is
+ * still checked by agent_pack_accept. */
+static int agent_pack_ended(void)
+{
+	return agent_pack_done || (agent_summary && !agent_pins.cnt);
+}
+
 /* Accept a pack whose agent recorded a summary with asum: write it to b-4
  * as the new EPOCH entry, with the resume note, and rebuild the context
  * from it so the prompt carries on as a normal session. Returns 1 when the
@@ -5221,6 +5230,8 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 	preserve(int, xsep, xsep = 0;)
 	preserve(int, xexp, xexp = 0;)
 	preserve(int, xexe, xexe = 0;)
+	int nogr = compact == 1 && !strcmp(cmd, "apack!");
+	preserve(int, xagr, if (nogr) xagr = 0;)
 	sbuf_smake(draft, 128)
 	sbuf_smake(line, 128)
 	ins_state is;
@@ -5273,11 +5284,12 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 				sbufn_cut(draft, 0)
 				if (agent_cancel == 1)
 					break;
-				/* A reply is not proof of completed compaction: only the pack'\''s
-				 * own clean stop is, which is what agent_pack_done records. An
-				 * ESC in mid-pack leaves it clear and agent_cancel 2, so the
-				 * pack stays live and the next message steers it, in b-8. */
-				if (compact && !agent_cancel && agent_pack_done && !xquit &&
+				/* A reply is not proof of completed compaction: the pack'\''s own
+				 * clean stop is, or a run that ended with its summary recorded
+				 * (agent_pack_ended), even without a text-only turn after asum.
+				 * An ESC in mid-pack leaves agent_cancel 2, so the pack stays
+				 * live and the next message steers it, in b-8. */
+				if (compact && !agent_cancel && agent_pack_ended() && !xquit &&
 						epoch == agent_epoch &&
 						agent_pack_accept(original)) {
 					/* A steered headless pack returns to its caller,
@@ -5292,6 +5304,10 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 					agent_packing = agent_pack_browse = 0;
 					compact = 0;
 					agent_logbuf = 3;
+					/* The pack is over: the guardrail is back. */
+					if (nogr)
+						restore(xagr)
+					nogr = 0;
 					/* Inside the pack'\''s ex_buf state; the merge
 					 * restores the buffer it found. */
 					agent_epoch_merge();
@@ -5312,6 +5328,8 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 	restore(xexp)
 	restore(xsep)
 	restore(xesc)
+	if (nogr)
+		restore(xagr)
 	restore(agent_logbuf)
 	xvis = savedvis;
 	if (compact)
@@ -5458,7 +5476,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 	agent_summary = NULL;
 	/* apack! resets history without clearing or importing the log. */
 	ret = agent_session(loc, browse ? cmd : "a~", task, 1);
-	int complete = agent_pack_done, accepted = agent_pack_accepted;
+	int complete = agent_pack_ended(), accepted = agent_pack_accepted;
 	char *summary = agent_summary;
 	agent_pins.cnt = 0;
 	agent_pack_accepted = was_accepted;
@@ -5587,6 +5605,7 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 		agent_pause = 0;
 	}
 	exspec_pack(spec);
+	int ended = agent_pack_ended();
 	agent_pins.cnt = 0;
 	agent_pack_log = NULL;
 	agent_pack_browse = 0;
@@ -5603,7 +5622,7 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 	}
 	/* A steered pack the prompt accepted has already committed its summary
 	 * (agent_pack_accept), so it must not be committed again. */
-	if (steered ? accepted : agent_pack_done && !agent_cancel &&
+	if (steered ? accepted : ended && !agent_cancel &&
 			!agent_pause && !xquit && summary &&
 			!(why = agent_epoch_commit(original, summary)))
 		ok = 1;
@@ -12067,7 +12086,11 @@ static int exspec_agent(char *cmd)
 '\''33s/\(e/(aspec) EO(e/??!219reg ex.c:1707:m332sc %? %@2142sc!0?
 '\''34c EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar)
 _EO(ata, xata = *arg ? MAX(0, eo_val(arg)) : xata ? 0 : 100; return NULL;)
-_EO(agr, xagr = *arg ? MAX(0, eo_val(arg)) : xagr ? 0 : 4096; return NULL;)
+_EO(agr, preserve(int, xagr,)
+	xagr = *arg ? MAX(0, eo_val(arg)) : xagr ? 0 : 4096;
+	if (agent_tool && tmpxagr && (!xagr || xagr > tmpxagr))
+		ex_print("remember to restore the guardrail when done", msg_ft)
+	return NULL;)
 _EO(ato, xato = *arg ? MAX(0, eo_val(arg)) : xato ? 0 : 30; return NULL;)
 _EO(aepo, xaepo = *arg ? MAX(0, eo_val(arg)) : xaepo ? 0 : 4000; return NULL;)
 _EO(acl, xacl = *arg ? eo_val(arg) : (xacl ? 0 : 5000);
@@ -13674,10 +13697,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..55b35c8b
+index 00000000..95091d20
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5655 @@
+@@ -0,0 +1,5674 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -17539,7 +17562,7 @@ index 00000000..55b35c8b
 +						agent_show_n = out->s_n;
 +					}
 +					snprintf(msg, sizeof(msg),
-+						"output guardrail: %zu > %d bytes (aout to view)",
++						"agr guardrail: %zu > %d bytes (aout to view)",
 +						agent_capture_total, xagr);
 +					sbuf_cut(out, 0)
 +					sbufn_str(out, msg)
@@ -18771,6 +18794,15 @@ index 00000000..55b35c8b
 +	return ret;
 +}
 +
++/* Whether the pack's run has ended it: its own clean stop, or a recorded
++ * summary with no pinned entry left unread. How the run that recorded it
++ * stopped, with a text-only turn or not, does not matter; the summary is
++ * still checked by agent_pack_accept. */
++static int agent_pack_ended(void)
++{
++	return agent_pack_done || (agent_summary && !agent_pins.cnt);
++}
++
 +/* Accept a pack whose agent recorded a summary with asum: write it to b-4
 + * as the new EPOCH entry, with the resume note, and rebuild the context
 + * from it so the prompt carries on as a normal session. Returns 1 when the
@@ -18869,6 +18901,8 @@ index 00000000..55b35c8b
 +	preserve(int, xsep, xsep = 0;)
 +	preserve(int, xexp, xexp = 0;)
 +	preserve(int, xexe, xexe = 0;)
++	int nogr = compact == 1 && !strcmp(cmd, "apack!");
++	preserve(int, xagr, if (nogr) xagr = 0;)
 +	sbuf_smake(draft, 128)
 +	sbuf_smake(line, 128)
 +	ins_state is;
@@ -18921,11 +18955,12 @@ index 00000000..55b35c8b
 +				sbufn_cut(draft, 0)
 +				if (agent_cancel == 1)
 +					break;
-+				/* A reply is not proof of completed compaction: only the pack's
-+				 * own clean stop is, which is what agent_pack_done records. An
-+				 * ESC in mid-pack leaves it clear and agent_cancel 2, so the
-+				 * pack stays live and the next message steers it, in b-8. */
-+				if (compact && !agent_cancel && agent_pack_done && !xquit &&
++				/* A reply is not proof of completed compaction: the pack's own
++				 * clean stop is, or a run that ended with its summary recorded
++				 * (agent_pack_ended), even without a text-only turn after asum.
++				 * An ESC in mid-pack leaves agent_cancel 2, so the pack stays
++				 * live and the next message steers it, in b-8. */
++				if (compact && !agent_cancel && agent_pack_ended() && !xquit &&
 +						epoch == agent_epoch &&
 +						agent_pack_accept(original)) {
 +					/* A steered headless pack returns to its caller,
@@ -18940,6 +18975,10 @@ index 00000000..55b35c8b
 +					agent_packing = agent_pack_browse = 0;
 +					compact = 0;
 +					agent_logbuf = 3;
++					/* The pack is over: the guardrail is back. */
++					if (nogr)
++						restore(xagr)
++					nogr = 0;
 +					/* Inside the pack's ex_buf state; the merge
 +					 * restores the buffer it found. */
 +					agent_epoch_merge();
@@ -18960,6 +18999,8 @@ index 00000000..55b35c8b
 +	restore(xexp)
 +	restore(xsep)
 +	restore(xesc)
++	if (nogr)
++		restore(xagr)
 +	restore(agent_logbuf)
 +	xvis = savedvis;
 +	if (compact)
@@ -19106,7 +19147,7 @@ index 00000000..55b35c8b
 +	agent_summary = NULL;
 +	/* apack! resets history without clearing or importing the log. */
 +	ret = agent_session(loc, browse ? cmd : "a~", task, 1);
-+	int complete = agent_pack_done, accepted = agent_pack_accepted;
++	int complete = agent_pack_ended(), accepted = agent_pack_accepted;
 +	char *summary = agent_summary;
 +	agent_pins.cnt = 0;
 +	agent_pack_accepted = was_accepted;
@@ -19235,6 +19276,7 @@ index 00000000..55b35c8b
 +		agent_pause = 0;
 +	}
 +	exspec_pack(spec);
++	int ended = agent_pack_ended();
 +	agent_pins.cnt = 0;
 +	agent_pack_log = NULL;
 +	agent_pack_browse = 0;
@@ -19251,7 +19293,7 @@ index 00000000..55b35c8b
 +	}
 +	/* A steered pack the prompt accepted has already committed its summary
 +	 * (agent_pack_accept), so it must not be committed again. */
-+	if (steered ? accepted : agent_pack_done && !agent_cancel &&
++	if (steered ? accepted : ended && !agent_cancel &&
 +			!agent_pause && !xquit && summary &&
 +			!(why = agent_epoch_commit(original, summary)))
 +		ok = 1;
@@ -23625,7 +23667,7 @@ index 2ca2790d..66966dd7 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index 2d8518dd..206880b8 100644
+index 2d8518dd..d4ad9070 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -24152,7 +24194,7 @@ index 2d8518dd..206880b8 100644
  void ex_regesc(sbuf *sb, char *beg, char *end, int ex)
  {
  	for (; beg < end; beg++) {
-@@ -1704,9 +1995,17 @@ static void *eo_##opt(char *loc, char *cmd, char *arg) { inner }
+@@ -1704,9 +1995,21 @@ static void *eo_##opt(char *loc, char *cmd, char *arg) { inner }
  #define EO(opt) \
  	_EO(opt, x##opt = *arg ? eo_val(arg) : !x##opt; return NULL;)
  
@@ -24162,7 +24204,11 @@ index 2d8518dd..206880b8 100644
 -EO(hlp) EO(hl) EO(lim) EO(led) EO(vis)
 +EO(hlp) EO(hl) EO(lim) EO(led) EO(vis) EO(ar)
 +_EO(ata, xata = *arg ? MAX(0, eo_val(arg)) : xata ? 0 : 100; return NULL;)
-+_EO(agr, xagr = *arg ? MAX(0, eo_val(arg)) : xagr ? 0 : 4096; return NULL;)
++_EO(agr, preserve(int, xagr,)
++	xagr = *arg ? MAX(0, eo_val(arg)) : xagr ? 0 : 4096;
++	if (agent_tool && tmpxagr && (!xagr || xagr > tmpxagr))
++		ex_print("remember to restore the guardrail when done", msg_ft)
++	return NULL;)
 +_EO(ato, xato = *arg ? MAX(0, eo_val(arg)) : xato ? 0 : 30; return NULL;)
 +_EO(aepo, xaepo = *arg ? MAX(0, eo_val(arg)) : xaepo ? 0 : 4000; return NULL;)
 +_EO(acl, xacl = *arg ? eo_val(arg) : (xacl ? 0 : 5000);
@@ -24172,7 +24218,7 @@ index 2d8518dd..206880b8 100644
  
  _EO(ts, xts = *arg ? eo_val(arg) : !xts; xts = MAX(0, xts); RST_NULL(0, 1, 2) return NULL;)
  _EO(td, xtd = *arg ? eo_val(arg) : !xtd; RST_NULL(0, 1) return NULL;)
-@@ -1732,18 +2031,25 @@ _EO(left,
+@@ -1732,18 +2035,25 @@ _EO(left,
  	return NULL;
  )
  
@@ -24202,7 +24248,7 @@ index 2d8518dd..206880b8 100644
  	{"=", ec_num},
  	{"???", ec_while},
  	{"?""?!", ec_while},
-@@ -1760,8 +2066,42 @@ static struct excmd {
+@@ -1760,8 +2070,42 @@ static struct excmd {
  	{"pu", ec_put},
  	{"ph", ec_setenc},
  	{"p", ec_print},
@@ -24245,7 +24291,7 @@ index 2d8518dd..206880b8 100644
  	EO(err),
  	{"ef!", ec_fuzz},
  	{"ef", ec_fuzz},
-@@ -1929,6 +2269,78 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
+@@ -1929,6 +2273,78 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
  	return src;
  }
  
@@ -24324,7 +24370,7 @@ index 2d8518dd..206880b8 100644
  /* execute a single ex command chain */
  void *ex_exec(const char *ln)
  {
-@@ -1941,8 +2353,20 @@ void *ex_exec(const char *ln)
+@@ -1941,8 +2357,20 @@ void *ex_exec(const char *ln)
  	sbuf_smake(sb, 128)
  	do {
  		sbuf_cut(sb, 0)
@@ -24346,7 +24392,7 @@ index 2d8518dd..206880b8 100644
  		xpret = ret;
  		if (ret && ret != xuerr && xerr & 1) {
  			ex_print(ret, msg_ft)
-@@ -1961,7 +2385,9 @@ void *ex_exec(const char *ln)
+@@ -1961,7 +2389,9 @@ void *ex_exec(const char *ln)
  			xcid_free();
  		xqprop = 0;
  	}
