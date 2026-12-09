@@ -3981,12 +3981,12 @@ reply:
 			agent_refresh();
 		}
 		/* A browsing pack past aco is told once to finish; the gate
-		 * keeps refusing everything but asum, aget and aout. */
+		 * keeps refusing everything but asum and aget. */
 		if (has_calls && !overpack && agent_pack_over()) {
 			static char steer[] = "The compaction context is past the aco "
-				"limit. Finish the compaction now: record the summary with "
-				"asum, then stop. Do not continue the task; every command "
-				"but asum, aget and aout is refused.";
+				"limit.\nFinish the compaction now: record the summary with "
+				"asum, then stop.\nDo not continue the task; every command "
+				"but asum and aget is refused.";
 			overpack = 1;
 			cJSON_AddItemToArray(agent_messages, agent_msg("user", steer));
 			agent_log("USER", steer);
@@ -13697,7 +13697,7 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..95091d20
+index 00000000..bea539d9
 --- /dev/null
 +++ b/agent.c
 @@ -0,0 +1,5674 @@
@@ -17652,12 +17652,12 @@ index 00000000..95091d20
 +			agent_refresh();
 +		}
 +		/* A browsing pack past aco is told once to finish; the gate
-+		 * keeps refusing everything but asum, aget and aout. */
++		 * keeps refusing everything but asum and aget. */
 +		if (has_calls && !overpack && agent_pack_over()) {
 +			static char steer[] = "The compaction context is past the aco "
-+				"limit. Finish the compaction now: record the summary with "
-+				"asum, then stop. Do not continue the task; every command "
-+				"but asum, aget and aout is refused.";
++				"limit.\nFinish the compaction now: record the summary with "
++				"asum, then stop.\nDo not continue the task; every command "
++				"but asum and aget is refused.";
 +			overpack = 1;
 +			cJSON_AddItemToArray(agent_messages, agent_msg("user", steer));
 +			agent_log("USER", steer);
