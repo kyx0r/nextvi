@@ -1275,9 +1275,6 @@ static void agent_log_restore(const char *original)
 	}
 	free(now);
 }
-static char *agent_note(unsigned long n, int *rate, int *row);
-static char *agent_note_text(char *note);
-static void agent_note_set(unsigned long n, int rate, char *text);
 
 /* Write a compaction summary, recorded by asum, to b-4 as the EPOCH entry
  * numbered after every entry used, so a later compaction can move it to
@@ -1331,25 +1328,6 @@ static char *agent_epoch_commit(const char *original, const char *summary)
 	free(body->s);
 	preserve(int, agent_syncing, agent_syncing = 1;)
 	lbuf_edit(lb, sb->s, 0, lbuf_len(lb), 0, 0);
-	/* Kept summaries lose their rating as epochs stack: their note goes
-	 * back to "N ? note" for the next checkpoint to rate them again. */
-	for (k = 0; AGENT_EPOCH_KEEP && k < cnt; k++) {
-		int r, row;
-		char *note, *t;
-		size_t len;
-		if (spans[k].role != AE_EPOCH ||
-				!(note = agent_note(spans[k].n, &r, &row)))
-			continue;
-		t = agent_note_text(note);
-		if (!(len = strcspn(t, "\n"))) {
-			lbuf_edit(tempbufs[5].lb, NULL, row, row + 1, 0, 0);
-			continue;
-		}
-		t = sdup(t, len);
-		t[len] = '\''\0'\'';
-		agent_note_set(spans[k].n, -1, t);
-		free(t);
-	}
 	free(spans);
 	snprintf(head, sizeof(head), "EPOCH %lu\n", n);
 	lbuf_edit(tempbufs[5].lb, head, lbuf_len(tempbufs[5].lb),
@@ -13707,10 +13685,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..c4263035
+index 00000000..be9bbc90
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5684 @@
+@@ -0,0 +1,5662 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -14956,9 +14934,6 @@ index 00000000..c4263035
 +	}
 +	free(now);
 +}
-+static char *agent_note(unsigned long n, int *rate, int *row);
-+static char *agent_note_text(char *note);
-+static void agent_note_set(unsigned long n, int rate, char *text);
 +
 +/* Write a compaction summary, recorded by asum, to b-4 as the EPOCH entry
 + * numbered after every entry used, so a later compaction can move it to
@@ -15012,25 +14987,6 @@ index 00000000..c4263035
 +	free(body->s);
 +	preserve(int, agent_syncing, agent_syncing = 1;)
 +	lbuf_edit(lb, sb->s, 0, lbuf_len(lb), 0, 0);
-+	/* Kept summaries lose their rating as epochs stack: their note goes
-+	 * back to "N ? note" for the next checkpoint to rate them again. */
-+	for (k = 0; AGENT_EPOCH_KEEP && k < cnt; k++) {
-+		int r, row;
-+		char *note, *t;
-+		size_t len;
-+		if (spans[k].role != AE_EPOCH ||
-+				!(note = agent_note(spans[k].n, &r, &row)))
-+			continue;
-+		t = agent_note_text(note);
-+		if (!(len = strcspn(t, "\n"))) {
-+			lbuf_edit(tempbufs[5].lb, NULL, row, row + 1, 0, 0);
-+			continue;
-+		}
-+		t = sdup(t, len);
-+		t[len] = '\0';
-+		agent_note_set(spans[k].n, -1, t);
-+		free(t);
-+	}
 +	free(spans);
 +	snprintf(head, sizeof(head), "EPOCH %lu\n", n);
 +	lbuf_edit(tempbufs[5].lb, head, lbuf_len(tempbufs[5].lb),
