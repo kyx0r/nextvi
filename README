@@ -637,6 +637,30 @@ replace your own; a reply with no rating is dropped and the entry stays
 unrated. On a fresh or empty session no note is that far behind, so the
 second pass does nothing, which is expected rather than a stall.
 
+bgagent_epoch.sh
+--------------
+A second pass over the bgagent.sh ratings that rates epochs instead of
+entries, in place of bgagent_pass2.sh. Chain it after bgagent.sh, and
+after advagent.sh where that is in the chain:
+./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh
+An epoch is a compaction, marked "EPOCH N" in b-6, with its window: the
+notes between the marker before it and its own, of the entries it moved
+to b-7. Once the first pass has nothing to ask, the adversary is asked
+about one epoch at a time, oldest first. Its prompt is the whole timeline,
+frozen as a prefix the server can cache and repeated byte for byte, then
+the notes changed since, the summary under "Epoch:" and the window notes.
+The prefix is rebuilt only on a new compaction, past 16 KiB of changes or
+at :adv 0. The reply is one line, a rating and a sentence: the sentence
+replaces the epoch's note and the rating goes on the marker, "EPOCH N R",
+so an epoch is asked once. A compaction that stacks on kept summaries
+(aepo) clears their ratings, and they are asked again.
+The rating filters only the list apack! and aco! are shown: 0 drops the
+epoch, its summary and its window; 1 keeps only the summary; 2 keeps the
+window notes rated 2 or 3; 3 keeps everything. Nothing is removed from
+b-4, b-6 or b-7, and a note is lost to the pack only with a 0.
+With :async 2 an autocompaction also waits for the epochs still to rate;
+:async 1 waits for the first pass alone, as before.
+
 lsp.sh
 --------------
 LSP support for Nextvi.
