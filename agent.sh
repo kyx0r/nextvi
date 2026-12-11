@@ -2907,13 +2907,23 @@ static void agent_jobnote(char *msg)
 static void agent_reap(void)
 {
 	char msg[64];
-	int st = 0;
+	int st;
+	pid_t r;
 	for (int i = 0; i < LEN(agent_jobs); i++) {
-		if (agent_jobs[i] <= 0 || !waitpid(agent_jobs[i], &st, WNOHANG))
+		if (agent_jobs[i] <= 0)
 			continue;
-		snprintf(msg, sizeof(msg), "detached pid %d exited, status %d",
-			(int)agent_jobs[i],
-			WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st));
+		st = 0;
+		while ((r = waitpid(agent_jobs[i], &st, WNOHANG)) < 0 && errno == EINTR)
+			;
+		if (!r)
+			continue;
+		if (r < 0)	/* reaped elsewhere: its status is gone */
+			snprintf(msg, sizeof(msg), "detached pid %d exited",
+				(int)agent_jobs[i]);
+		else
+			snprintf(msg, sizeof(msg), "detached pid %d exited, status %d",
+				(int)agent_jobs[i],
+				WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st));
 		agent_jobnote(msg);
 		agent_jobs[i] = 0;
 	}
@@ -2956,6 +2966,8 @@ static void agent_detach(int fd, pid_t pid, int done)
 		"process group %d runs in background%s%s", xato, (int)pid,
 		fd >= 0 ? ", later output in " : "", fd >= 0 ? path : "");
 	agent_jobnote(msg);
+	if (!done && i == LEN(agent_jobs))
+		agent_jobnote("too many detached jobs: its exit goes unreported");
 }
 
 /* Run argv with input on a file-backed stdin, polling its output and the
@@ -2966,7 +2978,7 @@ static sbuf *agent_process(char **argv, sbuf *input, int *status, int http,
 {
 	FILE *in = tmpfile();
 	struct pollfd fds[3];
-	int output[2] = {-1, -1}, error[2] = {-1, -1}, pid, done = 0, st = 0,
+	int output[2] = {-1, -1}, errfd[2] = {-1, -1}, pid, done = 0, st = 0,
 		killed = 0, tidx = http ? 2 : 1, interactive = !http && xish,
 		detached = 0;
 	pid_t job = interactive ? -1 : 0;
@@ -2983,16 +2995,16 @@ static sbuf *agent_process(char **argv, sbuf *input, int *status, int http,
 		return NULL;
 	}
 	rewind(in);
-	if (pipe(output) || (http && pipe(error))) {
+	if (pipe(output) || (http && pipe(errfd))) {
 		fclose(in);
 		if (output[0] >= 0)
 			close(output[0]);
 		if (output[1] >= 0)
 			close(output[1]);
-		if (error[0] >= 0)
-			close(error[0]);
-		if (error[1] >= 0)
-			close(error[1]);
+		if (errfd[0] >= 0)
+			close(errfd[0]);
+		if (errfd[1] >= 0)
+			close(errfd[1]);
 		return NULL;
 	}
 	if (interactive) {
@@ -3008,12 +3020,12 @@ static sbuf *agent_process(char **argv, sbuf *input, int *status, int http,
 			tcsetpgrp(term_ufd.fd, getpid());
 		dup2(fileno(in), STDIN_FILENO);
 		dup2(output[1], STDOUT_FILENO);
-		dup2(http ? error[1] : output[1], STDERR_FILENO);
+		dup2(http ? errfd[1] : output[1], STDERR_FILENO);
 		close(output[0]);
 		close(output[1]);
 		if (http) {
-			close(error[0]);
-			close(error[1]);
+			close(errfd[0]);
+			close(errfd[1]);
 		}
 		fclose(in);
 		execvp(argv[0], argv);
@@ -3022,7 +3034,7 @@ static sbuf *agent_process(char **argv, sbuf *input, int *status, int http,
 	fclose(in);
 	close(output[1]);
 	if (http)
-		close(error[1]);
+		close(errfd[1]);
 	if (pid < 0) {
 		if (interactive) {
 			signal(SIGTTOU, old_ttou);
@@ -3030,14 +3042,14 @@ static sbuf *agent_process(char **argv, sbuf *input, int *status, int http,
 		}
 		close(output[0]);
 		if (http)
-			close(error[0]);
+			close(errfd[0]);
 		return NULL;
 	}
 	setpgid(pid, pid);
 	fds[0].fd = output[0];
 	fds[0].events = POLLIN;
 	if (http) {
-		fds[1].fd = error[0];
+		fds[1].fd = errfd[0];
 		fds[1].events = POLLIN;
 	}
 	fds[tidx] = term_ufd;
@@ -3388,7 +3400,7 @@ static void agent_sequence(void)
 
 /* Return 1 for envelope errors, 2 for tool calls the model can correct, 3
  * for a reply without text and tool calls. */
-static int agent_response_error(cJSON *root, char *error, size_t size)
+static int agent_response_error(cJSON *root, char *err, size_t size)
 {
 	cJSON *choices = cJSON_GetObjectItem(root, "choices");
 	cJSON *message = cJSON_GetObjectItem(cJSON_GetArrayItem(choices, 0), "message");
@@ -3416,7 +3428,7 @@ static int agent_response_error(cJSON *root, char *error, size_t size)
 		empty = 1;
 	}
 	if (reason) {
-		snprintf(error, size, "%s", reason);
+		snprintf(err, size, "%s", reason);
 		return empty ? 3 : 1;
 	}
 	cJSON_ArrayForEach(tc, calls) {
@@ -3453,7 +3465,7 @@ static int agent_response_error(cJSON *root, char *error, size_t size)
 				reason = "id: duplicate within this response";
 		}
 		if (reason) {
-			snprintf(error, size, "tool_calls[%d].%s", index, reason);
+			snprintf(err, size, "tool_calls[%d].%s", index, reason);
 			return 2;
 		}
 		index++;
@@ -3675,8 +3687,8 @@ static void agent_run_loop(const char *input)
 			cJSON_Delete(root);
 			return;
 		}
-		char error[256], diagnostic[2048], excerpt[513];
-		int invalid = agent_response_error(root, error, sizeof(error));
+		char err[256], diagnostic[2048], excerpt[513];
+		int invalid = agent_response_error(root, err, sizeof(err));
 		/* ath N,M: withhold a reply whose thinking was cut, also one
 		 * the cut left without text and calls. */
 		double used = agent_think_tokens(root);
@@ -3692,7 +3704,7 @@ static void agent_run_loop(const char *input)
 				"malformed assistant response: %s\n"
 				"finish_reason: %.80s; rejected response (first 512 bytes): %.1100s\n"
 				"%s",
-				error, cJSON_IsString(finish) ? finish->valuestring : "unavailable",
+				err, cJSON_IsString(finish) ? finish->valuestring : "unavailable",
 				encoded ? encoded : "(unavailable)",
 				retries < AGENT_BAD_TRIES ? "retrying automatically" :
 				retries == AGENT_BAD_TRIES ?
@@ -3708,7 +3720,7 @@ static void agent_run_loop(const char *input)
 					"No commands from that response were executed. Correct and\n"
 					"resubmit the intended calls. Use tool type function, name ex,\n"
 					"and unique nonempty call IDs. Pass one nonempty ex command\n"
-					"in the command argument, for example 1,20p", error);
+					"in the command argument, for example 1,20p", err);
 				agent_run_user(diagnostic);
 			}
 			free(body);
@@ -5072,7 +5084,7 @@ static void *ec_arate(char *loc, char *cmd, char *arg)
 		if (sel[k] != 1)
 			continue;
 		agent_note_set(spans[k].n, *arg - '\''0'\'', rated ? same : text);
-		if (rated < 8)
+		if (rated < 8 && len < (int)sizeof(nums))
 			len += snprintf(nums + len, sizeof(nums) - len, "%s%lu",
 				rated ? ", " : "", spans[k].n);
 		if (!rated++) {
@@ -5087,7 +5099,7 @@ static void *ec_arate(char *loc, char *cmd, char *arg)
 		ret = "no ratable entries in range";
 		goto done;
 	}
-	if (rated > 8)
+	if (rated > 8 && len < (int)sizeof(nums))
 		snprintf(nums + len, sizeof(nums) - len, " and %d more", rated - 8);
 	agent_sync(tempbufs[5].lb);
 	if (rated > 1 && list)
@@ -13685,10 +13697,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..be9bbc90
+index 00000000..07bd879b
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5662 @@
+@@ -0,0 +1,5674 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -16566,13 +16578,23 @@ index 00000000..be9bbc90
 +static void agent_reap(void)
 +{
 +	char msg[64];
-+	int st = 0;
++	int st;
++	pid_t r;
 +	for (int i = 0; i < LEN(agent_jobs); i++) {
-+		if (agent_jobs[i] <= 0 || !waitpid(agent_jobs[i], &st, WNOHANG))
++		if (agent_jobs[i] <= 0)
 +			continue;
-+		snprintf(msg, sizeof(msg), "detached pid %d exited, status %d",
-+			(int)agent_jobs[i],
-+			WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st));
++		st = 0;
++		while ((r = waitpid(agent_jobs[i], &st, WNOHANG)) < 0 && errno == EINTR)
++			;
++		if (!r)
++			continue;
++		if (r < 0)	/* reaped elsewhere: its status is gone */
++			snprintf(msg, sizeof(msg), "detached pid %d exited",
++				(int)agent_jobs[i]);
++		else
++			snprintf(msg, sizeof(msg), "detached pid %d exited, status %d",
++				(int)agent_jobs[i],
++				WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st));
 +		agent_jobnote(msg);
 +		agent_jobs[i] = 0;
 +	}
@@ -16615,6 +16637,8 @@ index 00000000..be9bbc90
 +		"process group %d runs in background%s%s", xato, (int)pid,
 +		fd >= 0 ? ", later output in " : "", fd >= 0 ? path : "");
 +	agent_jobnote(msg);
++	if (!done && i == LEN(agent_jobs))
++		agent_jobnote("too many detached jobs: its exit goes unreported");
 +}
 +
 +/* Run argv with input on a file-backed stdin, polling its output and the
@@ -16625,7 +16649,7 @@ index 00000000..be9bbc90
 +{
 +	FILE *in = tmpfile();
 +	struct pollfd fds[3];
-+	int output[2] = {-1, -1}, error[2] = {-1, -1}, pid, done = 0, st = 0,
++	int output[2] = {-1, -1}, errfd[2] = {-1, -1}, pid, done = 0, st = 0,
 +		killed = 0, tidx = http ? 2 : 1, interactive = !http && xish,
 +		detached = 0;
 +	pid_t job = interactive ? -1 : 0;
@@ -16642,16 +16666,16 @@ index 00000000..be9bbc90
 +		return NULL;
 +	}
 +	rewind(in);
-+	if (pipe(output) || (http && pipe(error))) {
++	if (pipe(output) || (http && pipe(errfd))) {
 +		fclose(in);
 +		if (output[0] >= 0)
 +			close(output[0]);
 +		if (output[1] >= 0)
 +			close(output[1]);
-+		if (error[0] >= 0)
-+			close(error[0]);
-+		if (error[1] >= 0)
-+			close(error[1]);
++		if (errfd[0] >= 0)
++			close(errfd[0]);
++		if (errfd[1] >= 0)
++			close(errfd[1]);
 +		return NULL;
 +	}
 +	if (interactive) {
@@ -16667,12 +16691,12 @@ index 00000000..be9bbc90
 +			tcsetpgrp(term_ufd.fd, getpid());
 +		dup2(fileno(in), STDIN_FILENO);
 +		dup2(output[1], STDOUT_FILENO);
-+		dup2(http ? error[1] : output[1], STDERR_FILENO);
++		dup2(http ? errfd[1] : output[1], STDERR_FILENO);
 +		close(output[0]);
 +		close(output[1]);
 +		if (http) {
-+			close(error[0]);
-+			close(error[1]);
++			close(errfd[0]);
++			close(errfd[1]);
 +		}
 +		fclose(in);
 +		execvp(argv[0], argv);
@@ -16681,7 +16705,7 @@ index 00000000..be9bbc90
 +	fclose(in);
 +	close(output[1]);
 +	if (http)
-+		close(error[1]);
++		close(errfd[1]);
 +	if (pid < 0) {
 +		if (interactive) {
 +			signal(SIGTTOU, old_ttou);
@@ -16689,14 +16713,14 @@ index 00000000..be9bbc90
 +		}
 +		close(output[0]);
 +		if (http)
-+			close(error[0]);
++			close(errfd[0]);
 +		return NULL;
 +	}
 +	setpgid(pid, pid);
 +	fds[0].fd = output[0];
 +	fds[0].events = POLLIN;
 +	if (http) {
-+		fds[1].fd = error[0];
++		fds[1].fd = errfd[0];
 +		fds[1].events = POLLIN;
 +	}
 +	fds[tidx] = term_ufd;
@@ -17047,7 +17071,7 @@ index 00000000..be9bbc90
 +
 +/* Return 1 for envelope errors, 2 for tool calls the model can correct, 3
 + * for a reply without text and tool calls. */
-+static int agent_response_error(cJSON *root, char *error, size_t size)
++static int agent_response_error(cJSON *root, char *err, size_t size)
 +{
 +	cJSON *choices = cJSON_GetObjectItem(root, "choices");
 +	cJSON *message = cJSON_GetObjectItem(cJSON_GetArrayItem(choices, 0), "message");
@@ -17075,7 +17099,7 @@ index 00000000..be9bbc90
 +		empty = 1;
 +	}
 +	if (reason) {
-+		snprintf(error, size, "%s", reason);
++		snprintf(err, size, "%s", reason);
 +		return empty ? 3 : 1;
 +	}
 +	cJSON_ArrayForEach(tc, calls) {
@@ -17112,7 +17136,7 @@ index 00000000..be9bbc90
 +				reason = "id: duplicate within this response";
 +		}
 +		if (reason) {
-+			snprintf(error, size, "tool_calls[%d].%s", index, reason);
++			snprintf(err, size, "tool_calls[%d].%s", index, reason);
 +			return 2;
 +		}
 +		index++;
@@ -17334,8 +17358,8 @@ index 00000000..be9bbc90
 +			cJSON_Delete(root);
 +			return;
 +		}
-+		char error[256], diagnostic[2048], excerpt[513];
-+		int invalid = agent_response_error(root, error, sizeof(error));
++		char err[256], diagnostic[2048], excerpt[513];
++		int invalid = agent_response_error(root, err, sizeof(err));
 +		/* ath N,M: withhold a reply whose thinking was cut, also one
 +		 * the cut left without text and calls. */
 +		double used = agent_think_tokens(root);
@@ -17351,7 +17375,7 @@ index 00000000..be9bbc90
 +				"malformed assistant response: %s\n"
 +				"finish_reason: %.80s; rejected response (first 512 bytes): %.1100s\n"
 +				"%s",
-+				error, cJSON_IsString(finish) ? finish->valuestring : "unavailable",
++				err, cJSON_IsString(finish) ? finish->valuestring : "unavailable",
 +				encoded ? encoded : "(unavailable)",
 +				retries < AGENT_BAD_TRIES ? "retrying automatically" :
 +				retries == AGENT_BAD_TRIES ?
@@ -17367,7 +17391,7 @@ index 00000000..be9bbc90
 +					"No commands from that response were executed. Correct and\n"
 +					"resubmit the intended calls. Use tool type function, name ex,\n"
 +					"and unique nonempty call IDs. Pass one nonempty ex command\n"
-+					"in the command argument, for example 1,20p", error);
++					"in the command argument, for example 1,20p", err);
 +				agent_run_user(diagnostic);
 +			}
 +			free(body);
@@ -18731,7 +18755,7 @@ index 00000000..be9bbc90
 +		if (sel[k] != 1)
 +			continue;
 +		agent_note_set(spans[k].n, *arg - '0', rated ? same : text);
-+		if (rated < 8)
++		if (rated < 8 && len < (int)sizeof(nums))
 +			len += snprintf(nums + len, sizeof(nums) - len, "%s%lu",
 +				rated ? ", " : "", spans[k].n);
 +		if (!rated++) {
@@ -18746,7 +18770,7 @@ index 00000000..be9bbc90
 +		ret = "no ratable entries in range";
 +		goto done;
 +	}
-+	if (rated > 8)
++	if (rated > 8 && len < (int)sizeof(nums))
 +		snprintf(nums + len, sizeof(nums) - len, " and %d more", rated - 8);
 +	agent_sync(tempbufs[5].lb);
 +	if (rated > 1 && list)
