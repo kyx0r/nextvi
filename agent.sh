@@ -217,6 +217,14 @@ static int agent_pack_over(void)
 		!agent_checkpointing && xaco > 0 && agent_tokens() >= xaco;
 }
 
+/* Whether acl (r 0) or aclr (r 1) has run the checkpoints its count prefix
+ * allows in this compaction window: none of its checkpoints or budget
+ * checks start until a compaction commits or a new conversation starts. */
+static int agent_acl_spent(int r)
+{
+	return agent_acl_limit[r] && agent_acl_count[r] >= agent_acl_limit[r];
+}
+
 /* Where acl (r 0) or aclr (r 1) is due: budget tokens past the mark.
  * A compaction ends the window a budget lives in, so a due point past
  * aco is pulled back to it: checkpoints and budget checks come before
@@ -1339,6 +1347,8 @@ static char *agent_epoch_commit(const char *original, const char *summary)
 	if (agent_save(3) | agent_save(5))
 		ex_print("agent write failed; buffer text retained", msg_ft)
 	agent_history(0);
+	/* The summary opens a new acl/aclr window. */
+	agent_acl_count[0] = agent_acl_count[1] = 0;
 	agent_reparse();
 	return NULL;
 }
@@ -2496,6 +2506,7 @@ static void agent_checkpoint_end(void)
 	if (agent_live() && agent_log_edited)
 		agent_reparse();
 	agent_acl_mark[r] = agent_tokens();
+	agent_acl_count[r]++;
 	/* A trim checkpoint rates too: the rate-only growth restarts from it. */
 	if (!r) {
 		agent_acl_mark[1] = agent_acl_mark[0];
@@ -2606,6 +2617,9 @@ static void *ec_acheck(char *loc, char *cmd, char *arg)
 	}
 	if (!xa)
 		return "acheck needs acl or aclr set";
+	if (agent_acl_spent(r) && agent_checkpointing != 2)
+		return r ? "aclr has run all its checkpoints until compaction" :
+			"acl has run all its checkpoints until compaction";
 	if (agent_checkpointing == 1)
 		return "checkpoint already in progress";
 	agent_cp_done = agent_checkpointing == 2;
@@ -3528,12 +3542,12 @@ static void agent_run_loop(const char *input)
 		if (agent_live() && !agent_checkpointing && !asked) {
 			double tokens = agent_tokens();
 			/* acheck: agent_cp_ronly is still the budget check'\''s */
-			if (agent_cp_asked)
+			if (agent_cp_asked && !agent_acl_spent(agent_cp_ronly))
 				agent_checkpoint_begin(tokens, 1);
 			for (int r = 0; r < 2 && !agent_checkpointing; r++) {
 				int xa = r ? xaclr : xacl;
 				int budget = agent_acl_budget[r] ? agent_acl_budget[r] : abs(xa);
-				if (!xa)
+				if (!xa || agent_acl_spent(r))
 					continue;
 				if (!agent_acl_mark[r] || tokens < agent_acl_mark[r])
 					agent_acl_mark[r] = tokens;
@@ -3687,8 +3701,8 @@ static void agent_run_loop(const char *input)
 			cJSON_Delete(root);
 			return;
 		}
-		char err[256], diagnostic[2048], excerpt[513];
-		int invalid = agent_response_error(root, err, sizeof(err));
+		char reason[256], diagnostic[2048], excerpt[513];
+		int invalid = agent_response_error(root, reason, sizeof(reason));
 		/* ath N,M: withhold a reply whose thinking was cut, also one
 		 * the cut left without text and calls. */
 		double used = agent_think_tokens(root);
@@ -3704,7 +3718,7 @@ static void agent_run_loop(const char *input)
 				"malformed assistant response: %s\n"
 				"finish_reason: %.80s; rejected response (first 512 bytes): %.1100s\n"
 				"%s",
-				err, cJSON_IsString(finish) ? finish->valuestring : "unavailable",
+				reason, cJSON_IsString(finish) ? finish->valuestring : "unavailable",
 				encoded ? encoded : "(unavailable)",
 				retries < AGENT_BAD_TRIES ? "retrying automatically" :
 				retries == AGENT_BAD_TRIES ?
@@ -3720,7 +3734,7 @@ static void agent_run_loop(const char *input)
 					"No commands from that response were executed. Correct and\n"
 					"resubmit the intended calls. Use tool type function, name ex,\n"
 					"and unique nonempty call IDs. Pass one nonempty ex command\n"
-					"in the command argument, for example 1,20p", err);
+					"in the command argument, for example 1,20p", reason);
 				agent_run_user(diagnostic);
 			}
 			free(body);
@@ -4190,7 +4204,12 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
 				"context rebuilt from b-4 at checkpoints and log edits",
 				xa > 0 ? "checkpoint" : "budget check", budget,
 				agent_acl_budget[r] ? " (acheck)" : "");
-			if (agent_acl_mark[r])
+			if (agent_acl_limit[r])
+				k += snprintf(msg + k, sizeof(msg) - k, ", %d of %d run",
+					agent_acl_count[r], agent_acl_limit[r]);
+			if (agent_acl_spent(r))
+				snprintf(msg + k, sizeof(msg) - k, ", none until compaction");
+			else if (agent_acl_mark[r])
 				snprintf(msg + k, sizeof(msg) - k, ", next at ~%.0f",
 					agent_acl_due(r, budget));
 		} else
@@ -5194,6 +5213,10 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 	if (cmd[1]) {
 		agent_epoch++;
 		agent_serial++;
+		/* A new conversation opens a new acl/aclr window; a pack'\''s
+		 * commit opens one in agent_epoch_commit. */
+		if (!compact)
+			agent_acl_count[0] = agent_acl_count[1] = 0;
 		if (cmd[1] == '\''!'\'') {
 			struct lbuf *lb = tempbufs[3].lb;
 			agent_syncing = 1;
@@ -5726,6 +5749,10 @@ static double agent_acl_mark[2];
 /* acl/aclr < 0: growth to the next budget check, set by acheck N; 0 is
  * -acl or -aclr */
 static int agent_acl_budget[2];
+/* checkpoints allowed (the count prefix of acl/aclr), 0 unlimited, and
+ * those run since the compaction window opened: a compaction commit or a
+ * new conversation; index 0 is acl, 1 is aclr */
+static int agent_acl_limit[2], agent_acl_count[2];
 /* the running checkpoint or budget check is for aclr (1, rate-only, no
  * trimming) or acl (0); also the agent_acl_mark/budget index */
 static int agent_cp_ronly;
@@ -9671,7 +9698,7 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
             done = 1
         }
         /^     ai\[1\]/ && !aspec_done {
-            spec("acl[0]  Checkpoint the agent context as it grows",
+            spec("[count]acl[0]  Checkpoint the agent context as it grows",
                 "A positive value is the tokens of estimated context growth between\n" \
                 "checkpoints; a negative one leaves them to the agent, counting from\n" \
                 "-acl. No argument enables at 5000 or toggles off. With 0 no\n" \
@@ -9705,8 +9732,15 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "b-8 with CP headers, leaves the context unchanged and, if\n" \
                 "interrupted, runs again at the next request. N may pass aco, which\n" \
                 "stays the limit; a compaction drops the budget.\n\n" \
-                "Example: checkpoint every 5000 tokens of growth\n:acl 5000")
-            spec("aclr[0]  Run rate-only agent checkpoints as the context grows",
+                "A count prefix allows that many checkpoints in a compaction window,\n" \
+                "the span between commits of aco or apack summaries, or from a new\n" \
+                "conversation; then no checkpoint or budget check runs, and acheck\n" \
+                "is refused, until the next compaction. Without one, or with 0, the\n" \
+                "count is unlimited. Setting acl resets the count. ast shows it.\n\n" \
+                "Example: checkpoint every 5000 tokens of growth\n:acl 5000\n" \
+                "Example: up to 3 checkpoints, then grow until aco compacts\n" \
+                ":3acl 5000")
+            spec("[count]aclr[0]  Run rate-only agent checkpoints as the context grows",
                 "A positive value is the tokens of estimated context growth between\n" \
                 "rate-only checkpoints; a negative one leaves them to the agent\n" \
                 "through budget checks, counting from -aclr. No argument enables at\n" \
@@ -9718,6 +9752,8 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "restarts the aclr growth. acheck answers the running budget check,\n" \
                 "else acts for acl, or for aclr when acl is off. Ratings show in\n" \
                 "later checkpoints and compaction.\n\n" \
+                "A count prefix limits the checkpoints per compaction window as\n" \
+                "acl does.\n\n" \
                 "Example: rate at 10000 tokens of growth, rate and trim at 20000\n" \
                 ":aclr 10000:acl 20000")
             spec("aco[0]  Automatically compact using the loaded session log",
@@ -12094,8 +12130,10 @@ _EO(agr, preserve(int, xagr,)
 _EO(ato, xato = *arg ? MAX(0, eo_val(arg)) : xato ? 0 : 30; return NULL;)
 _EO(aepo, xaepo = *arg ? MAX(0, eo_val(arg)) : xaepo ? 0 : 4000; return NULL;)
 _EO(acl, xacl = *arg ? eo_val(arg) : (xacl ? 0 : 5000);
+	agent_acl_limit[0] = MAX(0, atoi(loc)); agent_acl_count[0] = 0;
 	agent_acl_mark[0] = agent_acl_budget[0] = 0; return NULL;)
 _EO(aclr, xaclr = *arg ? eo_val(arg) : (xaclr ? 0 : 5000);
+	agent_acl_limit[1] = MAX(0, atoi(loc)); agent_acl_count[1] = 0;
 	agent_acl_mark[1] = agent_acl_budget[1] = 0; return NULL;)
 ??!219reg ex.c:1709:m342sc %? %@2142sc!0?
 '\''35i _EO(aco,
@@ -13697,10 +13735,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..07bd879b
+index 00000000..648fd876
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5674 @@
+@@ -0,0 +1,5697 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -13886,6 +13924,14 @@ index 00000000..07bd879b
 +{
 +	return agent_packing && agent_pack_browse && agent_pack_log &&
 +		!agent_checkpointing && xaco > 0 && agent_tokens() >= xaco;
++}
++
++/* Whether acl (r 0) or aclr (r 1) has run the checkpoints its count prefix
++ * allows in this compaction window: none of its checkpoints or budget
++ * checks start until a compaction commits or a new conversation starts. */
++static int agent_acl_spent(int r)
++{
++	return agent_acl_limit[r] && agent_acl_count[r] >= agent_acl_limit[r];
 +}
 +
 +/* Where acl (r 0) or aclr (r 1) is due: budget tokens past the mark.
@@ -15010,6 +15056,8 @@ index 00000000..07bd879b
 +	if (agent_save(3) | agent_save(5))
 +		ex_print("agent write failed; buffer text retained", msg_ft)
 +	agent_history(0);
++	/* The summary opens a new acl/aclr window. */
++	agent_acl_count[0] = agent_acl_count[1] = 0;
 +	agent_reparse();
 +	return NULL;
 +}
@@ -16167,6 +16215,7 @@ index 00000000..07bd879b
 +	if (agent_live() && agent_log_edited)
 +		agent_reparse();
 +	agent_acl_mark[r] = agent_tokens();
++	agent_acl_count[r]++;
 +	/* A trim checkpoint rates too: the rate-only growth restarts from it. */
 +	if (!r) {
 +		agent_acl_mark[1] = agent_acl_mark[0];
@@ -16277,6 +16326,9 @@ index 00000000..07bd879b
 +	}
 +	if (!xa)
 +		return "acheck needs acl or aclr set";
++	if (agent_acl_spent(r) && agent_checkpointing != 2)
++		return r ? "aclr has run all its checkpoints until compaction" :
++			"acl has run all its checkpoints until compaction";
 +	if (agent_checkpointing == 1)
 +		return "checkpoint already in progress";
 +	agent_cp_done = agent_checkpointing == 2;
@@ -17199,12 +17251,12 @@ index 00000000..07bd879b
 +		if (agent_live() && !agent_checkpointing && !asked) {
 +			double tokens = agent_tokens();
 +			/* acheck: agent_cp_ronly is still the budget check's */
-+			if (agent_cp_asked)
++			if (agent_cp_asked && !agent_acl_spent(agent_cp_ronly))
 +				agent_checkpoint_begin(tokens, 1);
 +			for (int r = 0; r < 2 && !agent_checkpointing; r++) {
 +				int xa = r ? xaclr : xacl;
 +				int budget = agent_acl_budget[r] ? agent_acl_budget[r] : abs(xa);
-+				if (!xa)
++				if (!xa || agent_acl_spent(r))
 +					continue;
 +				if (!agent_acl_mark[r] || tokens < agent_acl_mark[r])
 +					agent_acl_mark[r] = tokens;
@@ -17358,8 +17410,8 @@ index 00000000..07bd879b
 +			cJSON_Delete(root);
 +			return;
 +		}
-+		char err[256], diagnostic[2048], excerpt[513];
-+		int invalid = agent_response_error(root, err, sizeof(err));
++		char reason[256], diagnostic[2048], excerpt[513];
++		int invalid = agent_response_error(root, reason, sizeof(reason));
 +		/* ath N,M: withhold a reply whose thinking was cut, also one
 +		 * the cut left without text and calls. */
 +		double used = agent_think_tokens(root);
@@ -17375,7 +17427,7 @@ index 00000000..07bd879b
 +				"malformed assistant response: %s\n"
 +				"finish_reason: %.80s; rejected response (first 512 bytes): %.1100s\n"
 +				"%s",
-+				err, cJSON_IsString(finish) ? finish->valuestring : "unavailable",
++				reason, cJSON_IsString(finish) ? finish->valuestring : "unavailable",
 +				encoded ? encoded : "(unavailable)",
 +				retries < AGENT_BAD_TRIES ? "retrying automatically" :
 +				retries == AGENT_BAD_TRIES ?
@@ -17391,7 +17443,7 @@ index 00000000..07bd879b
 +					"No commands from that response were executed. Correct and\n"
 +					"resubmit the intended calls. Use tool type function, name ex,\n"
 +					"and unique nonempty call IDs. Pass one nonempty ex command\n"
-+					"in the command argument, for example 1,20p", err);
++					"in the command argument, for example 1,20p", reason);
 +				agent_run_user(diagnostic);
 +			}
 +			free(body);
@@ -17861,7 +17913,12 @@ index 00000000..07bd879b
 +				"context rebuilt from b-4 at checkpoints and log edits",
 +				xa > 0 ? "checkpoint" : "budget check", budget,
 +				agent_acl_budget[r] ? " (acheck)" : "");
-+			if (agent_acl_mark[r])
++			if (agent_acl_limit[r])
++				k += snprintf(msg + k, sizeof(msg) - k, ", %d of %d run",
++					agent_acl_count[r], agent_acl_limit[r]);
++			if (agent_acl_spent(r))
++				snprintf(msg + k, sizeof(msg) - k, ", none until compaction");
++			else if (agent_acl_mark[r])
 +				snprintf(msg + k, sizeof(msg) - k, ", next at ~%.0f",
 +					agent_acl_due(r, budget));
 +		} else
@@ -18865,6 +18922,10 @@ index 00000000..07bd879b
 +	if (cmd[1]) {
 +		agent_epoch++;
 +		agent_serial++;
++		/* A new conversation opens a new acl/aclr window; a pack's
++		 * commit opens one in agent_epoch_commit. */
++		if (!compact)
++			agent_acl_count[0] = agent_acl_count[1] = 0;
 +		if (cmd[1] == '!') {
 +			struct lbuf *lb = tempbufs[3].lb;
 +			agent_syncing = 1;
@@ -19377,10 +19438,10 @@ index 00000000..07bd879b
 +}
 diff --git a/agent.h b/agent.h
 new file mode 100644
-index 00000000..f041e004
+index 00000000..82cc47d0
 --- /dev/null
 +++ b/agent.h
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,64 @@
 +/* agent.c: embedded request loop and editor integration */
 +static int agent_tool;		/* an agent tool call is executing */
 +/* agent_cancel: 1 exits the session, 2 interrupts the current run. */
@@ -19402,6 +19463,10 @@ index 00000000..f041e004
 +/* acl/aclr < 0: growth to the next budget check, set by acheck N; 0 is
 + * -acl or -aclr */
 +static int agent_acl_budget[2];
++/* checkpoints allowed (the count prefix of acl/aclr), 0 unlimited, and
++ * those run since the compaction window opened: a compaction commit or a
++ * new conversation; index 0 is acl, 1 is aclr */
++static int agent_acl_limit[2], agent_acl_count[2];
 +/* the running checkpoint or budget check is for aclr (1, rate-only, no
 + * trimming) or acl (0); also the agent_acl_mark/budget index */
 +static int agent_cp_ronly;
@@ -22951,10 +23016,10 @@ index 00000000..cab5feb4
 +
 +#endif
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c..0a1390fc 100755
+index c836c94c..ef0cfbb8 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
-@@ -65,6 +65,381 @@ build() {
+@@ -65,6 +65,390 @@ build() {
      }
  }
  
@@ -23210,7 +23275,7 @@ index c836c94c..0a1390fc 100755
 +            done = 1
 +        }
 +        /^     ai\[1\]/ && !aspec_done {
-+            spec("acl[0]  Checkpoint the agent context as it grows",
++            spec("[count]acl[0]  Checkpoint the agent context as it grows",
 +                "A positive value is the tokens of estimated context growth between\n" \
 +                "checkpoints; a negative one leaves them to the agent, counting from\n" \
 +                "-acl. No argument enables at 5000 or toggles off. With 0 no\n" \
@@ -23244,8 +23309,15 @@ index c836c94c..0a1390fc 100755
 +                "b-8 with CP headers, leaves the context unchanged and, if\n" \
 +                "interrupted, runs again at the next request. N may pass aco, which\n" \
 +                "stays the limit; a compaction drops the budget.\n\n" \
-+                "Example: checkpoint every 5000 tokens of growth\n:acl 5000")
-+            spec("aclr[0]  Run rate-only agent checkpoints as the context grows",
++                "A count prefix allows that many checkpoints in a compaction window,\n" \
++                "the span between commits of aco or apack summaries, or from a new\n" \
++                "conversation; then no checkpoint or budget check runs, and acheck\n" \
++                "is refused, until the next compaction. Without one, or with 0, the\n" \
++                "count is unlimited. Setting acl resets the count. ast shows it.\n\n" \
++                "Example: checkpoint every 5000 tokens of growth\n:acl 5000\n" \
++                "Example: up to 3 checkpoints, then grow until aco compacts\n" \
++                ":3acl 5000")
++            spec("[count]aclr[0]  Run rate-only agent checkpoints as the context grows",
 +                "A positive value is the tokens of estimated context growth between\n" \
 +                "rate-only checkpoints; a negative one leaves them to the agent\n" \
 +                "through budget checks, counting from -aclr. No argument enables at\n" \
@@ -23257,6 +23329,8 @@ index c836c94c..0a1390fc 100755
 +                "restarts the aclr growth. acheck answers the running budget check,\n" \
 +                "else acts for acl, or for aclr when acl is off. Ratings show in\n" \
 +                "later checkpoints and compaction.\n\n" \
++                "A count prefix limits the checkpoints per compaction window as\n" \
++                "acl does.\n\n" \
 +                "Example: rate at 10000 tokens of growth, rate and trim at 20000\n" \
 +                ":aclr 10000:acl 20000")
 +            spec("aco[0]  Automatically compact using the loaded session log",
@@ -23336,7 +23410,7 @@ index c836c94c..0a1390fc 100755
  install() {
      run rm -f "$DESTDIR$PREFIX/bin/vi" 2> /dev/null
      command -v "$STRIP" >/dev/null 2>&1 && run "$STRIP" vi
-@@ -74,7 +449,7 @@ install() {
+@@ -74,7 +458,7 @@ install() {
  }
  
  print_usage() {
@@ -23345,7 +23419,7 @@ index c836c94c..0a1390fc 100755
      echo "Options may be shortened to a prefix"
      exit "$1"
  }
-@@ -82,6 +457,9 @@ print_usage() {
+@@ -82,6 +466,9 @@ print_usage() {
  # Argument processing
  while [ $# -gt 0 ] || [ "$1" = "" ]; do
      case "$1" in
@@ -23355,7 +23429,7 @@ index c836c94c..0a1390fc 100755
      i*)
          shift
          [ -x ./vi ] && install && exit 0 || build && install && exit 0
-@@ -105,7 +483,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
+@@ -105,7 +492,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
              fi
          fi
          # Start build process
@@ -23667,7 +23741,7 @@ index 2ca2790d..66966dd7 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index 2d8518dd..d4ad9070 100644
+index 2d8518dd..85c5b719 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -24194,7 +24268,7 @@ index 2d8518dd..d4ad9070 100644
  void ex_regesc(sbuf *sb, char *beg, char *end, int ex)
  {
  	for (; beg < end; beg++) {
-@@ -1704,9 +1995,21 @@ static void *eo_##opt(char *loc, char *cmd, char *arg) { inner }
+@@ -1704,9 +1995,23 @@ static void *eo_##opt(char *loc, char *cmd, char *arg) { inner }
  #define EO(opt) \
  	_EO(opt, x##opt = *arg ? eo_val(arg) : !x##opt; return NULL;)
  
@@ -24212,13 +24286,15 @@ index 2d8518dd..d4ad9070 100644
 +_EO(ato, xato = *arg ? MAX(0, eo_val(arg)) : xato ? 0 : 30; return NULL;)
 +_EO(aepo, xaepo = *arg ? MAX(0, eo_val(arg)) : xaepo ? 0 : 4000; return NULL;)
 +_EO(acl, xacl = *arg ? eo_val(arg) : (xacl ? 0 : 5000);
++	agent_acl_limit[0] = MAX(0, atoi(loc)); agent_acl_count[0] = 0;
 +	agent_acl_mark[0] = agent_acl_budget[0] = 0; return NULL;)
 +_EO(aclr, xaclr = *arg ? eo_val(arg) : (xaclr ? 0 : 5000);
++	agent_acl_limit[1] = MAX(0, atoi(loc)); agent_acl_count[1] = 0;
 +	agent_acl_mark[1] = agent_acl_budget[1] = 0; return NULL;)
  
  _EO(ts, xts = *arg ? eo_val(arg) : !xts; xts = MAX(0, xts); RST_NULL(0, 1, 2) return NULL;)
  _EO(td, xtd = *arg ? eo_val(arg) : !xtd; RST_NULL(0, 1) return NULL;)
-@@ -1732,18 +2035,25 @@ _EO(left,
+@@ -1732,18 +2037,25 @@ _EO(left,
  	return NULL;
  )
  
@@ -24248,7 +24324,7 @@ index 2d8518dd..d4ad9070 100644
  	{"=", ec_num},
  	{"???", ec_while},
  	{"?""?!", ec_while},
-@@ -1760,8 +2070,42 @@ static struct excmd {
+@@ -1760,8 +2072,42 @@ static struct excmd {
  	{"pu", ec_put},
  	{"ph", ec_setenc},
  	{"p", ec_print},
@@ -24291,7 +24367,7 @@ index 2d8518dd..d4ad9070 100644
  	EO(err),
  	{"ef!", ec_fuzz},
  	{"ef", ec_fuzz},
-@@ -1929,6 +2273,78 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
+@@ -1929,6 +2275,78 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
  	return src;
  }
  
@@ -24370,7 +24446,7 @@ index 2d8518dd..d4ad9070 100644
  /* execute a single ex command chain */
  void *ex_exec(const char *ln)
  {
-@@ -1941,8 +2357,20 @@ void *ex_exec(const char *ln)
+@@ -1941,8 +2359,20 @@ void *ex_exec(const char *ln)
  	sbuf_smake(sb, 128)
  	do {
  		sbuf_cut(sb, 0)
@@ -24392,7 +24468,7 @@ index 2d8518dd..d4ad9070 100644
  		xpret = ret;
  		if (ret && ret != xuerr && xerr & 1) {
  			ex_print(ret, msg_ft)
-@@ -1961,7 +2389,9 @@ void *ex_exec(const char *ln)
+@@ -1961,7 +2391,9 @@ void *ex_exec(const char *ln)
  			xcid_free();
  		xqprop = 0;
  	}
