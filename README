@@ -502,6 +502,10 @@ restarts the aclr growth. No argument enables at 5000 or toggles off;
 0 disables. "acheck" answers the budget check running, else acts for
 acl, or for aclr when acl is off. Its ratings reach later checkpoints
 and compactions.
+A count prefix caps the checkpoints between compactions ("3acl 5000").
+Each budget counts from where the last checkpoint left the context: with
+"2acl 40000" a trim to 20k puts the second near 60k; aclr, which does
+not trim, lands near 40k, 80k and on.
 
 The new ex command "acheck [N]" starts a checkpoint or sets the budget of
 the next check.
