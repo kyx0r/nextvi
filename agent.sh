@@ -10049,12 +10049,16 @@ static char exspec_agent_g[] =
 	"g/int/p\n"
 	"Example: remove all empty lines\n"
 	"g/^$/d\n"
+	"Example: print lines containing \"foo\" or \"bar\"\n"
+	"g/foo|bar/p\n"
 	"Example: in lines 10-20, remove lines containing \"int\"\n"
 	"10,20g/int/d\n"
 	"Example: insert \"checked\" after each line containing \"int\"\n"
 	"g/int/i checked\n"
 	"Example: print lines containing \"/usr/bin\"\n"
-	"g|/usr/bin|p";
+	"g|/usr/bin|p\n"
+	"Example: find function declaration foo(\n"
+	"g/void foo\\(/=\n";
 
 static char exspec_agent_w[] =
 	"[range]w[path]\n"
@@ -23464,10 +23468,10 @@ index c836c94c..ef0cfbb8 100755
      p*)
          shift
 diff --git a/conf.c b/conf.c
-index 2ca2790d..8527c69d 100644
+index 2ca2790d..14f7071e 100644
 --- a/conf.c
 +++ b/conf.c
-@@ -1,5 +1,287 @@
+@@ -1,5 +1,291 @@
  #include "kmap.h"
  
 +/* Embedded subzeroclaw configuration. NULL log_dir uses $HOME/.nextvi/logs. */
@@ -23590,12 +23594,16 @@ index 2ca2790d..8527c69d 100644
 +	"g/int/p\n"
 +	"Example: remove all empty lines\n"
 +	"g/^$/d\n"
++	"Example: print lines containing \"foo\" or \"bar\"\n"
++	"g/foo|bar/p\n"
 +	"Example: in lines 10-20, remove lines containing \"int\"\n"
 +	"10,20g/int/d\n"
 +	"Example: insert \"checked\" after each line containing \"int\"\n"
 +	"g/int/i checked\n"
 +	"Example: print lines containing \"/usr/bin\"\n"
-+	"g|/usr/bin|p";
++	"g|/usr/bin|p\n"
++	"Example: find function declaration foo(\n"
++	"g/void foo\\(/=\n";
 +
 +static char exspec_agent_w[] =
 +	"[range]w[path]\n"
@@ -23755,7 +23763,7 @@ index 2ca2790d..8527c69d 100644
  /* access mode of new files */
  const int conf_mode = 0600;
  #define FTGEN(ft) static char ft##_ft[] = #ft;
-@@ -297,8 +579,8 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
+@@ -297,8 +583,8 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
  (?:'[0-9]+)|([.%$]|[0-9 \t]*)?))(?:([-*-+/%])[ \t]*[0-9]+[ \t]*)*(?:[ \t]*\\|(?:[^|\\\\]|\\\\.?)*\\|?[ \t]*)*)[ \t]*\
  (?:([,;]#?)[ \t]*((?:\\|(?:[^|\\\\]|\\\\.?)*\\|?[ \t]*)*(?:(?:<(?:[^<\\\\]|\\\\.?)*<?|>(?:[^>\\\\]|\\\\.?)*>?)|\
  (?:'[0-9]+)|([.$]|[0-9 \t]*)?))(?:([-*-+/%])[ \t]*([0-9]+)[ \t]*)*(?:[ \t]*\\|(?:[^|\\\\]|\\\\.?)*\\|?)*[ \t]*)*)\
