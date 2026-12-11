@@ -10011,6 +10011,27 @@ static char exspec_agent_p[] =
 	"Keep reads small and within buffer bounds.\n"
 	"Use character ranges for long lines.";
 
+static char exspec_agent_num[] =
+	"[range]=[<0-3 Any>][any]\n"
+	"Print range numbers\n"
+	"\n"
+	"No argument prints the range in ex address form, ready to reuse:\n"
+	"N for a single line, B,E for several, followed by ;O1 and ;O2\n"
+	"when character offsets are set. Line numbers start at 1.\n"
+	"Argument 0-3 prints one raw number instead: 0 is the line before\n"
+	"the range, 1 its last line, 2 and 3 the character offsets\n"
+	"(-1 when unset).\n"
+	"Any non-<0-3> or extra argument bypasses the buffer range check.\n"
+	"\n"
+	"Example: print current line number\n"
+	"=\n"
+	"Example: print line count\n"
+	"$=\n"
+	"Example: print the range from the next \"foo\" to the next \"bar\"\n"
+	">foo>,>bar>=\n"
+	"Example: calculate 75 - 100\n"
+	",75-100=1p";
+
 static char exspec_agent_g[] =
 	"[vrange]g[<Delim>][regex][<Delim>][cmd]\n"
 	"Global command\n"
@@ -10179,6 +10200,7 @@ static struct {
 	{"i", exspec_agent_i},
 	{"c", exspec_agent_c},
 	{"p", exspec_agent_p},
+	{"=", exspec_agent_num},
 	{"g", exspec_agent_g},
 	{"w", exspec_agent_w},
 	{"r", exspec_agent_r},
@@ -11765,9 +11787,10 @@ static char xaerr[128];
 ??!219reg ex.c:288:m42sc %? %@2142sc!0?
 '\''5i 		if (agent_tool) {
 			char str[100], c = (*num)[1];
-			if (!uc_isdigit(c) && c != '\''+'\'' && c != '\''-'\'')
+			if (!uc_isdigit(c) && c != '\''+'\'' && c != '\''-'\'') {
 				snprintf(str, sizeof(str), "invalid ex arithmetic: %c%c", **num, c);
-			ex_print(str, msg_ft)
+				ex_print(str, msg_ft)
+			}
 		}
 ??!219reg ex.c:313:m52sc %? %@2142sc!0?
 '\''6i 	xirrmsg[0] = '\''\0'\'';
@@ -23441,10 +23464,10 @@ index c836c94c..ef0cfbb8 100755
      p*)
          shift
 diff --git a/conf.c b/conf.c
-index 2ca2790d..66966dd7 100644
+index 2ca2790d..8527c69d 100644
 --- a/conf.c
 +++ b/conf.c
-@@ -1,5 +1,265 @@
+@@ -1,5 +1,287 @@
  #include "kmap.h"
  
 +/* Embedded subzeroclaw configuration. NULL log_dir uses $HOME/.nextvi/logs. */
@@ -23528,6 +23551,27 @@ index 2ca2790d..66966dd7 100644
 +	"Check the position with = and line count with $= before printing ranges.\n"
 +	"Keep reads small and within buffer bounds.\n"
 +	"Use character ranges for long lines.";
++
++static char exspec_agent_num[] =
++	"[range]=[<0-3 Any>][any]\n"
++	"Print range numbers\n"
++	"\n"
++	"No argument prints the range in ex address form, ready to reuse:\n"
++	"N for a single line, B,E for several, followed by ;O1 and ;O2\n"
++	"when character offsets are set. Line numbers start at 1.\n"
++	"Argument 0-3 prints one raw number instead: 0 is the line before\n"
++	"the range, 1 its last line, 2 and 3 the character offsets\n"
++	"(-1 when unset).\n"
++	"Any non-<0-3> or extra argument bypasses the buffer range check.\n"
++	"\n"
++	"Example: print current line number\n"
++	"=\n"
++	"Example: print line count\n"
++	"$=\n"
++	"Example: print the range from the next \"foo\" to the next \"bar\"\n"
++	">foo>,>bar>=\n"
++	"Example: calculate 75 - 100\n"
++	",75-100=1p";
 +
 +static char exspec_agent_g[] =
 +	"[vrange]g[<Delim>][regex][<Delim>][cmd]\n"
@@ -23697,6 +23741,7 @@ index 2ca2790d..66966dd7 100644
 +	{"i", exspec_agent_i},
 +	{"c", exspec_agent_c},
 +	{"p", exspec_agent_p},
++	{"=", exspec_agent_num},
 +	{"g", exspec_agent_g},
 +	{"w", exspec_agent_w},
 +	{"r", exspec_agent_r},
@@ -23710,7 +23755,7 @@ index 2ca2790d..66966dd7 100644
  /* access mode of new files */
  const int conf_mode = 0600;
  #define FTGEN(ft) static char ft##_ft[] = #ft;
-@@ -297,8 +557,8 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
+@@ -297,8 +579,8 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
  (?:'[0-9]+)|([.%$]|[0-9 \t]*)?))(?:([-*-+/%])[ \t]*[0-9]+[ \t]*)*(?:[ \t]*\\|(?:[^|\\\\]|\\\\.?)*\\|?[ \t]*)*)[ \t]*\
  (?:([,;]#?)[ \t]*((?:\\|(?:[^|\\\\]|\\\\.?)*\\|?[ \t]*)*(?:(?:<(?:[^<\\\\]|\\\\.?)*<?|>(?:[^>\\\\]|\\\\.?)*>?)|\
  (?:'[0-9]+)|([.$]|[0-9 \t]*)?))(?:([-*-+/%])[ \t]*([0-9]+)[ \t]*)*(?:[ \t]*\\|(?:[^|\\\\]|\\\\.?)*\\|?)*[ \t]*)*)\
@@ -23722,7 +23767,7 @@ index 2ca2790d..66966dd7 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index 2d8518dd..1dfc85b0 100644
+index 2d8518dd..f6124a83 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -23763,20 +23808,21 @@ index 2d8518dd..1dfc85b0 100644
  			return -2;
  		}
  		n = row ? off : beg;
-@@ -311,6 +319,12 @@ static int ex_range(char *ploc, char **num, int n, int *row)
+@@ -311,6 +319,13 @@ static int ex_range(char *ploc, char **num, int n, int *row)
  			n %= dir;
  		else
  			break;
 +		if (agent_tool) {
 +			char str[100], c = (*num)[1];
-+			if (!uc_isdigit(c) && c != '+' && c != '-')
++			if (!uc_isdigit(c) && c != '+' && c != '-') {
 +				snprintf(str, sizeof(str), "invalid ex arithmetic: %c%c", **num, c);
-+			ex_print(str, msg_ft)
++				ex_print(str, msg_ft)
++			}
 +		}
  		for (++*num; uc_isdigit(**num);)
  			++*num;
  	}
-@@ -325,6 +339,7 @@ static int ex_region(char *loc, int *beg, int *end, int *o1, int *o2)
+@@ -325,6 +340,7 @@ static int ex_region(char *loc, int *beg, int *end, int *o1, int *o2)
  	int row = xrow, ooff = xoff, ret = 1, adj = 0;
  	char *ploc = loc, *cmd = NULL;
  	xrerr = xirerr;
@@ -23784,7 +23830,7 @@ index 2d8518dd..1dfc85b0 100644
  	if (vaddr)
  		*beg = 0;
  	while (*loc) {
-@@ -370,8 +385,24 @@ static int ex_region(char *loc, int *beg, int *end, int *o1, int *o2)
+@@ -370,8 +386,24 @@ static int ex_region(char *loc, int *beg, int *end, int *o1, int *o2)
  		*end = *beg + 1;
  		ret += adj << 1;
  	}
@@ -23811,7 +23857,7 @@ index 2d8518dd..1dfc85b0 100644
  }
  
  static int ex_read(sbuf *sb, char *msg, ins_state *is, int ps, int flg)
-@@ -420,13 +451,23 @@ static void *ec_edit(char *loc, char *cmd, char *arg)
+@@ -420,13 +452,23 @@ static void *ec_edit(char *loc, char *cmd, char *arg)
  {
  	char msg[512];
  	int fd, len, rd = 0, cd = 0;
@@ -23836,7 +23882,7 @@ index 2d8518dd..1dfc85b0 100644
  		arg = "";
  	} else if (xbufcur == xbufsmax && !strchr(cmd, '!') &&
  			bufs[xbufsmax - 1].lb->modified) {
-@@ -440,9 +481,15 @@ static void *ec_edit(char *loc, char *cmd, char *arg)
+@@ -440,9 +482,15 @@ static void *ec_edit(char *loc, char *cmd, char *arg)
  		ex_bufpostfix(ex_buf, arg[0]);
  		syn_setft(xb_ft);
  	}
@@ -23855,7 +23901,7 @@ index 2d8518dd..1dfc85b0 100644
  	if (!(xvis & 4))
  		ex_print(msg, bar_ft)
  	return rd || (fd < 0 && cd != 3) ? xuerr : NULL;
-@@ -631,6 +678,8 @@ static void *ec_find(char *loc, char *cmd, char *arg)
+@@ -631,6 +679,8 @@ static void *ec_find(char *loc, char *cmd, char *arg)
  static void *ec_buffer(char *loc, char *cmd, char *arg)
  {
  	int n = atoi(arg);
@@ -23864,7 +23910,7 @@ index 2d8518dd..1dfc85b0 100644
  	if (!arg[0]) {
  		char ln[512];
  		for (int i = 0; i < xbufcur; i++) {
-@@ -639,17 +688,29 @@ static void *ec_buffer(char *loc, char *cmd, char *arg)
+@@ -639,17 +689,29 @@ static void *ec_buffer(char *loc, char *cmd, char *arg)
  				c + (char)bufs[i].lb->modified, bufs[i].path);
  			ex_print(ln, msg_ft)
  		}
@@ -23900,7 +23946,7 @@ index 2d8518dd..1dfc85b0 100644
  }
  
  static void *ec_quit(char *loc, char *cmd, char *arg)
-@@ -695,7 +756,10 @@ static void *ec_read(char *loc, char *cmd, char *arg)
+@@ -695,7 +757,10 @@ static void *ec_read(char *loc, char *cmd, char *arg)
  	path = arg[0] ? arg : xb_path;
  	if (arg[0] == '!') {
  		if ((sb = cmd_pipe(arg + 1, NULL, 1, NULL))) {
@@ -23911,7 +23957,7 @@ index 2d8518dd..1dfc85b0 100644
  			sbuf_free(sb)
  		}
  	} else {
-@@ -703,7 +767,10 @@ static void *ec_read(char *loc, char *cmd, char *arg)
+@@ -703,7 +768,10 @@ static void *ec_read(char *loc, char *cmd, char *arg)
  			ret = "open failed";
  			goto err;
  		}
@@ -23923,7 +23969,7 @@ index 2d8518dd..1dfc85b0 100644
  			ret = "read failed";
  			goto err;
  		}
-@@ -824,6 +891,12 @@ static void *ec_termexec(char *loc, char *cmd, char *arg)
+@@ -824,6 +892,12 @@ static void *ec_termexec(char *loc, char *cmd, char *arg)
  
  void ex_cprint(char *line, char *ft, int r, int c, int left, int flg)
  {
@@ -23936,7 +23982,7 @@ index 2d8518dd..1dfc85b0 100644
  	if (xpr > 0) {
  		ex_regput(xpr, line, 1);
  		sbuf *pr = ex_regget(xpr);
-@@ -831,6 +904,8 @@ void ex_cprint(char *line, char *ft, int r, int c, int left, int flg)
+@@ -831,6 +905,8 @@ void ex_cprint(char *line, char *ft, int r, int c, int left, int flg)
  				pr->s[pr->s_n-1] != '\n')
  			ex_regput(xpr, "\n", 1);
  	}
@@ -23945,7 +23991,7 @@ index 2d8518dd..1dfc85b0 100644
  	if (xvis & 1) {
  		term_write(line, dstrlen(line, '\n'))
  		term_write("\n", 1)
-@@ -856,6 +931,8 @@ void ex_cprint(char *line, char *ft, int r, int c, int left, int flg)
+@@ -856,6 +932,8 @@ void ex_cprint(char *line, char *ft, int r, int c, int left, int flg)
  static void *ec_insert(char *loc, char *cmd, char *arg)
  {
  	int beg, end = -1, o1 = -1, o2 = -1, ps = 0, key;
@@ -23954,7 +24000,7 @@ index 2d8518dd..1dfc85b0 100644
  	sbuf _sb, *sb = &_sb;
  	if (!*loc || (key = ex_region(loc, &beg, &end, &o1, &o2))) {
  		if (*loc && cmd[0] != 'c' && beg == -1 && end == 0
-@@ -868,7 +945,7 @@ static void *ec_insert(char *loc, char *cmd, char *arg)
+@@ -868,7 +946,7 @@ static void *ec_insert(char *loc, char *cmd, char *arg)
  			end = beg + 1;
  		}
  	}
@@ -23963,7 +24009,7 @@ index 2d8518dd..1dfc85b0 100644
  		sb->s = arg;
  		sb->s_n = 1;
  		key = 127;
-@@ -924,10 +1001,21 @@ static void *ec_insert(char *loc, char *cmd, char *arg)
+@@ -924,10 +1002,21 @@ static void *ec_insert(char *loc, char *cmd, char *arg)
  static void *ec_print(char *loc, char *cmd, char *arg)
  {
  	int i, beg, end, o1 = -1, o2 = -1;
@@ -23989,7 +24035,7 @@ index 2d8518dd..1dfc85b0 100644
  		ex_print(arg, msg_ft)
  		return NULL;
  	}
-@@ -939,6 +1027,8 @@ static void *ec_print(char *loc, char *cmd, char *arg)
+@@ -939,6 +1028,8 @@ static void *ec_print(char *loc, char *cmd, char *arg)
  		xrow = MAX(beg, end - 1);
  		return NULL;
  	}
@@ -23998,7 +24044,7 @@ index 2d8518dd..1dfc85b0 100644
  	rstate = rstates+1;
  	rstate->s = NULL;
  	for (i = beg; i < end; i++) {
-@@ -949,14 +1039,25 @@ static void *ec_print(char *loc, char *cmd, char *arg)
+@@ -949,14 +1040,25 @@ static void *ec_print(char *loc, char *cmd, char *arg)
  			o = uc_sub(ln, o1, -1);
  		else if (o2 >= 0 && i == end - 1)
  			o = uc_sub(ln, 0, o2);
@@ -24027,7 +24073,7 @@ index 2d8518dd..1dfc85b0 100644
  	rstate--;
  	xrow = MAX(beg, end - (cmd[0] || loc[0]));
  	return NULL;
-@@ -1073,8 +1174,20 @@ static void *ec_num(char *loc, char *cmd, char *arg)
+@@ -1073,8 +1175,20 @@ static void *ec_num(char *loc, char *cmd, char *arg)
  		return xrerr;
  	if (d < 4)
  		itoa(arr[d], msg);
@@ -24050,7 +24096,7 @@ index 2d8518dd..1dfc85b0 100644
  	ex_print(msg, msg_ft)
  	return NULL;
  }
-@@ -1435,6 +1548,8 @@ static void *ec_while(char *loc, char *cmd, char *arg)
+@@ -1435,6 +1549,8 @@ static void *ec_while(char *loc, char *cmd, char *arg)
  	int count = *loc ? (*loc == '$' ? INT_MAX : atoi(loc)) : 1;
  	for (; count && !ret; count--) {
  		ret = ex_exec(arg);
@@ -24059,7 +24105,7 @@ index 2d8518dd..1dfc85b0 100644
  		ret = inv ? ret ? NULL : xuerr : ret;
  	}
  	return ret;
-@@ -1637,6 +1752,183 @@ static void *ec_specials(char *loc, char *cmd, char *arg)
+@@ -1637,6 +1753,183 @@ static void *ec_specials(char *loc, char *cmd, char *arg)
  	return NULL;
  }
  
@@ -24243,7 +24289,7 @@ index 2d8518dd..1dfc85b0 100644
  void ex_regesc(sbuf *sb, char *beg, char *end, int ex)
  {
  	for (; beg < end; beg++) {
-@@ -1704,9 +1996,23 @@ static void *eo_##opt(char *loc, char *cmd, char *arg) { inner }
+@@ -1704,9 +1997,23 @@ static void *eo_##opt(char *loc, char *cmd, char *arg) { inner }
  #define EO(opt) \
  	_EO(opt, x##opt = *arg ? eo_val(arg) : !x##opt; return NULL;)
  
@@ -24269,7 +24315,7 @@ index 2d8518dd..1dfc85b0 100644
  
  _EO(ts, xts = *arg ? eo_val(arg) : !xts; xts = MAX(0, xts); RST_NULL(0, 1, 2) return NULL;)
  _EO(td, xtd = *arg ? eo_val(arg) : !xtd; RST_NULL(0, 1) return NULL;)
-@@ -1732,18 +2038,25 @@ _EO(left,
+@@ -1732,18 +2039,25 @@ _EO(left,
  	return NULL;
  )
  
@@ -24299,7 +24345,7 @@ index 2d8518dd..1dfc85b0 100644
  	{"=", ec_num},
  	{"???", ec_while},
  	{"?""?!", ec_while},
-@@ -1760,8 +2073,42 @@ static struct excmd {
+@@ -1760,8 +2074,42 @@ static struct excmd {
  	{"pu", ec_put},
  	{"ph", ec_setenc},
  	{"p", ec_print},
@@ -24342,7 +24388,7 @@ index 2d8518dd..1dfc85b0 100644
  	EO(err),
  	{"ef!", ec_fuzz},
  	{"ef", ec_fuzz},
-@@ -1929,6 +2276,78 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
+@@ -1929,6 +2277,78 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
  	return src;
  }
  
@@ -24421,7 +24467,7 @@ index 2d8518dd..1dfc85b0 100644
  /* execute a single ex command chain */
  void *ex_exec(const char *ln)
  {
-@@ -1941,8 +2360,20 @@ void *ex_exec(const char *ln)
+@@ -1941,8 +2361,20 @@ void *ex_exec(const char *ln)
  	sbuf_smake(sb, 128)
  	do {
  		sbuf_cut(sb, 0)
@@ -24443,7 +24489,7 @@ index 2d8518dd..1dfc85b0 100644
  		xpret = ret;
  		if (ret && ret != xuerr && xerr & 1) {
  			ex_print(ret, msg_ft)
-@@ -1961,7 +2392,9 @@ void *ex_exec(const char *ln)
+@@ -1961,7 +2393,9 @@ void *ex_exec(const char *ln)
  			xcid_free();
  		xqprop = 0;
  	}
