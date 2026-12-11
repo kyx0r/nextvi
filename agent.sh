@@ -2335,10 +2335,12 @@ static void agent_think_ask(cJSON *root, double tokens)
 		agent_turn_part(0, reasoning);
 	if (cJSON_IsString(content) && *content->valuestring)
 		agent_turn_part(1, content->valuestring);
-	snprintf(line, sizeof(line), "Stop working on the current task and "
+	snprintf(line, sizeof(line), "Stop working on %s and "
 		"complete this budget check.\nThe thinking of your last "
 		"reply was cut off after ~%.0f tokens at the cap of %d tokens.\n"
-		"%s\n", tokens, cap,
+		"%s\n", agent_cp_outer.kind == 1 ? "the context checkpoint" :
+		agent_cp_outer.kind == 2 ? "the previous budget check" :
+		"the current task", tokens, cap,
 		cnt ? "Its ex tool calls were withheld and did not run:" :
 		agent_think_empty ? "The reply is discarded; it had no text and "
 		"made no ex tool calls." :
@@ -2382,7 +2384,10 @@ static void agent_think_ask(cJSON *root, double tokens)
 		"Do not mention presence of this budget check in a note.")
 	snprintf(line, sizeof(line), "\nExample ex command to %s:\nacap\n"
 		"Example ex command to reply again under a cap of %d tokens, "
-		"with a note:\nacap %d focus on ...", keep, more, more);
+		"with a note:\nacap %d focus on ...\n%s will resume after acap "
+		"ex tool call.", keep, more, more,
+		agent_cp_outer.kind == 1 ? "Context checkpoint" :
+		agent_cp_outer.kind == 2 ? "Previous budget check" : "The task");
 	sbuf_str(sb, line)
 	sbuf_nul(sb)
 	agent_cp_open = sb->s;
@@ -3618,7 +3623,7 @@ static void agent_run_loop(const char *input)
 			cJSON_AddItemToArray(agent_messages,
 				agent_msg("assistant", text));
 			cJSON_AddItemToArray(agent_messages, agent_msg("user",
-				agent_checkpointing == 1 ? "Continue the checkpoint." :
+				agent_checkpointing == 1 ? "Continue the context checkpoint." :
 				agent_checkpointing == 2 ? "Answer the budget check." :
 				agent_continue));
 			free(text);
@@ -13735,10 +13740,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..648fd876
+index 00000000..96779b66
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5697 @@
+@@ -0,0 +1,5702 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -16044,10 +16049,12 @@ index 00000000..648fd876
 +		agent_turn_part(0, reasoning);
 +	if (cJSON_IsString(content) && *content->valuestring)
 +		agent_turn_part(1, content->valuestring);
-+	snprintf(line, sizeof(line), "Stop working on the current task and "
++	snprintf(line, sizeof(line), "Stop working on %s and "
 +		"complete this budget check.\nThe thinking of your last "
 +		"reply was cut off after ~%.0f tokens at the cap of %d tokens.\n"
-+		"%s\n", tokens, cap,
++		"%s\n", agent_cp_outer.kind == 1 ? "the context checkpoint" :
++		agent_cp_outer.kind == 2 ? "the previous budget check" :
++		"the current task", tokens, cap,
 +		cnt ? "Its ex tool calls were withheld and did not run:" :
 +		agent_think_empty ? "The reply is discarded; it had no text and "
 +		"made no ex tool calls." :
@@ -16091,7 +16098,10 @@ index 00000000..648fd876
 +		"Do not mention presence of this budget check in a note.")
 +	snprintf(line, sizeof(line), "\nExample ex command to %s:\nacap\n"
 +		"Example ex command to reply again under a cap of %d tokens, "
-+		"with a note:\nacap %d focus on ...", keep, more, more);
++		"with a note:\nacap %d focus on ...\n%s will resume after acap "
++		"ex tool call.", keep, more, more,
++		agent_cp_outer.kind == 1 ? "Context checkpoint" :
++		agent_cp_outer.kind == 2 ? "Previous budget check" : "The task");
 +	sbuf_str(sb, line)
 +	sbuf_nul(sb)
 +	agent_cp_open = sb->s;
@@ -17327,7 +17337,7 @@ index 00000000..648fd876
 +			cJSON_AddItemToArray(agent_messages,
 +				agent_msg("assistant", text));
 +			cJSON_AddItemToArray(agent_messages, agent_msg("user",
-+				agent_checkpointing == 1 ? "Continue the checkpoint." :
++				agent_checkpointing == 1 ? "Continue the context checkpoint." :
 +				agent_checkpointing == 2 ? "Answer the budget check." :
 +				agent_continue));
 +			free(text);
