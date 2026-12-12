@@ -645,6 +645,10 @@ b-4, b-6 or b-7, and a note is lost to the pack only with a 0.
 With :async 2 an autocompaction also waits for the epochs still to rate;
 :async 1 waits for the first pass alone, as before.
 
+An autocompaction that leaves the notes over half of the aco threshold
+degrades the oldest epochs to 1, one at a time, until they fit and stay
+under that half.
+
 lsp.sh
 --------------
 LSP support for Nextvi.
