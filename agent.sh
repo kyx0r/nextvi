@@ -140,6 +140,7 @@ static char agent_goal_ask[] =
 	"The goal is still set:\n%s\n\nIs it finished? If so, clear it with "
 	"agoal and then reply. If not, keep working toward it.";
 #define AGENT_THINK_TRIES	5	/* retries a thinking question allows */
+#define AGENT_PACK_ASKS	3	/* times a refused summary is asked for again */
 #define AGENT_BAD_TRIES	5	/* malformed-response retries before one nudge */
 static void agent_run(const char *input);
 static int agent_autocompact(void);
@@ -3981,9 +3982,10 @@ reply:
 		if (agent_packing && !agent_checkpointing && !has_calls &&
 				cJSON_IsString(finish) && !strcmp(finish->valuestring, "stop"))
 			agent_pack_done = 1;
-		/* asum ends the pack: the run stops here, not on the model. Cleared
-		 * only on a pack turn, so asum during a checkpoint fires there. */
-		if (agent_pack_stop && agent_packing && !agent_checkpointing) {
+		/* asum ends the pack: the run stops here, not on the model.
+		 * ec_asum refuses a checkpoint in progress, so this fires on the
+		 * turn that recorded the summary. */
+		if (agent_pack_stop && agent_packing) {
 			agent_pack_stop = 0;
 			/* asum is terminal: sibling calls in the turn do not run. */
 			if (has_calls)
@@ -4745,6 +4747,8 @@ static void *ec_asum(char *loc, char *cmd, char *arg)
 		return "asum takes no range";
 	if (!agent_packing || !agent_pack_log)
 		return "asum records a compaction summary; no compaction is running";
+	if (agent_checkpointing)
+		return "asum ends the pack; end the checkpoint first";
 	while (*arg == '\'' '\'' || *arg == '\''\t'\'' || *arg == '\''\n'\'')
 		arg++;
 	if (!*arg)
@@ -5174,8 +5178,10 @@ static int agent_pack_accept(char *original, char *why, size_t whylen)
 {
 	char note[256];
 	char *bad;
-	if (!agent_summary)
+	if (!agent_summary) {
+		snprintf(why, whylen, "no summary recorded");
 		return 0;	/* nothing recorded yet: keep steering */
+	}
 	/* Unread rated-3 pins hold the pack until aget has read them. */
 	if (agent_pins.cnt) {
 		snprintf(why, whylen, "%d entries rated 3 are unread; read each "
@@ -5201,6 +5207,16 @@ static int agent_pack_accept(char *original, char *why, size_t whylen)
 	agent_summary = NULL;
 	agent_pack_accepted = 1;
 	return 1;
+}
+
+/* Run the pack again, telling it why its summary was refused: each ask is
+ * one more run of the same pack. */
+static void agent_pack_reask(const char *why)
+{
+	char ask[320];
+	snprintf(ask, sizeof(ask), "Compaction not accepted: %s.\nRecord the "
+		"summary again with asum.", why);
+	agent_run(ask);
 }
 
 static void *agent_session(char *loc, char *cmd, char *arg, int compact)
@@ -5333,23 +5349,19 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 				 * so the pack stays live and the next message steers it. */
 				char why[128] = "";
 				int packok = 0;
-				/* A rejected summary is asked for again, up to 3 times a
-				 * session, and the accept is retried after each ask. */
+				/* A rejected summary is asked for again, up to
+				 * AGENT_PACK_ASKS times, and the accept is retried after
+				 * each ask. */
 				for (; compact && !agent_cancel && !xquit &&
 						epoch == agent_epoch && agent_pack_ended() &&
 						!packok;) {
 					why[0] = 0;
-					if (agent_pack_accept(original, why, sizeof why)) {
+					if (agent_pack_accept(original, why, sizeof why))
 						packok = 1;
+					else if (*why && reasks++ < AGENT_PACK_ASKS)
+						agent_pack_reask(why);
+					else
 						break;
-					}
-					if (!*why || reasks++ >= 3)
-						break;
-					char reask[256];
-					snprintf(reask, sizeof(reask), "Compaction not "
-						"accepted: %s.\nRecord the summary again "
-						"with asum.", why);
-					agent_run(reask);
 				}
 				if (packok) {
 					/* A steered headless pack returns to its caller. */
@@ -5555,6 +5567,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 		/* The prompt did not accept it, so the harness commits here. */
 		/* static: ret may point into why, which outlives this block. */
 		static char why[128] = "";
+		why[0] = 0;	/* not a prior reason */
 		agent_pins.cnt = pins;	/* unread pins still hold the pack */
 		agent_summary = summary;
 		int ok = !ret && complete && !agent_pack_accept(original, why, sizeof why);
@@ -5653,18 +5666,19 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 	restore(xagr)
 
 	/* Too long for aepo: ask for a shorter summary, without a prompt. */
-	for (int tries = 0; agent_packing && agent_summary && tries < 3 &&
-			strlen(agent_summary) >= agent_epoch_replaced(); tries++) {
-		char retry[256];
-		snprintf(retry, sizeof(retry), "The summary does not fit the aepo "
-			"limit (%lu vs %lu bytes).\nRecord a shorter one with asum.",
+	int asks = 0;
+	char reason[128];
+	for (; agent_packing && agent_summary && asks < AGENT_PACK_ASKS &&
+			strlen(agent_summary) >= agent_epoch_replaced(); asks++) {
+		snprintf(reason, sizeof(reason), "the summary is no shorter than "
+			"the log it replaces (%lu vs %lu bytes)",
 			(unsigned long)strlen(agent_summary),
 			(unsigned long)agent_epoch_replaced());
 		free(agent_summary);
 		agent_summary = NULL;
 		agent_pack_done = 0;
 		agent_pack_stop = 0;
-		agent_run(retry);
+		agent_pack_reask(reason);
 	}
 	if (epoch == agent_epoch)
 		serial = agent_serial - 1;
@@ -13799,10 +13813,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..ddacc9cd
+index 00000000..955ea803
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5761 @@
+@@ -0,0 +1,5775 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -13913,6 +13927,7 @@ index 00000000..ddacc9cd
 +	"The goal is still set:\n%s\n\nIs it finished? If so, clear it with "
 +	"agoal and then reply. If not, keep working toward it.";
 +#define AGENT_THINK_TRIES	5	/* retries a thinking question allows */
++#define AGENT_PACK_ASKS	3	/* times a refused summary is asked for again */
 +#define AGENT_BAD_TRIES	5	/* malformed-response retries before one nudge */
 +static void agent_run(const char *input);
 +static int agent_autocompact(void);
@@ -17754,9 +17769,10 @@ index 00000000..ddacc9cd
 +		if (agent_packing && !agent_checkpointing && !has_calls &&
 +				cJSON_IsString(finish) && !strcmp(finish->valuestring, "stop"))
 +			agent_pack_done = 1;
-+		/* asum ends the pack: the run stops here, not on the model. Cleared
-+		 * only on a pack turn, so asum during a checkpoint fires there. */
-+		if (agent_pack_stop && agent_packing && !agent_checkpointing) {
++		/* asum ends the pack: the run stops here, not on the model.
++		 * ec_asum refuses a checkpoint in progress, so this fires on the
++		 * turn that recorded the summary. */
++		if (agent_pack_stop && agent_packing) {
 +			agent_pack_stop = 0;
 +			/* asum is terminal: sibling calls in the turn do not run. */
 +			if (has_calls)
@@ -18518,6 +18534,8 @@ index 00000000..ddacc9cd
 +		return "asum takes no range";
 +	if (!agent_packing || !agent_pack_log)
 +		return "asum records a compaction summary; no compaction is running";
++	if (agent_checkpointing)
++		return "asum ends the pack; end the checkpoint first";
 +	while (*arg == ' ' || *arg == '\t' || *arg == '\n')
 +		arg++;
 +	if (!*arg)
@@ -18947,8 +18965,10 @@ index 00000000..ddacc9cd
 +{
 +	char note[256];
 +	char *bad;
-+	if (!agent_summary)
++	if (!agent_summary) {
++		snprintf(why, whylen, "no summary recorded");
 +		return 0;	/* nothing recorded yet: keep steering */
++	}
 +	/* Unread rated-3 pins hold the pack until aget has read them. */
 +	if (agent_pins.cnt) {
 +		snprintf(why, whylen, "%d entries rated 3 are unread; read each "
@@ -18974,6 +18994,16 @@ index 00000000..ddacc9cd
 +	agent_summary = NULL;
 +	agent_pack_accepted = 1;
 +	return 1;
++}
++
++/* Run the pack again, telling it why its summary was refused: each ask is
++ * one more run of the same pack. */
++static void agent_pack_reask(const char *why)
++{
++	char ask[320];
++	snprintf(ask, sizeof(ask), "Compaction not accepted: %s.\nRecord the "
++		"summary again with asum.", why);
++	agent_run(ask);
 +}
 +
 +static void *agent_session(char *loc, char *cmd, char *arg, int compact)
@@ -19106,23 +19136,19 @@ index 00000000..ddacc9cd
 +				 * so the pack stays live and the next message steers it. */
 +				char why[128] = "";
 +				int packok = 0;
-+				/* A rejected summary is asked for again, up to 3 times a
-+				 * session, and the accept is retried after each ask. */
++				/* A rejected summary is asked for again, up to
++				 * AGENT_PACK_ASKS times, and the accept is retried after
++				 * each ask. */
 +				for (; compact && !agent_cancel && !xquit &&
 +						epoch == agent_epoch && agent_pack_ended() &&
 +						!packok;) {
 +					why[0] = 0;
-+					if (agent_pack_accept(original, why, sizeof why)) {
++					if (agent_pack_accept(original, why, sizeof why))
 +						packok = 1;
++					else if (*why && reasks++ < AGENT_PACK_ASKS)
++						agent_pack_reask(why);
++					else
 +						break;
-+					}
-+					if (!*why || reasks++ >= 3)
-+						break;
-+					char reask[256];
-+					snprintf(reask, sizeof(reask), "Compaction not "
-+						"accepted: %s.\nRecord the summary again "
-+						"with asum.", why);
-+					agent_run(reask);
 +				}
 +				if (packok) {
 +					/* A steered headless pack returns to its caller. */
@@ -19328,6 +19354,7 @@ index 00000000..ddacc9cd
 +		/* The prompt did not accept it, so the harness commits here. */
 +		/* static: ret may point into why, which outlives this block. */
 +		static char why[128] = "";
++		why[0] = 0;	/* not a prior reason */
 +		agent_pins.cnt = pins;	/* unread pins still hold the pack */
 +		agent_summary = summary;
 +		int ok = !ret && complete && !agent_pack_accept(original, why, sizeof why);
@@ -19426,18 +19453,19 @@ index 00000000..ddacc9cd
 +	restore(xagr)
 +
 +	/* Too long for aepo: ask for a shorter summary, without a prompt. */
-+	for (int tries = 0; agent_packing && agent_summary && tries < 3 &&
-+			strlen(agent_summary) >= agent_epoch_replaced(); tries++) {
-+		char retry[256];
-+		snprintf(retry, sizeof(retry), "The summary does not fit the aepo "
-+			"limit (%lu vs %lu bytes).\nRecord a shorter one with asum.",
++	int asks = 0;
++	char reason[128];
++	for (; agent_packing && agent_summary && asks < AGENT_PACK_ASKS &&
++			strlen(agent_summary) >= agent_epoch_replaced(); asks++) {
++		snprintf(reason, sizeof(reason), "the summary is no shorter than "
++			"the log it replaces (%lu vs %lu bytes)",
 +			(unsigned long)strlen(agent_summary),
 +			(unsigned long)agent_epoch_replaced());
 +		free(agent_summary);
 +		agent_summary = NULL;
 +		agent_pack_done = 0;
 +		agent_pack_stop = 0;
-+		agent_run(retry);
++		agent_pack_reask(reason);
 +	}
 +	if (epoch == agent_epoch)
 +		serial = agent_serial - 1;
