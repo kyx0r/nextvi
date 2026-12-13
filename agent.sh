@@ -79,9 +79,11 @@ static char *agent_pack_log;
 static char *agent_summary;
 /* asum recorded a summary in the turn being run. */
 static int agent_summed;
+/* Set by asum, cleared by the run loop, which stops the model there. */
+static int agent_pack_stop;
 static char agent_pack_retry[] =
 	"You returned control, but no summary was recorded.\n"
-	"Record it with asum in one ex call, then stop. Text after \"asum \" is\n"
+	"Record it with asum in one ex call. Text after \"asum \" is\n"
 	"literal; newlines separate lines; no terminator.\n"
 	"Example: a three-line summary\n"
 	"asum Goal: ...\nDone: ...\nNext: ...";
@@ -3979,6 +3981,17 @@ reply:
 		if (agent_packing && !agent_checkpointing && !has_calls &&
 				cJSON_IsString(finish) && !strcmp(finish->valuestring, "stop"))
 			agent_pack_done = 1;
+		/* asum ends the pack: the run stops here, not on the model. Cleared
+		 * only on a pack turn, so asum during a checkpoint fires there. */
+		if (agent_pack_stop && agent_packing && !agent_checkpointing) {
+			agent_pack_stop = 0;
+			/* asum is terminal: sibling calls in the turn do not run. */
+			if (has_calls)
+				agent_log("NOTICE", "asum ended the pack; the rest of "
+					"the turn'\''s calls did not run");
+			has_calls = 0;
+			agent_pack_done = 1;
+		}
 		cJSON_Delete(root);
 		if (agent_cancel)
 			return;
@@ -4002,8 +4015,7 @@ reply:
 				agent_pack_over()) {
 			static char steer[] = "The compaction context is past the aco "
 				"limit.\nFinish the compaction now: record the summary with "
-				"asum, then stop.\nDo not continue the task; every command "
-				"but asum and aget is refused.";
+				"asum.\nEvery command but asum and aget is refused.";
 			overpack = 1;
 			cJSON_AddItemToArray(agent_messages, agent_msg("user", steer));
 			agent_log("USER", steer);
@@ -4723,8 +4735,8 @@ static void agent_aget_head(sbuf *sb, char *ln, int trimmed)
 	sbuf_str(sb, trimmed ? " trimmed\n" : "\n")
 }
 
-/* Record the summary of the pack in progress. The harness writes it to b-4
- * when the pack ends, so b-4 is not edited while it is being summarized. */
+/* Record the pack'\''s summary and set agent_pack_stop, which ends the run.
+ * The harness writes the summary to b-4 once the pack is accepted. */
 static void *ec_asum(char *loc, char *cmd, char *arg)
 {
 	static char msg[200];
@@ -4740,10 +4752,11 @@ static void *ec_asum(char *loc, char *cmd, char *arg)
 	free(agent_summary);
 	agent_summary = sdup(arg, strlen(arg));
 	agent_summed = 1;
+	agent_pack_stop = 1;	/* asum ends the pack; the run loop stops on it */
 	for (char *s = arg; *s; s++)
 		lines += *s == '\''\n'\'' && s[1];
-	snprintf(msg, sizeof(msg), "summary recorded: %d lines, ~%.0f tokens; "
-		"return control to end compaction", lines, agent_tokens_at(strlen(arg)));
+	snprintf(msg, sizeof(msg), "summary recorded: %d lines, ~%.0f tokens",
+		lines, agent_tokens_at(strlen(arg)));
 	ex_print(msg, msg_ft)
 	return NULL;
 }
@@ -5146,38 +5159,42 @@ done:
 	return ret;
 }
 
-/* Whether the pack'\''s run has ended it: its own clean stop, or a recorded
- * summary with no pinned entry left unread. How the run that recorded it
- * stopped, with a text-only turn or not, does not matter; the summary is
- * still checked by agent_pack_accept. */
+/* Whether the pack has ended: its own clean stop, or a summary with no
+ * unread rated-3 pin. agent_pack_accept still checks the summary. */
 static int agent_pack_ended(void)
 {
 	return agent_pack_done || (agent_summary && !agent_pins.cnt);
 }
 
-/* Accept a pack whose agent recorded a summary with asum: write it to b-4
- * as the new EPOCH entry, with the resume note, and rebuild the context
- * from it so the prompt carries on as a normal session. Returns 1 when the
- * summary was accepted and 0 otherwise: either none was recorded, so the
- * pack is still being steered, or it could not be accepted, which is
- * reported. */
-static int agent_pack_accept(char *original)
+/* Accept a pack'\''s asum summary: commit it to b-4 and rebuild the context
+ * from it. Returns 1 on success, else 0 with *why set to the reason; what
+ * follows is the caller'\''s, agent_session steering the pack again and
+ * ec_compact restoring the original session. */
+static int agent_pack_accept(char *original, char *why, size_t whylen)
 {
 	char note[256];
-	char *why;
+	char *bad;
 	if (!agent_summary)
 		return 0;	/* nothing recorded yet: keep steering */
-	why = agent_epoch_commit(original, agent_summary);
+	/* Unread rated-3 pins hold the pack until aget has read them. */
+	if (agent_pins.cnt) {
+		snprintf(why, whylen, "%d entries rated 3 are unread; read each "
+			"with aget", agent_pins.cnt);
+		return 0;
+	}
+	bad = agent_epoch_commit(original, agent_summary);
 	/* A summary that cannot be accepted is a dead end the pack agent
 	 * cannot see: it stopped believing the pack is done. Say what is
 	 * missing, in b-8 with the rest of the pack, so the user can steer it
 	 * or give up. */
-	if (why) {
+	if (bad) {
 		snprintf(note, sizeof(note), "compaction not accepted: %s (%lu vs "
-			"%lu bytes); steer it shorter with asum, or ^C to give up", why,
+			"%lu bytes); steer it shorter with asum, or ^C to give up", bad,
 			(unsigned long)strlen(agent_summary),
 			(unsigned long)agent_epoch_replaced());
 		agent_log("NOTICE", note);
+		snprintf(why, whylen, "%s (%lu vs %lu bytes)", bad,
+			(unsigned long)strlen(agent_summary), (unsigned long)agent_epoch_replaced());
 		return 0;
 	}
 	free(agent_summary);
@@ -5265,6 +5282,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 	ins_init(is)
 	if (*arg)
 		term_push(arg, strlen(arg));
+	int reasks = 0;
 	while (!xquit && epoch == agent_epoch) {
 		preserve(int, ftidx,)
 		preserve(int, xvis, xvis = (xvis | 2) & ~1;)
@@ -5311,23 +5329,35 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 				sbufn_cut(draft, 0)
 				if (agent_cancel == 1)
 					break;
-				/* A reply is not proof of completed compaction: the pack'\''s own
-				 * clean stop is, or a run that ended with its summary recorded
-				 * (agent_pack_ended), even without a text-only turn after asum.
-				 * An ESC in mid-pack leaves agent_cancel 2, so the pack stays
-				 * live and the next message steers it, in b-8. */
-				if (compact && !agent_cancel && agent_pack_ended() && !xquit &&
-						epoch == agent_epoch &&
-						agent_pack_accept(original)) {
-					/* A steered headless pack returns to its caller,
-					 * which resumes the request it interrupted. */
+				/* Only agent_pack_ended ends it; ESC leaves agent_cancel 2,
+				 * so the pack stays live and the next message steers it. */
+				char why[128] = "";
+				int packok = 0;
+				/* A rejected summary is asked for again, up to 3 times a
+				 * session, and the accept is retried after each ask. */
+				for (; compact && !agent_cancel && !xquit &&
+						epoch == agent_epoch && agent_pack_ended() &&
+						!packok;) {
+					why[0] = 0;
+					if (agent_pack_accept(original, why, sizeof why)) {
+						packok = 1;
+						break;
+					}
+					if (!*why || reasks++ >= 3)
+						break;
+					char reask[256];
+					snprintf(reask, sizeof(reask), "Compaction not "
+						"accepted: %s.\nRecord the summary again "
+						"with asum.", why);
+					agent_run(reask);
+				}
+				if (packok) {
+					/* A steered headless pack returns to its caller. */
 					if (compact == 2)
 						break;
 					exspec_pack(spec);
-					/* Out of pack mode for good: the session goes on as a
-					 * normal one, so the log to append to is b-4 again. The
-					 * preserve above hands the outer logbuf back only when
-					 * the prompt is left, which would be too late. */
+					/* Out of pack mode for good, so the log to append to
+					 * is b-4 again; the preserve above is too late. */
 					agent_packing = agent_pack_browse = 0;
 					compact = 0;
 					agent_logbuf = 3;
@@ -5495,39 +5525,50 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 	int was_browse = agent_pack_browse;
 	int was_accepted = agent_pack_accepted;
 	char *was_log = agent_pack_log, *was_summary = agent_summary;
+	int was_stop = agent_pack_stop;
 	agent_messages = NULL;
 	agent_packing = 1;
 	agent_pack_browse = browse;
 	agent_pack_done = 0;
 	agent_pack_log = original;
 	agent_summary = NULL;
+	agent_pack_stop = 0;
 	/* apack! resets history without clearing or importing the log. */
 	ret = agent_session(loc, browse ? cmd : "a~", task, 1);
 	int complete = agent_pack_ended(), accepted = agent_pack_accepted;
 	char *summary = agent_summary;
+	int pins = agent_pins.cnt;
 	agent_pins.cnt = 0;
 	agent_pack_accepted = was_accepted;
 	agent_pack_log = was_log;
 	agent_summary = was_summary;
+	agent_pack_stop = was_stop;
 	agent_packing = was_packing;
 	agent_pack_browse = was_browse;
 	agent_pack_done = was_done;
-	/* A pack the prompt accepted has already resumed the session from its
-	 * summary: keep that log, drop the rollback copy and the detached
-	 * prior context. */
+	/* Accepted: the session already resumed from the summary, so the
+	 * rollback copy and the detached prior context go. */
 	if (accepted) {
 		agent_drop_log(archive);
 		cJSON_Delete(history);
 	} else if (agent_epoch == epoch + 1) {
-		char *why = NULL;
-		if (!ret && complete && summary &&
-				!(why = agent_epoch_commit(original, summary))) {
+		/* The prompt did not accept it, so the harness commits here. */
+		/* static: ret may point into why, which outlives this block. */
+		static char why[128] = "";
+		agent_pins.cnt = pins;	/* unread pins still hold the pack */
+		agent_summary = summary;
+		int ok = !ret && complete && !agent_pack_accept(original, why, sizeof why);
+		agent_pins.cnt = 0;
+		agent_pack_accepted = was_accepted;
+		summary = agent_summary;	/* NULL once accepted */
+		agent_summary = was_summary;
+		if (ok) {
 			cJSON_Delete(history);
 			agent_drop_log(archive);
 			merge = 1;
 		} else {
 			if (!ret)
-				ret = why ? why : complete ? "no summary recorded; original "
+				ret = *why ? why : complete ? "no summary recorded; original "
 					"session restored" : "compaction incomplete; original "
 					"session restored";
 			agent_log_restore(original);
@@ -5604,11 +5645,29 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 	agent_pack_done = 0;
 	agent_pack_log = original;
 	agent_summary = NULL;
+	agent_pack_stop = 0;
 	temp_switch(3, 0);
 
 	preserve(int, xagr, if (browse) xagr = 0;)
 	agent_run(task);
 	restore(xagr)
+
+	/* Too long for aepo: ask for a shorter summary, without a prompt. */
+	for (int tries = 0; agent_packing && agent_summary && tries < 3 &&
+			strlen(agent_summary) >= agent_epoch_replaced(); tries++) {
+		char retry[256];
+		snprintf(retry, sizeof(retry), "The summary does not fit the aepo "
+			"limit (%lu vs %lu bytes).\nRecord a shorter one with asum.",
+			(unsigned long)strlen(agent_summary),
+			(unsigned long)agent_epoch_replaced());
+		free(agent_summary);
+		agent_summary = NULL;
+		agent_pack_done = 0;
+		agent_pack_stop = 0;
+		agent_run(retry);
+	}
+	if (epoch == agent_epoch)
+		serial = agent_serial - 1;
 	/* An ESC that came after the pack'\''s own clean stop is too late to
 	 * stop anything: its summary stands. */
 	if (agent_cancel == 2 && agent_pack_done && agent_summary)
@@ -5627,9 +5686,9 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 		/* Each steering message is a run of the same pack. */
 		if (epoch == agent_epoch)
 			serial = agent_serial - 1;
+
 		/* Accepted, the interrupted request resumes from the summary, so
-		 * nothing may still read as a stop; ^C gives up the pack, not the
-		 * session it interrupted. */
+		 * nothing may still read as a stop; ^C gives up the pack. */
 		agent_cancel = accepted ? 0 : 2;
 		agent_pause = 0;
 	}
@@ -5699,11 +5758,10 @@ static int agent_autocompact(void)
 }
 
 /* aepo N budgets the EPOCH entries a compaction stacks in b-4 at ~N tokens
- * (bytes / 3, as agent_span_tokens). Once a compaction commits and they
- * exceed it, a headless apack of the loaded log, which then holds only
- * those EPOCH entries, merges them into one; that pack replaces them all,
- * to b-7 where aget still reads them, and never starts another merge.
- * A failed merge leaves them stacked. */
+ * (bytes / 3, as agent_span_tokens). Over it, a headless apack of the log,
+ * which then holds only those entries, merges them into one and replaces
+ * them all, to b-7 where aget still reads them, and never starts another
+ * merge. A failed merge leaves them stacked. */
 static void agent_epoch_merge(void)
 {
 	struct agent_span *spans;
@@ -13741,10 +13799,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..66825dbd
+index 00000000..ddacc9cd
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5703 @@
+@@ -0,0 +1,5761 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -13794,9 +13852,11 @@ index 00000000..66825dbd
 +static char *agent_summary;
 +/* asum recorded a summary in the turn being run. */
 +static int agent_summed;
++/* Set by asum, cleared by the run loop, which stops the model there. */
++static int agent_pack_stop;
 +static char agent_pack_retry[] =
 +	"You returned control, but no summary was recorded.\n"
-+	"Record it with asum in one ex call, then stop. Text after \"asum \" is\n"
++	"Record it with asum in one ex call. Text after \"asum \" is\n"
 +	"literal; newlines separate lines; no terminator.\n"
 +	"Example: a three-line summary\n"
 +	"asum Goal: ...\nDone: ...\nNext: ...";
@@ -17694,6 +17754,17 @@ index 00000000..66825dbd
 +		if (agent_packing && !agent_checkpointing && !has_calls &&
 +				cJSON_IsString(finish) && !strcmp(finish->valuestring, "stop"))
 +			agent_pack_done = 1;
++		/* asum ends the pack: the run stops here, not on the model. Cleared
++		 * only on a pack turn, so asum during a checkpoint fires there. */
++		if (agent_pack_stop && agent_packing && !agent_checkpointing) {
++			agent_pack_stop = 0;
++			/* asum is terminal: sibling calls in the turn do not run. */
++			if (has_calls)
++				agent_log("NOTICE", "asum ended the pack; the rest of "
++					"the turn's calls did not run");
++			has_calls = 0;
++			agent_pack_done = 1;
++		}
 +		cJSON_Delete(root);
 +		if (agent_cancel)
 +			return;
@@ -17717,8 +17788,7 @@ index 00000000..66825dbd
 +				agent_pack_over()) {
 +			static char steer[] = "The compaction context is past the aco "
 +				"limit.\nFinish the compaction now: record the summary with "
-+				"asum, then stop.\nDo not continue the task; every command "
-+				"but asum and aget is refused.";
++				"asum.\nEvery command but asum and aget is refused.";
 +			overpack = 1;
 +			cJSON_AddItemToArray(agent_messages, agent_msg("user", steer));
 +			agent_log("USER", steer);
@@ -18438,8 +18508,8 @@ index 00000000..66825dbd
 +	sbuf_str(sb, trimmed ? " trimmed\n" : "\n")
 +}
 +
-+/* Record the summary of the pack in progress. The harness writes it to b-4
-+ * when the pack ends, so b-4 is not edited while it is being summarized. */
++/* Record the pack's summary and set agent_pack_stop, which ends the run.
++ * The harness writes the summary to b-4 once the pack is accepted. */
 +static void *ec_asum(char *loc, char *cmd, char *arg)
 +{
 +	static char msg[200];
@@ -18455,10 +18525,11 @@ index 00000000..66825dbd
 +	free(agent_summary);
 +	agent_summary = sdup(arg, strlen(arg));
 +	agent_summed = 1;
++	agent_pack_stop = 1;	/* asum ends the pack; the run loop stops on it */
 +	for (char *s = arg; *s; s++)
 +		lines += *s == '\n' && s[1];
-+	snprintf(msg, sizeof(msg), "summary recorded: %d lines, ~%.0f tokens; "
-+		"return control to end compaction", lines, agent_tokens_at(strlen(arg)));
++	snprintf(msg, sizeof(msg), "summary recorded: %d lines, ~%.0f tokens",
++		lines, agent_tokens_at(strlen(arg)));
 +	ex_print(msg, msg_ft)
 +	return NULL;
 +}
@@ -18861,38 +18932,42 @@ index 00000000..66825dbd
 +	return ret;
 +}
 +
-+/* Whether the pack's run has ended it: its own clean stop, or a recorded
-+ * summary with no pinned entry left unread. How the run that recorded it
-+ * stopped, with a text-only turn or not, does not matter; the summary is
-+ * still checked by agent_pack_accept. */
++/* Whether the pack has ended: its own clean stop, or a summary with no
++ * unread rated-3 pin. agent_pack_accept still checks the summary. */
 +static int agent_pack_ended(void)
 +{
 +	return agent_pack_done || (agent_summary && !agent_pins.cnt);
 +}
 +
-+/* Accept a pack whose agent recorded a summary with asum: write it to b-4
-+ * as the new EPOCH entry, with the resume note, and rebuild the context
-+ * from it so the prompt carries on as a normal session. Returns 1 when the
-+ * summary was accepted and 0 otherwise: either none was recorded, so the
-+ * pack is still being steered, or it could not be accepted, which is
-+ * reported. */
-+static int agent_pack_accept(char *original)
++/* Accept a pack's asum summary: commit it to b-4 and rebuild the context
++ * from it. Returns 1 on success, else 0 with *why set to the reason; what
++ * follows is the caller's, agent_session steering the pack again and
++ * ec_compact restoring the original session. */
++static int agent_pack_accept(char *original, char *why, size_t whylen)
 +{
 +	char note[256];
-+	char *why;
++	char *bad;
 +	if (!agent_summary)
 +		return 0;	/* nothing recorded yet: keep steering */
-+	why = agent_epoch_commit(original, agent_summary);
++	/* Unread rated-3 pins hold the pack until aget has read them. */
++	if (agent_pins.cnt) {
++		snprintf(why, whylen, "%d entries rated 3 are unread; read each "
++			"with aget", agent_pins.cnt);
++		return 0;
++	}
++	bad = agent_epoch_commit(original, agent_summary);
 +	/* A summary that cannot be accepted is a dead end the pack agent
 +	 * cannot see: it stopped believing the pack is done. Say what is
 +	 * missing, in b-8 with the rest of the pack, so the user can steer it
 +	 * or give up. */
-+	if (why) {
++	if (bad) {
 +		snprintf(note, sizeof(note), "compaction not accepted: %s (%lu vs "
-+			"%lu bytes); steer it shorter with asum, or ^C to give up", why,
++			"%lu bytes); steer it shorter with asum, or ^C to give up", bad,
 +			(unsigned long)strlen(agent_summary),
 +			(unsigned long)agent_epoch_replaced());
 +		agent_log("NOTICE", note);
++		snprintf(why, whylen, "%s (%lu vs %lu bytes)", bad,
++			(unsigned long)strlen(agent_summary), (unsigned long)agent_epoch_replaced());
 +		return 0;
 +	}
 +	free(agent_summary);
@@ -18980,6 +19055,7 @@ index 00000000..66825dbd
 +	ins_init(is)
 +	if (*arg)
 +		term_push(arg, strlen(arg));
++	int reasks = 0;
 +	while (!xquit && epoch == agent_epoch) {
 +		preserve(int, ftidx,)
 +		preserve(int, xvis, xvis = (xvis | 2) & ~1;)
@@ -19026,23 +19102,35 @@ index 00000000..66825dbd
 +				sbufn_cut(draft, 0)
 +				if (agent_cancel == 1)
 +					break;
-+				/* A reply is not proof of completed compaction: the pack's own
-+				 * clean stop is, or a run that ended with its summary recorded
-+				 * (agent_pack_ended), even without a text-only turn after asum.
-+				 * An ESC in mid-pack leaves agent_cancel 2, so the pack stays
-+				 * live and the next message steers it, in b-8. */
-+				if (compact && !agent_cancel && agent_pack_ended() && !xquit &&
-+						epoch == agent_epoch &&
-+						agent_pack_accept(original)) {
-+					/* A steered headless pack returns to its caller,
-+					 * which resumes the request it interrupted. */
++				/* Only agent_pack_ended ends it; ESC leaves agent_cancel 2,
++				 * so the pack stays live and the next message steers it. */
++				char why[128] = "";
++				int packok = 0;
++				/* A rejected summary is asked for again, up to 3 times a
++				 * session, and the accept is retried after each ask. */
++				for (; compact && !agent_cancel && !xquit &&
++						epoch == agent_epoch && agent_pack_ended() &&
++						!packok;) {
++					why[0] = 0;
++					if (agent_pack_accept(original, why, sizeof why)) {
++						packok = 1;
++						break;
++					}
++					if (!*why || reasks++ >= 3)
++						break;
++					char reask[256];
++					snprintf(reask, sizeof(reask), "Compaction not "
++						"accepted: %s.\nRecord the summary again "
++						"with asum.", why);
++					agent_run(reask);
++				}
++				if (packok) {
++					/* A steered headless pack returns to its caller. */
 +					if (compact == 2)
 +						break;
 +					exspec_pack(spec);
-+					/* Out of pack mode for good: the session goes on as a
-+					 * normal one, so the log to append to is b-4 again. The
-+					 * preserve above hands the outer logbuf back only when
-+					 * the prompt is left, which would be too late. */
++					/* Out of pack mode for good, so the log to append to
++					 * is b-4 again; the preserve above is too late. */
 +					agent_packing = agent_pack_browse = 0;
 +					compact = 0;
 +					agent_logbuf = 3;
@@ -19210,39 +19298,50 @@ index 00000000..66825dbd
 +	int was_browse = agent_pack_browse;
 +	int was_accepted = agent_pack_accepted;
 +	char *was_log = agent_pack_log, *was_summary = agent_summary;
++	int was_stop = agent_pack_stop;
 +	agent_messages = NULL;
 +	agent_packing = 1;
 +	agent_pack_browse = browse;
 +	agent_pack_done = 0;
 +	agent_pack_log = original;
 +	agent_summary = NULL;
++	agent_pack_stop = 0;
 +	/* apack! resets history without clearing or importing the log. */
 +	ret = agent_session(loc, browse ? cmd : "a~", task, 1);
 +	int complete = agent_pack_ended(), accepted = agent_pack_accepted;
 +	char *summary = agent_summary;
++	int pins = agent_pins.cnt;
 +	agent_pins.cnt = 0;
 +	agent_pack_accepted = was_accepted;
 +	agent_pack_log = was_log;
 +	agent_summary = was_summary;
++	agent_pack_stop = was_stop;
 +	agent_packing = was_packing;
 +	agent_pack_browse = was_browse;
 +	agent_pack_done = was_done;
-+	/* A pack the prompt accepted has already resumed the session from its
-+	 * summary: keep that log, drop the rollback copy and the detached
-+	 * prior context. */
++	/* Accepted: the session already resumed from the summary, so the
++	 * rollback copy and the detached prior context go. */
 +	if (accepted) {
 +		agent_drop_log(archive);
 +		cJSON_Delete(history);
 +	} else if (agent_epoch == epoch + 1) {
-+		char *why = NULL;
-+		if (!ret && complete && summary &&
-+				!(why = agent_epoch_commit(original, summary))) {
++		/* The prompt did not accept it, so the harness commits here. */
++		/* static: ret may point into why, which outlives this block. */
++		static char why[128] = "";
++		agent_pins.cnt = pins;	/* unread pins still hold the pack */
++		agent_summary = summary;
++		int ok = !ret && complete && !agent_pack_accept(original, why, sizeof why);
++		agent_pins.cnt = 0;
++		agent_pack_accepted = was_accepted;
++		summary = agent_summary;	/* NULL once accepted */
++		agent_summary = was_summary;
++		if (ok) {
 +			cJSON_Delete(history);
 +			agent_drop_log(archive);
 +			merge = 1;
 +		} else {
 +			if (!ret)
-+				ret = why ? why : complete ? "no summary recorded; original "
++				ret = *why ? why : complete ? "no summary recorded; original "
 +					"session restored" : "compaction incomplete; original "
 +					"session restored";
 +			agent_log_restore(original);
@@ -19319,11 +19418,29 @@ index 00000000..66825dbd
 +	agent_pack_done = 0;
 +	agent_pack_log = original;
 +	agent_summary = NULL;
++	agent_pack_stop = 0;
 +	temp_switch(3, 0);
 +
 +	preserve(int, xagr, if (browse) xagr = 0;)
 +	agent_run(task);
 +	restore(xagr)
++
++	/* Too long for aepo: ask for a shorter summary, without a prompt. */
++	for (int tries = 0; agent_packing && agent_summary && tries < 3 &&
++			strlen(agent_summary) >= agent_epoch_replaced(); tries++) {
++		char retry[256];
++		snprintf(retry, sizeof(retry), "The summary does not fit the aepo "
++			"limit (%lu vs %lu bytes).\nRecord a shorter one with asum.",
++			(unsigned long)strlen(agent_summary),
++			(unsigned long)agent_epoch_replaced());
++		free(agent_summary);
++		agent_summary = NULL;
++		agent_pack_done = 0;
++		agent_pack_stop = 0;
++		agent_run(retry);
++	}
++	if (epoch == agent_epoch)
++		serial = agent_serial - 1;
 +	/* An ESC that came after the pack's own clean stop is too late to
 +	 * stop anything: its summary stands. */
 +	if (agent_cancel == 2 && agent_pack_done && agent_summary)
@@ -19342,9 +19459,9 @@ index 00000000..66825dbd
 +		/* Each steering message is a run of the same pack. */
 +		if (epoch == agent_epoch)
 +			serial = agent_serial - 1;
++
 +		/* Accepted, the interrupted request resumes from the summary, so
-+		 * nothing may still read as a stop; ^C gives up the pack, not the
-+		 * session it interrupted. */
++		 * nothing may still read as a stop; ^C gives up the pack. */
 +		agent_cancel = accepted ? 0 : 2;
 +		agent_pause = 0;
 +	}
@@ -19414,11 +19531,10 @@ index 00000000..66825dbd
 +}
 +
 +/* aepo N budgets the EPOCH entries a compaction stacks in b-4 at ~N tokens
-+ * (bytes / 3, as agent_span_tokens). Once a compaction commits and they
-+ * exceed it, a headless apack of the loaded log, which then holds only
-+ * those EPOCH entries, merges them into one; that pack replaces them all,
-+ * to b-7 where aget still reads them, and never starts another merge.
-+ * A failed merge leaves them stacked. */
++ * (bytes / 3, as agent_span_tokens). Over it, a headless apack of the log,
++ * which then holds only those entries, merges them into one and replaces
++ * them all, to b-7 where aget still reads them, and never starts another
++ * merge. A failed merge leaves them stacked. */
 +static void agent_epoch_merge(void)
 +{
 +	struct agent_span *spans;
