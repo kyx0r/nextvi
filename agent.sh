@@ -3987,10 +3987,6 @@ reply:
 		 * turn that recorded the summary. */
 		if (agent_pack_stop && agent_packing) {
 			agent_pack_stop = 0;
-			/* asum is terminal: sibling calls in the turn do not run. */
-			if (has_calls)
-				agent_log("NOTICE", "asum ended the pack; the rest of "
-					"the turn'\''s calls did not run");
 			has_calls = 0;
 			agent_pack_done = 1;
 		}
@@ -5373,6 +5369,10 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 					agent_packing = agent_pack_browse = 0;
 					compact = 0;
 					agent_logbuf = 3;
+					/* b-8 is b-4 again: this is where the compaction is
+					 * over, not where asum stopped the run. Logged to
+					 * the session log it belongs to. */
+					agent_log("NOTICE", "compaction complete");
 					/* The pack is over: the guardrail is back. */
 					if (nogr)
 						restore(xagr)
@@ -13813,7 +13813,7 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..955ea803
+index 00000000..fff3e0c4
 --- /dev/null
 +++ b/agent.c
 @@ -0,0 +1,5775 @@
@@ -17774,10 +17774,6 @@ index 00000000..955ea803
 +		 * turn that recorded the summary. */
 +		if (agent_pack_stop && agent_packing) {
 +			agent_pack_stop = 0;
-+			/* asum is terminal: sibling calls in the turn do not run. */
-+			if (has_calls)
-+				agent_log("NOTICE", "asum ended the pack; the rest of "
-+					"the turn's calls did not run");
 +			has_calls = 0;
 +			agent_pack_done = 1;
 +		}
@@ -19160,6 +19156,10 @@ index 00000000..955ea803
 +					agent_packing = agent_pack_browse = 0;
 +					compact = 0;
 +					agent_logbuf = 3;
++					/* b-8 is b-4 again: this is where the compaction is
++					 * over, not where asum stopped the run. Logged to
++					 * the session log it belongs to. */
++					agent_log("NOTICE", "compaction complete");
 +					/* The pack is over: the guardrail is back. */
 +					if (nogr)
 +						restore(xagr)
