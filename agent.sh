@@ -4743,7 +4743,7 @@ static void *ec_asum(char *loc, char *cmd, char *arg)
 	for (char *s = arg; *s; s++)
 		lines += *s == '\''\n'\'' && s[1];
 	snprintf(msg, sizeof(msg), "summary recorded: %d lines, ~%.0f tokens; "
-		"stop to end the compaction", lines, agent_tokens_at(strlen(arg)));
+		"return control to end compaction", lines, agent_tokens_at(strlen(arg)));
 	ex_print(msg, msg_ft)
 	return NULL;
 }
@@ -13741,7 +13741,7 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..1a9512c4
+index 00000000..66825dbd
 --- /dev/null
 +++ b/agent.c
 @@ -0,0 +1,5703 @@
@@ -18458,7 +18458,7 @@ index 00000000..1a9512c4
 +	for (char *s = arg; *s; s++)
 +		lines += *s == '\n' && s[1];
 +	snprintf(msg, sizeof(msg), "summary recorded: %d lines, ~%.0f tokens; "
-+		"stop to end the compaction", lines, agent_tokens_at(strlen(arg)));
++		"return control to end compaction", lines, agent_tokens_at(strlen(arg)));
 +	ex_print(msg, msg_ft)
 +	return NULL;
 +}
