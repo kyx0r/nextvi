@@ -2340,7 +2340,7 @@ static void agent_think_ask(cJSON *root, double tokens)
 		"reply was cut off after ~%.0f tokens at the cap of %d tokens.\n"
 		"%s\n", agent_cp_outer.kind == 1 ? "the context checkpoint" :
 		agent_cp_outer.kind == 2 ? "the previous budget check" :
-		"the current task", tokens, cap,
+		agent_packing ? "compaction" : "the current task", tokens, cap,
 		cnt ? "Its ex tool calls were withheld and did not run:" :
 		agent_think_empty ? "The reply is discarded; it had no text and "
 		"made no ex tool calls." :
@@ -2387,7 +2387,8 @@ static void agent_think_ask(cJSON *root, double tokens)
 		"with a note:\nacap %d focus on ...\n%s will resume after acap "
 		"ex tool call.", keep, more, more,
 		agent_cp_outer.kind == 1 ? "Context checkpoint" :
-		agent_cp_outer.kind == 2 ? "Previous budget check" : "The task");
+		agent_cp_outer.kind == 2 ? "Previous budget check" :
+		agent_packing ? "Compaction" : "The task");
 	sbuf_str(sb, line)
 	sbuf_nul(sb)
 	agent_cp_open = sb->s;
@@ -13738,10 +13739,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..96779b66
+index 00000000..1a9512c4
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5702 @@
+@@ -0,0 +1,5703 @@
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -16052,7 +16053,7 @@ index 00000000..96779b66
 +		"reply was cut off after ~%.0f tokens at the cap of %d tokens.\n"
 +		"%s\n", agent_cp_outer.kind == 1 ? "the context checkpoint" :
 +		agent_cp_outer.kind == 2 ? "the previous budget check" :
-+		"the current task", tokens, cap,
++		agent_packing ? "compaction" : "the current task", tokens, cap,
 +		cnt ? "Its ex tool calls were withheld and did not run:" :
 +		agent_think_empty ? "The reply is discarded; it had no text and "
 +		"made no ex tool calls." :
@@ -16099,7 +16100,8 @@ index 00000000..96779b66
 +		"with a note:\nacap %d focus on ...\n%s will resume after acap "
 +		"ex tool call.", keep, more, more,
 +		agent_cp_outer.kind == 1 ? "Context checkpoint" :
-+		agent_cp_outer.kind == 2 ? "Previous budget check" : "The task");
++		agent_cp_outer.kind == 2 ? "Previous budget check" :
++		agent_packing ? "Compaction" : "The task");
 +	sbuf_str(sb, line)
 +	sbuf_nul(sb)
 +	agent_cp_open = sb->s;
