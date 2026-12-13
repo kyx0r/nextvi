@@ -888,6 +888,10 @@ static void agent_fork_run(char *instr)
 		"log left behind; %s", task);
 	agent_log("NOTICE", msg);
 	temp_switch(8, 0);
+	if (savedtemp)
+		temp_switch(savedbuf, 0);
+	else if (savedbuf < xbufcur)
+		bufs_switchwft(savedbuf)
 	/* The fork runs inside this tool call: its own calls must not
 	 * carry off the capture, the tool flag or the error status of
 	 * this one, or the join and the result of afork go missing. */
@@ -1203,7 +1207,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 96779b66..572b6ad5 100644
+index 96779b66..ed2a06b6 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -3,14 +3,14 @@ static unsigned long agent_epoch, agent_serial;
@@ -1547,7 +1551,7 @@ index 96779b66..572b6ad5 100644
  		if (cmd[1] == '!') {
  			struct lbuf *lb = tempbufs[3].lb;
  			agent_syncing = 1;
-@@ -5665,6 +5779,126 @@ static int agent_autocompact(void)
+@@ -5665,6 +5779,130 @@ static int agent_autocompact(void)
  	return ok;
  }
  
@@ -1624,6 +1628,10 @@ index 96779b66..572b6ad5 100644
 +		"log left behind; %s", task);
 +	agent_log("NOTICE", msg);
 +	temp_switch(8, 0);
++	if (savedtemp)
++		temp_switch(savedbuf, 0);
++	else if (savedbuf < xbufcur)
++		bufs_switchwft(savedbuf)
 +	/* The fork runs inside this tool call: its own calls must not
 +	 * carry off the capture, the tool flag or the error status of
 +	 * this one, or the join and the result of afork go missing. */
