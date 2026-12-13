@@ -982,22 +982,35 @@ static int agent_forking;
 ??!219reg agent.h:25:m12sc %? %@2142sc!0?
 '\''2i static void *ec_afork(char *loc, char *cmd, char *arg);
 ??!219reg agent.h:47:m22sc %? %@2142sc!b2m!%ya 98?0?
-%f>             done = 1
+%f>                 "Example: limit replies to 8192 tokens\\n:arq \{\\"max_tokens\\"\\\\:8192}\\n" \\
+                "Example: remove the limit again\\n:arq \{\\"max_tokens\\"\\\\:null}\\n" \\
+                "Example: restore the default fields\\n:arq"\)
+            done = 1
+        }
+        /\^     ai\\\[1\\]/ && !aspec_done \{1??0?
+1??+2m 11q0?
+%f>                 "Example: limit replies to 8192 tokens\\n:arq \{\\"max_tokens\\"\\\\:8192}\\n" \\
+                "Example: remove the limit again\\n:arq \{\\"max_tokens\\"\\\\:null}\\n" \\
+                "Example: restore the default fields\\n:arq"\)4??0?
+4??+2m 1220reg p OK cbuild.sh:316:a42sc %? %@2152sc!1q0?
+grp 1%f>                 "Example: limit replies to 8192 tokens\\n:arq \{\\"max_tokens\\"\\\\:8192}\\n" \\.*?
+                "Example: remove the limit again\\n:arq \{\\"max_tokens\\"\\\\:null}\\n" \\.*?
+(                "Example: restore the default fields\\n:arq"\))7??0?
+grp 07??m 1220reg p OK cbuild.sh:316:a72sc %? %@2152sc!0?
+1;4;7??!219reg cbuild.sh:3162sc %? %@2132sc!0?
+?0?
+%f+             done = 1
         }
         /\^     ai\\\[1\\]/ && !aspec_done \{
             spec\("\[count]acl\[0]  Checkpoint the agent context as it grows",
                 "A positive value is the tokens of estimated context growth between\\n" \\
                 "checkpoints; a negative one leaves them to the agent, counting from\\n" \\1??0?
-1??+2m 11q0?
-%f>             done = 1
+1??+2m 21q0?
+%f+             done = 1
         }
         /\^     ai\\\[1\\]/ && !aspec_done \{4??0?
-4??+2m 1220reg p OK cbuild.sh:319:a42sc %? %@2152sc!1q0?
-grp 1%f>             done = 1.*?
-        }.*?
-(        /\^     ai\\\[1\\]/ && !aspec_done \{)7??0?
-grp 07??m 1220reg p OK cbuild.sh:319:a72sc %? %@2152sc!0?
-1;4;7??!219reg cbuild.sh:3192sc %? %@2132sc!0?
+4??+2m 2220reg p OK cbuild.sh:319:a42sc %? %@2152sc!0?
+1;4??!219reg cbuild.sh:3192sc %? %@2132sc!0?
 '\''1i             spec("afork[instructions]  Run a subagent fork of the conversation",
                 "Text is the task; afork alone runs the goal or a default one.\n" \
                 "A bare number postpones the fork question for that many tokens.\n" \
@@ -1009,7 +1022,8 @@ static int agent_forking;
                 "to the context, so the conversation goes on with what the fork found\n" \
                 "out. A fork cannot fork.\n\n" \
                 "Example: hand the rest of the work to a subagent\n:afork finish test.sh")
-            spec("afa[0]  Ask the agent whether it wants to fork",
+??!219reg cbuild.sh:316:m12sc %? %@2142sc!0?
+'\''2i             spec("afa[0]  Ask the agent whether it wants to fork",
                 "A positive argument is the estimated token growth between questions;\n" \
                 "a negative one is a budget check. No argument enables at 5000 or\n" \
                 "toggles off.",
@@ -1025,7 +1039,7 @@ static int agent_forking;
                 "A fork that reaches the limit is asked for its summary in one reply:\n" \
                 "no commands, no tool calls. That reply is logged in b-9, joins the\n" \
                 "conversation and ends the fork. It does not apply to the parent.")
-??!219reg cbuild.sh:319:m12sc %? %@2142sc!b3m!%ya 98?0?
+??!219reg cbuild.sh:319:m22sc %? %@2142sc!b3m!%ya 98?0?
 %f> int xaco;	/\* autocompact input-token threshold; 0 disables \*/
 int xacl;	/\* agent context checkpoints \(:acl\); 0 off, positive growth tokens, negative budget check \*/
 int xaclr;	/\* rate-only checkpoints \(:aclr\), no trims; 0 off, positive growth tokens, negative budget check \*/
@@ -1712,13 +1726,13 @@ index 82cc47d0..52655514 100644
  static void *ec_arq(char *loc, char *cmd, char *arg);
  static void *ec_ath(char *loc, char *cmd, char *arg);
 diff --git a/cbuild.sh b/cbuild.sh
-index ef0cfbb8..ef3f6a9a 100755
+index ef0cfbb8..1f345fa8 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
-@@ -317,6 +317,33 @@ spec() {
-             done = 1
-         }
-         /^     ai\[1\]/ && !aspec_done {
+@@ -314,9 +314,36 @@ spec() {
+                 "Example: limit replies to 8192 tokens\n:arq {\"max_tokens\"\\:8192}\n" \
+                 "Example: remove the limit again\n:arq {\"max_tokens\"\\:null}\n" \
+                 "Example: restore the default fields\n:arq")
 +            spec("afork[instructions]  Run a subagent fork of the conversation",
 +                "Text is the task; afork alone runs the goal or a default one.\n" \
 +                "A bare number postpones the fork question for that many tokens.\n" \
@@ -1730,6 +1744,9 @@ index ef0cfbb8..ef3f6a9a 100755
 +                "to the context, so the conversation goes on with what the fork found\n" \
 +                "out. A fork cannot fork.\n\n" \
 +                "Example: hand the rest of the work to a subagent\n:afork finish test.sh")
+             done = 1
+         }
+         /^     ai\[1\]/ && !aspec_done {
 +            spec("afa[0]  Ask the agent whether it wants to fork",
 +                "A positive argument is the estimated token growth between questions;\n" \
 +                "a negative one is a budget check. No argument enables at 5000 or\n" \
