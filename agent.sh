@@ -9959,6 +9959,7 @@ static char exspec_agent_i[] =
 	"\n"
 	"Inserts [str] after the specified line.\n"
 	"[str] is required and literal: all bytes 1-255 are inserted verbatim.\n"
+	"Do not add `.` (dot terminator).\n"
 	"On an empty buffer only i and 0i work.\n"
 	"\n"
 	"Example: insert \"hello\" after the current line\n"
@@ -9982,6 +9983,7 @@ static char exspec_agent_c[] =
 	"(N;O;P), replaces the characters from O up to, not including, P.\n"
 	"On an empty buffer only c without a range works.\n"
 	"[str] is required and literal: all bytes 1-255 are inserted verbatim.\n"
+	"Do not add `.` (dot terminator).\n"
 	"\n"
 	"Example: replace the current line with \"hello\"\n"
 	"c hello\n"
@@ -10105,7 +10107,7 @@ static char exspec_agent_r[] =
 	"[range]r[!{cmd}]\n"
 	"Read a file or a pipe\n"
 	"\n"
-	"Range is computed on a target.\n"
+	"Range is computed on a file or a pipe, not the current buffer.\n"
 	"No range evaluates to <%> range.\n"
 	"No argument evaluates to current buffer path.\n"
 	"\n"
@@ -23470,10 +23472,10 @@ index c836c94c..ef0cfbb8 100755
      p*)
          shift
 diff --git a/conf.c b/conf.c
-index 2ca2790d..14f7071e 100644
+index 2ca2790d..aba4a9fc 100644
 --- a/conf.c
 +++ b/conf.c
-@@ -1,5 +1,291 @@
+@@ -1,5 +1,293 @@
  #include "kmap.h"
  
 +/* Embedded subzeroclaw configuration. NULL log_dir uses $HOME/.nextvi/logs. */
@@ -23505,6 +23507,7 @@ index 2ca2790d..14f7071e 100644
 +	"\n"
 +	"Inserts [str] after the specified line.\n"
 +	"[str] is required and literal: all bytes 1-255 are inserted verbatim.\n"
++	"Do not add `.` (dot terminator).\n"
 +	"On an empty buffer only i and 0i work.\n"
 +	"\n"
 +	"Example: insert \"hello\" after the current line\n"
@@ -23528,6 +23531,7 @@ index 2ca2790d..14f7071e 100644
 +	"(N;O;P), replaces the characters from O up to, not including, P.\n"
 +	"On an empty buffer only c without a range works.\n"
 +	"[str] is required and literal: all bytes 1-255 are inserted verbatim.\n"
++	"Do not add `.` (dot terminator).\n"
 +	"\n"
 +	"Example: replace the current line with \"hello\"\n"
 +	"c hello\n"
@@ -23651,7 +23655,7 @@ index 2ca2790d..14f7071e 100644
 +	"[range]r[!{cmd}]\n"
 +	"Read a file or a pipe\n"
 +	"\n"
-+	"Range is computed on a target.\n"
++	"Range is computed on a file or a pipe, not the current buffer.\n"
 +	"No range evaluates to <%> range.\n"
 +	"No argument evaluates to current buffer path.\n"
 +	"\n"
@@ -23765,7 +23769,7 @@ index 2ca2790d..14f7071e 100644
  /* access mode of new files */
  const int conf_mode = 0600;
  #define FTGEN(ft) static char ft##_ft[] = #ft;
-@@ -297,8 +583,8 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
+@@ -297,8 +585,8 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
  (?:'[0-9]+)|([.%$]|[0-9 \t]*)?))(?:([-*-+/%])[ \t]*[0-9]+[ \t]*)*(?:[ \t]*\\|(?:[^|\\\\]|\\\\.?)*\\|?[ \t]*)*)[ \t]*\
  (?:([,;]#?)[ \t]*((?:\\|(?:[^|\\\\]|\\\\.?)*\\|?[ \t]*)*(?:(?:<(?:[^<\\\\]|\\\\.?)*<?|>(?:[^>\\\\]|\\\\.?)*>?)|\
  (?:'[0-9]+)|([.$]|[0-9 \t]*)?))(?:([-*-+/%])[ \t]*([0-9]+)[ \t]*)*(?:[ \t]*\\|(?:[^|\\\\]|\\\\.?)*\\|?)*[ \t]*)*)\
