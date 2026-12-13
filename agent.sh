@@ -30,7 +30,8 @@ ${QF1:+210reg vis 2q!1}\
 ${QF2:+ya!221}\
 ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! |:vis 3q1}"\
 'fr 98b0m!0?
-i static cJSON *agent_messages;
+i #define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
+static cJSON *agent_messages;
 static unsigned long agent_epoch, agent_serial;
 static int agent_ready, agent_syncing, agent_child_status;
 static pid_t agent_jobs[16];	/* shells detached by ato, not yet reaped */
@@ -174,8 +175,7 @@ static char *agent_banner_goal(void)
 	if (agent_goal || !agent_banner_was)
 		return agent_goal;
 	char *key = agent_banner_key();
-	size_t n = strlen(agent_banner_was_key);
-	int kept = !strncmp(key, agent_banner_was_key, n);
+	int kept = !strcmp(key, agent_banner_was_key);
 	free(key);
 	if (!kept) {
 		free(agent_banner_was);
@@ -202,10 +202,8 @@ static double agent_tokens_at(double bytes)
 {
 	if (!agent_usage.anchored)
 		return (bytes + 2) / 3;
-	/* A context smaller than the anchor keeps its tokens per byte. */
-	if (bytes >= agent_usage.bytes)
-		return agent_usage.input + (bytes - agent_usage.bytes + 2) / 3;
-	return agent_usage.input * bytes / agent_usage.bytes;
+	/* Only the change above the anchor is estimated at 3 bytes per token. */
+	return agent_usage.input + MAX(0, bytes - agent_usage.bytes) / 3.0;
 }
 
 static double agent_tokens(void)
@@ -1119,13 +1117,13 @@ static unsigned long agent_log_tail(char *open)
 	return n;
 }
 
-/* Number a new entry. In b-4 it follows the last one there, which a
- * resume or hand edit can leave above the counter. */
+/* Number a new entry. It follows the last one in that log, which a resume
+ * or a hand edit can leave above the counter. */
 static unsigned long agent_entry_next(unsigned long last)
 {
-	if (agent_logbuf == 3)
-		agent_entries[1] = MAX(agent_entries[1], last);
-	return ++agent_entries[agent_logbuf == 3];
+	int i = agent_logbuf == 3;	/* [0] b-8, [1] b-4 */
+	agent_entries[i] = MAX(agent_entries[i], last);
+	return ++agent_entries[i];
 }
 
 /* Append open, closing a body, then a header, its body and its end line to
@@ -2239,7 +2237,7 @@ static void agent_think_rebase(void)
 		agent_think_cap = MAX(1, (int)MIN(cap, top > 0 ? top : 1e9));
 	if (agent_think_bank && agent_think_cap >= 0)
 		agent_think_cap = MIN(agent_think_cap + agent_think_bank,
-			agent_think_max);
+			top);
 }
 
 /* Suffix for the errors of a thinking question: the retry count, while one
@@ -2643,9 +2641,8 @@ static void *ec_acheck(char *loc, char *cmd, char *arg)
 	agent_acl_budget[r] = n;
 	if (!agent_checkpointing) {
 		agent_acl_mark[r] = agent_tokens();
-		snprintf(msg, sizeof(msg), "next budget check after ~%ld more tokens, at ~%.0f", n,
-				agent_acl_due(r, n));
-		ex_print(msg, msg_ft)
+		AST("next budget check after ~%ld more tokens, at ~%.0f", n,
+			agent_acl_due(r, n));
 	}
 	return NULL;
 }
@@ -4170,39 +4167,33 @@ static void *ec_skill(char *loc, char *cmd, char *arg)
 	return NULL;
 }
 
+/* Print the agent status: one AST line per field. */
 static void *ec_ast(char *loc, char *cmd, char *arg)
 {
-	char msg[256];
+	char msg[512];
 	int counts[4] = {0, 0, 0, 0};
 	unsigned long sums[4] = {0, 0, 0, 0};
 	const char *names[] = {"system", "user", "assistant", "tool"};
 	const char *effort = *agent_effort ? agent_effort : "unset";
 	cJSON *m;
-	ex_print("agent status", msg_ft)
-	snprintf(msg, sizeof(msg), "endpoint   %.240s", endpoint ? endpoint : "");
-	ex_print(msg, msg_ft)
-	snprintf(msg, sizeof(msg), "request    %.240s", request_extra ? request_extra : "");
-	ex_print(msg, msg_ft)
-	snprintf(msg, sizeof(msg), "autocompact %s, %d input tokens (%s, aepo %d)",
+	AST("agent status");
+	AST("endpoint   %.240s", endpoint ? endpoint : "");
+	AST("request    %.240s", request_extra ? request_extra : "");
+	AST("autocompact %s, %d input tokens (%s, aepo %d)",
 		xaco ? "on" : "off", xaco, xaco_browse ? "aco! browse" : "aco loaded log", xaepo);
-	ex_print(msg, msg_ft)
 	if (!agent_think_up)
 		agent_think_rebase();
 	if (agent_think_max)
-		snprintf(msg, sizeof(msg), "thinking   %d token cap, set by the "
-			"agent from %d up to %d, effort %s", agent_think_cap,
-			agent_think_base, agent_think_max, effort);
+		AST("thinking   %d token cap, set by the agent from %d up to %d, "
+			"effort %s", agent_think_cap, agent_think_base, agent_think_max,
+			effort);
 	else if (agent_think_cap >= 0)
-		snprintf(msg, sizeof(msg), "thinking   %d token cap, effort %s",
-			agent_think_cap, effort);
+		AST("thinking   %d token cap, effort %s", agent_think_cap, effort);
 	else
-		snprintf(msg, sizeof(msg), "thinking   no token cap, effort %s", effort);
-	ex_print(msg, msg_ft)
-	if (agent_think_bank) {
-		snprintf(msg, sizeof(msg), "           %d tokens left of a cap the "
-			"agent raised, added to the cap", agent_think_bank);
-		ex_print(msg, msg_ft)
-	}
+		AST("thinking   no token cap, effort %s", effort);
+	if (agent_think_bank)
+		AST("           %d tokens left of a cap the agent raised, added to the cap",
+			agent_think_bank);
 	if (agent_think_cnt) {
 		int k = snprintf(msg, sizeof(msg), "           %.0f tokens recent "
 			"average over %d replies", agent_think_avg, agent_think_cnt);
@@ -4240,54 +4231,38 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
 			removed += !strncmp(tempbufs[5].lb->ln[i], "REMOVED ", 8);
 			epochs += !strncmp(tempbufs[5].lb->ln[i], "EPOCH ", 6);
 		}
-		snprintf(msg, sizeof(msg), "notes      %d in b-6, %d removed, "
-			"%d epochs, %d entries unrated", agent_notes_live(0), removed,
-			epochs, n);
-		ex_print(msg, msg_ft)
+		AST("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
+			agent_notes_live(0), removed, epochs, n);
 	}
-	if (agent_goal) {
-		snprintf(msg, sizeof(msg), "goal       %.200s", agent_goal);
-		ex_print(msg, msg_ft)
-	}
+	if (agent_goal)
+		AST("goal       %.200s", agent_goal);
 	if (lbuf_len(tempbufs[6].lb)) {
 		struct agent_span *spans;
 		int n = agent_spans_of(tempbufs[6].lb, &spans);
 		free(spans);
-		snprintf(msg, sizeof(msg), "discarded  %d entries in b-7", n);
-		ex_print(msg, msg_ft)
+		AST("discarded  %d entries in b-7", n);
 	}
 	if (!agent_ready) {
 		ex_print(agent_init_error ? agent_init_error :
 			"agent session is not running", msg_ft)
 		return NULL;
 	}
-	snprintf(msg, sizeof(msg), "state      ready, run %lu, epoch %lu",
-		agent_serial, agent_epoch);
-	ex_print(msg, msg_ft)
-	snprintf(msg, sizeof(msg), "activity   %lu tool calls, %lu rounds this run",
-		agent_tool_calls, agent_rounds);
-	ex_print(msg, msg_ft)
-	if (agent_usage.reported) {
-		snprintf(msg, sizeof(msg), "tokens     %.0f input (last response)",
-			agent_usage.input);
-		ex_print(msg, msg_ft)
-		if (agent_usage.output >= 0) {
-			snprintf(msg, sizeof(msg), "           %.0f output (last response)",
-				agent_usage.output);
-			ex_print(msg, msg_ft)
-		}
-	} else
-		ex_print("tokens     unavailable from endpoint", msg_ft)
-	if (agent_sent) {
-		snprintf(msg, sizeof(msg), "prefix     %zu of %zu message bytes shared with "
-			"previous request", agent_reused, agent_sent);
-		ex_print(msg, msg_ft)
-	}
+	AST("state      ready, run %lu, epoch %lu", agent_serial, agent_epoch);
+	AST("activity   %lu tool calls, %lu rounds this run", agent_tool_calls,
+		agent_rounds);
+	if (!agent_usage.reported && agent_usage.output < 0)
+		AST("tokens     unavailable from endpoint");
+	if (agent_usage.reported)
+		AST("tokens     %.0f input (last response)", agent_usage.input);
+	if (agent_usage.output >= 0)
+		AST("           %.0f output (last response)", agent_usage.output);
+	if (agent_sent)
+		AST("prefix     %zu of %zu message bytes shared with previous request",
+			agent_reused, agent_sent);
 	if (agent_messages) {
-		snprintf(msg, sizeof(msg), "next input ~%.0f tokens (%s)", agent_tokens(),
+		AST("next input ~%.0f tokens (%s)", agent_tokens(),
 			agent_usage.anchored ? "reported input + estimated change" :
 			"estimated: JSON bytes / 3, including tools and framing");
-		ex_print(msg, msg_ft)
 		cJSON_ArrayForEach(m, agent_messages) {
 			cJSON *role = cJSON_GetObjectItem(m, "role");
 			cJSON *content = cJSON_GetObjectItem(m, "content");
@@ -4300,43 +4275,33 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
 				sums[r] += strlen(content->valuestring);
 		}
 		char *json = cJSON_PrintUnformatted(agent_messages);
-		snprintf(msg, sizeof(msg), "context    %d messages, %ld bytes payload",
+		AST("context    %d messages, %ld bytes payload",
 			cJSON_GetArraySize(agent_messages),
 			json ? (long)strlen(json) : 0);
-		ex_print(msg, msg_ft)
 		free(json);
-		for (int r = 0; r < 4; r++) {
-			snprintf(msg, sizeof(msg), "%-9s  %d msgs, %ld bytes",
-				names[r], counts[r], (long)sums[r]);
-			ex_print(msg, msg_ft)
-		}
+		for (int r = 0; r < 4; r++)
+			AST("%-9s  %d msgs, %ld bytes", names[r], counts[r],
+				(long)sums[r]);
 	} else
-		ex_print("context    no conversation yet", msg_ft)
+		AST("context    no conversation yet");
 	char *s = agent_text(tempbufs[3].lb);
-	snprintf(msg, sizeof(msg), "log        %d lines, %ld bytes",
-		lbuf_len(tempbufs[3].lb), (long)strlen(s));
-	ex_print(msg, msg_ft)
+	AST("log        %d lines, %ld bytes", lbuf_len(tempbufs[3].lb),
+		(long)strlen(s));
 	free(s);
 	s = agent_text(tempbufs[4].lb);
-	snprintf(msg, sizeof(msg), "skills     %d lines, %ld bytes",
-		lbuf_len(tempbufs[4].lb), (long)strlen(s));
-	ex_print(msg, msg_ft)
+	AST("skills     %d lines, %ld bytes", lbuf_len(tempbufs[4].lb),
+		(long)strlen(s));
 	free(s);
-	snprintf(msg, sizeof(msg), "capture    %ld bytes in current tool output",
+	AST("capture    %ld bytes in current tool output",
 		agent_capture ? (long)agent_capture->s_n : 0);
-	ex_print(msg, msg_ft)
 	if (max_tool_rounds)
-		snprintf(msg, sizeof(msg), "limits     %d rounds max, %d sec timeout, "
-			"guardrail %d, detach %d sec", max_tool_rounds,
-			request_timeout, xagr, xato);
+		AST("limits     %d rounds max, %d sec timeout, guardrail %d, "
+			"detach %d sec", max_tool_rounds, request_timeout, xagr, xato);
 	else
-		snprintf(msg, sizeof(msg), "limits     unlimited rounds, %d sec timeout, "
-			"guardrail %d, detach %d sec", request_timeout, xagr, xato);
-	ex_print(msg, msg_ft)
-	snprintf(msg, sizeof(msg), "options    ar %d, ish %d", xar, xish);
-	ex_print(msg, msg_ft)
-	snprintf(msg, sizeof(msg), "session    %s", tempbufs[3].path);
-	ex_print(msg, msg_ft)
+		AST("limits     unlimited rounds, %d sec timeout, guardrail %d, "
+			"detach %d sec", request_timeout, xagr, xato);
+	AST("options    ar %d, ish %d", xar, xish);
+	AST("session    %s", tempbufs[3].path);
 	return NULL;
 }
 
@@ -4395,9 +4360,7 @@ static void *ec_acap(char *loc, char *cmd, char *arg)
 		agent_think_more = agent_cp_done = 1;
 		return NULL;
 	}
-	snprintf(msg, sizeof(msg), "thinking cap %d tokens for the next "
-		"reply", agent_think_cap);
-	ex_print(msg, msg_ft)
+	AST("thinking cap %d tokens for the next reply", agent_think_cap);
 	return NULL;
 }
 
@@ -4461,8 +4424,7 @@ static void *ec_aep(char *loc, char *cmd, char *arg)
 		def = endpoint;
 	if (!*in) {
 		endpoint = def;
-		snprintf(msg, sizeof(msg), "endpoint   %s", endpoint ? endpoint : "");
-		ex_print(msg, msg_ft)
+		AST("endpoint   %s", endpoint ? endpoint : "");
 		return NULL;
 	}
 	if (strlen(a) >= sizeof(in) - 1 || strpbrk(in, " \t\r\n"))
@@ -4498,8 +4460,7 @@ static void *ec_aep(char *loc, char *cmd, char *arg)
 		return "aep port must be 1-65535";
 	strcpy(buf, nb);
 	endpoint = buf;
-	snprintf(msg, sizeof(msg), "endpoint   %s", endpoint);
-	ex_print(msg, msg_ft)
+	AST("endpoint   %s", endpoint);
 	return NULL;
 }
 
@@ -4546,8 +4507,7 @@ static void *ec_arq(char *loc, char *cmd, char *arg)
 		free(buf);
 		buf = request_extra = s;
 	}
-	snprintf(msg, sizeof(msg), "request    %.1000s", request_extra);
-	ex_print(msg, msg_ft)
+	AST("request    %.1000s", request_extra);
 	return NULL;
 }
 
@@ -4755,9 +4715,7 @@ static void *ec_asum(char *loc, char *cmd, char *arg)
 	agent_pack_stop = 1;	/* asum ends the pack; the run loop stops on it */
 	for (char *s = arg; *s; s++)
 		lines += *s == '\''\n'\'' && s[1];
-	snprintf(msg, sizeof(msg), "summary recorded: %d lines, ~%.0f tokens",
-		lines, agent_tokens_at(strlen(arg)));
-	ex_print(msg, msg_ft)
+	AST("summary recorded: %d lines, ~%.0f tokens", lines, agent_tokens_at(strlen(arg)));
 	return NULL;
 }
 
@@ -13813,10 +13771,11 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..fff3e0c4
+index 00000000..660cce6f
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5775 @@
+@@ -0,0 +1,5733 @@
++#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
 +static int agent_ready, agent_syncing, agent_child_status;
@@ -13961,8 +13920,7 @@ index 00000000..fff3e0c4
 +	if (agent_goal || !agent_banner_was)
 +		return agent_goal;
 +	char *key = agent_banner_key();
-+	size_t n = strlen(agent_banner_was_key);
-+	int kept = !strncmp(key, agent_banner_was_key, n);
++	int kept = !strcmp(key, agent_banner_was_key);
 +	free(key);
 +	if (!kept) {
 +		free(agent_banner_was);
@@ -13989,10 +13947,8 @@ index 00000000..fff3e0c4
 +{
 +	if (!agent_usage.anchored)
 +		return (bytes + 2) / 3;
-+	/* A context smaller than the anchor keeps its tokens per byte. */
-+	if (bytes >= agent_usage.bytes)
-+		return agent_usage.input + (bytes - agent_usage.bytes + 2) / 3;
-+	return agent_usage.input * bytes / agent_usage.bytes;
++	/* Only the change above the anchor is estimated at 3 bytes per token. */
++	return agent_usage.input + MAX(0, bytes - agent_usage.bytes) / 3.0;
 +}
 +
 +static double agent_tokens(void)
@@ -14906,13 +14862,13 @@ index 00000000..fff3e0c4
 +	return n;
 +}
 +
-+/* Number a new entry. In b-4 it follows the last one there, which a
-+ * resume or hand edit can leave above the counter. */
++/* Number a new entry. It follows the last one in that log, which a resume
++ * or a hand edit can leave above the counter. */
 +static unsigned long agent_entry_next(unsigned long last)
 +{
-+	if (agent_logbuf == 3)
-+		agent_entries[1] = MAX(agent_entries[1], last);
-+	return ++agent_entries[agent_logbuf == 3];
++	int i = agent_logbuf == 3;	/* [0] b-8, [1] b-4 */
++	agent_entries[i] = MAX(agent_entries[i], last);
++	return ++agent_entries[i];
 +}
 +
 +/* Append open, closing a body, then a header, its body and its end line to
@@ -16026,7 +15982,7 @@ index 00000000..fff3e0c4
 +		agent_think_cap = MAX(1, (int)MIN(cap, top > 0 ? top : 1e9));
 +	if (agent_think_bank && agent_think_cap >= 0)
 +		agent_think_cap = MIN(agent_think_cap + agent_think_bank,
-+			agent_think_max);
++			top);
 +}
 +
 +/* Suffix for the errors of a thinking question: the retry count, while one
@@ -16430,9 +16386,8 @@ index 00000000..fff3e0c4
 +	agent_acl_budget[r] = n;
 +	if (!agent_checkpointing) {
 +		agent_acl_mark[r] = agent_tokens();
-+		snprintf(msg, sizeof(msg), "next budget check after ~%ld more tokens, at ~%.0f", n,
-+				agent_acl_due(r, n));
-+		ex_print(msg, msg_ft)
++		AST("next budget check after ~%ld more tokens, at ~%.0f", n,
++			agent_acl_due(r, n));
 +	}
 +	return NULL;
 +}
@@ -17957,39 +17912,33 @@ index 00000000..fff3e0c4
 +	return NULL;
 +}
 +
++/* Print the agent status: one AST line per field. */
 +static void *ec_ast(char *loc, char *cmd, char *arg)
 +{
-+	char msg[256];
++	char msg[512];
 +	int counts[4] = {0, 0, 0, 0};
 +	unsigned long sums[4] = {0, 0, 0, 0};
 +	const char *names[] = {"system", "user", "assistant", "tool"};
 +	const char *effort = *agent_effort ? agent_effort : "unset";
 +	cJSON *m;
-+	ex_print("agent status", msg_ft)
-+	snprintf(msg, sizeof(msg), "endpoint   %.240s", endpoint ? endpoint : "");
-+	ex_print(msg, msg_ft)
-+	snprintf(msg, sizeof(msg), "request    %.240s", request_extra ? request_extra : "");
-+	ex_print(msg, msg_ft)
-+	snprintf(msg, sizeof(msg), "autocompact %s, %d input tokens (%s, aepo %d)",
++	AST("agent status");
++	AST("endpoint   %.240s", endpoint ? endpoint : "");
++	AST("request    %.240s", request_extra ? request_extra : "");
++	AST("autocompact %s, %d input tokens (%s, aepo %d)",
 +		xaco ? "on" : "off", xaco, xaco_browse ? "aco! browse" : "aco loaded log", xaepo);
-+	ex_print(msg, msg_ft)
 +	if (!agent_think_up)
 +		agent_think_rebase();
 +	if (agent_think_max)
-+		snprintf(msg, sizeof(msg), "thinking   %d token cap, set by the "
-+			"agent from %d up to %d, effort %s", agent_think_cap,
-+			agent_think_base, agent_think_max, effort);
++		AST("thinking   %d token cap, set by the agent from %d up to %d, "
++			"effort %s", agent_think_cap, agent_think_base, agent_think_max,
++			effort);
 +	else if (agent_think_cap >= 0)
-+		snprintf(msg, sizeof(msg), "thinking   %d token cap, effort %s",
-+			agent_think_cap, effort);
++		AST("thinking   %d token cap, effort %s", agent_think_cap, effort);
 +	else
-+		snprintf(msg, sizeof(msg), "thinking   no token cap, effort %s", effort);
-+	ex_print(msg, msg_ft)
-+	if (agent_think_bank) {
-+		snprintf(msg, sizeof(msg), "           %d tokens left of a cap the "
-+			"agent raised, added to the cap", agent_think_bank);
-+		ex_print(msg, msg_ft)
-+	}
++		AST("thinking   no token cap, effort %s", effort);
++	if (agent_think_bank)
++		AST("           %d tokens left of a cap the agent raised, added to the cap",
++			agent_think_bank);
 +	if (agent_think_cnt) {
 +		int k = snprintf(msg, sizeof(msg), "           %.0f tokens recent "
 +			"average over %d replies", agent_think_avg, agent_think_cnt);
@@ -18027,54 +17976,38 @@ index 00000000..fff3e0c4
 +			removed += !strncmp(tempbufs[5].lb->ln[i], "REMOVED ", 8);
 +			epochs += !strncmp(tempbufs[5].lb->ln[i], "EPOCH ", 6);
 +		}
-+		snprintf(msg, sizeof(msg), "notes      %d in b-6, %d removed, "
-+			"%d epochs, %d entries unrated", agent_notes_live(0), removed,
-+			epochs, n);
-+		ex_print(msg, msg_ft)
++		AST("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
++			agent_notes_live(0), removed, epochs, n);
 +	}
-+	if (agent_goal) {
-+		snprintf(msg, sizeof(msg), "goal       %.200s", agent_goal);
-+		ex_print(msg, msg_ft)
-+	}
++	if (agent_goal)
++		AST("goal       %.200s", agent_goal);
 +	if (lbuf_len(tempbufs[6].lb)) {
 +		struct agent_span *spans;
 +		int n = agent_spans_of(tempbufs[6].lb, &spans);
 +		free(spans);
-+		snprintf(msg, sizeof(msg), "discarded  %d entries in b-7", n);
-+		ex_print(msg, msg_ft)
++		AST("discarded  %d entries in b-7", n);
 +	}
 +	if (!agent_ready) {
 +		ex_print(agent_init_error ? agent_init_error :
 +			"agent session is not running", msg_ft)
 +		return NULL;
 +	}
-+	snprintf(msg, sizeof(msg), "state      ready, run %lu, epoch %lu",
-+		agent_serial, agent_epoch);
-+	ex_print(msg, msg_ft)
-+	snprintf(msg, sizeof(msg), "activity   %lu tool calls, %lu rounds this run",
-+		agent_tool_calls, agent_rounds);
-+	ex_print(msg, msg_ft)
-+	if (agent_usage.reported) {
-+		snprintf(msg, sizeof(msg), "tokens     %.0f input (last response)",
-+			agent_usage.input);
-+		ex_print(msg, msg_ft)
-+		if (agent_usage.output >= 0) {
-+			snprintf(msg, sizeof(msg), "           %.0f output (last response)",
-+				agent_usage.output);
-+			ex_print(msg, msg_ft)
-+		}
-+	} else
-+		ex_print("tokens     unavailable from endpoint", msg_ft)
-+	if (agent_sent) {
-+		snprintf(msg, sizeof(msg), "prefix     %zu of %zu message bytes shared with "
-+			"previous request", agent_reused, agent_sent);
-+		ex_print(msg, msg_ft)
-+	}
++	AST("state      ready, run %lu, epoch %lu", agent_serial, agent_epoch);
++	AST("activity   %lu tool calls, %lu rounds this run", agent_tool_calls,
++		agent_rounds);
++	if (!agent_usage.reported && agent_usage.output < 0)
++		AST("tokens     unavailable from endpoint");
++	if (agent_usage.reported)
++		AST("tokens     %.0f input (last response)", agent_usage.input);
++	if (agent_usage.output >= 0)
++		AST("           %.0f output (last response)", agent_usage.output);
++	if (agent_sent)
++		AST("prefix     %zu of %zu message bytes shared with previous request",
++			agent_reused, agent_sent);
 +	if (agent_messages) {
-+		snprintf(msg, sizeof(msg), "next input ~%.0f tokens (%s)", agent_tokens(),
++		AST("next input ~%.0f tokens (%s)", agent_tokens(),
 +			agent_usage.anchored ? "reported input + estimated change" :
 +			"estimated: JSON bytes / 3, including tools and framing");
-+		ex_print(msg, msg_ft)
 +		cJSON_ArrayForEach(m, agent_messages) {
 +			cJSON *role = cJSON_GetObjectItem(m, "role");
 +			cJSON *content = cJSON_GetObjectItem(m, "content");
@@ -18087,43 +18020,33 @@ index 00000000..fff3e0c4
 +				sums[r] += strlen(content->valuestring);
 +		}
 +		char *json = cJSON_PrintUnformatted(agent_messages);
-+		snprintf(msg, sizeof(msg), "context    %d messages, %ld bytes payload",
++		AST("context    %d messages, %ld bytes payload",
 +			cJSON_GetArraySize(agent_messages),
 +			json ? (long)strlen(json) : 0);
-+		ex_print(msg, msg_ft)
 +		free(json);
-+		for (int r = 0; r < 4; r++) {
-+			snprintf(msg, sizeof(msg), "%-9s  %d msgs, %ld bytes",
-+				names[r], counts[r], (long)sums[r]);
-+			ex_print(msg, msg_ft)
-+		}
++		for (int r = 0; r < 4; r++)
++			AST("%-9s  %d msgs, %ld bytes", names[r], counts[r],
++				(long)sums[r]);
 +	} else
-+		ex_print("context    no conversation yet", msg_ft)
++		AST("context    no conversation yet");
 +	char *s = agent_text(tempbufs[3].lb);
-+	snprintf(msg, sizeof(msg), "log        %d lines, %ld bytes",
-+		lbuf_len(tempbufs[3].lb), (long)strlen(s));
-+	ex_print(msg, msg_ft)
++	AST("log        %d lines, %ld bytes", lbuf_len(tempbufs[3].lb),
++		(long)strlen(s));
 +	free(s);
 +	s = agent_text(tempbufs[4].lb);
-+	snprintf(msg, sizeof(msg), "skills     %d lines, %ld bytes",
-+		lbuf_len(tempbufs[4].lb), (long)strlen(s));
-+	ex_print(msg, msg_ft)
++	AST("skills     %d lines, %ld bytes", lbuf_len(tempbufs[4].lb),
++		(long)strlen(s));
 +	free(s);
-+	snprintf(msg, sizeof(msg), "capture    %ld bytes in current tool output",
++	AST("capture    %ld bytes in current tool output",
 +		agent_capture ? (long)agent_capture->s_n : 0);
-+	ex_print(msg, msg_ft)
 +	if (max_tool_rounds)
-+		snprintf(msg, sizeof(msg), "limits     %d rounds max, %d sec timeout, "
-+			"guardrail %d, detach %d sec", max_tool_rounds,
-+			request_timeout, xagr, xato);
++		AST("limits     %d rounds max, %d sec timeout, guardrail %d, "
++			"detach %d sec", max_tool_rounds, request_timeout, xagr, xato);
 +	else
-+		snprintf(msg, sizeof(msg), "limits     unlimited rounds, %d sec timeout, "
-+			"guardrail %d, detach %d sec", request_timeout, xagr, xato);
-+	ex_print(msg, msg_ft)
-+	snprintf(msg, sizeof(msg), "options    ar %d, ish %d", xar, xish);
-+	ex_print(msg, msg_ft)
-+	snprintf(msg, sizeof(msg), "session    %s", tempbufs[3].path);
-+	ex_print(msg, msg_ft)
++		AST("limits     unlimited rounds, %d sec timeout, guardrail %d, "
++			"detach %d sec", request_timeout, xagr, xato);
++	AST("options    ar %d, ish %d", xar, xish);
++	AST("session    %s", tempbufs[3].path);
 +	return NULL;
 +}
 +
@@ -18182,9 +18105,7 @@ index 00000000..fff3e0c4
 +		agent_think_more = agent_cp_done = 1;
 +		return NULL;
 +	}
-+	snprintf(msg, sizeof(msg), "thinking cap %d tokens for the next "
-+		"reply", agent_think_cap);
-+	ex_print(msg, msg_ft)
++	AST("thinking cap %d tokens for the next reply", agent_think_cap);
 +	return NULL;
 +}
 +
@@ -18248,8 +18169,7 @@ index 00000000..fff3e0c4
 +		def = endpoint;
 +	if (!*in) {
 +		endpoint = def;
-+		snprintf(msg, sizeof(msg), "endpoint   %s", endpoint ? endpoint : "");
-+		ex_print(msg, msg_ft)
++		AST("endpoint   %s", endpoint ? endpoint : "");
 +		return NULL;
 +	}
 +	if (strlen(a) >= sizeof(in) - 1 || strpbrk(in, " \t\r\n"))
@@ -18285,8 +18205,7 @@ index 00000000..fff3e0c4
 +		return "aep port must be 1-65535";
 +	strcpy(buf, nb);
 +	endpoint = buf;
-+	snprintf(msg, sizeof(msg), "endpoint   %s", endpoint);
-+	ex_print(msg, msg_ft)
++	AST("endpoint   %s", endpoint);
 +	return NULL;
 +}
 +
@@ -18333,8 +18252,7 @@ index 00000000..fff3e0c4
 +		free(buf);
 +		buf = request_extra = s;
 +	}
-+	snprintf(msg, sizeof(msg), "request    %.1000s", request_extra);
-+	ex_print(msg, msg_ft)
++	AST("request    %.1000s", request_extra);
 +	return NULL;
 +}
 +
@@ -18542,9 +18460,7 @@ index 00000000..fff3e0c4
 +	agent_pack_stop = 1;	/* asum ends the pack; the run loop stops on it */
 +	for (char *s = arg; *s; s++)
 +		lines += *s == '\n' && s[1];
-+	snprintf(msg, sizeof(msg), "summary recorded: %d lines, ~%.0f tokens",
-+		lines, agent_tokens_at(strlen(arg)));
-+	ex_print(msg, msg_ft)
++	AST("summary recorded: %d lines, ~%.0f tokens", lines, agent_tokens_at(strlen(arg)));
 +	return NULL;
 +}
 +
