@@ -920,7 +920,7 @@ static int agent_header(char *ln, unsigned long last, unsigned long *n, char *en
 	for (int i = 0; i < LEN(agent_entry_roles); i++) {
 		int k = strlen(agent_entry_roles[i]);
 		if (strncmp(ln, agent_entry_roles[i], k) || ln[k] != '\'' '\'' ||
-				!isdigit((unsigned char)ln[k+1]))
+				!uc_isdigit(ln[k+1]))
 			continue;
 		*n = strtoul(ln + k + 1, &e, 10);
 		if (*n <= last)
@@ -942,10 +942,10 @@ static int agent_part_header(char *ln, unsigned long turn, int lastidx, int *idx
 	for (int r = 0; r < LEN(agent_part_roles); r++) {
 		int k = strlen(agent_part_roles[r]);
 		if (strncmp(ln, agent_part_roles[r], k) || ln[k] != '\'' '\'' ||
-				!isdigit((unsigned char)ln[k+1]))
+				!uc_isdigit(ln[k+1]))
 			continue;
 		if (strtoul(ln + k + 1, &e, 10) != turn || *e != '\''.'\'' ||
-				!isdigit((unsigned char)e[1]))
+				!uc_isdigit(e[1]))
 			return 0;
 		i = strtoul(e + 1, &e, 10);
 		if (i > INT_MAX || (int)i <= lastidx || !agent_header_end(e, end))
@@ -1392,7 +1392,7 @@ static char *agent_span_role(struct agent_span *s)
 static char *agent_note_line(char *s, unsigned long *n, int *rate)
 {
 	char *e;
-	if (!isdigit((unsigned char)*s))
+	if (!uc_isdigit(*s))
 		return NULL;
 	*n = strtoul(s, &e, 10);
 	if (e[0] != '\'' '\'' || e[1] < '\''0'\'' || e[1] > '\''3'\'' || e[2] != '\'' '\'')
@@ -1427,7 +1427,7 @@ static int agent_note_lineno(char *ln, unsigned long *n)
 		s += 8;
 	else if (!strncmp(s, "EPOCH ", 6))
 		s += 6;
-	if (!isdigit((unsigned char)*s))
+	if (!uc_isdigit(*s))
 		return 0;
 	*n = strtoul(s, &e, 10);
 	return e > s;
@@ -1492,7 +1492,7 @@ static char *agent_note_stale(unsigned long n, int *row)
 	char *s, *e;
 	for (int i = 0; i < lbuf_len(lb); i++) {
 		s = lb->ln[i];
-		if (!isdigit((unsigned char)*s) || strtoul(s, &e, 10) != n ||
+		if (!uc_isdigit(*s) || strtoul(s, &e, 10) != n ||
 				e[0] != '\'' '\'' || e[1] != '\''?'\'' || e[2] != '\'' '\'')
 			continue;
 		*row = i;
@@ -1539,7 +1539,7 @@ static unsigned long agent_note_ref(char *note)
 	char *e;
 	unsigned long n;
 	if (strncmp(note, "same as entry ", 14) ||
-			!isdigit((unsigned char)note[14]))
+			!uc_isdigit(note[14]))
 		return 0;
 	n = strtoul(note + 14, &e, 10);
 	return *e == '\''\n'\'' || !*e ? n : 0;
@@ -1807,7 +1807,7 @@ static void agent_trimmed_list(sbuf *sb, struct agent_span *spans, int cnt,
 			}
 			continue;
 		}
-		if (!isdigit((unsigned char)lb->ln[i][0]))
+		if (!uc_isdigit(lb->ln[i][0]))
 			continue;
 		if (strtoul(lb->ln[i], NULL, 10) > upto)
 			break;
@@ -4565,7 +4565,7 @@ static int agent_byteaddr(char **s, long *pos)
 		(*s)++;
 		return 0;
 	}
-	if (!isdigit((unsigned char)**s))
+	if (!uc_isdigit(**s))
 		return 1;
 	errno = 0;
 	*pos = strtol(*s, &e, 10);
@@ -4621,7 +4621,7 @@ static int agent_entryaddr(char **s, unsigned long *n, unsigned long last)
 		(*s)++;
 		return 0;
 	}
-	if (!isdigit((unsigned char)**s))
+	if (!uc_isdigit(**s))
 		return 1;
 	errno = 0;
 	*n = strtoul(*s, &e, 10);
@@ -4780,7 +4780,7 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 	while (*(arg += strspn(arg, " \t"))) {
 		len = strcspn(arg, " \t");
 		found = 0;
-		if (isdigit((unsigned char)*arg)) {
+		if (uc_isdigit(*arg)) {
 			idx = strtoul(arg, &e, 10);
 			if ((found = e == arg + len && idx <= INT_MAX)) {
 				idxs = erealloc(idxs, (nidx + 1) * sizeof(*idxs));
@@ -13788,7 +13788,7 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..15564d8c
+index 00000000..cdfddbd1
 --- /dev/null
 +++ b/agent.c
 @@ -0,0 +1,5754 @@
@@ -14682,7 +14682,7 @@ index 00000000..15564d8c
 +	for (int i = 0; i < LEN(agent_entry_roles); i++) {
 +		int k = strlen(agent_entry_roles[i]);
 +		if (strncmp(ln, agent_entry_roles[i], k) || ln[k] != ' ' ||
-+				!isdigit((unsigned char)ln[k+1]))
++				!uc_isdigit(ln[k+1]))
 +			continue;
 +		*n = strtoul(ln + k + 1, &e, 10);
 +		if (*n <= last)
@@ -14704,10 +14704,10 @@ index 00000000..15564d8c
 +	for (int r = 0; r < LEN(agent_part_roles); r++) {
 +		int k = strlen(agent_part_roles[r]);
 +		if (strncmp(ln, agent_part_roles[r], k) || ln[k] != ' ' ||
-+				!isdigit((unsigned char)ln[k+1]))
++				!uc_isdigit(ln[k+1]))
 +			continue;
 +		if (strtoul(ln + k + 1, &e, 10) != turn || *e != '.' ||
-+				!isdigit((unsigned char)e[1]))
++				!uc_isdigit(e[1]))
 +			return 0;
 +		i = strtoul(e + 1, &e, 10);
 +		if (i > INT_MAX || (int)i <= lastidx || !agent_header_end(e, end))
@@ -15154,7 +15154,7 @@ index 00000000..15564d8c
 +static char *agent_note_line(char *s, unsigned long *n, int *rate)
 +{
 +	char *e;
-+	if (!isdigit((unsigned char)*s))
++	if (!uc_isdigit(*s))
 +		return NULL;
 +	*n = strtoul(s, &e, 10);
 +	if (e[0] != ' ' || e[1] < '0' || e[1] > '3' || e[2] != ' ')
@@ -15189,7 +15189,7 @@ index 00000000..15564d8c
 +		s += 8;
 +	else if (!strncmp(s, "EPOCH ", 6))
 +		s += 6;
-+	if (!isdigit((unsigned char)*s))
++	if (!uc_isdigit(*s))
 +		return 0;
 +	*n = strtoul(s, &e, 10);
 +	return e > s;
@@ -15254,7 +15254,7 @@ index 00000000..15564d8c
 +	char *s, *e;
 +	for (int i = 0; i < lbuf_len(lb); i++) {
 +		s = lb->ln[i];
-+		if (!isdigit((unsigned char)*s) || strtoul(s, &e, 10) != n ||
++		if (!uc_isdigit(*s) || strtoul(s, &e, 10) != n ||
 +				e[0] != ' ' || e[1] != '?' || e[2] != ' ')
 +			continue;
 +		*row = i;
@@ -15301,7 +15301,7 @@ index 00000000..15564d8c
 +	char *e;
 +	unsigned long n;
 +	if (strncmp(note, "same as entry ", 14) ||
-+			!isdigit((unsigned char)note[14]))
++			!uc_isdigit(note[14]))
 +		return 0;
 +	n = strtoul(note + 14, &e, 10);
 +	return *e == '\n' || !*e ? n : 0;
@@ -15569,7 +15569,7 @@ index 00000000..15564d8c
 +			}
 +			continue;
 +		}
-+		if (!isdigit((unsigned char)lb->ln[i][0]))
++		if (!uc_isdigit(lb->ln[i][0]))
 +			continue;
 +		if (strtoul(lb->ln[i], NULL, 10) > upto)
 +			break;
@@ -18327,7 +18327,7 @@ index 00000000..15564d8c
 +		(*s)++;
 +		return 0;
 +	}
-+	if (!isdigit((unsigned char)**s))
++	if (!uc_isdigit(**s))
 +		return 1;
 +	errno = 0;
 +	*pos = strtol(*s, &e, 10);
@@ -18383,7 +18383,7 @@ index 00000000..15564d8c
 +		(*s)++;
 +		return 0;
 +	}
-+	if (!isdigit((unsigned char)**s))
++	if (!uc_isdigit(**s))
 +		return 1;
 +	errno = 0;
 +	*n = strtoul(*s, &e, 10);
@@ -18542,7 +18542,7 @@ index 00000000..15564d8c
 +	while (*(arg += strspn(arg, " \t"))) {
 +		len = strcspn(arg, " \t");
 +		found = 0;
-+		if (isdigit((unsigned char)*arg)) {
++		if (uc_isdigit(*arg)) {
 +			idx = strtoul(arg, &e, 10);
 +			if ((found = e == arg + len && idx <= INT_MAX)) {
 +				idxs = erealloc(idxs, (nidx + 1) * sizeof(*idxs));
