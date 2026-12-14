@@ -202,8 +202,8 @@ static double agent_tokens_at(double bytes)
 {
 	if (!agent_usage.anchored)
 		return (bytes + 2) / 3;
-	/* Only the change above the anchor is estimated at 3 bytes per token. */
-	return agent_usage.input + MAX(0, bytes - agent_usage.bytes) / 3.0;
+	/* The change from the anchor, either way, is estimated at 3 bytes per token. */
+	return MAX(0, agent_usage.input + (bytes - agent_usage.bytes) / 3.0);
 }
 
 static double agent_tokens(void)
@@ -13947,8 +13947,8 @@ index 00000000..660cce6f
 +{
 +	if (!agent_usage.anchored)
 +		return (bytes + 2) / 3;
-+	/* Only the change above the anchor is estimated at 3 bytes per token. */
-+	return agent_usage.input + MAX(0, bytes - agent_usage.bytes) / 3.0;
++	/* The change from the anchor, either way, is estimated at 3 bytes per token. */
++	return MAX(0, agent_usage.input + (bytes - agent_usage.bytes) / 3.0);
 +}
 +
 +static double agent_tokens(void)
