@@ -3927,8 +3927,10 @@ reply:
 						agent_show_n = out->s_n;
 					}
 					snprintf(msg, sizeof(msg),
-						"agr guardrail: %zu > %d bytes (aout to view)",
-						agent_capture_total, xagr);
+						"agr guardrail: %zu > %d bytes%s", agent_capture_total, xagr,
+						(xaco > 0 ? agent_context_bytes() + agent_capture_total < xaco * 3
+						: agent_capture_total < (unsigned int)xagr * 5)
+						? " (consider aout command to print withheld output)" : "");
 					sbuf_cut(out, 0)
 					sbufn_str(out, msg)
 				}
@@ -9578,13 +9580,9 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "Example: execute a deferred command\n:aretry")
             spec("[brange]aout", "Print the last agent tool output the guardrail withheld",
                 "brange is first,last in 0-based byte offsets, inclusive; $ is the\n" \
-                "last byte; one offset selects one byte; none prints everything.\n" \
-                "Only output the agr guardrail withheld is saved, at most 1048576\n" \
-                "bytes or agr if larger; it stays until the next withheld output\n" \
-                "or a new session. Output the agent received is not saved, and\n" \
-                "aout never saves its own. Exempt from agr and always available,\n" \
-                "during compactions and checkpoints too.\n\n" \
-                "Example: bytes 50 through the end\n:50,$aout")
+                "last byte; one offset selects one byte; none prints everything.\n\n" \
+                "Example: print everything\n:aout\n" \
+                "Example: bytes 50 till the end\n:50,$aout")
             spec("[entries]anote[text]", "Replace or remove agent session log entries",
                 "entries is N or N,M, the numbers in the USER N, TURN N and NOTICE N\n" \
                 "headers of b-4; $ is the last entry, 0 the text before the first\n" \
@@ -13790,10 +13788,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..2da9847e
+index 00000000..15564d8c
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5752 @@
+@@ -0,0 +1,5754 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -17691,8 +17689,10 @@ index 00000000..2da9847e
 +						agent_show_n = out->s_n;
 +					}
 +					snprintf(msg, sizeof(msg),
-+						"agr guardrail: %zu > %d bytes (aout to view)",
-+						agent_capture_total, xagr);
++						"agr guardrail: %zu > %d bytes%s", agent_capture_total, xagr,
++						(xaco > 0 ? agent_context_bytes() + agent_capture_total < xaco * 3
++						: agent_capture_total < (unsigned int)xagr * 5)
++						? " (consider aout command to print withheld output)" : "");
 +					sbuf_cut(out, 0)
 +					sbufn_str(out, msg)
 +				}
@@ -23126,10 +23126,10 @@ index 00000000..cab5feb4
 +
 +#endif
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c..ef0cfbb8 100755
+index c836c94c..48198936 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
-@@ -65,6 +65,390 @@ build() {
+@@ -65,6 +65,386 @@ build() {
      }
  }
  
@@ -23210,13 +23210,9 @@ index c836c94c..ef0cfbb8 100755
 +                "Example: execute a deferred command\n:aretry")
 +            spec("[brange]aout", "Print the last agent tool output the guardrail withheld",
 +                "brange is first,last in 0-based byte offsets, inclusive; $ is the\n" \
-+                "last byte; one offset selects one byte; none prints everything.\n" \
-+                "Only output the agr guardrail withheld is saved, at most 1048576\n" \
-+                "bytes or agr if larger; it stays until the next withheld output\n" \
-+                "or a new session. Output the agent received is not saved, and\n" \
-+                "aout never saves its own. Exempt from agr and always available,\n" \
-+                "during compactions and checkpoints too.\n\n" \
-+                "Example: bytes 50 through the end\n:50,$aout")
++                "last byte; one offset selects one byte; none prints everything.\n\n" \
++                "Example: print everything\n:aout\n" \
++                "Example: bytes 50 till the end\n:50,$aout")
 +            spec("[entries]anote[text]", "Replace or remove agent session log entries",
 +                "entries is N or N,M, the numbers in the USER N, TURN N and NOTICE N\n" \
 +                "headers of b-4; $ is the last entry, 0 the text before the first\n" \
@@ -23520,7 +23516,7 @@ index c836c94c..ef0cfbb8 100755
  install() {
      run rm -f "$DESTDIR$PREFIX/bin/vi" 2> /dev/null
      command -v "$STRIP" >/dev/null 2>&1 && run "$STRIP" vi
-@@ -74,7 +458,7 @@ install() {
+@@ -74,7 +454,7 @@ install() {
  }
  
  print_usage() {
@@ -23529,7 +23525,7 @@ index c836c94c..ef0cfbb8 100755
      echo "Options may be shortened to a prefix"
      exit "$1"
  }
-@@ -82,6 +466,9 @@ print_usage() {
+@@ -82,6 +462,9 @@ print_usage() {
  # Argument processing
  while [ $# -gt 0 ] || [ "$1" = "" ]; do
      case "$1" in
@@ -23539,7 +23535,7 @@ index c836c94c..ef0cfbb8 100755
      i*)
          shift
          [ -x ./vi ] && install && exit 0 || build && install && exit 0
-@@ -105,7 +492,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
+@@ -105,7 +488,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
              fi
          fi
          # Start build process
