@@ -47,17 +47,17 @@ static int agent_logging, agent_log_edited;
 /\* b-4 was edited other than by agent_log since the context was rebuilt\. \*/
 static int agent_logging, agent_log_edited;
 /\* Per log, indexed as agent_entries: edited other than by agent_log_write,2??0?
-2??m 1220reg p OK agent.c:6:a22sc %? %@2152sc!1q0?
+2??m 1220reg p OK agent.c:7:a22sc %? %@2152sc!1q0?
 ;0fr.,$f> ^static int agent_logbuf = 3;	/\* tempbufs index logged to: 3 \(b-4\) or 7 \(b-8\) \*/$3??0?
-3??m 1220reg p OK agent.c:6:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 1220reg p OK agent.c:7:a32sc %? %@2152sc!fr 981qfr 980?
 %f> static int agent_ready, agent_syncing, agent_child_status;
 static pid_t agent_jobs\[16];	/\* shells detached by ato, not yet reaped \*/
 static char agent_jobmsg\[512];	/\* job notices for the next tool result \*/4??0?
-4??+3m 1220reg p OK agent.c:6:a42sc %? %@2152sc!1q0?
+4??+3m 1220reg p OK agent.c:7:a42sc %? %@2152sc!1q0?
 %f> /\* b-4 was edited other than by agent_log since the context was rebuilt\. \*/
 static int agent_logging, agent_log_edited;
 /\* Per log, indexed as agent_entries: edited other than by agent_log_write,5??0?
-5??-1m 1220reg p OK agent.c:6:a52sc %? %@2152sc!1q0?
+5??-1m 1220reg p OK agent.c:7:a52sc %? %@2152sc!1q0?
 %f> .t..i..i....g.n.........ag.........ng.........hi.._s......
 .....c...........t....s\[16...........s.d.t......by...o,..o..ye.....p.....
 ....ic .....a.en..jo..s...1.....\* .o....t...s..or ... .e........r..ul....
@@ -65,13 +65,19 @@ static int agent_logging, agent_log_edited;
 .\*.b-...............he.......b......._l........ ........e.. ... re....t....
 ....ic.i..........o...ng, ..en._..g...i...;
 ....er...........e.... ............s. ....e...........n..y.ag.n._l.._....e,6??0?
-6??+3m 1220reg p OK agent.c:6:a62sc %? %@2152sc!1q0?
+6??+3m 1220reg p OK agent.c:7:a62sc %? %@2152sc!1q0?
 grp 1%f> static int agent_ready, agent_syncing, agent_child_status;.*?
 static pid_t agent_jobs\[16];	/\* shells detached by ato, not yet reaped \*/.*?
 static char agent_jobmsg\[512];	/\* job notices for the next tool result \*/.*?
 (static int agent_logbuf = 3;	/\* tempbufs index logged to: 3 \(b-4\) or 7 \(b-8\) \*/)7??0?
-grp 07??m 1220reg p OK agent.c:6:a72sc %? %@2152sc!0?
-1;2;3;4;5;6;7??!219reg agent.c:62sc %? %@2132sc!0?
+grp 07??m 1220reg p OK agent.c:7:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> #define AST\(\.\.\.\) do \{ snprintf\(msg, sizeof\(msg\), __VA_ARGS__\); ex_print\(msg, msg_ft\); } while \(0\)
+static cJSON \*agent_messages;
+static unsigned long agent_epoch, agent_serial;.*(/\* Tool output bytes kept, 0 for all; at least agr, so output under it is)
+ \* never clipped\. \*/
+static int agent_gr_cap\(void\)8??0?
+grp 08??-13m 1220reg p OK agent.c:7:a82sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8??!219reg agent.c:72sc %? %@2132sc!0?
 ?0?
 %f+ static int agent_logging, agent_log_edited;
 /\* Per log, indexed as agent_entries: edited other than by agent_log_write,
@@ -89,19 +95,19 @@ static unsigned long agent_entries\[2];
 static unsigned long agent_rounds;	/\* tool rounds of the current run \*/
 static unsigned long agent_tool_calls;	/\* ex tool calls executed, cumulative \*/
 static size_t agent_capture_total;	/\* tool output bytes, clipped ones included \*/2??0?
-2??m 2220reg p OK agent.c:11:a22sc %? %@2152sc!1q0?
+2??m 2220reg p OK agent.c:12:a22sc %? %@2152sc!1q0?
 %f+ static int agent_log_stale\[2] = \{1, 1};
 /\* Last entry number per log: \[0] b-8, \[1] b-4\. \*/
 static unsigned long agent_entries\[2];3??0?
-3??m 2220reg p OK agent.c:11:a32sc %? %@2152sc!1q0?
+3??m 2220reg p OK agent.c:12:a32sc %? %@2152sc!1q0?
 %f+ static int agent_logging, agent_log_edited;
 /\* Per log, indexed as agent_entries: edited other than by agent_log_write,
  \* so its last number and open body need a parse\. \*/4??0?
-4??+3m 2220reg p OK agent.c:11:a42sc %? %@2152sc!1q0?
+4??+3m 2220reg p OK agent.c:12:a42sc %? %@2152sc!1q0?
 %f+ static unsigned long agent_rounds;	/\* tool rounds of the current run \*/
 static unsigned long agent_tool_calls;	/\* ex tool calls executed, cumulative \*/
 static size_t agent_capture_total;	/\* tool output bytes, clipped ones included \*/5??0?
-5??-3m 2220reg p OK agent.c:11:a52sc %? %@2152sc!1q0?
+5??-3m 2220reg p OK agent.c:12:a52sc %? %@2152sc!1q0?
 %f+ s.at...i......n.......... ....._.o._.......
 ....e...o.....d...d.....ge........e...........th.r ...n..y a..n........i.e.
  ..s. it...a............. ...n......n......p......\*/
@@ -111,71 +117,77 @@ s.a........g...........en._.n....s\[..;
 ........n..gn.d..o.. .g..........;./............. ....h.....r..t...n...
 ....i..u.s..n....... a...._..........;..\*.e.........ll. ..........c..ul.ti..../
 st...c....... ag.nt........_..t.l../.....................c...p...................6??0?
-6??+3m 2220reg p OK agent.c:11:a62sc %? %@2152sc!1q0?
+6??+3m 2220reg p OK agent.c:12:a62sc %? %@2152sc!1q0?
 grp 1%f+ static int agent_logging, agent_log_edited;.*?
 /\* Per log, indexed as agent_entries: edited other than by agent_log_write,.*?
  \* so its last number and open body need a parse\. \*/.*?
 (static int agent_log_stale\[2] = \{1, 1};)7??0?
-grp 07??m 2220reg p OK agent.c:11:a72sc %? %@2152sc!0?
-1;2;3;4;5;6;7??!219reg agent.c:112sc %? %@2132sc!0?
+grp 07??m 2220reg p OK agent.c:12:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> #define AST\(\.\.\.\) do \{ snprintf\(msg, sizeof\(msg\), __VA_ARGS__\); ex_print\(msg, msg_ft\); } while \(0\)
+static cJSON \*agent_messages;
+static unsigned long agent_epoch, agent_serial;.*(/\* Tool output bytes kept, 0 for all; at least agr, so output under it is)
+ \* never clipped\. \*/
+static int agent_gr_cap\(void\)8??0?
+grp 08??-8m 2220reg p OK agent.c:12:a82sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8??!219reg agent.c:122sc %? %@2132sc!0?
 ?0?
 %f+ static char agent_goal_ask\[] =
 	"The goal is still set:\\n%s\\n\\nIs it finished\? If so, clear it with "
 	"agoal and then reply\. If not, keep working toward it\.";
 #define AGENT_THINK_TRIES	5	/\* retries a thinking question allows \*/
-#define AGENT_BAD_TRIES	5	/\* malformed-response retries before one nudge \*/
-static void agent_run\(const char \*input\);1??0?
+#define AGENT_PACK_ASKS	3	/\* times a refused summary is asked for again \*/
+#define AGENT_BAD_TRIES	5	/\* malformed-response retries before one nudge \*/1??0?
 1??+2m 31q0?
 %f+ static char agent_goal_ask\[] =
 	"The goal is still set:\\n%s\\n\\nIs it finished\? If so, clear it with "
 	"agoal and then reply\. If not, keep working toward it\.";4??0?
-4??+2m 3220reg p OK agent.c:107:a42sc %? %@2152sc!1q0?
+4??+2m 3220reg p OK agent.c:110:a42sc %? %@2152sc!1q0?
 grp 1%f+ static char agent_goal_ask\[] =.*?
 	"The goal is still set:\\n%s\\n\\nIs it finished\? If so, clear it with ".*?
 (	"agoal and then reply\. If not, keep working toward it\.";)7??0?
-grp 07??m 3220reg p OK agent.c:107:a72sc %? %@2152sc!1q0?
+grp 07??m 3220reg p OK agent.c:110:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>  \* a cleared goal keeps its banner while message 1 extends that one, since
  \* dropping it would change the request prefix and void the server cache \*/
 static char \*agent_banner_was, \*agent_banner_was_key;.*(static const char agent_tools\[] =)
 	"\[\{\\"type\\":\\"function\\",\\"function\\":\{"
 	"\\"name\\":\\"ex\\",\\"description\\":"8??0?
-grp 08??-8m 3220reg p OK agent.c:107:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-9m 3220reg p OK agent.c:110:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> /\* The banner in agent_messages: 1 joined to message 1, 2 a message there \*/
 static int agent_banner_on;
 /\* The goal the last banner sent and message 1 under it, as role\\ncontent:.*(	"\\"Execute an ex command in nextvi\\",")
 	"\\"parameters\\":\{\\"type\\":\\"object\\",\\"properties\\":\{"
 	"\\"command\\":\{\\"type\\":\\"string\\"}},"9??0?
-grp 09??-11m 3220reg p OK agent.c:107:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:1072sc %? %@2132sc!0?
+grp 09??-12m 3220reg p OK agent.c:110:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:1102sc %? %@2132sc!0?
 ?0?
-%f+ #define AGENT_THINK_TRIES	5	/\* retries a thinking question allows \*/
+%f+ #define AGENT_PACK_ASKS	3	/\* times a refused summary is asked for again \*/
 #define AGENT_BAD_TRIES	5	/\* malformed-response retries before one nudge \*/
 static void agent_run\(const char \*input\);
 static int agent_autocompact\(void\);
 static void agent_epoch_merge\(void\);
 static void agent_reparse\(void\);1??0?
 1??+2m 41q0?
-%f+ #define AGENT_THINK_TRIES	5	/\* retries a thinking question allows \*/
+%f+ #define AGENT_PACK_ASKS	3	/\* times a refused summary is asked for again \*/
 #define AGENT_BAD_TRIES	5	/\* malformed-response retries before one nudge \*/
 static void agent_run\(const char \*input\);4??0?
-4??+2m 4220reg p OK agent.c:110:a42sc %? %@2152sc!1q0?
-grp 1%f+ #define AGENT_THINK_TRIES	5	/\* retries a thinking question allows \*/.*?
+4??+2m 4220reg p OK agent.c:114:a42sc %? %@2152sc!1q0?
+grp 1%f+ #define AGENT_PACK_ASKS	3	/\* times a refused summary is asked for again \*/.*?
 #define AGENT_BAD_TRIES	5	/\* malformed-response retries before one nudge \*/.*?
 (static void agent_run\(const char \*input\);)7??0?
-grp 07??m 4220reg p OK agent.c:110:a72sc %? %@2152sc!1q0?
+grp 07??m 4220reg p OK agent.c:114:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>  \* a cleared goal keeps its banner while message 1 extends that one, since
  \* dropping it would change the request prefix and void the server cache \*/
 static char \*agent_banner_was, \*agent_banner_was_key;.*(static const char agent_tools\[] =)
 	"\[\{\\"type\\":\\"function\\",\\"function\\":\{"
 	"\\"name\\":\\"ex\\",\\"description\\":"8??0?
-grp 08??-5m 4220reg p OK agent.c:110:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 4220reg p OK agent.c:114:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> /\* The banner in agent_messages: 1 joined to message 1, 2 a message there \*/
 static int agent_banner_on;
 /\* The goal the last banner sent and message 1 under it, as role\\ncontent:.*(	"\\"Execute an ex command in nextvi\\",")
 	"\\"parameters\\":\{\\"type\\":\\"object\\",\\"properties\\":\{"
 	"\\"command\\":\{\\"type\\":\\"string\\"}},"9??0?
-grp 09??-8m 4220reg p OK agent.c:110:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:1102sc %? %@2132sc!0?
+grp 09??-8m 4220reg p OK agent.c:114:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:1142sc %? %@2132sc!0?
 ?0?
 %f+ /\* A tool call can edit a log line by line; save once after the call\. \*/
 static void agent_sync_pending\(void\)
@@ -189,17 +201,17 @@ static void agent_sync_pending\(void\)
 		if \(agent_unsaved & \(1 << \(i - 3\)\)\)
 			agent_sync_buf\(i\);
 }2??0?
-2??m 5220reg p OK agent.c:605:a22sc %? %@2152sc!1q0?
+2??m 5220reg p OK agent.c:606:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	for \(int i = 3; i < 8; i\+\+\)$3??0?
-3??m 5220reg p OK agent.c:605:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 5220reg p OK agent.c:606:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ /\* A tool call can edit a log line by line; save once after the call\. \*/
 static void agent_sync_pending\(void\)
 \{4??0?
-4??+3m 5220reg p OK agent.c:605:a42sc %? %@2152sc!1q0?
+4??+3m 5220reg p OK agent.c:606:a42sc %? %@2152sc!1q0?
 %f+ 		if \(agent_unsaved & \(1 << \(i - 3\)\)\)
 			agent_sync_buf\(i\);
 }5??0?
-5??-1m 5220reg p OK agent.c:605:a52sc %? %@2152sc!1q0?
+5??-1m 5220reg p OK agent.c:606:a52sc %? %@2152sc!1q0?
 %f+ /\*...........l................l..e.b...........e..nce..ft.. th..c.l.....
 ...tic.vo.d....nt...n..p....n.......
 \{
@@ -207,25 +219,25 @@ static void agent_sync_pending\(void\)
 	.........t.u..a.e...... <..\(i -.....
 	.	.........c....\(...
 }6??0?
-6??+3m 5220reg p OK agent.c:605:a62sc %? %@2152sc!1q0?
+6??+3m 5220reg p OK agent.c:606:a62sc %? %@2152sc!1q0?
 grp 1%f+ /\* A tool call can edit a log line by line; save once after the call\. \*/.*?
 static void agent_sync_pending\(void\).*?
 \{.*?
 (	for \(int i = 3; i < 8; i\+\+\))7??0?
-grp 07??m 5220reg p OK agent.c:605:a72sc %? %@2152sc!1q0?
+grp 07??m 5220reg p OK agent.c:606:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		ex_print\("agent write failed; buffer text retained", msg_ft\)
 	agent_syncing = 0;
 }.*(static void agent_sync\(struct lbuf \*lb\))
 \{
 	if \(lb == tempbufs\[3]\.lb && !agent_logging\)8??0?
-grp 08??-5m 5220reg p OK agent.c:605:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 5220reg p OK agent.c:606:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	agent_unsaved &= ~\(1 << \(i - 3\)\);
 	agent_syncing = 1;
 	if \(agent_save\(i\)\).*(		agent_log_edited = agent_log_stale\[1] = 1;)
 	if \(lb == tempbufs\[7]\.lb && !agent_logging\)
 		agent_log_stale\[0] = 1;9??0?
-grp 09??-8m 5220reg p OK agent.c:605:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:6052sc %? %@2132sc!0?
+grp 09??-8m 5220reg p OK agent.c:606:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:6062sc %? %@2132sc!0?
 ?0?
 %f+ 		agent_log_edited = agent_log_stale\[1] = 1;
 	if \(lb == tempbufs\[7]\.lb && !agent_logging\)
@@ -236,24 +248,24 @@ static void agent_sync_pending\(void\).*?
 %f+ 		agent_log_edited = agent_log_stale\[1] = 1;
 	if \(lb == tempbufs\[7]\.lb && !agent_logging\)
 		agent_log_stale\[0] = 1;4??0?
-4??+2m 6220reg p OK agent.c:615:a42sc %? %@2152sc!1q0?
+4??+2m 6220reg p OK agent.c:616:a42sc %? %@2152sc!1q0?
 grp 1%f+ 		agent_log_edited = agent_log_stale\[1] = 1;.*?
 	if \(lb == tempbufs\[7]\.lb && !agent_logging\).*?
 (		agent_log_stale\[0] = 1;)7??0?
-grp 07??m 6220reg p OK agent.c:615:a72sc %? %@2152sc!1q0?
+grp 07??m 6220reg p OK agent.c:616:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> static void agent_sync\(struct lbuf \*lb\)
 \{
 	if \(lb == tempbufs\[3]\.lb && !agent_logging\).*(		if \(agent_tool\))
 			agent_unsaved \|= 1 << \(i - 3\);
 		else8??0?
-grp 08??-8m 6220reg p OK agent.c:615:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-8m 6220reg p OK agent.c:616:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		if \(agent_unsaved & \(1 << \(i - 3\)\)\)
 			agent_sync_buf\(i\);
 }.*(			agent_sync_buf\(i\);)
 	}
 }9??0?
-grp 09??-11m 6220reg p OK agent.c:615:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:6152sc %? %@2132sc!0?
+grp 09??-11m 6220reg p OK agent.c:616:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:6162sc %? %@2132sc!0?
 ?0?
 %f+ 	if \(!agent_ready \|\| agent_syncing\)
 		return;
@@ -266,40 +278,40 @@ static void agent_sync_pending\(void\).*?
 		if \(tempbufs\[i]\.lb != lb\)
 			continue;
 		if \(i == 3 && agent_packing\)2??0?
-2??m 7220reg p OK agent.c:618:a22sc %? %@2152sc!1q0?
+2??m 7220reg p OK agent.c:619:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	for \(int i = 3; i < 8; i\+\+\) \{$3??0?
-3??m 7220reg p OK agent.c:618:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 7220reg p OK agent.c:619:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	if \(!agent_ready \|\| agent_syncing\)
 		return;4??0?
-4??+2m 7220reg p OK agent.c:618:a42sc %? %@2152sc!1q0?
+4??+2m 7220reg p OK agent.c:619:a42sc %? %@2152sc!1q0?
 %f+ 		if \(tempbufs\[i]\.lb != lb\)
 			continue;
 		if \(i == 3 && agent_packing\)5??0?
-5??-1m 7220reg p OK agent.c:618:a52sc %? %@2152sc!1q0?
+5??-1m 7220reg p OK agent.c:619:a52sc %? %@2152sc!1q0?
 %f+ ..........t.r.... ...a.........i.g.
 .....ur..
 ..o........ =.3... ..8....\+. .
 .	i...t.mpbu...i].....= ...
 ..	.........
 ...f.........&. ..............6??0?
-6??+2m 7220reg p OK agent.c:618:a62sc %? %@2152sc!1q0?
+6??+2m 7220reg p OK agent.c:619:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	if \(!agent_ready \|\| agent_syncing\).*?
 		return;.*?
 (	for \(int i = 3; i < 8; i\+\+\) \{)7??0?
-grp 07??m 7220reg p OK agent.c:618:a72sc %? %@2152sc!1q0?
+grp 07??m 7220reg p OK agent.c:619:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> static void agent_sync\(struct lbuf \*lb\)
 \{
 	if \(lb == tempbufs\[3]\.lb && !agent_logging\).*(		if \(agent_tool\))
 			agent_unsaved \|= 1 << \(i - 3\);
 		else8??0?
-grp 08??-5m 7220reg p OK agent.c:618:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 7220reg p OK agent.c:619:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		if \(agent_unsaved & \(1 << \(i - 3\)\)\)
 			agent_sync_buf\(i\);
 }.*(			agent_sync_buf\(i\);)
 	}
 }9??0?
-grp 09??-8m 7220reg p OK agent.c:618:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:6182sc %? %@2132sc!0?
+grp 09??-8m 7220reg p OK agent.c:619:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:6192sc %? %@2132sc!0?
 ?0?
 %f+ 	temp_open\(5, "/notes/", _ft\);
 	temp_open\(6, "/discarded/", _ft\);
@@ -311,24 +323,24 @@ static void agent_sync_pending\(void\).*?
 %f+ 	temp_open\(5, "/notes/", _ft\);
 	temp_open\(6, "/discarded/", _ft\);
 	temp_open\(7, "/asides/", _ft\);4??0?
-4??+2m 8220reg p OK agent.c:672:a42sc %? %@2152sc!1q0?
+4??+2m 8220reg p OK agent.c:673:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	temp_open\(5, "/notes/", _ft\);.*?
 	temp_open\(6, "/discarded/", _ft\);.*?
 (	temp_open\(7, "/asides/", _ft\);)7??0?
-grp 07??m 8220reg p OK agent.c:672:a72sc %? %@2152sc!1q0?
+grp 07??m 8220reg p OK agent.c:673:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	temp_open\(3, "/conversation/", _ft\);
 	temp_open\(4, "/skills/", _ft\);.*(	const char \*home = getenv\("HOME"\);)
 	char \*dir;
 	if \(\(!log_dir && \(!home \|\| !\*home\)\) \|\| \(log_dir && !\*log_dir\)\)8??0?
-grp 08??-12m 8220reg p OK agent.c:672:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-12m 8220reg p OK agent.c:673:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		free\(s\);
 	}
 }.*(	dir = emalloc\(strlen\(log_dir \? log_dir : home\) \+ NAME_MAX \+ 64\);)
 	if \(log_dir\)
 		strcpy\(dir, log_dir\);9??0?
-grp 09??-16m 8220reg p OK agent.c:672:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:6722sc %? %@2132sc!0?
+grp 09??-16m 8220reg p OK agent.c:673:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:6732sc %? %@2132sc!0?
 ?0?
 %f+ }
 
@@ -342,17 +354,17 @@ static char \*agent_logs\(void\)1??0?
 
 /\* The log directory with room for a session name appended, or NULL\. \*/
 static char \*agent_logs\(void\)2??0?
-2??m 9220reg p OK agent.c:679:a22sc %? %@2152sc!1q0?
+2??m 9220reg p OK agent.c:680:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	"asides"};$3??0?
-3??m 9220reg p OK agent.c:679:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 9220reg p OK agent.c:680:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ }
 
 static char \*agent_names\[] = \{"conversation", "skills", "notes", "discarded",4??0?
-4??+3m 9220reg p OK agent.c:679:a42sc %? %@2152sc!1q0?
+4??+3m 9220reg p OK agent.c:680:a42sc %? %@2152sc!1q0?
 %f+ 
 /\* The log directory with room for a session name appended, or NULL\. \*/
 static char \*agent_logs\(void\)5??0?
-5??-1m 9220reg p OK agent.c:679:a52sc %? %@2152sc!1q0?
+5??-1m 9220reg p OK agent.c:680:a52sc %? %@2152sc!1q0?
 %f+ }
 
 .tat......r..a..n._n.......=...c.nv.r.a..o... ..k...s.....ot..".."..........,
@@ -360,25 +372,25 @@ static char \*agent_logs\(void\)5??0?
 
 ...T.e l.g............i.h....m.....a...s..o..n.m........... .r.N.......
 s..... ..a......nt.......o...6??0?
-6??+3m 9220reg p OK agent.c:679:a62sc %? %@2152sc!1q0?
+6??+3m 9220reg p OK agent.c:680:a62sc %? %@2152sc!1q0?
 grp 1%f+ }.*?
 .*?
 static char \*agent_names\[] = \{"conversation", "skills", "notes", "discarded",.*?
 (	"asides"};)7??0?
-grp 07??m 9220reg p OK agent.c:679:a72sc %? %@2152sc!1q0?
+grp 07??m 9220reg p OK agent.c:680:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	temp_open\(3, "/conversation/", _ft\);
 	temp_open\(4, "/skills/", _ft\);.*(	const char \*home = getenv\("HOME"\);)
 	char \*dir;
 	if \(\(!log_dir && \(!home \|\| !\*home\)\) \|\| \(log_dir && !\*log_dir\)\)8??0?
-grp 08??-5m 9220reg p OK agent.c:679:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 9220reg p OK agent.c:680:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		free\(s\);
 	}
 }.*(	dir = emalloc\(strlen\(log_dir \? log_dir : home\) \+ NAME_MAX \+ 64\);)
 	if \(log_dir\)
 		strcpy\(dir, log_dir\);9??0?
-grp 09??-9m 9220reg p OK agent.c:679:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:6792sc %? %@2132sc!0?
+grp 09??-9m 9220reg p OK agent.c:680:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:6802sc %? %@2132sc!0?
 ?0?
 %f+ 	return ret;
 }
@@ -392,18 +404,18 @@ static int agent_attach\(const char \*dir, int load\)
  \* with load filled from those it has\. \*/
 static int agent_attach\(const char \*dir, int load\)
 \{2??0?
-2??m 10220reg p OK agent.c:713:a22sc %? %@2152sc!1q0?
+2??m 10220reg p OK agent.c:714:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^/\* Make dir the session directory: b-4 to b-8 are saved to its files, or$3??0?
-3??m 10220reg p OK agent.c:713:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 10220reg p OK agent.c:714:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	return ret;
 }
 
 4??0?
-4??+3m 10220reg p OK agent.c:713:a42sc %? %@2152sc!1q0?
+4??+3m 10220reg p OK agent.c:714:a42sc %? %@2152sc!1q0?
 %f+  \* with load filled from those it has\. \*/
 static int agent_attach\(const char \*dir, int load\)
 \{5??0?
-5??-1m 10220reg p OK agent.c:713:a52sc %? %@2152sc!1q0?
+5??-1m 10220reg p OK agent.c:714:a52sc %? %@2152sc!1q0?
 %f+ ...tu.n ....
 }
 
@@ -411,25 +423,25 @@ static int agent_attach\(const char \*dir, int load\)
 .\*.........d.............t.os..i...a.....
 ..a.........g..._.t........s.....r....r. i.. ...d.
 \{6??0?
-6??+3m 10220reg p OK agent.c:713:a62sc %? %@2152sc!1q0?
+6??+3m 10220reg p OK agent.c:714:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	return ret;.*?
 }.*?
 .*?
 (/\* Make dir the session directory: b-4 to b-8 are saved to its files, or)7??0?
-grp 07??m 10220reg p OK agent.c:713:a72sc %? %@2152sc!1q0?
+grp 07??m 10220reg p OK agent.c:714:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	agent_syncing = 0;
 	close\(fd\);
 	b->mtime = mtime\(b->path\);.*(	char \*cwd = NULL, \*path;)
 	int ret = 0;
 	/\* Absolute paths survive :cd during the session\. \*/8??0?
-grp 08??-4m 10220reg p OK agent.c:713:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 10220reg p OK agent.c:714:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	agent_syncing = 1;
 	ret = lbuf_rd\(b->lb, fd, 0, lbuf_len\(b->lb\)\);
 	lbuf_saved\(b->lb, 1\);.*(	if \(\*dir != '\''/'\'' && !\(cwd = getcwd\(NULL, 0\)\)\))
 		return -1;
 	for \(int i = 3; i < 8 && !ret; i\+\+\) \{9??0?
-grp 09??-7m 10220reg p OK agent.c:713:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:7132sc %? %@2132sc!0?
+grp 09??-7m 10220reg p OK agent.c:714:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:7142sc %? %@2132sc!0?
 ?0?
 %f+ 	/\* Absolute paths survive :cd during the session\. \*/
 	if \(\*dir != '\''/'\'' && !\(cwd = getcwd\(NULL, 0\)\)\)
@@ -443,17 +455,17 @@ static int agent_attach\(const char \*dir, int load\)
 		path = emalloc\(\(cwd \? strlen\(cwd\) : 0\) \+ strlen\(dir\) \+ 32\);
 		sprintf\(path, "%s%s%s/%s", cwd \? cwd : "", cwd \? "/" : "", dir,
 			agent_names\[i - 3]\);2??0?
-2??m 11220reg p OK agent.c:722:a22sc %? %@2152sc!1q0?
+2??m 11220reg p OK agent.c:723:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	for \(int i = 3; i < 8 && !ret; i\+\+\) \{$3??0?
-3??m 11220reg p OK agent.c:722:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 11220reg p OK agent.c:723:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	/\* Absolute paths survive :cd during the session\. \*/
 	if \(\*dir != '\''/'\'' && !\(cwd = getcwd\(NULL, 0\)\)\)
 		return -1;4??0?
-4??+3m 11220reg p OK agent.c:722:a42sc %? %@2152sc!1q0?
+4??+3m 11220reg p OK agent.c:723:a42sc %? %@2152sc!1q0?
 %f+ 		path = emalloc\(\(cwd \? strlen\(cwd\) : 0\) \+ strlen\(dir\) \+ 32\);
 		sprintf\(path, "%s%s%s/%s", cwd \? cwd : "", cwd \? "/" : "", dir,
 			agent_names\[i - 3]\);5??0?
-5??-1m 11220reg p OK agent.c:722:a52sc %? %@2152sc!1q0?
+5??-1m 11220reg p OK agent.c:723:a52sc %? %@2152sc!1q0?
 %f+ ..\* ...ol....p.t.. ....iv..:......i........es........
 	........... ./'\''..&........ ............ ....
 	.r.tu......
@@ -461,25 +473,25 @@ static int agent_attach\(const char \*dir, int load\)
 ...........al..c...w..\?..t.l..\(...\)....\)........n.di......2.;
 ..s.r.n..\(....,.".s........,.....\? .................."...........
 	.............\[i.-.....6??0?
-6??+3m 11220reg p OK agent.c:722:a62sc %? %@2152sc!1q0?
+6??+3m 11220reg p OK agent.c:723:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	/\* Absolute paths survive :cd during the session\. \*/.*?
 	if \(\*dir != '\''/'\'' && !\(cwd = getcwd\(NULL, 0\)\)\).*?
 		return -1;.*?
 (	for \(int i = 3; i < 8 && !ret; i\+\+\) \{)7??0?
-grp 07??m 11220reg p OK agent.c:722:a72sc %? %@2152sc!1q0?
+grp 07??m 11220reg p OK agent.c:723:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	char \*cwd = NULL, \*path;
 	int ret = 0;.*(		free\(tempbufs\[i]\.path\);)
 		tempbufs\[i]\.path = path;
 		tempbufs\[i]\.plen = strlen\(path\);8??0?
-grp 08??-4m 11220reg p OK agent.c:722:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 11220reg p OK agent.c:723:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> /\* Make dir the session directory: b-4 to b-8 are saved to its files, or
  \* with load filled from those it has\. \*/
 static int agent_attach\(const char \*dir, int load\).*(		ret = load \? agent_load\(i\) : agent_save\(i\);)
 	}
 	free\(cwd\);9??0?
-grp 09??-7m 11220reg p OK agent.c:722:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:7222sc %? %@2132sc!0?
+grp 09??-7m 11220reg p OK agent.c:723:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:7232sc %? %@2132sc!0?
 ?0?
 %f+ 
 /\* vi -r: continue the session saved in dir, or, when dir is a number k,
@@ -493,17 +505,17 @@ static int agent_resume\(const char \*dir\)
 static int agent_resume\(const char \*dir\)
 \{
 	char \*logs = NULL, \*path = NULL, \*best = NULL, \*\*names = NULL;2??0?
-2??m 12220reg p OK agent.c:777:a22sc %? %@2152sc!1q0?
+2??m 12220reg p OK agent.c:778:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^ \* fill b-4 to b-8 and the log becomes the context, as a~ loads it\. \*/$3??0?
-3??m 12220reg p OK agent.c:777:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 12220reg p OK agent.c:778:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 
 /\* vi -r: continue the session saved in dir, or, when dir is a number k,
  \* the one in the log directory with k sessions written after it\. Its files4??0?
-4??+3m 12220reg p OK agent.c:777:a42sc %? %@2152sc!1q0?
+4??+3m 12220reg p OK agent.c:778:a42sc %? %@2152sc!1q0?
 %f+ static int agent_resume\(const char \*dir\)
 \{
 	char \*logs = NULL, \*path = NULL, \*best = NULL, \*\*names = NULL;5??0?
-5??-1m 12220reg p OK agent.c:777:a52sc %? %@2152sc!1q0?
+5??-1m 12220reg p OK agent.c:778:a52sc %? %@2152sc!1q0?
 %f+ 
 ....i ........................ ....d........ .., .........is ....mb.....
 .. .h......in .h...o.....e...r...........s.i..........n.a.....i.\. ... .i..s
@@ -511,25 +523,25 @@ static int agent_resume\(const char \*dir\)
 s...i...n......._r...m.........ha. ..i..
 \{
 	.... ..... ............... .U..............L..................6??0?
-6??+3m 12220reg p OK agent.c:777:a62sc %? %@2152sc!1q0?
+6??+3m 12220reg p OK agent.c:778:a62sc %? %@2152sc!1q0?
 grp 1%f+ .*?
 /\* vi -r: continue the session saved in dir, or, when dir is a number k,.*?
  \* the one in the log directory with k sessions written after it\. Its files.*?
 ( \* fill b-4 to b-8 and the log becomes the context, as a~ loads it\. \*/)7??0?
-grp 07??m 12220reg p OK agent.c:777:a72sc %? %@2152sc!1q0?
+grp 07??m 12220reg p OK agent.c:778:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	agent_init_error = "cannot create agent session files";
 	return -1;
 }.*(	struct dirent \*e;)
 	struct stat st;
 	time_t \*at = NULL;8??0?
-grp 08??-4m 12220reg p OK agent.c:777:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 12220reg p OK agent.c:778:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	return 0;
 fail:
 	free\(dir\);.*(	DIR \*d;)
 	int n = strlen\(dir\), cnt = 0, k = 0, i;
 	int num = n && n < 10 && strspn\(dir, "0123456789"\) == \(size_t\)n;9??0?
-grp 09??-7m 12220reg p OK agent.c:777:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:7772sc %? %@2132sc!0?
+grp 09??-7m 12220reg p OK agent.c:778:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:7782sc %? %@2132sc!0?
 ?0?
 %f+ enum \{ AP_REASONING, AP_ASSISTANT, AP_EX, AP_RESULT };	/\* turn parts \*/
 static char \*agent_entry_roles\[] = \{"EPOCH", "USER", "TURN", "NOTICE"};
@@ -547,19 +559,19 @@ static unsigned long agent_turn\[2];
 #define AGENT_END	\(AGENT_ID \+ 8\)	/\* "END id\\n", with its NUL \*/
 
 2??0?
-2??m 13220reg p OK agent.c:858:a22sc %? %@2152sc!1q0?
+2??m 13220reg p OK agent.c:859:a22sc %? %@2152sc!1q0?
 %f+ /\* The turn being written per log, indexed as agent_entries; 0 is none\. \*/
 static unsigned long agent_turn\[2];3??0?
-3??m 13220reg p OK agent.c:858:a32sc %? %@2152sc!1q0?
+3??m 13220reg p OK agent.c:859:a32sc %? %@2152sc!1q0?
 %f+ enum \{ AP_REASONING, AP_ASSISTANT, AP_EX, AP_RESULT };	/\* turn parts \*/
 static char \*agent_entry_roles\[] = \{"EPOCH", "USER", "TURN", "NOTICE"};
 static char \*agent_part_roles\[] = \{"REASONING", "ASSISTANT", "EX", "RESULT"};4??0?
-4??+3m 13220reg p OK agent.c:858:a42sc %? %@2152sc!1q0?
+4??+3m 13220reg p OK agent.c:859:a42sc %? %@2152sc!1q0?
 %f+ #define AGENT_ID	12		/\* " id" of a header, with its NUL \*/
 #define AGENT_END	\(AGENT_ID \+ 8\)	/\* "END id\\n", with its NUL \*/
 
 5??0?
-5??-2m 13220reg p OK agent.c:858:a52sc %? %@2152sc!1q0?
+5??-2m 13220reg p OK agent.c:859:a52sc %? %@2152sc!1q0?
 %f+ ...........EA.O........_........T,.A......A.....UL.................s...
 ...t...............e................"...C."........,."....". ..O...."..
 ...... .... ........................R........., ....I........"E..,.........}.
@@ -569,25 +581,25 @@ static char \*agent_part_roles\[] = \{"REASONING", "ASSISTANT", "EX", "RESULT"};
 ......e ..E........A.EN._.......	..."....id\\.".........s...L...
 
 6??0?
-6??+3m 13220reg p OK agent.c:858:a62sc %? %@2152sc!1q0?
+6??+3m 13220reg p OK agent.c:859:a62sc %? %@2152sc!1q0?
 grp 1%f+ enum \{ AP_REASONING, AP_ASSISTANT, AP_EX, AP_RESULT };	/\* turn parts \*/.*?
 static char \*agent_entry_roles\[] = \{"EPOCH", "USER", "TURN", "NOTICE"};.*?
 static char \*agent_part_roles\[] = \{"REASONING", "ASSISTANT", "EX", "RESULT"};.*?
 (/\* The turn being written per log, indexed as agent_entries; 0 is none\. \*/)7??0?
-grp 07??m 13220reg p OK agent.c:858:a72sc %? %@2152sc!1q0?
+grp 07??m 13220reg p OK agent.c:859:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>  \* "END" line, so its lines are never headers\. A body holding a line "END"
  \* has an id on its header, "ROLE N id", and runs to "END id"\. \*/
 enum \{ AE_TEXT, AE_EPOCH, AE_USER, AE_TURN, AE_NOTICE };	/\* entries \*/.*(/\* Whether e, a header line past its number, is empty or " id"\. Sets end,)
  \* unless NULL, to the line that ends the body\. \*/
 static int agent_header_end\(char \*e, char \*end\)8??0?
-grp 08??-5m 13220reg p OK agent.c:858:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 13220reg p OK agent.c:859:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f>  \* to the user; a rebuild never sends them\. An EPOCH entry is a compaction
  \* summary, written by the harness from asum; a rebuild sends it like USER\.
  \* The body of an EPOCH, USER or NOTICE entry and of a part runs to its.*(	int k = 0;)
 	if \(\*e == '\'' '\''\) \{
 		while \(isalnum\(\(unsigned char\)e\[1 \+ k]\)\)9??0?
-grp 09??-9m 13220reg p OK agent.c:858:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:8582sc %? %@2132sc!0?
+grp 09??-9m 13220reg p OK agent.c:859:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:8592sc %? %@2132sc!0?
 ?0?
 %f+ 	}
 }
@@ -600,20 +612,20 @@ static int agent_header_end\(char \*e, char \*end\)8??0?
 }
 
 4??0?
-4??+2m 14220reg p OK agent.c:1065:a42sc %? %@2152sc!1q0?
+4??+2m 14220reg p OK agent.c:1066:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		}
 		id\[5] = '\''\\0'\'';
 		snprintf\(end, AGENT_END, "END%s\\n", id\);.*( \* numbered by the counter\. \*/)
 static unsigned long agent_log_tail\(char \*open\)
 \{8??0?
-grp 08??-4m 14220reg p OK agent.c:1065:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 14220reg p OK agent.c:1066:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		for \(int i = 1; i < 5; i\+\+\) \{
 			seed = seed \* 1103515245u \+ 12345u;
 			id\[i] = "abcdefghijklmnopqrstuvwxyz0123456789"\[\(seed >> 16\) % 36];.*(	int i = agent_logbuf == 3, cnt;)
 	unsigned long n;
 	\*open = '\''\\0'\'';9??0?
-grp 09??-8m 14220reg p OK agent.c:1065:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:10652sc %? %@2132sc!0?
+grp 09??-8m 14220reg p OK agent.c:1066:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:10662sc %? %@2132sc!0?
 ?0?
 %f+ static unsigned long agent_log_tail\(char \*open\)
 \{
@@ -627,17 +639,17 @@ static unsigned long agent_log_tail\(char \*open\)
 	unsigned long n;
 	\*open = '\''\\0'\'';
 	if \(!agent_log_stale\[i]\)2??0?
-2??m 15220reg p OK agent.c:1073:a22sc %? %@2152sc!1q0?
+2??m 15220reg p OK agent.c:1074:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	int i = agent_logbuf == 3, cnt;$3??0?
-3??m 15220reg p OK agent.c:1073:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 15220reg p OK agent.c:1074:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ static unsigned long agent_log_tail\(char \*open\)
 \{
 	struct agent_span \*spans;4??0?
-4??+3m 15220reg p OK agent.c:1073:a42sc %? %@2152sc!1q0?
+4??+3m 15220reg p OK agent.c:1074:a42sc %? %@2152sc!1q0?
 %f+ 	unsigned long n;
 	\*open = '\''\\0'\'';
 	if \(!agent_log_stale\[i]\)5??0?
-5??-1m 15220reg p OK agent.c:1073:a52sc %? %@2152sc!1q0?
+5??-1m 15220reg p OK agent.c:1074:a52sc %? %@2152sc!1q0?
 %f+ ..a.i.......n.d...n..a...._.......l..h.r.......
 \{
 	s...c....e.._..a.....a...
@@ -645,130 +657,130 @@ static unsigned long agent_log_tail\(char \*open\)
 ................;
 ........ .....
 .......g......._......i..6??0?
-6??+3m 15220reg p OK agent.c:1073:a62sc %? %@2152sc!1q0?
+6??+3m 15220reg p OK agent.c:1074:a62sc %? %@2152sc!1q0?
 grp 1%f+ static unsigned long agent_log_tail\(char \*open\).*?
 \{.*?
 	struct agent_span \*spans;.*?
 (	int i = agent_logbuf == 3, cnt;)7??0?
-grp 07??m 15220reg p OK agent.c:1073:a72sc %? %@2152sc!1q0?
+grp 07??m 15220reg p OK agent.c:1074:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>  \* END line of a body a hand edit left open, else empty\. Only an edit from
  \* outside agent_log_write needs a parse: its own entries are closed and
  \* numbered by the counter\. \*/.*(		return agent_entries\[i];)
 	cnt = agent_spans_of\(tempbufs\[agent_logbuf]\.lb, &spans\);
 	n = cnt \? spans\[cnt-1]\.n : 0;8??0?
-grp 08??-4m 15220reg p OK agent.c:1073:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 15220reg p OK agent.c:1074:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		snprintf\(end, AGENT_END, "END%s\\n", id\);
 	}
 }.*(		strcpy\(open, spans\[cnt-1]\.open\);)
 	free\(spans\);
 	agent_log_stale\[i] = 0;9??0?
-grp 09??-8m 15220reg p OK agent.c:1073:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:10732sc %? %@2132sc!0?
+grp 09??-8m 15220reg p OK agent.c:1074:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:10742sc %? %@2132sc!0?
 ?0?
 %f+ 	return n;
 }
 
-/\* Number a new entry\. In b-4 it follows the last one there, which a
- \* resume or hand edit can leave above the counter\. \*/
+/\* Number a new entry\. It follows the last one in that log, which a resume
+ \* or a hand edit can leave above the counter\. \*/
 static unsigned long agent_entry_next\(unsigned long last\)
 \{1??0?
 1??+3m 161q0?
-%f+ /\* Number a new entry\. In b-4 it follows the last one there, which a
- \* resume or hand edit can leave above the counter\. \*/
+%f+ /\* Number a new entry\. It follows the last one in that log, which a resume
+ \* or a hand edit can leave above the counter\. \*/
 static unsigned long agent_entry_next\(unsigned long last\)
 \{2??0?
-2??m 16220reg p OK agent.c:1087:a22sc %? %@2152sc!1q0?
-%f+ /\* Number a new entry\. In b-4 it follows the last one there, which a
- \* resume or hand edit can leave above the counter\. \*/3??0?
-3??m 16220reg p OK agent.c:1087:a32sc %? %@2152sc!1q0?
+2??m 16220reg p OK agent.c:1088:a22sc %? %@2152sc!1q0?
+%f+ /\* Number a new entry\. It follows the last one in that log, which a resume
+ \* or a hand edit can leave above the counter\. \*/3??0?
+3??m 16220reg p OK agent.c:1088:a32sc %? %@2152sc!1q0?
 %f+ 	return n;
 }
 
 4??0?
-4??+3m 16220reg p OK agent.c:1087:a42sc %? %@2152sc!1q0?
+4??+3m 16220reg p OK agent.c:1088:a42sc %? %@2152sc!1q0?
 %f+ static unsigned long agent_entry_next\(unsigned long last\)
 \{5??0?
-5??-2m 16220reg p OK agent.c:1087:a52sc %? %@2152sc!1q0?
-%f+ ..e.....n.
+5??-2m 16220reg p OK agent.c:1088:a52sc %? %@2152sc!1q0?
+%f+ 	.e...n.n.
 }
 
-.\*..........ne..entr.\..In......t......ws ....................w......
-.\*........o............c.n ...v...b.....h........r....
-.tat.....s.............en._.........t..n..........g.l...\)
+....u..er ..... e....\......ollo..........t o....n.t......g.....c.......u.e
+.. ......a.........a...............h....u...r.../
+...... ....g.............._e.......x.\(....g... ..........
 \{6??0?
-6??+3m 16220reg p OK agent.c:1087:a62sc %? %@2152sc!1q0?
+6??+3m 16220reg p OK agent.c:1088:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	return n;.*?
 }.*?
 .*?
-(/\* Number a new entry\. In b-4 it follows the last one there, which a)7??0?
-grp 07??m 16220reg p OK agent.c:1087:a72sc %? %@2152sc!1q0?
+(/\* Number a new entry\. It follows the last one in that log, which a resume)7??0?
+grp 07??m 16220reg p OK agent.c:1088:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		strcpy\(open, spans\[cnt-1]\.open\);
 	free\(spans\);
 	agent_log_stale\[i] = 0;.*( \* the log; show prints them\. \*/)
 static void agent_log_write\(const char \*open, const char \*head, const char \*text,
 		const char \*end, int show\)8??0?
-grp 08??-10m 16220reg p OK agent.c:1087:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-10m 16220reg p OK agent.c:1088:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	cnt = agent_spans_of\(tempbufs\[agent_logbuf]\.lb, &spans\);
 	n = cnt \? spans\[cnt-1]\.n : 0;
 	if \(cnt\).*(	struct lbuf \*lb = tempbufs\[agent_logbuf]\.lb;)
 	sbuf_smake\(sb, 256\)
 	sbuf_str\(sb, open\)9??0?
-grp 09??-14m 16220reg p OK agent.c:1087:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:10872sc %? %@2132sc!0?
+grp 09??-14m 16220reg p OK agent.c:1088:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:10882sc %? %@2132sc!0?
 ?0?
 %f+ static unsigned long agent_entry_next\(unsigned long last\)
 \{
-	if \(agent_logbuf == 3\)
-		agent_entries\[1] = MAX\(agent_entries\[1], last\);
-	return \+\+agent_entries\[agent_logbuf == 3];
+	int i = agent_logbuf == 3;	/\* \[0] b-8, \[1] b-4 \*/
+	agent_entries\[i] = MAX\(agent_entries\[i], last\);
+	return \+\+agent_entries\[i];
 }
 
 /\* Append open, closing a body, then a header, its body and its end line to1??0?
 1??+2m 171q0?
-%f+ 	if \(agent_logbuf == 3\)
-		agent_entries\[1] = MAX\(agent_entries\[1], last\);
-	return \+\+agent_entries\[agent_logbuf == 3];
+%f+ 	int i = agent_logbuf == 3;	/\* \[0] b-8, \[1] b-4 \*/
+	agent_entries\[i] = MAX\(agent_entries\[i], last\);
+	return \+\+agent_entries\[i];
 }
 
 /\* Append open, closing a body, then a header, its body and its end line to2??0?
-2??m 17220reg p OK agent.c:1091:a22sc %? %@2152sc!1q0?
-%f+ 	if \(agent_logbuf == 3\)
-		agent_entries\[1] = MAX\(agent_entries\[1], last\);
-	return \+\+agent_entries\[agent_logbuf == 3];3??0?
-3??m 17220reg p OK agent.c:1091:a32sc %? %@2152sc!1q0?
+2??m 17220reg p OK agent.c:1092:a22sc %? %@2152sc!1q0?
+%f+ 	int i = agent_logbuf == 3;	/\* \[0] b-8, \[1] b-4 \*/
+	agent_entries\[i] = MAX\(agent_entries\[i], last\);
+	return \+\+agent_entries\[i];3??0?
+3??m 17220reg p OK agent.c:1092:a32sc %? %@2152sc!1q0?
 %f+ static unsigned long agent_entry_next\(unsigned long last\)
 \{4??0?
-4??+2m 17220reg p OK agent.c:1091:a42sc %? %@2152sc!1q0?
+4??+2m 17220reg p OK agent.c:1092:a42sc %? %@2152sc!1q0?
 %f+ }
 
 /\* Append open, closing a body, then a header, its body and its end line to5??0?
-5??-3m 17220reg p OK agent.c:1091:a52sc %? %@2152sc!1q0?
-%f+ .....c....ig... lo.g.....t..................e..lo.g......
+5??-3m 17220reg p OK agent.c:1092:a52sc %? %@2152sc!1q0?
+%f+ s....c...........o.. .g..._e..........u...gn...l.....a...
 \{
-..f.\(.......o.b........
-		.ge...en..ie.......M.X.....t_..tr.es\[.., ...t.;
-........\+\+a...t....ri.....en..l...u.... ..;
+.i.t.i . ...n...o.b...=. .../..... b.8......b-..\*.
+.ag....en..................n._en.r.....]....s...
+...t... ..a.en..e.t....\[.];
 }
 
-/. .pp.n....e., ..........b..., t....a....de...i.. ..dy...d.....en. .ine to6??0?
-6??+2m 17220reg p OK agent.c:1091:a62sc %? %@2152sc!1q0?
+.. ...... ......c....n....b.... .h..................... ....its.e.. .......6??0?
+6??+2m 17220reg p OK agent.c:1092:a62sc %? %@2152sc!1q0?
 grp 1%f+ static unsigned long agent_entry_next\(unsigned long last\).*?
 \{.*?
-(	if \(agent_logbuf == 3\))7??0?
-grp 07??m 17220reg p OK agent.c:1091:a72sc %? %@2152sc!1q0?
+(	int i = agent_logbuf == 3;	/\* \[0] b-8, \[1] b-4 \*/)7??0?
+grp 07??m 17220reg p OK agent.c:1092:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		strcpy\(open, spans\[cnt-1]\.open\);
 	free\(spans\);
 	agent_log_stale\[i] = 0;.*( \* the log; show prints them\. \*/)
 static void agent_log_write\(const char \*open, const char \*head, const char \*text,
 		const char \*end, int show\)8??0?
-grp 08??-6m 17220reg p OK agent.c:1091:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 17220reg p OK agent.c:1092:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	cnt = agent_spans_of\(tempbufs\[agent_logbuf]\.lb, &spans\);
 	n = cnt \? spans\[cnt-1]\.n : 0;
 	if \(cnt\).*(	struct lbuf \*lb = tempbufs\[agent_logbuf]\.lb;)
 	sbuf_smake\(sb, 256\)
 	sbuf_str\(sb, open\)9??0?
-grp 09??-10m 17220reg p OK agent.c:1091:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:10912sc %? %@2132sc!0?
+grp 09??-10m 17220reg p OK agent.c:1092:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:10922sc %? %@2132sc!0?
 ?0?
 %f+ 
 static void agent_turn_close\(void\)
@@ -782,17 +794,17 @@ static void agent_turn_close\(void\)
 }
 
 /\* Log a USER or NOTICE entry\. \*/2??0?
-2??m 18220reg p OK agent.c:1128:a22sc %? %@2152sc!1q0?
+2??m 18220reg p OK agent.c:1129:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	agent_turn\[agent_logbuf == 3] = 0;$3??0?
-3??m 18220reg p OK agent.c:1128:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 18220reg p OK agent.c:1129:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 
 static void agent_turn_close\(void\)
 \{4??0?
-4??+3m 18220reg p OK agent.c:1128:a42sc %? %@2152sc!1q0?
+4??+3m 18220reg p OK agent.c:1129:a42sc %? %@2152sc!1q0?
 %f+ }
 
 /\* Log a USER or NOTICE entry\. \*/5??0?
-5??-1m 18220reg p OK agent.c:1128:a52sc %? %@2152sc!1q0?
+5??-1m 18220reg p OK agent.c:1129:a52sc %? %@2152sc!1q0?
 %f+ 
 ..............e.t_..r......e..o..\)
 \{
@@ -800,25 +812,25 @@ static void agent_turn_close\(void\)
 }
 
 ....o. a..S.R......TI.....try.../6??0?
-6??+3m 18220reg p OK agent.c:1128:a62sc %? %@2152sc!1q0?
+6??+3m 18220reg p OK agent.c:1129:a62sc %? %@2152sc!1q0?
 grp 1%f+ .*?
 static void agent_turn_close\(void\).*?
 \{.*?
 (	agent_turn\[agent_logbuf == 3] = 0;)7??0?
-grp 07??m 18220reg p OK agent.c:1128:a72sc %? %@2152sc!1q0?
+grp 07??m 18220reg p OK agent.c:1129:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	return agent_checkpointing && agent_logbuf == 7 \? "CP " : "";
 }.*(static void agent_log\(const char \*role, const char \*text\))
 \{
 	char head\[64], id\[AGENT_ID], end\[AGENT_END], open\[AGENT_END];8??0?
-grp 08??-4m 18220reg p OK agent.c:1128:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 18220reg p OK agent.c:1129:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	lb->useq\+\+;
 	free\(sb->s\);
 }.*(	unsigned long last = agent_log_tail\(open\);)
 	agent_turn_close\(\);
 	agent_frame\(text, id, end\);9??0?
-grp 09??-7m 18220reg p OK agent.c:1128:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:11282sc %? %@2132sc!0?
+grp 09??-7m 18220reg p OK agent.c:1129:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:11292sc %? %@2132sc!0?
 ?0?
 %f+  \* with ar above 1; the TURN line always does\. \*/
 static void agent_turn_part\(int idx, const char \*text\)
@@ -832,17 +844,17 @@ static void agent_turn_part\(int idx, const char \*text\)
 	char open\[48] = "", head\[128], id\[AGENT_ID], end\[AGENT_END];
 	char close\[AGENT_END];
 	unsigned long last = agent_log_tail\(close\);2??0?
-2??m 19220reg p OK agent.c:1148:a22sc %? %@2152sc!1q0?
+2??m 19220reg p OK agent.c:1149:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	unsigned long \*turn = agent_turn \+ \(agent_logbuf == 3\);$3??0?
-3??m 19220reg p OK agent.c:1148:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 19220reg p OK agent.c:1149:a32sc %? %@2152sc!fr 981qfr 980?
 %f+  \* with ar above 1; the TURN line always does\. \*/
 static void agent_turn_part\(int idx, const char \*text\)
 \{4??0?
-4??+3m 19220reg p OK agent.c:1148:a42sc %? %@2152sc!1q0?
+4??+3m 19220reg p OK agent.c:1149:a42sc %? %@2152sc!1q0?
 %f+ 	char open\[48] = "", head\[128], id\[AGENT_ID], end\[AGENT_END];
 	char close\[AGENT_END];
 	unsigned long last = agent_log_tail\(close\);5??0?
-5??-1m 19220reg p OK agent.c:1148:a52sc %? %@2152sc!1q0?
+5??-1m 19220reg p OK agent.c:1149:a52sc %? %@2152sc!1q0?
 %f+ ...w... a. ..... ....he......l.n..a..... .o... \*.
 ...... .... .g..._..........i....d.......t.c.....t....
 \{
@@ -850,25 +862,25 @@ static void agent_turn_part\(int idx, const char \*text\)
 .........n..8.....",..e....2........GE...I..,..nd.A.E...E....
 	.......o........_.....
 ..n...n....... l....=.a...._..._......l..e\).6??0?
-6??+3m 19220reg p OK agent.c:1148:a62sc %? %@2152sc!1q0?
+6??+3m 19220reg p OK agent.c:1149:a62sc %? %@2152sc!1q0?
 grp 1%f+  \* with ar above 1; the TURN line always does\. \*/.*?
 static void agent_turn_part\(int idx, const char \*text\).*?
 \{.*?
 (	unsigned long \*turn = agent_turn \+ \(agent_logbuf == 3\);)7??0?
-grp 07??m 19220reg p OK agent.c:1148:a72sc %? %@2152sc!1q0?
+grp 07??m 19220reg p OK agent.c:1149:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		agent_entry_next\(last\), id\);
 	agent_log_write\(open, head, text, end, 1\);
 }.*(	int show = idx \|\| xar > 1;)
 	if \(!\*turn\) \{
 		\*turn = agent_entry_next\(last\);8??0?
-grp 08??-4m 19220reg p OK agent.c:1148:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 19220reg p OK agent.c:1149:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	agent_turn_close\(\);
 	agent_frame\(text, id, end\);
 	snprintf\(head, sizeof\(head\), "%s%s %lu%s\\n", agent_log_mark\(\), role,.*(		snprintf\(open, sizeof\(open\), "%sTURN %lu\\n", agent_log_mark\(\), \*turn\);)
 	}
 	agent_frame\(text, id, end\);9??0?
-grp 09??-7m 19220reg p OK agent.c:1148:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:11482sc %? %@2132sc!0?
+grp 09??-7m 19220reg p OK agent.c:1149:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:11492sc %? %@2132sc!0?
 ?0?
 %f+ 	if \(agent_save\(3\) \| agent_save\(5\)\)
 		ex_print\("agent write failed; buffer text retained", msg_ft\)
@@ -878,39 +890,39 @@ static void agent_turn_part\(int idx, const char \*text\).*?
 1??+3m 201q0?
 %f+ 	/\* The summary opens a new acl/aclr window\. \*/
 	agent_acl_count\[0] = agent_acl_count\[1] = 0;2??0?
-2??m 20220reg p OK agent.c:1318:a22sc %? %@2152sc!1q0?
+2??m 20220reg p OK agent.c:1319:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	/\* The summary opens a new acl/aclr window\. \*/$3??0?
-3??m 20220reg p OK agent.c:1318:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 20220reg p OK agent.c:1319:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	if \(agent_save\(3\) \| agent_save\(5\)\)
 		ex_print\("agent write failed; buffer text retained", msg_ft\)
 	agent_history\(0\);4??0?
-4??+3m 20220reg p OK agent.c:1318:a42sc %? %@2152sc!1q0?
+4??+3m 20220reg p OK agent.c:1319:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	agent_acl_count\[0] = agent_acl_count\[1] = 0;$5??0?
-5??-1m 20220reg p OK agent.c:1318:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 20220reg p OK agent.c:1319:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ ............av.\(.........._..v.....
 ..e._.....\(.a.ent .r.t......e.;.b..f.. ...t......n.... ....f..
 .a......i.......\).
 ./....e..um...y.....s.a..e..acl.a.l..w...ow\..\*/
 .a......cl_..un.......a...t_acl.c....\[.. ..0.6??0?
-6??+3m 20220reg p OK agent.c:1318:a62sc %? %@2152sc!1q0?
+6??+3m 20220reg p OK agent.c:1319:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	if \(agent_save\(3\) \| agent_save\(5\)\).*?
 		ex_print\("agent write failed; buffer text retained", msg_ft\).*?
 	agent_history\(0\);.*?
 (	/\* The summary opens a new acl/aclr window\. \*/)7??0?
-grp 07??m 20220reg p OK agent.c:1318:a72sc %? %@2152sc!1q0?
+grp 07??m 20220reg p OK agent.c:1319:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	restore\(agent_tool\)
 	free\(sb->s\);
 	agent_turn\[1] = 0;.*(static double agent_span_tokens\(struct agent_span \*s\))
 \{
 	return \(s->bytes \+ 2\) / 3;8??0?
-grp 08??-6m 20220reg p OK agent.c:1318:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 20220reg p OK agent.c:1319:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	lbuf_edit\(tempbufs\[5]\.lb, head, lbuf_len\(tempbufs\[5]\.lb\),
 		lbuf_len\(tempbufs\[5]\.lb\), 0, 0\);
 	restore\(agent_syncing\).*(static char \*agent_span_role\(struct agent_span \*s\))
 \{
 	return s->role \? agent_entry_roles\[s->role - 1] : "TEXT";9??0?
-grp 09??-11m 20220reg p OK agent.c:1318:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:13182sc %? %@2132sc!0?
+grp 09??-11m 20220reg p OK agent.c:1319:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:13192sc %? %@2132sc!0?
 ?0?
 %f+ 	agent_acl_count\[0] = agent_acl_count\[1] = 0;
 	agent_reparse\(\);
@@ -918,20 +930,20 @@ static void agent_turn_part\(int idx, const char \*text\).*?
 }1??0?
 1??m 211q0?
 ;0fr.,$f+ ^	agent_acl_count\[0] = agent_acl_count\[1] = 0;$4??0?
-4??m 21220reg p OK agent.c:1319:a42sc %? %@2152sc!fr 981qfr 980?
+4??m 21220reg p OK agent.c:1320:a42sc %? %@2152sc!fr 981qfr 980?
 m 01;0grp 1%f> 	restore\(agent_tool\)
 	free\(sb->s\);
 	agent_turn\[1] = 0;.*(static double agent_span_tokens\(struct agent_span \*s\))
 \{
 	return \(s->bytes \+ 2\) / 3;8??0?
-grp 08??-5m 21220reg p OK agent.c:1319:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 21220reg p OK agent.c:1320:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	lbuf_edit\(tempbufs\[5]\.lb, head, lbuf_len\(tempbufs\[5]\.lb\),
 		lbuf_len\(tempbufs\[5]\.lb\), 0, 0\);
 	restore\(agent_syncing\).*(static char \*agent_span_role\(struct agent_span \*s\))
 \{
 	return s->role \? agent_entry_roles\[s->role - 1] : "TEXT";9??0?
-grp 09??-10m 21220reg p OK agent.c:1319:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:13192sc %? %@2132sc!0?
+grp 09??-10m 21220reg p OK agent.c:1320:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:13202sc %? %@2132sc!0?
 ?0?
 %f+ 	return s;
 }
@@ -942,20 +954,20 @@ static void agent_turn_part\(int idx, const char \*text\).*?
 }
 
 4??0?
-4??+2m 22220reg p OK agent.c:2071:a42sc %? %@2152sc!1q0?
+4??+2m 22220reg p OK agent.c:2072:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	sprintf\(s \+ k, "\\nExample ex command to %s the session log now:\\n"
 		"acheck\\nExample ex command to defer it for N tokens:\\n"
 		"acheck N", act\);.*(		agent_cp_outer\.cp = agent_cp;)
 		agent_cp_outer\.open = agent_cp_open;
 		agent_cp_outer\.bytes = agent_cp_bytes;8??0?
-grp 08??-10m 22220reg p OK agent.c:2071:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-10m 22220reg p OK agent.c:2072:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		k \+= sprintf\(s \+ k, "\\nAn N reaching past %d runs the task until "
 			"compaction\.", xaco\);
 	/\* N stays a placeholder: a number here would anchor the estimate\. \*/.*(		agent_cp_outer\.base = agent_cp_base;)
 		agent_cp_outer\.logbuf = agent_cp_logbuf;
 		agent_cp_outer\.refused = agent_cp_refused;9??0?
-grp 09??-13m 22220reg p OK agent.c:2071:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:20712sc %? %@2132sc!0?
+grp 09??-13m 22220reg p OK agent.c:2072:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:20722sc %? %@2132sc!0?
 ?0?
 %f+ /\* kind 1 starts a checkpoint, 2 a budget check, 3 a thinking budget
  \* question, which can interrupt the other two and a pack\. \*/
@@ -965,35 +977,35 @@ static void agent_checkpoint_begin\(double tokens, int kind\)
 %f+  \* question, which can interrupt the other two and a pack\. \*/
 static void agent_checkpoint_begin\(double tokens, int kind\)
 \{2??0?
-2??m 23220reg p OK agent.c:2073:a22sc %? %@2152sc!1q0?
+2??m 23220reg p OK agent.c:2074:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^ \* question, which can interrupt the other two and a pack\. \*/$3??0?
-3??m 23220reg p OK agent.c:2073:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 23220reg p OK agent.c:2074:a32sc %? %@2152sc!fr 981qfr 980?
 ;0fr.,$f+ ^/\* kind 1 starts a checkpoint, 2 a budget check, 3 a thinking budget$4??0?
-4??+1m 23220reg p OK agent.c:2073:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 23220reg p OK agent.c:2074:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ static void agent_checkpoint_begin\(double tokens, int kind\)
 \{5??0?
-5??-1m 23220reg p OK agent.c:2073:a52sc %? %@2152sc!1q0?
+5??-1m 23220reg p OK agent.c:2074:a52sc %? %@2152sc!1q0?
 %f+ /\*.k..d 1 ...................... . ..dg.t...e....3 ..th....ng..u.g..
 .. ......on. w..c. ... ...e....t...e....e...w..........c.\..\*/
 s........i......t..he..p..n._.e.....o...e.....n...in....nd.
 \{6??0?
-6??+1m 23220reg p OK agent.c:2073:a62sc %? %@2152sc!1q0?
+6??+1m 23220reg p OK agent.c:2074:a62sc %? %@2152sc!1q0?
 grp 1%f+ /\* kind 1 starts a checkpoint, 2 a budget check, 3 a thinking budget.*?
 ( \* question, which can interrupt the other two and a pack\. \*/)7??0?
-grp 07??m 23220reg p OK agent.c:2073:a72sc %? %@2152sc!1q0?
+grp 07??m 23220reg p OK agent.c:2074:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	sprintf\(s \+ k, "\\nExample ex command to %s the session log now:\\n"
 		"acheck\\nExample ex command to defer it for N tokens:\\n"
 		"acheck N", act\);.*(		agent_cp_outer\.cp = agent_cp;)
 		agent_cp_outer\.open = agent_cp_open;
 		agent_cp_outer\.bytes = agent_cp_bytes;8??0?
-grp 08??-8m 23220reg p OK agent.c:2073:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-8m 23220reg p OK agent.c:2074:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		k \+= sprintf\(s \+ k, "\\nAn N reaching past %d runs the task until "
 			"compaction\.", xaco\);
 	/\* N stays a placeholder: a number here would anchor the estimate\. \*/.*(		agent_cp_outer\.base = agent_cp_base;)
 		agent_cp_outer\.logbuf = agent_cp_logbuf;
 		agent_cp_outer\.refused = agent_cp_refused;9??0?
-grp 09??-11m 23220reg p OK agent.c:2073:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:20732sc %? %@2132sc!0?
+grp 09??-11m 23220reg p OK agent.c:2074:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:20742sc %? %@2132sc!0?
 ?0?
 %f+ static void agent_checkpoint_begin\(double tokens, int kind\)
 \{
@@ -1008,17 +1020,17 @@ s........i......t..he..p..n._.e.....o...e.....n...in....nd.
 	char note\[64];
 	if \(agent_checkpointing\) \{
 		agent_cp_outer\.kind = agent_checkpointing;2??0?
-2??m 24220reg p OK agent.c:2076:a22sc %? %@2152sc!1q0?
+2??m 24220reg p OK agent.c:2077:a22sc %? %@2152sc!1q0?
 %f+ 	static char \*cmds\[] = \{"arate", "anote", "adone", "acp", "ali", "auli",
 		"acheck", "acap"};3??0?
-3??m 24220reg p OK agent.c:2076:a32sc %? %@2152sc!1q0?
+3??m 24220reg p OK agent.c:2077:a32sc %? %@2152sc!1q0?
 %f+ static void agent_checkpoint_begin\(double tokens, int kind\)
 \{4??0?
-4??+2m 24220reg p OK agent.c:2076:a42sc %? %@2152sc!1q0?
+4??+2m 24220reg p OK agent.c:2077:a42sc %? %@2152sc!1q0?
 %f+ 	char note\[64];
 	if \(agent_checkpointing\) \{
 		agent_cp_outer\.kind = agent_checkpointing;5??0?
-5??-2m 24220reg p OK agent.c:2076:a52sc %? %@2152sc!1q0?
+5??-2m 24220reg p OK agent.c:2077:a52sc %? %@2152sc!1q0?
 %f+ ..a.....o.. ...n...he....i.t_.....\(d......................\)
 \{
 .st.....c..r.......].....ar...............".d..... .a.......li",."......
@@ -1026,24 +1038,24 @@ s........i......t..he..p..n._.e.....o...e.....n...in....nd.
 ....r.....\[6.].
 .......en...h........i.....
 	.a.e.........er\...n..........c..c.p......g.6??0?
-6??+2m 24220reg p OK agent.c:2076:a62sc %? %@2152sc!1q0?
+6??+2m 24220reg p OK agent.c:2077:a62sc %? %@2152sc!1q0?
 grp 1%f+ static void agent_checkpoint_begin\(double tokens, int kind\).*?
 \{.*?
 (	static char \*cmds\[] = \{"arate", "anote", "adone", "acp", "ali", "auli",)7??0?
-grp 07??m 24220reg p OK agent.c:2076:a72sc %? %@2152sc!1q0?
+grp 07??m 24220reg p OK agent.c:2077:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	sprintf\(s \+ k, "\\nExample ex command to %s the session log now:\\n"
 		"acheck\\nExample ex command to defer it for N tokens:\\n"
 		"acheck N", act\);.*(		agent_cp_outer\.cp = agent_cp;)
 		agent_cp_outer\.open = agent_cp_open;
 		agent_cp_outer\.bytes = agent_cp_bytes;8??0?
-grp 08??-5m 24220reg p OK agent.c:2076:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 24220reg p OK agent.c:2077:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		k \+= sprintf\(s \+ k, "\\nAn N reaching past %d runs the task until "
 			"compaction\.", xaco\);
 	/\* N stays a placeholder: a number here would anchor the estimate\. \*/.*(		agent_cp_outer\.base = agent_cp_base;)
 		agent_cp_outer\.logbuf = agent_cp_logbuf;
 		agent_cp_outer\.refused = agent_cp_refused;9??0?
-grp 09??-8m 24220reg p OK agent.c:2076:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:20762sc %? %@2132sc!0?
+grp 09??-8m 24220reg p OK agent.c:2077:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:20772sc %? %@2132sc!0?
 ?0?
 %f+ 	if \(agent_cp_logbuf == 3\)
 		agent_entries\[0] = agent_turn\[0] = 0;
@@ -1057,17 +1069,17 @@ s........i......t..he..p..n._.e.....o...e.....n...in....nd.
 		exspec_mark\(cmds\[i]\);
 	if \(kind == 3\)
 		snprintf\(note, sizeof\(note\), "\[ath thinking cut at ~%\.0f of "2??0?
-2??m 25220reg p OK agent.c:2102:a22sc %? %@2152sc!1q0?
+2??m 25220reg p OK agent.c:2103:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	for \(int i = 0; i < LEN\(cmds\); i\+\+\)$3??0?
-3??m 25220reg p OK agent.c:2102:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 25220reg p OK agent.c:2103:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	if \(agent_cp_logbuf == 3\)
 		agent_entries\[0] = agent_turn\[0] = 0;
 	/\* The opening message explains these; do not defer them for specs\. \*/4??0?
-4??+3m 25220reg p OK agent.c:2102:a42sc %? %@2152sc!1q0?
+4??+3m 25220reg p OK agent.c:2103:a42sc %? %@2152sc!1q0?
 %f+ 		exspec_mark\(cmds\[i]\);
 	if \(kind == 3\)
 		snprintf\(note, sizeof\(note\), "\[ath thinking cut at ~%\.0f of "5??0?
-5??-1m 25220reg p OK agent.c:2102:a52sc %? %@2152sc!1q0?
+5??-1m 25220reg p OK agent.c:2103:a52sc %? %@2152sc!1q0?
 %f+ ..f....e.._.._..g... .....
 ..a.............0. ...g....t..n..].= ..
 ./. Th. ...ni.g......g..e.p..i.s..h..e..........efe. th.....r....c.....
@@ -1075,25 +1087,25 @@ s........i......t..he..p..n._.e.....o...e.....n...in....nd.
 ......e........m.s.....
 	.f.\(k.n. =..3\)
 	........f.......s.z........\)...\[a.h...i.k.......... ..\..f of..6??0?
-6??+3m 25220reg p OK agent.c:2102:a62sc %? %@2152sc!1q0?
+6??+3m 25220reg p OK agent.c:2103:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	if \(agent_cp_logbuf == 3\).*?
 		agent_entries\[0] = agent_turn\[0] = 0;.*?
 	/\* The opening message explains these; do not defer them for specs\. \*/.*?
 (	for \(int i = 0; i < LEN\(cmds\); i\+\+\))7??0?
-grp 07??m 25220reg p OK agent.c:2102:a72sc %? %@2152sc!1q0?
+grp 07??m 25220reg p OK agent.c:2103:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	agent_cp_logbuf = agent_logbuf;
 	agent_logbuf = 7;
 	/\* A question in b-8 continues the numbering of what it interrupted\. \*/.*(			kind == 1 \? "checkpoint" : "budget check", tokens\);)
 	agent_output\(note\);
 }8??0?
-grp 08??-8m 25220reg p OK agent.c:2102:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-8m 25220reg p OK agent.c:2103:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	agent_cp_base = -1;
 	agent_cp_bytes = agent_context_bytes\(\);
 	agent_cp_left = INT_MAX;.*(/\* The message of response root\. \*/)
 static cJSON \*agent_reply\(cJSON \*root\)
 \{9??0?
-grp 09??-12m 25220reg p OK agent.c:2102:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:21022sc %? %@2132sc!0?
+grp 09??-12m 25220reg p OK agent.c:2103:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:21032sc %? %@2132sc!0?
 ?0?
 %f+ 	if \(kind == 3\)
 		snprintf\(note, sizeof\(note\), "\[ath thinking cut at ~%\.0f of "
@@ -1105,24 +1117,24 @@ static cJSON \*agent_reply\(cJSON \*root\)
 %f+ 	if \(kind == 3\)
 		snprintf\(note, sizeof\(note\), "\[ath thinking cut at ~%\.0f of "
 			"%d tokens]\\n", tokens, agent_think_was\);4??0?
-4??+2m 26220reg p OK agent.c:2106:a42sc %? %@2152sc!1q0?
+4??+2m 26220reg p OK agent.c:2107:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	if \(kind == 3\).*?
 		snprintf\(note, sizeof\(note\), "\[ath thinking cut at ~%\.0f of ".*?
 (			"%d tokens]\\n", tokens, agent_think_was\);)7??0?
-grp 07??m 26220reg p OK agent.c:2106:a72sc %? %@2152sc!1q0?
+grp 07??m 26220reg p OK agent.c:2107:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	agent_cp_logbuf = agent_logbuf;
 	agent_logbuf = 7;
 	/\* A question in b-8 continues the numbering of what it interrupted\. \*/.*(			kind == 1 \? "checkpoint" : "budget check", tokens\);)
 	agent_output\(note\);
 }8??0?
-grp 08??-4m 26220reg p OK agent.c:2106:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 26220reg p OK agent.c:2107:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	agent_cp_base = -1;
 	agent_cp_bytes = agent_context_bytes\(\);
 	agent_cp_left = INT_MAX;.*(/\* The message of response root\. \*/)
 static cJSON \*agent_reply\(cJSON \*root\)
 \{9??0?
-grp 09??-8m 26220reg p OK agent.c:2106:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:21062sc %? %@2132sc!0?
+grp 09??-8m 26220reg p OK agent.c:2107:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:21072sc %? %@2132sc!0?
 ?0?
 %f+ 	if \(!agent_cp_open && agent_checkpointing == 2\) \{
 		agent_cp_open = agent_budget_open\(\);
@@ -1134,24 +1146,24 @@ static cJSON \*agent_reply\(cJSON \*root\)
 %f+ 	if \(!agent_cp_open && agent_checkpointing == 2\) \{
 		agent_cp_open = agent_budget_open\(\);
 		agent_log\("USER", agent_cp_open\);4??0?
-4??+2m 27220reg p OK agent.c:2397:a42sc %? %@2152sc!1q0?
+4??+2m 27220reg p OK agent.c:2398:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	if \(!agent_cp_open && agent_checkpointing == 2\) \{.*?
 		agent_cp_open = agent_budget_open\(\);.*?
 (		agent_log\("USER", agent_cp_open\);)7??0?
-grp 07??m 27220reg p OK agent.c:2397:a72sc %? %@2152sc!1q0?
+grp 07??m 27220reg p OK agent.c:2398:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	cJSON \*m;
 	/\* The opening message is written once; ali and acp print it again\. \*/.*(		sbuf_nul\(sb\))
 		agent_cp_open = sb->s;
 		agent_log\("USER", agent_cp_open\);8??0?
-grp 08??-6m 27220reg p OK agent.c:2397:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 27220reg p OK agent.c:2398:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		cJSON_DeleteItemFromArray\(agent_messages, agent_cp_base\);
 	agent_cp_base = -1;
 }.*(	agent_cp_base = cJSON_GetArraySize\(agent_messages\);)
 	if \(agent_cp_lead\) \{
 		cJSON \*calls = cJSON_GetObjectItem\(agent_cp_lead, "tool_calls"\);9??0?
-grp 09??-10m 27220reg p OK agent.c:2397:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:23972sc %? %@2132sc!0?
+grp 09??-10m 27220reg p OK agent.c:2398:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:23982sc %? %@2132sc!0?
 ?0?
 %f+ 		cJSON_AddItemToArray\(agent_messages,
 			cJSON_Duplicate\(agent_cp_lead, 1\)\);
@@ -1167,18 +1179,18 @@ static cJSON \*agent_reply\(cJSON \*root\)
 			cJSON_AddStringToObject\(result, "tool_call_id",
 				cJSON_GetStringValue\(cJSON_GetObjectItem\(m, "id"\)\)\);
 			cJSON_AddItemToArray\(agent_messages, result\);2??0?
-2??m 28220reg p OK agent.c:2413:a22sc %? %@2152sc!1q0?
+2??m 28220reg p OK agent.c:2414:a22sc %? %@2152sc!1q0?
 %f+ 			cJSON \*result = agent_msg\("tool", m->next \? "not run: "
 				"budget check, see the last result" : agent_cp_open\);3??0?
-3??m 28220reg p OK agent.c:2413:a32sc %? %@2152sc!1q0?
+3??m 28220reg p OK agent.c:2414:a32sc %? %@2152sc!1q0?
 %f+ 		cJSON_AddItemToArray\(agent_messages,
 			cJSON_Duplicate\(agent_cp_lead, 1\)\);
 		cJSON_ArrayForEach\(m, calls\) \{4??0?
-4??+3m 28220reg p OK agent.c:2413:a42sc %? %@2152sc!1q0?
+4??+3m 28220reg p OK agent.c:2414:a42sc %? %@2152sc!1q0?
 %f+ 			cJSON_AddStringToObject\(result, "tool_call_id",
 				cJSON_GetStringValue\(cJSON_GetObjectItem\(m, "id"\)\)\);
 			cJSON_AddItemToArray\(agent_messages, result\);5??0?
-5??-2m 28220reg p OK agent.c:2413:a52sc %? %@2152sc!1q0?
+5??-2m 28220reg p OK agent.c:2414:a52sc %? %@2152sc!1q0?
 %f+ ..c.....A.....m.....ay\(..e...mess..e..
 ..	.J.....u....a.e\(a...._......d......
 	....O._.rr..F......\(....al.s\)..
@@ -1187,25 +1199,25 @@ static cJSON \*agent_reply\(cJSON \*root\)
 	.....ON..d.......To...e.t...s........o._..l..i.".
 ..		...O._.et..ri........c...N...tO...ct.t..... "i.....;
 .	.cJ..N_..d...mToArra.\(.gen.....s..es,...s.....6??0?
-6??+3m 28220reg p OK agent.c:2413:a62sc %? %@2152sc!1q0?
+6??+3m 28220reg p OK agent.c:2414:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		cJSON_AddItemToArray\(agent_messages,.*?
 			cJSON_Duplicate\(agent_cp_lead, 1\)\);.*?
 		cJSON_ArrayForEach\(m, calls\) \{.*?
 (			cJSON \*result = agent_msg\("tool", m->next \? "not run: ")7??0?
-grp 07??m 28220reg p OK agent.c:2413:a72sc %? %@2152sc!1q0?
+grp 07??m 28220reg p OK agent.c:2414:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	agent_cp_base = cJSON_GetArraySize\(agent_messages\);
 	if \(agent_cp_lead\) \{
 		cJSON \*calls = cJSON_GetObjectItem\(agent_cp_lead, "tool_calls"\);.*(		cJSON_AddItemToArray\(agent_messages, agent_msg\("user", agent_cp_open\)\);)
 	cJSON_ArrayForEach\(m, agent_cp\)
 		cJSON_AddItemToArray\(agent_messages, cJSON_Duplicate\(m, 1\)\);8??0?
-grp 08??-7m 28220reg p OK agent.c:2413:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 28220reg p OK agent.c:2414:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		agent_cp_open = sb->s;
 		agent_log\("USER", agent_cp_open\);
 	}.*(static void agent_checkpoint_end\(void\))
 \{
 	char note\[128], unrated\[112];9??0?
-grp 09??-12m 28220reg p OK agent.c:2413:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:24132sc %? %@2132sc!0?
+grp 09??-12m 28220reg p OK agent.c:2414:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:24142sc %? %@2132sc!0?
 ?0?
 %f+ 		agent_output\(note\);
 		return;
@@ -1217,24 +1229,24 @@ static cJSON \*agent_reply\(cJSON \*root\)
 %f+ 		agent_output\(note\);
 		return;
 	}4??0?
-4??+2m 29220reg p OK agent.c:2476:a42sc %? %@2152sc!1q0?
+4??+2m 29220reg p OK agent.c:2477:a42sc %? %@2152sc!1q0?
 grp 1%f+ 		agent_output\(note\);.*?
 		return;.*?
 (	})7??0?
-grp 07??m 29220reg p OK agent.c:2476:a72sc %? %@2152sc!1q0?
+grp 07??m 29220reg p OK agent.c:2477:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			"\[%s budget check unanswered]\\n" :
 			"\[%s budget check done, next after ~%d more tokens, at ~%\.0f]\\n",
 			r \? "aclr" : "acl", budget, agent_acl_due\(r, budget\)\);.*(	agent_acl_count\[r]\+\+;)
 	/\* A trim checkpoint rates too: the rate-only growth restarts from it\. \*/
 	if \(!r\) \{8??0?
-grp 08??-7m 29220reg p OK agent.c:2476:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 29220reg p OK agent.c:2477:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			agent_acl_mark\[r] = agent_tokens\(\);
 		snprintf\(note, sizeof\(note\), agent_cp_asked \?
 			"\[%s budget check done, checkpoint next]\\n" : !answered \?.*(		agent_acl_mark\[1] = agent_acl_mark\[0];)
 		agent_acl_budget\[1] = 0;
 	}9??0?
-grp 09??-10m 29220reg p OK agent.c:2476:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:24762sc %? %@2132sc!0?
+grp 09??-10m 29220reg p OK agent.c:2477:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:24772sc %? %@2132sc!0?
 ?0?
 %f+ 		 \* those the agent chose with acheck N\. All come before aco,
 		 \* and wait for the reply that replaces a withheld one: its cap
@@ -1440,7 +1452,7 @@ static cJSON \*agent_reply\(cJSON \*root\)
 				agent_logbuf == 3 && !agent_note\(turn, &r, &row\)\) \{
 			char note\[96];.*(				cJSON_IsString\(finish\) && !strcmp\(finish->valuestring, "stop"\)\))
 			agent_pack_done = 1;
-		cJSON_Delete\(root\);9??0?
+		/\* asum ends the pack: the run stops here, not on the model\.9??0?
 grp 09??-7m 34220reg p OK agent.c:3941:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg agent.c:39412sc %? %@2132sc!0?
 ?0?
@@ -1454,53 +1466,53 @@ static cJSON \*agent_reply\(cJSON \*root\)
 %f+ 						"ex tool with command %s%s", textcall \? ": your reply "
 						"wrote a tool call as text, or called a tool that does "
 						"not exist\. The only tool is ex" : "",4??0?
-4??+2m 35220reg p OK agent.c:4023:a42sc %? %@2152sc!1q0?
+4??+2m 35220reg p OK agent.c:4030:a42sc %? %@2152sc!1q0?
 grp 1%f+ 						"ex tool with command %s%s", textcall \? ": your reply ".*?
 						"wrote a tool call as text, or called a tool that does ".*?
 (						"not exist\. The only tool is ex" : "",)7??0?
-grp 07??m 35220reg p OK agent.c:4023:a72sc %? %@2152sc!1q0?
+grp 07??m 35220reg p OK agent.c:4030:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 				if \(!has_calls\) \{
 					char msg\[224];
 					snprintf\(msg, sizeof\(msg\), "Nothing ran%s; call the ".*(					agent_log\("USER", msg\);)
 				}
 				agent_cp_refused\+\+;8??0?
-grp 08??-4m 35220reg p OK agent.c:4023:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 35220reg p OK agent.c:4030:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		if \(agent_checkpointing >= 2 && !agent_cp_done\) \{
 			int think = agent_checkpointing == 3;
 			if \(agent_cp_refused < \(think \? AGENT_THINK_TRIES : 2\)\) \{.*(			if \(agent_checkpointing == 2\) \{)
 				agent_cp_asked = 1;
 				agent_checkpoint_end\(\);9??0?
-grp 09??-9m 35220reg p OK agent.c:4023:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:40232sc %? %@2132sc!0?
+grp 09??-9m 35220reg p OK agent.c:4030:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:40302sc %? %@2132sc!0?
 ?0?
-%f+ 			epochs, n\);
-		ex_print\(msg, msg_ft\)
+%f+ 		AST\("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
+			agent_notes_live\(0\), removed, epochs, n\);
 	}
-	if \(agent_goal\) \{
-		snprintf\(msg, sizeof\(msg\), "goal       %\.200s", agent_goal\);
-		ex_print\(msg, msg_ft\)1??0?
+	if \(agent_goal\)
+		AST\("goal       %\.200s", agent_goal\);
+	if \(lbuf_len\(tempbufs\[6]\.lb\)\) \{1??0?
 1??+2m 361q0?
-%f+ 			epochs, n\);
-		ex_print\(msg, msg_ft\)
+%f+ 		AST\("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
+			agent_notes_live\(0\), removed, epochs, n\);
 	}4??0?
-4??+2m 36220reg p OK agent.c:4205:a42sc %? %@2152sc!1q0?
-grp 1%f+ 			epochs, n\);.*?
-		ex_print\(msg, msg_ft\).*?
+4??+2m 36220reg p OK agent.c:4204:a42sc %? %@2152sc!1q0?
+grp 1%f+ 		AST\("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",.*?
+			agent_notes_live\(0\), removed, epochs, n\);.*?
 (	})7??0?
-grp 07??m 36220reg p OK agent.c:4205:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> 		}
-		snprintf\(msg, sizeof\(msg\), "notes      %d in b-6, %d removed, "
-			"%d epochs, %d entries unrated", agent_notes_live\(0\), removed,.*(	if \(lbuf_len\(tempbufs\[6]\.lb\)\) \{)
-		struct agent_span \*spans;
-		int n = agent_spans_of\(tempbufs\[6]\.lb, &spans\);8??0?
-grp 08??-5m 36220reg p OK agent.c:4205:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> 		for \(int i = 0; i < lbuf_len\(tempbufs\[5]\.lb\); i\+\+\) \{
-			removed \+= !strncmp\(tempbufs\[5]\.lb->ln\[i], "REMOVED ", 8\);
-			epochs \+= !strncmp\(tempbufs\[5]\.lb->ln\[i], "EPOCH ", 6\);.*(		free\(spans\);)
-		snprintf\(msg, sizeof\(msg\), "discarded  %d entries in b-7", n\);
-		ex_print\(msg, msg_ft\)9??0?
-grp 09??-8m 36220reg p OK agent.c:4205:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:42052sc %? %@2132sc!0?
+grp 07??m 36220reg p OK agent.c:4204:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> 			removed \+= !strncmp\(tempbufs\[5]\.lb->ln\[i], "REMOVED ", 8\);
+			epochs \+= !strncmp\(tempbufs\[5]\.lb->ln\[i], "EPOCH ", 6\);
+		}.*(		struct agent_span \*spans;)
+		int n = agent_spans_of\(tempbufs\[6]\.lb, &spans\);
+		free\(spans\);8??0?
+grp 08??-4m 36220reg p OK agent.c:4204:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f> 		int n = agent_unrated_now\(unrated, sizeof\(unrated\)\), removed = 0;
+		int epochs = 0;
+		for \(int i = 0; i < lbuf_len\(tempbufs\[5]\.lb\); i\+\+\) \{.*(		AST\("discarded  %d entries in b-7", n\);)
+	}
+	if \(!agent_ready\) \{9??0?
+grp 09??-7m 36220reg p OK agent.c:4204:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:42042sc %? %@2132sc!0?
 ?0?
 %f+ 	return NULL;
 }
@@ -1513,20 +1525,20 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,1??0?
 }
 
 4??0?
-4??+2m 37220reg p OK agent.c:4376:a42sc %? %@2152sc!1q0?
+4??+2m 37220reg p OK agent.c:4349:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	free\(agent_goal\);
 	agent_goal = \*arg \? agent_safe_text\(arg, strlen\(arg\)\) : NULL;
 	ex_print\(agent_goal \? "goal set" : "goal cleared", msg_ft\).*(		char \*port, char \*path\))
 \{
 	const char \*s = strstr\(u, "://"\), \*h, \*e, \*c;8??0?
-grp 08??-4m 37220reg p OK agent.c:4376:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 37220reg p OK agent.c:4349:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		return "agoal takes no range";
 	while \(\*arg && strchr\(" \\t\\n", \*arg\)\)
 		arg\+\+;.*(	\*sch = \*host = \*port = \*path = '\''\\0'\'';)
 	if \(s\) \{
 		snprintf\(sch, 256, "%\.\*s", \(int\)\(s - u \+ 3\), u\);9??0?
-grp 09??-7m 37220reg p OK agent.c:4376:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:43762sc %? %@2132sc!0?
+grp 09??-7m 37220reg p OK agent.c:4349:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:43492sc %? %@2132sc!0?
 ?0?
 %f+ 		 \* commit opens one in agent_epoch_commit\. \*/
 		if \(!compact\)
@@ -1538,56 +1550,56 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,1??0?
 %f+ 		 \* commit opens one in agent_epoch_commit\. \*/
 		if \(!compact\)
 			agent_acl_count\[0] = agent_acl_count\[1] = 0;4??0?
-4??+2m 38220reg p OK agent.c:5193:a42sc %? %@2152sc!1q0?
+4??+2m 38220reg p OK agent.c:5180:a42sc %? %@2152sc!1q0?
 grp 1%f+ 		 \* commit opens one in agent_epoch_commit\. \*/.*?
 		if \(!compact\).*?
 (			agent_acl_count\[0] = agent_acl_count\[1] = 0;)7??0?
-grp 07??m 38220reg p OK agent.c:5193:a72sc %? %@2152sc!1q0?
+grp 07??m 38220reg p OK agent.c:5180:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		agent_epoch\+\+;
 		agent_serial\+\+;
 		/\* A new conversation opens a new acl/aclr window; a pack'\''s.*(			lbuf_edit\(lb, NULL, 0, lbuf_len\(lb\), 0, 0\);)
 			lbuf_saved\(lb, 1\);
 			agent_entries\[1] = agent_turn\[1] = 0;8??0?
-grp 08??-4m 38220reg p OK agent.c:5193:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 38220reg p OK agent.c:5180:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			agent_text\(tempbufs\[3]\.lb\);
 	}
 	if \(cmd\[1]\) \{.*(			agent_syncing = 0;)
 			int fd = agent_ready \?
 				open\(tempbufs\[3]\.path, O_WRONLY \| O_TRUNC\) : -2;9??0?
-grp 09??-7m 38220reg p OK agent.c:5193:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:51932sc %? %@2132sc!0?
+grp 09??-7m 38220reg p OK agent.c:5180:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:51802sc %? %@2132sc!0?
 ?0?
 %f+ 	return ok;
 }
 
 /\* aepo N budgets the EPOCH entries a compaction stacks in b-4 at ~N tokens
- \* \(bytes / 3, as agent_span_tokens\)\. Once a compaction commits and they
- \* exceed it, a headless apack of the loaded log, which then holds only1??0?
+ \* \(bytes / 3, as agent_span_tokens\)\. Over it, a headless apack of the log,
+ \* which then holds only those entries, merges them into one and replaces1??0?
 1??+2m 401q0?
 %f+ 	return ok;
 }
 
 4??0?
-4??+2m 40220reg p OK agent.c:5668:a42sc %? %@2152sc!1q0?
+4??+2m 40220reg p OK agent.c:5699:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	int ok = agent_headless_pack\(xaco_browse, "", "autocompact"\);
 	if \(ok\)
-		agent_epoch_merge\(\);.*( \* those EPOCH entries, merges them into one; that pack replaces them all,)
- \* to b-7 where aget still reads them, and never starts another merge\.
- \* A failed merge leaves them stacked\. \*/8??0?
-grp 08??-4m 40220reg p OK agent.c:5668:a82sc %? %@2152sc!'\''08??1q0?
+		agent_epoch_merge\(\);.*( \* them all, to b-7 where aget still reads them, and never starts another)
+ \* merge\. A failed merge leaves them stacked\. \*/
+static void agent_epoch_merge\(void\)8??0?
+grp 08??-4m 40220reg p OK agent.c:5699:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f>  \* push the stacked EPOCH entries over aepo, which starts a merge\. \*/
 static int agent_autocompact\(void\)
-\{.*(static void agent_epoch_merge\(void\))
-\{
-	struct agent_span \*spans;9??0?
-grp 09??-7m 40220reg p OK agent.c:5668:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:56682sc %? %@2132sc!0?
-?'\''1s/ or 7 \(b-8/, 7 (b-8) or 8 (b-9/1??1??1q'\''1s/ or( 7.*8\) )/,\1or 8 (b-9) /2??2??'\''1220reg p OK agent.c:6:s22sc %? %@2162sc!0?
-1;2??!219reg agent.c:6:m12sc %? %@2142sc!0?
+\{.*(	struct agent_span \*spans;)
+	int cnt, n = 0;
+	double tokens = 0;9??0?
+grp 09??-8m 40220reg p OK agent.c:5699:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:56992sc %? %@2132sc!0?
+?'\''1s/ or 7 \(b-8/, 7 (b-8) or 8 (b-9/1??1??1q'\''1s/ or( 7.*8\) )/,\1or 8 (b-9) /2??2??'\''1220reg p OK agent.c:7:s22sc %? %@2162sc!0?
+1;2??!219reg agent.c:7:m12sc %? %@2142sc!0?
 '\''2,#+2c static int agent_log_stale[3] = {1, 1, 1};
 /* Last entry number per log, indexed by agent_logidx(): [0] b-8, [1] b-4, [2] b-9. */
 static unsigned long agent_entries[3];
-??!219reg agent.c:11:m22sc %? %@2142sc!0?
+??!219reg agent.c:12:m22sc %? %@2142sc!0?
 '\''3i /* afork: the question afa puts to the model, and what joins the last
  * message of a fork to b-4 and to the context it goes on with. */
 static char agent_fork_ask[] =
@@ -1607,23 +1619,23 @@ static char agent_fork_sum_ask[] =
 	"The fork has reached its context limit. Summarise what you found in "
 	"one reply: no commands, no tool calls. That reply is the last one "
 	"and joins the conversation.";
-??!219reg agent.c:107:m32sc %? %@2142sc!0?
+??!219reg agent.c:110:m32sc %? %@2142sc!0?
 '\''4i static void agent_fork_run(char *instr);
-??!219reg agent.c:110:m42sc %? %@2142sc!0?
-'\''5s/8/9/??!219reg agent.c:605:m52sc %? %@2142sc!0?
+??!219reg agent.c:114:m42sc %? %@2142sc!0?
+'\''5s/8/9/??!219reg agent.c:606:m52sc %? %@2142sc!0?
 '\''6i 	if (lb == tempbufs[8].lb && !agent_logging)
 		agent_log_stale[2] = 1;
-??!219reg agent.c:615:m62sc %? %@2142sc!0?
-'\''7s/8/9/??!219reg agent.c:618:m72sc %? %@2142sc!0?
+??!219reg agent.c:616:m62sc %? %@2142sc!0?
+'\''7s/8/9/??!219reg agent.c:619:m72sc %? %@2142sc!0?
 '\''8i 	temp_open(8, "/forks/", _ft);
-??!219reg agent.c:672:m82sc %? %@2142sc!0?
-'\''9s/"}/", "forks"}/??!219reg agent.c:679:m92sc %? %@2142sc!0?
-'\''10s/8/9/??!219reg agent.c:713:m102sc %? %@2142sc!0?
-'\''11s/8/9/??!219reg agent.c:722:m112sc %? %@2142sc!0?
-'\''12s/8/9/??!219reg agent.c:777:m122sc %? %@2142sc!0?
+??!219reg agent.c:673:m82sc %? %@2142sc!0?
+'\''9s/"}/", "forks"}/??!219reg agent.c:680:m92sc %? %@2142sc!0?
+'\''10s/8/9/??!219reg agent.c:714:m102sc %? %@2142sc!0?
+'\''11s/8/9/??!219reg agent.c:723:m112sc %? %@2142sc!0?
+'\''12s/8/9/??!219reg agent.c:778:m122sc %? %@2142sc!0?
 '\''13,#+1c /* The turn being written per log, indexed by agent_logidx(); 0 is none. */
 static unsigned long agent_turn[3];
-??!219reg agent.c:858:m132sc %? %@2142sc!0?
+??!219reg agent.c:859:m132sc %? %@2142sc!0?
 '\''14i /* The index of the log agent_logbuf holds in the per log arrays: 0 for
  * b-8, 1 for b-4, 2 for b-9. */
 static int agent_logidx(void)
@@ -1631,23 +1643,23 @@ static int agent_logidx(void)
 	return agent_logbuf == 3 ? 1 : agent_logbuf == 8 ? 2 : 0;
 }
 
-??!219reg agent.c:1065:m142sc %? %@2142sc!0?
-'\''15s/buf == 3/idx()/??!219reg agent.c:1073:m152sc %? %@2142sc!0?
+??!219reg agent.c:1066:m142sc %? %@2142sc!0?
+'\''15s/buf == 3/idx()/??!219reg agent.c:1074:m152sc %? %@2142sc!0?
 '\''16,#+1c /* Number a new entry. A log that numbers its own entries (b-4, b-9)
  * follows the last one there, which a resume or hand edit can leave
  * above the counter. */
-??!219reg agent.c:1087:m162sc %? %@2142sc!0?
+??!219reg agent.c:1088:m162sc %? %@2142sc!0?
 '\''17,#+2c 	int k = agent_logidx();
 	if (k)
 		agent_entries[k] = MAX(agent_entries[k], last);
 	return ++agent_entries[k];
-??!219reg agent.c:1091:m172sc %? %@2142sc!0?
-'\''18s/buf == 3/idx()/??!219reg agent.c:1128:m182sc %? %@2142sc!0?
-?'\''19s/\(agent_logbuf == 3/agent_logidx(/1??1??1q'\''19s/\((.*)buf == 3/\1idx(/2??2??'\''19220reg p OK agent.c:1148:s22sc %? %@2162sc!0?
-1;2??!219reg agent.c:1148:m192sc %? %@2142sc!0?
-'\''20s/w\./w, and a new fork question./??!219reg agent.c:1318:m202sc %? %@2142sc!0?
+??!219reg agent.c:1092:m172sc %? %@2142sc!0?
+'\''18s/buf == 3/idx()/??!219reg agent.c:1129:m182sc %? %@2142sc!0?
+?'\''19s/\(agent_logbuf == 3/agent_logidx(/1??1??1q'\''19s/\((.*)buf == 3/\1idx(/2??2??'\''19220reg p OK agent.c:1149:s22sc %? %@2162sc!0?
+1;2??!219reg agent.c:1149:m192sc %? %@2142sc!0?
+'\''20s/w\./w, and a new fork question./??!219reg agent.c:1319:m202sc %? %@2142sc!0?
 '\''21i 	agent_fork_mark = agent_fork_budget = agent_fork_sum = 0;
-??!219reg agent.c:1319:m212sc %? %@2142sc!0?
+??!219reg agent.c:1320:m212sc %? %@2142sc!0?
 '\''22i /* The opening message of the afa fork question, asked as a budget check:
  * fork now, or more tokens first. Only afork answers it: afork keeps the
  * exchange that answers, Nafork drops it and postpones the question. */
@@ -1670,32 +1682,32 @@ static char *agent_fork_open(void)
 	return s;
 }
 
-??!219reg agent.c:2071:m222sc %? %@2142sc!0?
+??!219reg agent.c:2072:m222sc %? %@2142sc!0?
 '\''23c  * question and 4 the afa fork question, which can interrupt the other
  * three and a pack. */
-??!219reg agent.c:2073:m232sc %? %@2142sc!0?
+??!219reg agent.c:2074:m232sc %? %@2142sc!0?
 '\''24,#+1c 	static char *cp_cmds[] = {"arate", "anote", "adone", "acp", "ali",
 		"auli", "acheck", "acap"};
 	static char *fork_cmds[] = {"afork"};
 	char *const *cmds = kind == 4 ? fork_cmds : cp_cmds;
 	int ncmd = kind == 4 ? 1 : LEN(cp_cmds);
-??!219reg agent.c:2076:m242sc %? %@2142sc!0?
-?'\''25s/LEN\(cmds\)/ncmd/1??1??1q'\''25s/LEN\((.*)s\)/n\1/2??2??'\''25220reg p OK agent.c:2102:s22sc %? %@2162sc!0?
-1;2??!219reg agent.c:2102:m252sc %? %@2142sc!0?
+??!219reg agent.c:2077:m242sc %? %@2142sc!0?
+?'\''25s/LEN\(cmds\)/ncmd/1??1??1q'\''25s/LEN\((.*)s\)/n\1/2??2??'\''25220reg p OK agent.c:2103:s22sc %? %@2162sc!0?
+1;2??!219reg agent.c:2103:m252sc %? %@2142sc!0?
 '\''26i 	else if (kind == 4)
 		snprintf(note, sizeof(note), "[afa fork question ~%.0f tokens]\n",
 			tokens);
-??!219reg agent.c:2106:m262sc %? %@2142sc!0?
+??!219reg agent.c:2107:m262sc %? %@2142sc!0?
 '\''27i 	} else if (!agent_cp_open && agent_checkpointing == 4) {
 		agent_cp_open = agent_fork_open();
 		agent_log("USER", agent_cp_open);
-??!219reg agent.c:2397:m272sc %? %@2142sc!0?
+??!219reg agent.c:2398:m272sc %? %@2142sc!0?
 '\''28,#+1c 			cJSON *result = agent_msg("tool", m->next
 				? agent_checkpointing == 4 ?
 				  "not run: fork question, see the last result" :
 				  "not run: budget check, see the last result"
 				: agent_cp_open);
-??!219reg agent.c:2413:m282sc %? %@2142sc!0?
+??!219reg agent.c:2414:m282sc %? %@2142sc!0?
 '\''29i 	/* A fork question leaves the context as it was too, unless afork ran:
 	 * then its exchange stays, as the fork result joins the context. */
 	if (kind == 4) {
@@ -1726,7 +1738,7 @@ static char *agent_fork_open(void)
 		}
 		return;
 	}
-??!219reg agent.c:2476:m292sc %? %@2142sc!0?
+??!219reg agent.c:2477:m292sc %? %@2142sc!0?
 '\''30s/as/agent_forking && !as/??!219reg agent.c:3516:m302sc %? %@2142sc!0?
 '\''31c 				!agent_checkpointing && !agent_forking && !asked &&
 				agent_tokens() >= xaco) {
@@ -1773,7 +1785,7 @@ static char *agent_fork_open(void)
 			return;
 ??!219reg agent.c:3941:m342sc %? %@2142sc!0?
 '\''35i 						agent_checkpointing == 4 ? "Nafork or afork" :
-??!219reg agent.c:4023:m352sc %? %@2142sc!0?
+??!219reg agent.c:4030:m352sc %? %@2142sc!0?
 '\''36i 	char *name = xafa > 0 ? "growth" : xafa < 0 ? "budget" : "off";
 	int k = xafa
 		? snprintf(msg, sizeof(msg), "afa        %s%s%d tokens, "
@@ -1792,7 +1804,7 @@ static char *agent_fork_open(void)
 	if (agent_fork_sum)
 		strncat(msg, ", summary asked", sizeof(msg) - strlen(msg) - 1);
 	ex_print(msg, msg_ft)
-??!219reg agent.c:4205:m362sc %? %@2142sc!0?
+??!219reg agent.c:4204:m362sc %? %@2142sc!0?
 '\''37i /* [N]afork [instructions] forks: the same model and endpoint drops this
  * context and runs instructions as a subagent in b-9. A digit prefix
  * instead postpones the fork question for that many tokens. A fork
@@ -1850,9 +1862,9 @@ static void *ec_afork(char *loc, char *cmd, char *arg)
 	return agent_fork_res;
 }
 
-??!219reg agent.c:4376:m372sc %? %@2142sc!0?
+??!219reg agent.c:4349:m372sc %? %@2142sc!0?
 '\''38i 		agent_fork_mark = agent_fork_budget = agent_fork_sum = 0;
-??!219reg agent.c:5193:m382sc %? %@2142sc!0?
+??!219reg agent.c:5180:m382sc %? %@2142sc!0?
 '\''40i /* The last ASSISTANT text of lb, or NULL: how a conversation ended.
  * Reasoning and tool calls are left out, so a fork joins its answer. */
 static char *agent_log_last_assistant(struct lbuf *lb)
@@ -1977,7 +1989,7 @@ static void agent_fork_run(char *instr)
 		bufs_switchwft(savedbuf)
 }
 
-??!219reg agent.c:5668:m402sc %? %@2142sc!b1m!%ya 98?0?
+??!219reg agent.c:5699:m402sc %? %@2142sc!b1m!%ya 98?0?
 %f>  \* those run since the compaction window opened: a compaction commit or a
  \* new conversation; index 0 is acl, 1 is aclr \*/
 static int agent_acl_limit\[2], agent_acl_count\[2];
@@ -3356,10 +3368,10 @@ exit 0
 === END COMPAT ===
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 1a9512c4..dfa156ab 100644
+index 660cce6f..e409dcb0 100644
 --- a/agent.c
 +++ b/agent.c
-@@ -3,14 +3,14 @@ static unsigned long agent_epoch, agent_serial;
+@@ -4,14 +4,14 @@ static unsigned long agent_epoch, agent_serial;
  static int agent_ready, agent_syncing, agent_child_status;
  static pid_t agent_jobs[16];	/* shells detached by ato, not yet reaped */
  static char agent_jobmsg[512];	/* job notices for the next tool result */
@@ -3378,7 +3390,7 @@ index 1a9512c4..dfa156ab 100644
  static unsigned long agent_rounds;	/* tool rounds of the current run */
  static unsigned long agent_tool_calls;	/* ex tool calls executed, cumulative */
  static size_t agent_capture_total;	/* tool output bytes, clipped ones included */
-@@ -105,9 +105,29 @@ static char *agent_banner_was, *agent_banner_was_key;
+@@ -108,10 +108,30 @@ static char *agent_banner_was, *agent_banner_was_key;
  static char agent_goal_ask[] =
  	"The goal is still set:\n%s\n\nIs it finished? If so, clear it with "
  	"agoal and then reply. If not, keep working toward it.";
@@ -3402,13 +3414,14 @@ index 1a9512c4..dfa156ab 100644
 +	"one reply: no commands, no tool calls. That reply is the last one "
 +	"and joins the conversation.";
  #define AGENT_THINK_TRIES	5	/* retries a thinking question allows */
+ #define AGENT_PACK_ASKS	3	/* times a refused summary is asked for again */
  #define AGENT_BAD_TRIES	5	/* malformed-response retries before one nudge */
  static void agent_run(const char *input);
 +static void agent_fork_run(char *instr);
  static int agent_autocompact(void);
  static void agent_epoch_merge(void);
  static void agent_reparse(void);
-@@ -602,7 +622,7 @@ static void agent_sync_buf(int i)
+@@ -603,7 +623,7 @@ static void agent_sync_buf(int i)
  /* A tool call can edit a log line by line; save once after the call. */
  static void agent_sync_pending(void)
  {
@@ -3417,7 +3430,7 @@ index 1a9512c4..dfa156ab 100644
  		if (agent_unsaved & (1 << (i - 3)))
  			agent_sync_buf(i);
  }
-@@ -613,9 +633,11 @@ static void agent_sync(struct lbuf *lb)
+@@ -614,9 +634,11 @@ static void agent_sync(struct lbuf *lb)
  		agent_log_edited = agent_log_stale[1] = 1;
  	if (lb == tempbufs[7].lb && !agent_logging)
  		agent_log_stale[0] = 1;
@@ -3430,7 +3443,7 @@ index 1a9512c4..dfa156ab 100644
  		if (tempbufs[i].lb != lb)
  			continue;
  		if (i == 3 && agent_packing)
-@@ -670,13 +692,14 @@ static void agent_init(void)
+@@ -671,13 +693,14 @@ static void agent_init(void)
  	temp_open(5, "/notes/", _ft);
  	temp_open(6, "/discarded/", _ft);
  	temp_open(7, "/asides/", _ft);
@@ -3446,7 +3459,7 @@ index 1a9512c4..dfa156ab 100644
  
  /* The log directory with room for a session name appended, or NULL. */
  static char *agent_logs(void)
-@@ -710,7 +733,7 @@ static int agent_load(int i)
+@@ -711,7 +734,7 @@ static int agent_load(int i)
  	return ret;
  }
  
@@ -3455,7 +3468,7 @@ index 1a9512c4..dfa156ab 100644
   * with load filled from those it has. */
  static int agent_attach(const char *dir, int load)
  {
-@@ -719,7 +742,7 @@ static int agent_attach(const char *dir, int load)
+@@ -720,7 +743,7 @@ static int agent_attach(const char *dir, int load)
  	/* Absolute paths survive :cd during the session. */
  	if (*dir != '/' && !(cwd = getcwd(NULL, 0)))
  		return -1;
@@ -3464,7 +3477,7 @@ index 1a9512c4..dfa156ab 100644
  		path = emalloc((cwd ? strlen(cwd) : 0) + strlen(dir) + 32);
  		sprintf(path, "%s%s%s/%s", cwd ? cwd : "", cwd ? "/" : "", dir,
  			agent_names[i - 3]);
-@@ -774,7 +797,7 @@ static unsigned long agent_entries_max(void);
+@@ -775,7 +798,7 @@ static unsigned long agent_entries_max(void);
  
  /* vi -r: continue the session saved in dir, or, when dir is a number k,
   * the one in the log directory with k sessions written after it. Its files
@@ -3473,7 +3486,7 @@ index 1a9512c4..dfa156ab 100644
  static int agent_resume(const char *dir)
  {
  	char *logs = NULL, *path = NULL, *best = NULL, **names = NULL;
-@@ -855,8 +878,8 @@ enum { AE_TEXT, AE_EPOCH, AE_USER, AE_TURN, AE_NOTICE };	/* entries */
+@@ -856,8 +879,8 @@ enum { AE_TEXT, AE_EPOCH, AE_USER, AE_TURN, AE_NOTICE };	/* entries */
  enum { AP_REASONING, AP_ASSISTANT, AP_EX, AP_RESULT };	/* turn parts */
  static char *agent_entry_roles[] = {"EPOCH", "USER", "TURN", "NOTICE"};
  static char *agent_part_roles[] = {"REASONING", "ASSISTANT", "EX", "RESULT"};
@@ -3484,7 +3497,7 @@ index 1a9512c4..dfa156ab 100644
  #define AGENT_ID	12		/* " id" of a header, with its NUL */
  #define AGENT_END	(AGENT_ID + 8)	/* "END id\n", with its NUL */
  
-@@ -1063,6 +1086,13 @@ static void agent_frame(const char *text, char *id, char *end)
+@@ -1064,6 +1087,13 @@ static void agent_frame(const char *text, char *id, char *end)
  	}
  }
  
@@ -3498,7 +3511,7 @@ index 1a9512c4..dfa156ab 100644
  /* The number of the last entry of the log being written; sets open to the
   * END line of a body a hand edit left open, else empty. Only an edit from
   * outside agent_log_write needs a parse: its own entries are closed and
-@@ -1070,7 +1100,7 @@ static void agent_frame(const char *text, char *id, char *end)
+@@ -1071,7 +1101,7 @@ static void agent_frame(const char *text, char *id, char *end)
  static unsigned long agent_log_tail(char *open)
  {
  	struct agent_span *spans;
@@ -3507,20 +3520,20 @@ index 1a9512c4..dfa156ab 100644
  	unsigned long n;
  	*open = '\0';
  	if (!agent_log_stale[i])
-@@ -1084,13 +1114,15 @@ static unsigned long agent_log_tail(char *open)
+@@ -1085,13 +1115,15 @@ static unsigned long agent_log_tail(char *open)
  	return n;
  }
  
--/* Number a new entry. In b-4 it follows the last one there, which a
-- * resume or hand edit can leave above the counter. */
+-/* Number a new entry. It follows the last one in that log, which a resume
+- * or a hand edit can leave above the counter. */
 +/* Number a new entry. A log that numbers its own entries (b-4, b-9)
 + * follows the last one there, which a resume or hand edit can leave
 + * above the counter. */
  static unsigned long agent_entry_next(unsigned long last)
  {
--	if (agent_logbuf == 3)
--		agent_entries[1] = MAX(agent_entries[1], last);
--	return ++agent_entries[agent_logbuf == 3];
+-	int i = agent_logbuf == 3;	/* [0] b-8, [1] b-4 */
+-	agent_entries[i] = MAX(agent_entries[i], last);
+-	return ++agent_entries[i];
 +	int k = agent_logidx();
 +	if (k)
 +		agent_entries[k] = MAX(agent_entries[k], last);
@@ -3528,7 +3541,7 @@ index 1a9512c4..dfa156ab 100644
  }
  
  /* Append open, closing a body, then a header, its body and its end line to
-@@ -1125,7 +1157,7 @@ static const char *agent_log_mark(void)
+@@ -1126,7 +1158,7 @@ static const char *agent_log_mark(void)
  
  static void agent_turn_close(void)
  {
@@ -3537,7 +3550,7 @@ index 1a9512c4..dfa156ab 100644
  }
  
  /* Log a USER or NOTICE entry. */
-@@ -1145,7 +1177,7 @@ static void agent_log(const char *role, const char *text)
+@@ -1146,7 +1178,7 @@ static void agent_log(const char *role, const char *text)
   * with ar above 1; the TURN line always does. */
  static void agent_turn_part(int idx, const char *text)
  {
@@ -3546,7 +3559,7 @@ index 1a9512c4..dfa156ab 100644
  	char open[48] = "", head[128], id[AGENT_ID], end[AGENT_END];
  	char close[AGENT_END];
  	unsigned long last = agent_log_tail(close);
-@@ -1315,8 +1347,9 @@ static char *agent_epoch_commit(const char *original, const char *summary)
+@@ -1316,8 +1348,9 @@ static char *agent_epoch_commit(const char *original, const char *summary)
  	if (agent_save(3) | agent_save(5))
  		ex_print("agent write failed; buffer text retained", msg_ft)
  	agent_history(0);
@@ -3557,7 +3570,7 @@ index 1a9512c4..dfa156ab 100644
  	agent_reparse();
  	return NULL;
  }
-@@ -2069,12 +2102,38 @@ static char *agent_budget_open(void)
+@@ -2070,12 +2103,38 @@ static char *agent_budget_open(void)
  	return s;
  }
  
@@ -3599,7 +3612,7 @@ index 1a9512c4..dfa156ab 100644
  	char note[64];
  	if (agent_checkpointing) {
  		agent_cp_outer.kind = agent_checkpointing;
-@@ -2099,11 +2158,14 @@ static void agent_checkpoint_begin(double tokens, int kind)
+@@ -2100,11 +2159,14 @@ static void agent_checkpoint_begin(double tokens, int kind)
  	if (agent_cp_logbuf == 3)
  		agent_entries[0] = agent_turn[0] = 0;
  	/* The opening message explains these; do not defer them for specs. */
@@ -3615,7 +3628,7 @@ index 1a9512c4..dfa156ab 100644
  	else
  		snprintf(note, sizeof(note), "[%s %s ~%.0f tokens]\n",
  			agent_cp_ronly ? "aclr" : "acl",
-@@ -2395,6 +2457,9 @@ static void agent_cp_build(void)
+@@ -2396,6 +2458,9 @@ static void agent_cp_build(void)
  	if (!agent_cp_open && agent_checkpointing == 2) {
  		agent_cp_open = agent_budget_open();
  		agent_log("USER", agent_cp_open);
@@ -3625,7 +3638,7 @@ index 1a9512c4..dfa156ab 100644
  	} else if (!agent_cp_open) {
  		sbuf_smake(sb, 1024)
  		agent_cp_status(sb, 1);
-@@ -2410,8 +2475,11 @@ static void agent_cp_build(void)
+@@ -2411,8 +2476,11 @@ static void agent_cp_build(void)
  		cJSON_AddItemToArray(agent_messages,
  			cJSON_Duplicate(agent_cp_lead, 1));
  		cJSON_ArrayForEach(m, calls) {
@@ -3639,7 +3652,7 @@ index 1a9512c4..dfa156ab 100644
  			cJSON_AddStringToObject(result, "tool_call_id",
  				cJSON_GetStringValue(cJSON_GetObjectItem(m, "id")));
  			cJSON_AddItemToArray(agent_messages, result);
-@@ -2474,6 +2542,36 @@ static void agent_checkpoint_end(void)
+@@ -2475,6 +2543,36 @@ static void agent_checkpoint_end(void)
  		agent_output(note);
  		return;
  	}
@@ -3756,7 +3769,7 @@ index 1a9512c4..dfa156ab 100644
  		/* Read now: a pause below may run a nested session. */
  		int summed = agent_summed;
  		cJSON *finish = cJSON_GetObjectItem(cJSON_GetArrayItem(
-@@ -4021,6 +4158,7 @@ reply:
+@@ -4028,6 +4165,7 @@ reply:
  						"ex tool with command %s%s", textcall ? ": your reply "
  						"wrote a tool call as text, or called a tool that does "
  						"not exist. The only tool is ex" : "",
@@ -3764,9 +3777,9 @@ index 1a9512c4..dfa156ab 100644
  						think ? "acap N [note] or acap" : "acheck N or acheck",
  						agent_think_retry());
  					cJSON_AddItemToArray(agent_messages, agent_msg("user", msg));
-@@ -4203,6 +4341,24 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
- 			epochs, n);
- 		ex_print(msg, msg_ft)
+@@ -4202,6 +4340,24 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
+ 		AST("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
+ 			agent_notes_live(0), removed, epochs, n);
  	}
 +	char *name = xafa > 0 ? "growth" : xafa < 0 ? "budget" : "off";
 +	int k = xafa
@@ -3786,10 +3799,10 @@ index 1a9512c4..dfa156ab 100644
 +	if (agent_fork_sum)
 +		strncat(msg, ", summary asked", sizeof(msg) - strlen(msg) - 1);
 +	ex_print(msg, msg_ft)
- 	if (agent_goal) {
- 		snprintf(msg, sizeof(msg), "goal       %.200s", agent_goal);
- 		ex_print(msg, msg_ft)
-@@ -4374,6 +4530,63 @@ static void *ec_agoal(char *loc, char *cmd, char *arg)
+ 	if (agent_goal)
+ 		AST("goal       %.200s", agent_goal);
+ 	if (lbuf_len(tempbufs[6].lb)) {
+@@ -4347,6 +4503,63 @@ static void *ec_agoal(char *loc, char *cmd, char *arg)
  	return NULL;
  }
  
@@ -3853,7 +3866,7 @@ index 1a9512c4..dfa156ab 100644
  /* Split url u into scheme with "://", host, ":port" (or empty) and path
   * (or empty); each output holds 256 bytes. */
  static void agent_ep_split(const char *u, char *sch, char *host,
-@@ -5191,6 +5404,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5178,6 +5391,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  		 * commit opens one in agent_epoch_commit. */
  		if (!compact)
  			agent_acl_count[0] = agent_acl_count[1] = 0;
@@ -3861,7 +3874,7 @@ index 1a9512c4..dfa156ab 100644
  		if (cmd[1] == '!') {
  			struct lbuf *lb = tempbufs[3].lb;
  			agent_syncing = 1;
-@@ -5666,6 +5880,130 @@ static int agent_autocompact(void)
+@@ -5697,6 +5911,130 @@ static int agent_autocompact(void)
  	return ok;
  }
  
@@ -3990,8 +4003,8 @@ index 1a9512c4..dfa156ab 100644
 +}
 +
  /* aepo N budgets the EPOCH entries a compaction stacks in b-4 at ~N tokens
-  * (bytes / 3, as agent_span_tokens). Once a compaction commits and they
-  * exceed it, a headless apack of the loaded log, which then holds only
+  * (bytes / 3, as agent_span_tokens). Over it, a headless apack of the log,
+  * which then holds only those entries, merges them into one and replaces
 diff --git a/agent.h b/agent.h
 index 82cc47d0..1d18f63b 100644
 --- a/agent.h
