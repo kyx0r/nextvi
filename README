@@ -769,11 +769,6 @@ ins_cursor.sh
 Changes cursor to a thin vertical bar when in insert mode.
 This is a good indicator for insert mode.
 
-cbas.sh
---------------
-Adds syntax highlighting for Coders Basilisk
-https://codeberg.org/gek/coders_basilisk/src/branch/main
-
 highlight_cmd.sh
 --------------
 Adds a new ex command "hi". This command can be used to create
