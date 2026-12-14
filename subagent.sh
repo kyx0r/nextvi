@@ -1591,24 +1591,24 @@ static cJSON \*agent_reply\(cJSON \*root\)
 %f+ 		}
 		agent_turn_close\(\);
 		int has_calls = cJSON_GetArraySize\(calls\);4??0?
-4??+2m 37220reg p OK agent.c:3964:a42sc %? %@2152sc!1q0?
+4??+2m 37220reg p OK agent.c:3966:a42sc %? %@2152sc!1q0?
 grp 1%f+ 		}.*?
 		agent_turn_close\(\);.*?
 (		int has_calls = cJSON_GetArraySize\(calls\);)7??0?
-grp 07??m 37220reg p OK agent.c:3964:a72sc %? %@2152sc!1q0?
+grp 07??m 37220reg p OK agent.c:3966:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			snprintf\(note, sizeof\(note\), "deferred; printed the %s spec "
 				"instead of running it", defname\);
 			agent_note_set\(turn, 1, note\);.*(			cJSON_GetObjectItem\(root, "choices"\), 0\), "finish_reason"\);)
 		/\* The answer to a question does not end the pack it interrupted\. \*/
 		if \(agent_packing && !agent_checkpointing && !has_calls &&8??0?
-grp 08??-4m 37220reg p OK agent.c:3964:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 37220reg p OK agent.c:3966:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		if \(index && deferred == index && \(xacl \|\| xaclr\) &&
 				agent_logbuf == 3 && !agent_note\(turn, &r, &row\)\) \{
 			char note\[96];.*(				cJSON_IsString\(finish\) && !strcmp\(finish->valuestring, "stop"\)\))
 			agent_pack_done = 1;
 		/\* asum ends the pack: the run stops here, not on the model\.9??0?
-grp 09??-7m 37220reg p OK agent.c:3964:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:39642sc %? %@2132sc!0?
+grp 09??-7m 37220reg p OK agent.c:3966:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:39662sc %? %@2132sc!0?
 ?0?
 %f+ 						"ex tool with command %s%s", textcall \? ": your reply "
 						"wrote a tool call as text, or called a tool that does "
@@ -1620,24 +1620,24 @@ static cJSON \*agent_reply\(cJSON \*root\)
 %f+ 						"ex tool with command %s%s", textcall \? ": your reply "
 						"wrote a tool call as text, or called a tool that does "
 						"not exist\. The only tool is ex" : "",4??0?
-4??+2m 38220reg p OK agent.c:4053:a42sc %? %@2152sc!1q0?
+4??+2m 38220reg p OK agent.c:4055:a42sc %? %@2152sc!1q0?
 grp 1%f+ 						"ex tool with command %s%s", textcall \? ": your reply ".*?
 						"wrote a tool call as text, or called a tool that does ".*?
 (						"not exist\. The only tool is ex" : "",)7??0?
-grp 07??m 38220reg p OK agent.c:4053:a72sc %? %@2152sc!1q0?
+grp 07??m 38220reg p OK agent.c:4055:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 				if \(!has_calls\) \{
 					char msg\[224];
 					snprintf\(msg, sizeof\(msg\), "Nothing ran%s; call the ".*(					agent_log\("USER", msg\);)
 				}
 				agent_cp_refused\+\+;8??0?
-grp 08??-4m 38220reg p OK agent.c:4053:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 38220reg p OK agent.c:4055:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		if \(agent_checkpointing >= 2 && !agent_cp_done\) \{
 			int think = agent_checkpointing == 3;
 			if \(agent_cp_refused < \(think \? AGENT_THINK_TRIES : 2\)\) \{.*(			if \(agent_checkpointing == 2\) \{)
 				agent_cp_asked = 1;
 				agent_checkpoint_end\(\);9??0?
-grp 09??-9m 38220reg p OK agent.c:4053:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:40532sc %? %@2132sc!0?
+grp 09??-9m 38220reg p OK agent.c:4055:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:40552sc %? %@2132sc!0?
 ?0?
 %f+ 		AST\("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
 			agent_notes_live\(0\), removed, epochs, n\);
@@ -1649,24 +1649,24 @@ static cJSON \*agent_reply\(cJSON \*root\)
 %f+ 		AST\("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
 			agent_notes_live\(0\), removed, epochs, n\);
 	}4??0?
-4??+2m 40220reg p OK agent.c:4227:a42sc %? %@2152sc!1q0?
+4??+2m 40220reg p OK agent.c:4229:a42sc %? %@2152sc!1q0?
 grp 1%f+ 		AST\("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",.*?
 			agent_notes_live\(0\), removed, epochs, n\);.*?
 (	})7??0?
-grp 07??m 40220reg p OK agent.c:4227:a72sc %? %@2152sc!1q0?
+grp 07??m 40220reg p OK agent.c:4229:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			removed \+= !strncmp\(tempbufs\[5]\.lb->ln\[i], "REMOVED ", 8\);
 			epochs \+= !strncmp\(tempbufs\[5]\.lb->ln\[i], "EPOCH ", 6\);
 		}.*(		struct agent_span \*spans;)
 		int n = agent_spans_of\(tempbufs\[6]\.lb, &spans\);
 		free\(spans\);8??0?
-grp 08??-4m 40220reg p OK agent.c:4227:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 40220reg p OK agent.c:4229:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		int n = agent_unrated_now\(unrated, sizeof\(unrated\)\), removed = 0;
 		int epochs = 0;
 		for \(int i = 0; i < lbuf_len\(tempbufs\[5]\.lb\); i\+\+\) \{.*(		AST\("discarded  %d entries in b-7", n\);)
 	}
 	if \(!agent_ready\) \{9??0?
-grp 09??-7m 40220reg p OK agent.c:4227:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:42272sc %? %@2132sc!0?
+grp 09??-7m 40220reg p OK agent.c:4229:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:42292sc %? %@2132sc!0?
 ?0?
 %f+ 	return NULL;
 }
@@ -1679,20 +1679,20 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,1??0?
 }
 
 4??0?
-4??+2m 41220reg p OK agent.c:4372:a42sc %? %@2152sc!1q0?
+4??+2m 41220reg p OK agent.c:4374:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	free\(agent_goal\);
 	agent_goal = \*arg \? agent_safe_text\(arg, strlen\(arg\)\) : NULL;
 	ex_print\(agent_goal \? "goal set" : "goal cleared", msg_ft\).*(		char \*port, char \*path\))
 \{
 	const char \*s = strstr\(u, "://"\), \*h, \*e, \*c;8??0?
-grp 08??-4m 41220reg p OK agent.c:4372:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 41220reg p OK agent.c:4374:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		return "agoal takes no range";
 	while \(\*arg && strchr\(" \\t\\n", \*arg\)\)
 		arg\+\+;.*(	\*sch = \*host = \*port = \*path = '\''\\0'\'';)
 	if \(s\) \{
 		snprintf\(sch, 256, "%\.\*s", \(int\)\(s - u \+ 3\), u\);9??0?
-grp 09??-7m 41220reg p OK agent.c:4372:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:43722sc %? %@2132sc!0?
+grp 09??-7m 41220reg p OK agent.c:4374:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:43742sc %? %@2132sc!0?
 ?0?
 %f+ 		 \* commit opens one in agent_epoch_commit\. \*/
 		if \(!compact\)
@@ -1704,24 +1704,24 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,1??0?
 %f+ 		 \* commit opens one in agent_epoch_commit\. \*/
 		if \(!compact\)
 			agent_acl_count\[0] = agent_acl_count\[1] = 0;4??0?
-4??+2m 43220reg p OK agent.c:5205:a42sc %? %@2152sc!1q0?
+4??+2m 43220reg p OK agent.c:5207:a42sc %? %@2152sc!1q0?
 grp 1%f+ 		 \* commit opens one in agent_epoch_commit\. \*/.*?
 		if \(!compact\).*?
 (			agent_acl_count\[0] = agent_acl_count\[1] = 0;)7??0?
-grp 07??m 43220reg p OK agent.c:5205:a72sc %? %@2152sc!1q0?
+grp 07??m 43220reg p OK agent.c:5207:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		agent_epoch\+\+;
 		agent_serial\+\+;
 		/\* A new conversation opens a new acl/aclr window; a pack'\''s.*(			lbuf_edit\(lb, NULL, 0, lbuf_len\(lb\), 0, 0\);)
 			lbuf_saved\(lb, 1\);
 			agent_entries\[1] = agent_turn\[1] = 0;8??0?
-grp 08??-4m 43220reg p OK agent.c:5205:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 43220reg p OK agent.c:5207:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			agent_text\(tempbufs\[3]\.lb\);
 	}
 	if \(cmd\[1]\) \{.*(			agent_syncing = 0;)
 			int fd = agent_ready \?
 				open\(tempbufs\[3]\.path, O_WRONLY \| O_TRUNC\) : -2;9??0?
-grp 09??-7m 43220reg p OK agent.c:5205:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:52052sc %? %@2132sc!0?
+grp 09??-7m 43220reg p OK agent.c:5207:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:52072sc %? %@2132sc!0?
 ?0?
 %f+ 	return ok;
 }
@@ -1734,33 +1734,28 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,1??0?
 }
 
 4??0?
-4??+2m 44220reg p OK agent.c:5718:a42sc %? %@2152sc!1q0?
+4??+2m 44220reg p OK agent.c:5720:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	int ok = agent_headless_pack\(xaco_browse, "", "autocompact"\);
 	if \(ok\)
 		agent_epoch_merge\(\);.*( \* them all, to b-7 where aget still reads them, and never starts another)
  \* merge\. A failed merge leaves them stacked\. \*/
 static void agent_epoch_merge\(void\)8??0?
-grp 08??-4m 44220reg p OK agent.c:5718:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 44220reg p OK agent.c:5720:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f>  \* push the stacked EPOCH entries over aepo, which starts a merge\. \*/
 static int agent_autocompact\(void\)
 \{.*(	struct agent_span \*spans;)
 	int cnt, n = 0;
 	double tokens = 0;9??0?
-grp 09??-8m 44220reg p OK agent.c:5718:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:57182sc %? %@2132sc!0?
+grp 09??-8m 44220reg p OK agent.c:5720:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:57202sc %? %@2132sc!0?
 ?'\''1s/ or 7 \(b-8/, 7 (b-8) or 8 (b-9/1??1??1q'\''1s/ or( 7.*8\) )/,\1or 8 (b-9) /2??2??'\''1220reg p OK agent.c:7:s22sc %? %@2162sc!0?
 1;2??!219reg agent.c:7:m12sc %? %@2142sc!0?
 '\''2,#+2c static int agent_log_stale[3] = {1, 1, 1};
 /* Last entry number per log, indexed by agent_logidx(): [0] b-8, [1] b-4, [2] b-9. */
 static unsigned long agent_entries[3];
 ??!219reg agent.c:12:m22sc %? %@2142sc!0?
-'\''3i /* afork: the question afa puts to the model, and what joins the last
- * message of a fork to b-4 and to the context it goes on with. */
-static char agent_fork_ask[] =
-	"Fork question: you may hand the rest of this work to a subagent. It "
-	"runs on the same model and endpoint with a fresh context, logs to "
-	"b-9, and its last message is joined back here. Run afork [instructions] "
-	"to fork, or reply without commands to stay.";
+'\''3i /* afork: what joins the last message of a fork to b-4 and to the
+ * context it goes on with. */
 static char agent_fork_join[] =
 	"The subagent fork is done. Full log in b-9. Its last message:\n%s";
 static char *agent_fork_res;	/* the fork result for afork to return */
@@ -1837,7 +1832,7 @@ static void agent_show_log(const char *s)
 '\''23i 	agent_fork_mark = agent_fork_budget = agent_fork_sum = 0;
 ??!219reg agent.c:1341:m232sc %? %@2142sc!0?
 '\''24s/ \{/ agent_cp_frame {/??!219reg agent.c:1723:m242sc %? %@2142sc!0?
-'\''25i /* The opening message of the afa fork question, asked as a budget check:
+'\''25i /* The opening message of the afa fork question, asked as a checkpoint:
  * fork now, or more tokens first. Only afork answers it: afork keeps the
  * exchange that answers, Nafork drops it and postpones the question. */
 static char *agent_fork_open(void)
@@ -1847,15 +1842,13 @@ static char *agent_fork_open(void)
 		"fork question.\n~%.0f", agent_tokens_at(agent_cp_bytes));
 	if (xaco)
 		k += sprintf(s + k, "/%d", xaco);
-	k += sprintf(s + k, " tokens. You may hand the rest of the work to a "
+	sprintf(s + k, " tokens.\nYou may hand the rest of the work to a "
 		"subagent: it runs on the same model and endpoint with a fresh "
-		"context, logs to b-9, and its last message is joined back here. "
+		"context, logs to b-9, and its last message is joined back here.\n"
 		"Call the ex tool: command afork [instructions] to fork now, or "
-		"Nafork to defer the question for N tokens.");
-	/* N stays a placeholder: the example count is arbitrary. */
-	sprintf(s + k, "\nExample ex command to fork now:\n"
-		"afork instructions\nExample ex command to defer it for N tokens:\n"
-		"5000afork");
+		"Nafork to defer the question for N tokens.\n"
+		"Example ex command to fork now:\nafork instructions\n"
+		"Example ex command to defer it for 5000 tokens:\n5000afork");
 	return s;
 }
 
@@ -1888,12 +1881,12 @@ static char *agent_fork_open(void)
 '\''32i 	/* A fork question leaves the context as it was too, unless afork ran:
 	 * then its exchange stays, as the fork result joins the context. */
 	if (kind == 4) {
+		/* the budget stays until the question it postpones is due */
 		double post = agent_fork_budget;
-		agent_fork_budget = 0;
 		if (post)
 			snprintf(note, sizeof(note), "[afa fork question "
 				"postponed ~%d tokens, next after ~%.0f]\n", (int)post,
-				agent_fork_mark + post + abs(xafa));
+				agent_fork_mark + post + xafa);
 		else if (agent_fork_posted)
 			snprintf(note, sizeof(note), "[afa fork question "
 				"answered, the fork ran]\n");
@@ -1930,26 +1923,20 @@ static char *agent_fork_open(void)
 				"reply left for the summary");
 			continue;
 		}
-		/* afa: the fork question. A positive value asks again at every
-		 * threshold of growth, pushing the question as a user message;
-		 * a negative one is a budget check like a negative acl, asked
-		 * as a checkpoint due agent_fork_budget tokens past the mark,
-		 * which Nafork pushes forward. */
-		if (xafa && !agent_forking && !agent_packing && agent_logbuf == 3 &&
-				!agent_checkpointing && !asked) {
+		/* afa: the fork question, asked as a checkpoint once the context
+		 * grows by afa tokens from the mark, as acl does: the first
+		 * request only sets the mark. Nafork postpones it, adding N
+		 * tokens as agent_fork_budget. */
+		if (xafa > 0 && !agent_forking && !agent_packing &&
+				agent_logbuf == 3 && !agent_checkpointing && !asked) {
 			double tokens = agent_tokens();
-			int due = !agent_fork_mark || tokens >=
-				agent_fork_mark + agent_fork_budget + abs(xafa);
-			if (due) {
+			if (!agent_fork_mark || tokens < agent_fork_mark)
+				agent_fork_mark = tokens;
+			else if (tokens >= agent_fork_mark + agent_fork_budget + xafa) {
 				agent_fork_mark = tokens;
 				agent_fork_budget = 0;
-				if (xafa < 0) {
-					agent_checkpoint_begin(tokens, 4);
-					continue;
-				}
-				cJSON_AddItemToArray(agent_messages,
-					agent_msg("user", agent_fork_ask));
-				agent_log("USER", agent_fork_ask);
+				agent_checkpoint_begin(tokens, 4);
+				continue;
 			}
 		}
 ??!219reg agent.c:3573:m352sc %? %@2142sc!0?
@@ -1957,19 +1944,16 @@ static char *agent_fork_open(void)
 '\''37i 		/* afco: the summary reply is the fork'\''s last one; it ends. */
 		if (agent_forking && agent_fork_sum)
 			return;
-??!219reg agent.c:3964:m372sc %? %@2142sc!0?
+??!219reg agent.c:3966:m372sc %? %@2142sc!0?
 '\''38i 						agent_checkpointing == 4 ? "Nafork or afork" :
-??!219reg agent.c:4053:m382sc %? %@2142sc!0?
-'\''40i 	char *name = xafa > 0 ? "growth" : xafa < 0 ? "budget" : "off";
-	int k = xafa
-		? snprintf(msg, sizeof(msg), "afa        %s%s%d tokens, "
-			"%s", name, xafa < 0 ? " of " : ", ", abs(xafa),
-			agent_fork_mark ?
-			"next at" : "next at first reply")
+??!219reg agent.c:4055:m382sc %? %@2142sc!0?
+'\''40i 	int k = xafa > 0
+		? snprintf(msg, sizeof(msg), "afa        %d tokens of growth, %s",
+			xafa, agent_fork_mark ? "next at" : "mark at next request")
 		: snprintf(msg, sizeof(msg), "afa        off");
-	if (xafa && agent_fork_mark)
+	if (xafa > 0 && agent_fork_mark)
 		k += snprintf(msg + k, sizeof(msg) - k, " ~%.0f%s",
-			agent_fork_mark + agent_fork_budget + abs(xafa),
+			agent_fork_mark + agent_fork_budget + xafa,
 			agent_fork_budget ? " (postponed)" : "");
 	k += snprintf(msg + k, sizeof(msg) - k, ", afco %s",
 		xafco ? "on" : "off");
@@ -1978,7 +1962,7 @@ static char *agent_fork_open(void)
 	if (agent_fork_sum)
 		strncat(msg, ", summary asked", sizeof(msg) - strlen(msg) - 1);
 	ex_print(msg, msg_ft)
-??!219reg agent.c:4227:m402sc %? %@2142sc!0?
+??!219reg agent.c:4229:m402sc %? %@2142sc!0?
 '\''41i /* [N]afork [instructions] forks: the same model and endpoint drops this
  * context and runs instructions as a subagent in b-9. A digit prefix
  * instead postpones the fork question for that many tokens. A fork
@@ -2023,7 +2007,7 @@ static void *ec_afork(char *loc, char *cmd, char *arg)
 			agent_cp_done = 1;
 		}
 		snprintf(msg, sizeof(msg), "fork question postponed ~%ld tokens, "
-				"next at ~%.0f", n, agent_fork_mark + n + abs(xafa));
+				"next at ~%.0f", n, agent_fork_mark + n + xafa);
 		ex_print(msg, msg_ft)
 		return NULL;
 	}
@@ -2042,9 +2026,9 @@ static void *ec_afork(char *loc, char *cmd, char *arg)
 	return NULL;
 }
 
-??!219reg agent.c:4372:m412sc %? %@2142sc!0?
+??!219reg agent.c:4374:m412sc %? %@2142sc!0?
 '\''43i 		agent_fork_mark = agent_fork_budget = agent_fork_sum = 0;
-??!219reg agent.c:5205:m432sc %? %@2142sc!0?
+??!219reg agent.c:5207:m432sc %? %@2142sc!0?
 '\''44i /* The last ASSISTANT text of lb, or NULL: how a conversation ended.
  * Reasoning and tool calls are left out, so a fork joins its answer. */
 static char *agent_log_last_assistant(struct lbuf *lb)
@@ -2194,7 +2178,7 @@ static void agent_fork_run(char *instr)
 	}
 }
 
-??!219reg agent.c:5718:m442sc %? %@2142sc!b1m!%ya 98?0?
+??!219reg agent.c:5720:m442sc %? %@2142sc!b1m!%ya 98?0?
 %f>  \* those run since the compaction window opened: a compaction commit or a
  \* new conversation; index 0 is acl, 1 is aclr \*/
 static int agent_acl_limit\[2], agent_acl_count\[2];
@@ -2302,14 +2286,14 @@ static void \*ec_asum\(char \*loc, char \*cmd, char \*arg\);
 static void \*ec_compact\(char \*loc, char \*cmd, char \*arg\);9??0?
 grp 09??-7m 3220reg p OK agent.h:47:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg agent.h:472sc %? %@2132sc!0?
-'\''1i /* afork: context tokens the fork question measured from, 0 unset. A
- * positive afa asks again at every threshold; a negative one is a budget
- * check like a negative acl, due abs(xafa) tokens past this mark, which
- * Nafork pushes forward for N tokens, dropping the exchange that
- * answered the question. */
+'\''1i /* afork: context tokens the fork question measured from, 0 unset. As
+ * with acl, the first request only sets it; the question is asked once
+ * the context grows by afa tokens past it, and the mark moves to that
+ * point. Nafork pushes it forward for N tokens, dropping the exchange
+ * that answered the question. */
 static double agent_fork_mark;
 /* Nafork: the tokens the fork question was postponed by, 0 while it was
- * not; the question is due agent_fork_mark + agent_fork_budget + abs(xafa)
+ * not; the question is due agent_fork_mark + agent_fork_budget + xafa
  * tokens in. */
 static double agent_fork_budget;
 /* 1 once afco has asked a fork for its summary: that one reply is the
@@ -2319,7 +2303,7 @@ static int agent_fork_sum;
 static int agent_forking;
 ??!219reg agent.h:25:m12sc %? %@2142sc!0?
 '\''2c  * pack, 1 or 2, which goes on once it ends;
- * 4: afa < 0 fork question, asked as a budget check, only afork runs;
+ * 4: afa fork question, only afork runs;
  * afork keeps the exchange that answers it, Nafork drops it and
  * postpones the question */
 ??!219reg agent.h:32:m22sc %? %@2142sc!0?
@@ -2335,24 +2319,24 @@ static int agent_forking;
 %f>                 "Example: limit replies to 8192 tokens\\n:arq \{\\"max_tokens\\"\\\\:8192}\\n" \\
                 "Example: remove the limit again\\n:arq \{\\"max_tokens\\"\\\\:null}\\n" \\
                 "Example: restore the default fields\\n:arq"\)4??0?
-4??+2m 1220reg p OK cbuild.sh:316:a42sc %? %@2152sc!1q0?
+4??+2m 1220reg p OK cbuild.sh:312:a42sc %? %@2152sc!1q0?
 grp 1%f>                 "Example: limit replies to 8192 tokens\\n:arq \{\\"max_tokens\\"\\\\:8192}\\n" \\.*?
                 "Example: remove the limit again\\n:arq \{\\"max_tokens\\"\\\\:null}\\n" \\.*?
 (                "Example: restore the default fields\\n:arq"\))7??0?
-grp 07??m 1220reg p OK cbuild.sh:316:a72sc %? %@2152sc!1q0?
+grp 07??m 1220reg p OK cbuild.sh:312:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>                 "restores the default from conf\.c\. Every arq prints the fields; ast\\n" \\
                 "shows them too\. Takes no range\. Agents cannot run it\. Write each\\n" \\
                 "colon of the JSON as \\\\:, since : separates ex commands\.\\n\\n" \\.*(                "-acl\. No argument enables at 5000 or toggles off\. With 0 no\\n" \\)
                 "checkpoint runs and log edits do not reach the agent\.",
                 "The agent keeps its request context between turns: replies stay as\\n" \\8??0?
-grp 08??-7m 1220reg p OK cbuild.sh:316:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 1220reg p OK cbuild.sh:312:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f>                 "with every agent request: a member replaces the field of its name,\\n" \\
                 "a null member removes it\. messages, tools and stream are never\\n" \\
                 "sent from it; ath fields replace its reasoning fields\. arq alone\\n" \\.*(                "returned, reasoning included, so the server cache continues from\\n" \\)
                 "them\. It is rebuilt from the session log \(b-4\) after an edit of it\\n" \\
                 "and when a checkpoint ends\. A rebuild skips NOTICE entries, which\\n" \\9??0?
-grp 09??-10m 1220reg p OK cbuild.sh:316:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg cbuild.sh:3162sc %? %@2132sc!0?
+grp 09??-10m 1220reg p OK cbuild.sh:312:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg cbuild.sh:3122sc %? %@2132sc!0?
 ?0?
 %f+             done = 1
         }
@@ -2364,24 +2348,24 @@ static int agent_forking;
 %f+             done = 1
         }
         /\^     ai\\\[1\\]/ && !aspec_done \{4??0?
-4??+2m 2220reg p OK cbuild.sh:319:a42sc %? %@2152sc!1q0?
+4??+2m 2220reg p OK cbuild.sh:315:a42sc %? %@2152sc!1q0?
 grp 1%f+             done = 1.*?
         }.*?
 (        /\^     ai\\\[1\\]/ && !aspec_done \{)7??0?
-grp 07??m 2220reg p OK cbuild.sh:319:a72sc %? %@2152sc!1q0?
+grp 07??m 2220reg p OK cbuild.sh:315:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>                 "restores the default from conf\.c\. Every arq prints the fields; ast\\n" \\
                 "shows them too\. Takes no range\. Agents cannot run it\. Write each\\n" \\
                 "colon of the JSON as \\\\:, since : separates ex commands\.\\n\\n" \\.*(                "-acl\. No argument enables at 5000 or toggles off\. With 0 no\\n" \\)
                 "checkpoint runs and log edits do not reach the agent\.",
                 "The agent keeps its request context between turns: replies stay as\\n" \\8??0?
-grp 08??-4m 2220reg p OK cbuild.sh:319:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 2220reg p OK cbuild.sh:315:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f>                 "with every agent request: a member replaces the field of its name,\\n" \\
                 "a null member removes it\. messages, tools and stream are never\\n" \\
                 "sent from it; ath fields replace its reasoning fields\. arq alone\\n" \\.*(                "returned, reasoning included, so the server cache continues from\\n" \\)
                 "them\. It is rebuilt from the session log \(b-4\) after an edit of it\\n" \\
                 "and when a checkpoint ends\. A rebuild skips NOTICE entries, which\\n" \\9??0?
-grp 09??-7m 2220reg p OK cbuild.sh:319:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg cbuild.sh:3192sc %? %@2132sc!0?
+grp 09??-7m 2220reg p OK cbuild.sh:315:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg cbuild.sh:3152sc %? %@2132sc!0?
 '\''1i             spec("afork[instructions]  Run a subagent fork of the conversation",
                 "Text is the task; afork alone runs the goal or a default one.\n" \
                 "A digit prefix, as in 5000afork, postpones the fork question\n" \
@@ -2394,28 +2378,24 @@ static int agent_forking;
                 "to the context, so the conversation goes on with what the fork found\n" \
                 "out. A fork cannot fork.\n\n" \
                 "Example: hand the rest of the work to a subagent\n:afork finish test.sh")
-??!219reg cbuild.sh:316:m12sc %? %@2142sc!0?
+??!219reg cbuild.sh:312:m12sc %? %@2142sc!0?
 '\''2i             spec("afa[0]  Ask the agent whether it wants to fork",
                 "A positive argument is the estimated token growth between questions;\n" \
-                "a negative one is a budget check asked as a checkpoint. No argument\n" \
-                "enables at 5000 or toggles off.",
-                "Once due the agent is shown the fork question and answers with an afork\n" \
-                "tool call, or with no call at all. A positive value asks again at every\n" \
-                "threshold of growth, the question pushed as a user message. A negative\n" \
-                "one works like a negative acl: it is due once the estimated context grows\n" \
-                "by -afa tokens from the last question, and is asked as a checkpoint in\n" \
-                "b-8, where afork is the only answer. A bare afork keeps that exchange\n" \
-                "and runs the fork; a digit prefix, as in 5000afork, postpones the\n" \
-                "question for that many tokens, pushing the mark forward and dropping\n" \
-                "the exchange. A compaction commit or a new conversation re-arms it.\n" \
-                "ast shows it.")
+                "0 disables. No argument enables at 5000 or toggles off.",
+                "Works like a positive acl: the first request sets the mark, and the\n" \
+                "question is due once the estimated context grows by afa tokens from\n" \
+                "it. It is asked as a checkpoint in b-8, where afork is the only answer.\n" \
+                "A bare afork keeps that exchange and runs the fork; a digit prefix, as\n" \
+                "in 5000afork, postpones the question for that many tokens, pushing the\n" \
+                "mark forward and dropping the exchange. A compaction commit or a new\n" \
+                "conversation re-arms it. ast shows it.")
             spec("afco[0]  Cap the context of a fork",
                 "A positive argument is the estimated input-token limit; 0 disables.\n" \
                 "No argument enables at 20000 or toggles off.",
                 "A fork that reaches the limit is asked for its summary in one reply:\n" \
                 "no commands, no tool calls. That reply is logged in b-9, joins the\n" \
                 "conversation and ends the fork. It does not apply to the parent.")
-??!219reg cbuild.sh:319:m22sc %? %@2142sc!b3m!%ya 98?0?
+??!219reg cbuild.sh:315:m22sc %? %@2142sc!b3m!%ya 98?0?
 %f> int xaco;	/\* autocompact input-token threshold; 0 disables \*/
 int xacl;	/\* agent context checkpoints \(:acl\); 0 off, positive growth tokens, negative budget check \*/
 int xaclr;	/\* rate-only checkpoints \(:aclr\), no trims; 0 off, positive growth tokens, negative budget check \*/
@@ -2498,7 +2478,7 @@ int xaepo;	/\* token budget for stacked EPOCH summaries; 0 disables \(:aepo\) \*
 		A\(GR1 \| SYN_BD \| SYN_ATT, 1, GR1, AY1, YE, WH1, AY1, YE, WH1, AY1, YE, WH1, AY1, YE, WH1\), 2},9??0?
 grp 09??-10m 2220reg p OK conf.c:588:a92sc %? %@2152sc!'\''00?
 1;2;3;4;5;6;7;8;9??!219reg conf.c:5882sc %? %@2132sc!0?
-'\''1i int xafa;	/* fork question (:afa); 0 off, positive growth tokens between questions, negative a checkpoint question */
+'\''1i int xafa;	/* fork question (:afa); 0 off, positive: asked as a checkpoint every afa tokens of growth */
 int xafco;	/* fork context limit (:afco); estimated tokens a fork may reach; 0 unlimited */
 ??!219reg conf.c:20:m12sc %? %@2142sc!0?
 '\''2,#+1c ((pac|pr|aco!?|aclr?|afa|afco|ai|agr|ato|ata|aepo|ar(?!^(?:etry|ate|q))|aspec|ish|err|fr|ic|grp|mpt|rr|shape|seq|ts|td|order|hl[lwpr]?|left|lim|led|vis)\
@@ -2692,7 +2672,7 @@ _EO\(aepo, xaepo = \*arg \? MAX\(0, eo_val\(arg\)\) : xaepo \? 0 : 4000; return 
 1;4;7;8;9??!219reg ex.c:23242sc %? %@2132sc!0?
 '\''1s/8/9/??!219reg ex.c:46:m12sc %? %@2142sc!0?
 '\''2s/ud"/ud", "afork"/??!219reg ex.c:1839:m22sc %? %@2142sc!0?
-'\''3i _EO(afa, xafa = *arg ? eo_val(arg) : (xafa ? 0 : 5000);
+'\''3i _EO(afa, xafa = *arg ? MAX(0, eo_val(arg)) : (xafa ? 0 : 5000);
 	agent_fork_mark = agent_fork_budget = 0; return NULL;)
 _EO(afco, xafco = *arg ? MAX(0, eo_val(arg)) : xafco ? 0 : 20000; return NULL;)
 ??!219reg ex.c:2016:m32sc %? %@2142sc!0?
@@ -3573,7 +3553,7 @@ exit 0
 === END COMPAT ===
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 2da9847e..8f7c1e00 100644
+index cdfddbd1..0409d352 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -4,14 +4,14 @@ static unsigned long agent_epoch, agent_serial;
@@ -3595,17 +3575,12 @@ index 2da9847e..8f7c1e00 100644
  static unsigned long agent_rounds;	/* tool rounds of the current run */
  static unsigned long agent_tool_calls;	/* ex tool calls executed, cumulative */
  static size_t agent_capture_total;	/* tool output bytes, clipped ones included */
-@@ -108,10 +108,30 @@ static char *agent_banner_was, *agent_banner_was_key;
+@@ -108,10 +108,25 @@ static char *agent_banner_was, *agent_banner_was_key;
  static char agent_goal_ask[] =
  	"The goal is still set:\n%s\n\nIs it finished? If so, clear it with "
  	"agoal and then reply. If not, keep working toward it.";
-+/* afork: the question afa puts to the model, and what joins the last
-+ * message of a fork to b-4 and to the context it goes on with. */
-+static char agent_fork_ask[] =
-+	"Fork question: you may hand the rest of this work to a subagent. It "
-+	"runs on the same model and endpoint with a fresh context, logs to "
-+	"b-9, and its last message is joined back here. Run afork [instructions] "
-+	"to fork, or reply without commands to stay.";
++/* afork: what joins the last message of a fork to b-4 and to the
++ * context it goes on with. */
 +static char agent_fork_join[] =
 +	"The subagent fork is done. Full log in b-9. Its last message:\n%s";
 +static char *agent_fork_res;	/* the fork result for afork to return */
@@ -3626,7 +3601,7 @@ index 2da9847e..8f7c1e00 100644
  static int agent_autocompact(void);
  static void agent_epoch_merge(void);
  static void agent_reparse(void);
-@@ -603,7 +623,7 @@ static void agent_sync_buf(int i)
+@@ -603,7 +618,7 @@ static void agent_sync_buf(int i)
  /* A tool call can edit a log line by line; save once after the call. */
  static void agent_sync_pending(void)
  {
@@ -3635,7 +3610,7 @@ index 2da9847e..8f7c1e00 100644
  		if (agent_unsaved & (1 << (i - 3)))
  			agent_sync_buf(i);
  }
-@@ -614,9 +634,11 @@ static void agent_sync(struct lbuf *lb)
+@@ -614,9 +629,11 @@ static void agent_sync(struct lbuf *lb)
  		agent_log_edited = agent_log_stale[1] = 1;
  	if (lb == tempbufs[7].lb && !agent_logging)
  		agent_log_stale[0] = 1;
@@ -3648,7 +3623,7 @@ index 2da9847e..8f7c1e00 100644
  		if (tempbufs[i].lb != lb)
  			continue;
  		if (i == 3 && agent_packing)
-@@ -671,13 +693,14 @@ static void agent_init(void)
+@@ -671,13 +688,14 @@ static void agent_init(void)
  	temp_open(5, "/notes/", _ft);
  	temp_open(6, "/discarded/", _ft);
  	temp_open(7, "/asides/", _ft);
@@ -3664,7 +3639,7 @@ index 2da9847e..8f7c1e00 100644
  
  /* The log directory with room for a session name appended, or NULL. */
  static char *agent_logs(void)
-@@ -711,7 +734,7 @@ static int agent_load(int i)
+@@ -711,7 +729,7 @@ static int agent_load(int i)
  	return ret;
  }
  
@@ -3673,7 +3648,7 @@ index 2da9847e..8f7c1e00 100644
   * with load filled from those it has. */
  static int agent_attach(const char *dir, int load)
  {
-@@ -720,7 +743,7 @@ static int agent_attach(const char *dir, int load)
+@@ -720,7 +738,7 @@ static int agent_attach(const char *dir, int load)
  	/* Absolute paths survive :cd during the session. */
  	if (*dir != '/' && !(cwd = getcwd(NULL, 0)))
  		return -1;
@@ -3682,7 +3657,7 @@ index 2da9847e..8f7c1e00 100644
  		path = emalloc((cwd ? strlen(cwd) : 0) + strlen(dir) + 32);
  		sprintf(path, "%s%s%s/%s", cwd ? cwd : "", cwd ? "/" : "", dir,
  			agent_names[i - 3]);
-@@ -775,7 +798,7 @@ static unsigned long agent_entries_max(void);
+@@ -775,7 +793,7 @@ static unsigned long agent_entries_max(void);
  
  /* vi -r: continue the session saved in dir, or, when dir is a number k,
   * the one in the log directory with k sessions written after it. Its files
@@ -3691,7 +3666,7 @@ index 2da9847e..8f7c1e00 100644
  static int agent_resume(const char *dir)
  {
  	char *logs = NULL, *path = NULL, *best = NULL, **names = NULL;
-@@ -856,8 +879,8 @@ enum { AE_TEXT, AE_EPOCH, AE_USER, AE_TURN, AE_NOTICE };	/* entries */
+@@ -856,8 +874,8 @@ enum { AE_TEXT, AE_EPOCH, AE_USER, AE_TURN, AE_NOTICE };	/* entries */
  enum { AP_REASONING, AP_ASSISTANT, AP_EX, AP_RESULT };	/* turn parts */
  static char *agent_entry_roles[] = {"EPOCH", "USER", "TURN", "NOTICE"};
  static char *agent_part_roles[] = {"REASONING", "ASSISTANT", "EX", "RESULT"};
@@ -3702,7 +3677,7 @@ index 2da9847e..8f7c1e00 100644
  #define AGENT_ID	12		/* " id" of a header, with its NUL */
  #define AGENT_END	(AGENT_ID + 8)	/* "END id\n", with its NUL */
  
-@@ -1064,6 +1087,13 @@ static void agent_frame(const char *text, char *id, char *end)
+@@ -1064,6 +1082,13 @@ static void agent_frame(const char *text, char *id, char *end)
  	}
  }
  
@@ -3716,7 +3691,7 @@ index 2da9847e..8f7c1e00 100644
  /* The number of the last entry of the log being written; sets open to the
   * END line of a body a hand edit left open, else empty. Only an edit from
   * outside agent_log_write needs a parse: its own entries are closed and
-@@ -1071,7 +1101,7 @@ static void agent_frame(const char *text, char *id, char *end)
+@@ -1071,7 +1096,7 @@ static void agent_frame(const char *text, char *id, char *end)
  static unsigned long agent_log_tail(char *open)
  {
  	struct agent_span *spans;
@@ -3725,7 +3700,7 @@ index 2da9847e..8f7c1e00 100644
  	unsigned long n;
  	*open = '\0';
  	if (!agent_log_stale[i])
-@@ -1085,13 +1115,35 @@ static unsigned long agent_log_tail(char *open)
+@@ -1085,13 +1110,35 @@ static unsigned long agent_log_tail(char *open)
  	return n;
  }
  
@@ -3766,7 +3741,7 @@ index 2da9847e..8f7c1e00 100644
  }
  
  /* Append open, closing a body, then a header, its body and its end line to
-@@ -1109,7 +1161,7 @@ static void agent_log_write(const char *open, const char *head, const char *text
+@@ -1109,7 +1156,7 @@ static void agent_log_write(const char *open, const char *head, const char *text
  	sbuf_str(sb, end)
  	sbuf_nul(sb)
  	if (show)
@@ -3775,7 +3750,7 @@ index 2da9847e..8f7c1e00 100644
  	lb->useq++;
  	agent_logging = 1;
  	lbuf_edit(lb, sb->s, lbuf_len(lb), lbuf_len(lb), 0, 0);
-@@ -1126,7 +1178,7 @@ static const char *agent_log_mark(void)
+@@ -1126,7 +1173,7 @@ static const char *agent_log_mark(void)
  
  static void agent_turn_close(void)
  {
@@ -3784,7 +3759,7 @@ index 2da9847e..8f7c1e00 100644
  }
  
  /* Log a USER or NOTICE entry. */
-@@ -1146,7 +1198,7 @@ static void agent_log(const char *role, const char *text)
+@@ -1146,7 +1193,7 @@ static void agent_log(const char *role, const char *text)
   * with ar above 1; the TURN line always does. */
  static void agent_turn_part(int idx, const char *text)
  {
@@ -3793,7 +3768,7 @@ index 2da9847e..8f7c1e00 100644
  	char open[48] = "", head[128], id[AGENT_ID], end[AGENT_END];
  	char close[AGENT_END];
  	unsigned long last = agent_log_tail(close);
-@@ -1159,7 +1211,7 @@ static void agent_turn_part(int idx, const char *text)
+@@ -1159,7 +1206,7 @@ static void agent_turn_part(int idx, const char *text)
  	snprintf(head, sizeof(head), "%s%s%s %lu.%d%s\n", open, agent_log_mark(),
  		agent_part_roles[idx < 2 ? idx : AP_EX + (idx & 1)], *turn, idx, id);
  	if (!show)
@@ -3802,7 +3777,7 @@ index 2da9847e..8f7c1e00 100644
  	agent_log_write(close, head, text, end, show);
  }
  
-@@ -1337,8 +1389,9 @@ static char *agent_epoch_commit(const char *original, const char *summary)
+@@ -1337,8 +1384,9 @@ static char *agent_epoch_commit(const char *original, const char *summary)
  	if (agent_save(3) | agent_save(5))
  		ex_print("agent write failed; buffer text retained", msg_ft)
  	agent_history(0);
@@ -3813,7 +3788,7 @@ index 2da9847e..8f7c1e00 100644
  	agent_reparse();
  	return NULL;
  }
-@@ -1720,7 +1773,7 @@ static char *agent_cp_open;	/* the opening status and instructions */
+@@ -1720,7 +1768,7 @@ static char *agent_cp_open;	/* the opening status and instructions */
  static cJSON *agent_cp_lead;	/* a message sent before it, if any */
  /* The checkpoint or budget check a thinking question interrupted; its
   * messages stay in the context, with the question after them. */
@@ -3822,11 +3797,11 @@ index 2da9847e..8f7c1e00 100644
  	cJSON *cp;
  	char *open;
  	double bytes;
-@@ -2091,12 +2144,38 @@ static char *agent_budget_open(void)
+@@ -2091,12 +2139,36 @@ static char *agent_budget_open(void)
  	return s;
  }
  
-+/* The opening message of the afa fork question, asked as a budget check:
++/* The opening message of the afa fork question, asked as a checkpoint:
 + * fork now, or more tokens first. Only afork answers it: afork keeps the
 + * exchange that answers, Nafork drops it and postpones the question. */
 +static char *agent_fork_open(void)
@@ -3836,15 +3811,13 @@ index 2da9847e..8f7c1e00 100644
 +		"fork question.\n~%.0f", agent_tokens_at(agent_cp_bytes));
 +	if (xaco)
 +		k += sprintf(s + k, "/%d", xaco);
-+	k += sprintf(s + k, " tokens. You may hand the rest of the work to a "
++	sprintf(s + k, " tokens.\nYou may hand the rest of the work to a "
 +		"subagent: it runs on the same model and endpoint with a fresh "
-+		"context, logs to b-9, and its last message is joined back here. "
++		"context, logs to b-9, and its last message is joined back here.\n"
 +		"Call the ex tool: command afork [instructions] to fork now, or "
-+		"Nafork to defer the question for N tokens.");
-+	/* N stays a placeholder: the example count is arbitrary. */
-+	sprintf(s + k, "\nExample ex command to fork now:\n"
-+		"afork instructions\nExample ex command to defer it for N tokens:\n"
-+		"5000afork");
++		"Nafork to defer the question for N tokens.\n"
++		"Example ex command to fork now:\nafork instructions\n"
++		"Example ex command to defer it for 5000 tokens:\n5000afork");
 +	return s;
 +}
 +
@@ -3864,7 +3837,7 @@ index 2da9847e..8f7c1e00 100644
  	char note[64];
  	if (agent_checkpointing) {
  		agent_cp_outer.kind = agent_checkpointing;
-@@ -2121,11 +2200,14 @@ static void agent_checkpoint_begin(double tokens, int kind)
+@@ -2121,11 +2193,14 @@ static void agent_checkpoint_begin(double tokens, int kind)
  	if (agent_cp_logbuf == 3)
  		agent_entries[0] = agent_turn[0] = 0;
  	/* The opening message explains these; do not defer them for specs. */
@@ -3880,7 +3853,7 @@ index 2da9847e..8f7c1e00 100644
  	else
  		snprintf(note, sizeof(note), "[%s %s ~%.0f tokens]\n",
  			agent_cp_ronly ? "aclr" : "acl",
-@@ -2417,6 +2499,9 @@ static void agent_cp_build(void)
+@@ -2417,6 +2492,9 @@ static void agent_cp_build(void)
  	if (!agent_cp_open && agent_checkpointing == 2) {
  		agent_cp_open = agent_budget_open();
  		agent_log("USER", agent_cp_open);
@@ -3890,7 +3863,7 @@ index 2da9847e..8f7c1e00 100644
  	} else if (!agent_cp_open) {
  		sbuf_smake(sb, 1024)
  		agent_cp_status(sb, 1);
-@@ -2432,8 +2517,11 @@ static void agent_cp_build(void)
+@@ -2432,8 +2510,11 @@ static void agent_cp_build(void)
  		cJSON_AddItemToArray(agent_messages,
  			cJSON_Duplicate(agent_cp_lead, 1));
  		cJSON_ArrayForEach(m, calls) {
@@ -3904,19 +3877,19 @@ index 2da9847e..8f7c1e00 100644
  			cJSON_AddStringToObject(result, "tool_call_id",
  				cJSON_GetStringValue(cJSON_GetObjectItem(m, "id")));
  			cJSON_AddItemToArray(agent_messages, result);
-@@ -2496,6 +2584,33 @@ static void agent_checkpoint_end(void)
+@@ -2496,6 +2577,33 @@ static void agent_checkpoint_end(void)
  		agent_output(note);
  		return;
  	}
 +	/* A fork question leaves the context as it was too, unless afork ran:
 +	 * then its exchange stays, as the fork result joins the context. */
 +	if (kind == 4) {
++		/* the budget stays until the question it postpones is due */
 +		double post = agent_fork_budget;
-+		agent_fork_budget = 0;
 +		if (post)
 +			snprintf(note, sizeof(note), "[afa fork question "
 +				"postponed ~%d tokens, next after ~%.0f]\n", (int)post,
-+				agent_fork_mark + post + abs(xafa));
++				agent_fork_mark + post + xafa);
 +		else if (agent_fork_posted)
 +			snprintf(note, sizeof(note), "[afa fork question "
 +				"answered, the fork ran]\n");
@@ -3938,7 +3911,7 @@ index 2da9847e..8f7c1e00 100644
  	agent_acl_budget[r] = 0;
  	/* Only trims edit b-4: a rate-only checkpoint keeps the context as
  	 * sent, so the server cache continues from it. */
-@@ -3534,7 +3649,7 @@ static void agent_run_loop(const char *input)
+@@ -3534,7 +3642,7 @@ static void agent_run_loop(const char *input)
  		 * those the agent chose with acheck N. All come before aco,
  		 * and wait for the reply that replaces a withheld one: its cap
  		 * and note are not for them. */
@@ -3947,7 +3920,7 @@ index 2da9847e..8f7c1e00 100644
  			double tokens = agent_tokens();
  			/* acheck: agent_cp_ronly is still the budget check's */
  			if (agent_cp_asked && !agent_acl_spent(agent_cp_ronly))
-@@ -3559,7 +3674,8 @@ static void agent_run_loop(const char *input)
+@@ -3559,7 +3667,8 @@ static void agent_run_loop(const char *input)
  		if (compacted && agent_tokens() < xaco)
  			compacted = 0;
  		if (xaco && !compacted && !agent_packing && agent_logbuf == 3 &&
@@ -3957,7 +3930,7 @@ index 2da9847e..8f7c1e00 100644
  			if (!agent_autocompact() || epoch != agent_epoch || xquit)
  				return;
  			/* The pack conversation is gone; the resumed request gets a
-@@ -3571,6 +3687,41 @@ static void agent_run_loop(const char *input)
+@@ -3571,6 +3680,35 @@ static void agent_run_loop(const char *input)
  			agent_rounds = 0;
  			serial = agent_serial;
  		}
@@ -3974,32 +3947,26 @@ index 2da9847e..8f7c1e00 100644
 +				"reply left for the summary");
 +			continue;
 +		}
-+		/* afa: the fork question. A positive value asks again at every
-+		 * threshold of growth, pushing the question as a user message;
-+		 * a negative one is a budget check like a negative acl, asked
-+		 * as a checkpoint due agent_fork_budget tokens past the mark,
-+		 * which Nafork pushes forward. */
-+		if (xafa && !agent_forking && !agent_packing && agent_logbuf == 3 &&
-+				!agent_checkpointing && !asked) {
++		/* afa: the fork question, asked as a checkpoint once the context
++		 * grows by afa tokens from the mark, as acl does: the first
++		 * request only sets the mark. Nafork postpones it, adding N
++		 * tokens as agent_fork_budget. */
++		if (xafa > 0 && !agent_forking && !agent_packing &&
++				agent_logbuf == 3 && !agent_checkpointing && !asked) {
 +			double tokens = agent_tokens();
-+			int due = !agent_fork_mark || tokens >=
-+				agent_fork_mark + agent_fork_budget + abs(xafa);
-+			if (due) {
++			if (!agent_fork_mark || tokens < agent_fork_mark)
++				agent_fork_mark = tokens;
++			else if (tokens >= agent_fork_mark + agent_fork_budget + xafa) {
 +				agent_fork_mark = tokens;
 +				agent_fork_budget = 0;
-+				if (xafa < 0) {
-+					agent_checkpoint_begin(tokens, 4);
-+					continue;
-+				}
-+				cJSON_AddItemToArray(agent_messages,
-+					agent_msg("user", agent_fork_ask));
-+				agent_log("USER", agent_fork_ask);
++				agent_checkpoint_begin(tokens, 4);
++				continue;
 +			}
 +		}
  		/* The goal question waits out a checkpoint or budget check:
  		 * their opening would follow it as a second user message. */
  		if (goal_due && !agent_checkpointing) {
-@@ -3830,7 +3981,7 @@ reply:
+@@ -3830,7 +3968,7 @@ reply:
  			agent_turn_part(2 + 2 * index, cJSON_IsString(command) ?
  				command->valuestring : "invalid tool call");
  			if (!index)
@@ -4008,7 +3975,7 @@ index 2da9847e..8f7c1e00 100644
  			*agent_deferred = '\0';
  			if (agent_cancel || agent_pause)
  				err = "skipped: execution cancelled or suspended";
-@@ -3962,6 +4113,9 @@ reply:
+@@ -3964,6 +4102,9 @@ reply:
  		}
  		agent_turn_close();
  		int has_calls = cJSON_GetArraySize(calls);
@@ -4018,7 +3985,7 @@ index 2da9847e..8f7c1e00 100644
  		/* Read now: a pause below may run a nested session. */
  		int summed = agent_summed;
  		cJSON *finish = cJSON_GetObjectItem(cJSON_GetArrayItem(
-@@ -4051,6 +4205,7 @@ reply:
+@@ -4053,6 +4194,7 @@ reply:
  						"ex tool with command %s%s", textcall ? ": your reply "
  						"wrote a tool call as text, or called a tool that does "
  						"not exist. The only tool is ex" : "",
@@ -4026,20 +3993,17 @@ index 2da9847e..8f7c1e00 100644
  						think ? "acap N [note] or acap" : "acheck N or acheck",
  						agent_think_retry());
  					cJSON_AddItemToArray(agent_messages, agent_msg("user", msg));
-@@ -4225,6 +4380,24 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
+@@ -4227,6 +4369,21 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
  		AST("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
  			agent_notes_live(0), removed, epochs, n);
  	}
-+	char *name = xafa > 0 ? "growth" : xafa < 0 ? "budget" : "off";
-+	int k = xafa
-+		? snprintf(msg, sizeof(msg), "afa        %s%s%d tokens, "
-+			"%s", name, xafa < 0 ? " of " : ", ", abs(xafa),
-+			agent_fork_mark ?
-+			"next at" : "next at first reply")
++	int k = xafa > 0
++		? snprintf(msg, sizeof(msg), "afa        %d tokens of growth, %s",
++			xafa, agent_fork_mark ? "next at" : "mark at next request")
 +		: snprintf(msg, sizeof(msg), "afa        off");
-+	if (xafa && agent_fork_mark)
++	if (xafa > 0 && agent_fork_mark)
 +		k += snprintf(msg + k, sizeof(msg) - k, " ~%.0f%s",
-+			agent_fork_mark + agent_fork_budget + abs(xafa),
++			agent_fork_mark + agent_fork_budget + xafa,
 +			agent_fork_budget ? " (postponed)" : "");
 +	k += snprintf(msg + k, sizeof(msg) - k, ", afco %s",
 +		xafco ? "on" : "off");
@@ -4051,7 +4015,7 @@ index 2da9847e..8f7c1e00 100644
  	if (agent_goal)
  		AST("goal       %.200s", agent_goal);
  	if (lbuf_len(tempbufs[6].lb)) {
-@@ -4370,6 +4543,69 @@ static void *ec_agoal(char *loc, char *cmd, char *arg)
+@@ -4372,6 +4529,69 @@ static void *ec_agoal(char *loc, char *cmd, char *arg)
  	return NULL;
  }
  
@@ -4099,7 +4063,7 @@ index 2da9847e..8f7c1e00 100644
 +			agent_cp_done = 1;
 +		}
 +		snprintf(msg, sizeof(msg), "fork question postponed ~%ld tokens, "
-+				"next at ~%.0f", n, agent_fork_mark + n + abs(xafa));
++				"next at ~%.0f", n, agent_fork_mark + n + xafa);
 +		ex_print(msg, msg_ft)
 +		return NULL;
 +	}
@@ -4121,7 +4085,7 @@ index 2da9847e..8f7c1e00 100644
  /* Split url u into scheme with "://", host, ":port" (or empty) and path
   * (or empty); each output holds 256 bytes. */
  static void agent_ep_split(const char *u, char *sch, char *host,
-@@ -5203,6 +5439,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5205,6 +5425,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  		 * commit opens one in agent_epoch_commit. */
  		if (!compact)
  			agent_acl_count[0] = agent_acl_count[1] = 0;
@@ -4129,7 +4093,7 @@ index 2da9847e..8f7c1e00 100644
  		if (cmd[1] == '!') {
  			struct lbuf *lb = tempbufs[3].lb;
  			agent_syncing = 1;
-@@ -5716,6 +5953,155 @@ static int agent_autocompact(void)
+@@ -5718,6 +5939,155 @@ static int agent_autocompact(void)
  	return ok;
  }
  
@@ -4286,21 +4250,21 @@ index 2da9847e..8f7c1e00 100644
   * (bytes / 3, as agent_span_tokens). Over it, a headless apack of the log,
   * which then holds only those entries, merges them into one and replaces
 diff --git a/agent.h b/agent.h
-index 82cc47d0..1d18f63b 100644
+index 82cc47d0..05b3d2b4 100644
 --- a/agent.h
 +++ b/agent.h
 @@ -23,13 +23,31 @@ static int agent_acl_budget[2];
   * those run since the compaction window opened: a compaction commit or a
   * new conversation; index 0 is acl, 1 is aclr */
  static int agent_acl_limit[2], agent_acl_count[2];
-+/* afork: context tokens the fork question measured from, 0 unset. A
-+ * positive afa asks again at every threshold; a negative one is a budget
-+ * check like a negative acl, due abs(xafa) tokens past this mark, which
-+ * Nafork pushes forward for N tokens, dropping the exchange that
-+ * answered the question. */
++/* afork: context tokens the fork question measured from, 0 unset. As
++ * with acl, the first request only sets it; the question is asked once
++ * the context grows by afa tokens past it, and the mark moves to that
++ * point. Nafork pushes it forward for N tokens, dropping the exchange
++ * that answered the question. */
 +static double agent_fork_mark;
 +/* Nafork: the tokens the fork question was postponed by, 0 while it was
-+ * not; the question is due agent_fork_mark + agent_fork_budget + abs(xafa)
++ * not; the question is due agent_fork_mark + agent_fork_budget + xafa
 + * tokens in. */
 +static double agent_fork_budget;
 +/* 1 once afco has asked a fork for its summary: that one reply is the
@@ -4316,7 +4280,7 @@ index 82cc47d0..1d18f63b 100644
   * 3: ath N,M thinking question, only acap runs; it interrupts the task, a
 - * pack, 1 or 2, which goes on once it ends */
 + * pack, 1 or 2, which goes on once it ends;
-+ * 4: afa < 0 fork question, asked as a budget check, only afork runs;
++ * 4: afa fork question, only afork runs;
 + * afork keeps the exchange that answers it, Nafork drops it and
 + * postpones the question */
  static int agent_checkpointing;
@@ -4331,10 +4295,10 @@ index 82cc47d0..1d18f63b 100644
  static void *ec_arq(char *loc, char *cmd, char *arg);
  static void *ec_ath(char *loc, char *cmd, char *arg);
 diff --git a/cbuild.sh b/cbuild.sh
-index ef0cfbb8..e9ef3be8 100755
+index 48198936..1b3ff838 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
-@@ -314,9 +314,41 @@ spec() {
+@@ -310,9 +310,37 @@ spec() {
                  "Example: limit replies to 8192 tokens\n:arq {\"max_tokens\"\\:8192}\n" \
                  "Example: remove the limit again\n:arq {\"max_tokens\"\\:null}\n" \
                  "Example: restore the default fields\n:arq")
@@ -4355,18 +4319,14 @@ index ef0cfbb8..e9ef3be8 100755
          /^     ai\[1\]/ && !aspec_done {
 +            spec("afa[0]  Ask the agent whether it wants to fork",
 +                "A positive argument is the estimated token growth between questions;\n" \
-+                "a negative one is a budget check asked as a checkpoint. No argument\n" \
-+                "enables at 5000 or toggles off.",
-+                "Once due the agent is shown the fork question and answers with an afork\n" \
-+                "tool call, or with no call at all. A positive value asks again at every\n" \
-+                "threshold of growth, the question pushed as a user message. A negative\n" \
-+                "one works like a negative acl: it is due once the estimated context grows\n" \
-+                "by -afa tokens from the last question, and is asked as a checkpoint in\n" \
-+                "b-8, where afork is the only answer. A bare afork keeps that exchange\n" \
-+                "and runs the fork; a digit prefix, as in 5000afork, postpones the\n" \
-+                "question for that many tokens, pushing the mark forward and dropping\n" \
-+                "the exchange. A compaction commit or a new conversation re-arms it.\n" \
-+                "ast shows it.")
++                "0 disables. No argument enables at 5000 or toggles off.",
++                "Works like a positive acl: the first request sets the mark, and the\n" \
++                "question is due once the estimated context grows by afa tokens from\n" \
++                "it. It is asked as a checkpoint in b-8, where afork is the only answer.\n" \
++                "A bare afork keeps that exchange and runs the fork; a digit prefix, as\n" \
++                "in 5000afork, postpones the question for that many tokens, pushing the\n" \
++                "mark forward and dropping the exchange. A compaction commit or a new\n" \
++                "conversation re-arms it. ast shows it.")
 +            spec("afco[0]  Cap the context of a fork",
 +                "A positive argument is the estimated input-token limit; 0 disables.\n" \
 +                "No argument enables at 20000 or toggles off.",
@@ -4377,14 +4337,14 @@ index ef0cfbb8..e9ef3be8 100755
                  "A positive value is the tokens of estimated context growth between\n" \
                  "checkpoints; a negative one leaves them to the agent, counting from\n" \
 diff --git a/conf.c b/conf.c
-index aba4a9fc..cd2477ed 100644
+index aba4a9fc..83a417ba 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -18,6 +18,8 @@ int xar = 1;	/* agent reasoning (:ar): 0 dropped, 1 logged, 2 logged and display
  int xaco;	/* autocompact input-token threshold; 0 disables */
  int xacl;	/* agent context checkpoints (:acl); 0 off, positive growth tokens, negative budget check */
  int xaclr;	/* rate-only checkpoints (:aclr), no trims; 0 off, positive growth tokens, negative budget check */
-+int xafa;	/* fork question (:afa); 0 off, positive growth tokens between questions, negative a checkpoint question */
++int xafa;	/* fork question (:afa); 0 off, positive: asked as a checkpoint every afa tokens of growth */
 +int xafco;	/* fork context limit (:afco); estimated tokens a fork may reach; 0 unlimited */
  static int xaco_browse;	/* last selected mode: aco! rather than aco */
  
@@ -4401,7 +4361,7 @@ index aba4a9fc..cd2477ed 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index f6124a83..6f41dfc8 100644
+index f6124a83..18325ef4 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -43,7 +43,7 @@ sbuf **xregs;			/* string registers */
@@ -4426,7 +4386,7 @@ index f6124a83..6f41dfc8 100644
  _EO(aclr, xaclr = *arg ? eo_val(arg) : (xaclr ? 0 : 5000);
  	agent_acl_limit[1] = MAX(0, atoi(loc)); agent_acl_count[1] = 0;
  	agent_acl_mark[1] = agent_acl_budget[1] = 0; return NULL;)
-+_EO(afa, xafa = *arg ? eo_val(arg) : (xafa ? 0 : 5000);
++_EO(afa, xafa = *arg ? MAX(0, eo_val(arg)) : (xafa ? 0 : 5000);
 +	agent_fork_mark = agent_fork_budget = 0; return NULL;)
 +_EO(afco, xafco = *arg ? MAX(0, eo_val(arg)) : xafco ? 0 : 20000; return NULL;)
  
