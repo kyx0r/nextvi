@@ -651,50 +651,29 @@ under that half.
 
 subagent.sh
 --------------
-Hands part of a session to a subagent: the same model and endpoint, run
-with a fresh context, so the long work does not crowd the main
-conversation. It applies on top of agent.sh, so run the two as a chain:
-./agent.sh subagent.sh
-bgagent.sh, advagent.sh and bgagent_epoch.sh are compatible with it; a
-compat block moves the fork log to b-10 where one of them has already
-grown tempbufs.
+Hands part of a session to a subagent: the same model and endpoint, started
+with a fresh context, so long work does not crowd the main conversation.
+Apply it on top of agent.sh: ./agent.sh subagent.sh
+It is compatible with bgagent.sh, advagent.sh and bgagent_epoch.sh; with
+those the fork log moves from b-9 to b-10.
 
-The new ex command "afork [instructions]" forks. Text is the task; afork
-alone runs the agent goal, or a default one when there is no goal. A
-digit prefix instead postpones the fork question for that many tokens,
-as in 5000afork. It needs a running agent and is refused inside a fork:
+The new ex command "afork [instructions]" starts a fork. The text is its
+task; without one it works on the agent goal, or a default task. The fork
+logs its own conversation to the /forks/ buffer. When it stops, its last
+message joins the main conversation, which carries on with what the fork
+found out. Checkpoints and autocompaction do not apply inside a fork, and
 a fork cannot fork.
 
-A fork drops the current context and starts fresh, logging its own
-conversation to b-9, the /forks/ buffer, which each fork empties first.
-Autocompaction and checkpoints do not apply inside it, and it measures
-its own context rather than inheriting the parent's anchor. It ends when
-the agent inside stops; its last message is joined to b-4 and to the
-context as "The subagent fork is done. Full log in b-9.", so the
-conversation goes on with what the fork found out. The join is only made
-when the fork did not replace the conversation underneath it.
+The new option "afa" lets the agent decide when to fork. Like acl, once
+the context has grown by afa tokens it stops and is asked the fork
+question as a checkpoint. It answers with afork to fork now, or with a
+count such as 5000afork to ask again later. No argument enables at 5000
+or toggles off.
 
-The new option "afa", the ex command ":afa", asks the agent whether it
-wants to fork. A positive argument is the estimated token growth between
-questions; a negative one is a budget check, due once the context grows
-by -afa tokens from the last question. No argument enables at 5000 or
-toggles off. Once due the agent is shown the fork question and answers
-with an afork tool call, or with no call at all to stay. A positive
-value pushes the question as a user message; a negative one asks it as a
-checkpoint in b-8, like a negative acl, where afork is the only answer:
-a bare afork keeps the exchange and runs the fork, while a digit prefix,
-as in 5000afork, postpones the question for that many tokens and drops
-that exchange. A compaction commit or a new conversation re-arms it, and
-ast shows it.
-
-The new option "afco", the ex command ":afco", caps a fork's context at
-an estimated input-token limit; 0 disables, and no argument enables at
-20000 or toggles off. A fork that reaches the limit is asked for its
-summary in one reply, with no commands and no tool calls; that reply is
-logged in b-9, joins the conversation and ends the fork. It does not
-apply to the parent.
-
-A fork's summary opens a new acl/aclr window and a new fork question.
+The new option "afco" caps how large a fork's context may grow. At the
+limit the fork is asked to summarise in one reply, and that summary is
+what joins the main conversation. No argument enables at 20000 or
+toggles off.
 
 lsp.sh
 --------------
