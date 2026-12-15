@@ -664,6 +664,12 @@ message joins the main conversation, which carries on with what the fork
 found out. Checkpoints and autocompaction do not apply inside a fork, and
 a fork cannot fork.
 
+While a fork runs, Escape stops it and opens a prompt on its log, where a
+message steers the fork and continues it in its own context; the fork
+joins once a run ends on its own. Ctrl-C cancels the fork alone: the main
+conversation goes on with a note that it was cancelled. Ctrl-O suspends to
+the editor as usual.
+
 The new option "afa" lets the agent decide when to fork. Like acl, once
 the context has grown by afa tokens it stops and is asked the fork
 question as a checkpoint. It answers with afork to fork now, or with a
