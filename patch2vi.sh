@@ -24,6 +24,7 @@ Then call:          patch2vi_wrapper [flag] input.patch [output.sh]
                     regen_all [1]
                     rebuild_all [1]
                     commit_chain script.sh...
+                    commit_drop [N]
 
 Set $P2VI to point to patch2vi binary.
 Functions look for the binary as ./patch2vi, then as patch2vi on $PATH.
@@ -1081,6 +1082,53 @@ commit_chain() (
 		P2VI_PATCH="$P2VI_PATCH $s"
 	done
 	printf "%s\n" "DONE: $# commits" >&2
+)
+
+# Undo the last N commit_chain commits (default 1): restore the files they
+# touched to their state before them and delete the files they added. Other
+# changes are left alone; refuses if a touched file has uncommitted changes,
+# or unless all N are "tmp:".
+# Usage: commit_drop [N]
+commit_drop() (
+	set -e
+	IFS=$P2VIFS
+	n=${1:-1}
+	case $n in
+	''|*[!0-9]*|0)
+		echo "Usage: commit_drop [N]" >&2
+		return 1
+		;;
+	esac
+	subj=$(git log -n "$n" --format=%s)
+	if [ "$(printf '%s\n' "$subj" | grep -c '^tmp: ')" -ne "$n" ]; then
+		printf "%s\n" "NOT ALL tmp: COMMITS in the last $n:" "$subj" >&2
+		return 1
+	fi
+	base=$(git rev-parse "HEAD~$n")
+	git -c core.quotepath=off diff --name-only --no-renames "$base" HEAD \
+		> "$P2VITMP.drop"
+	# never clobber uncommitted work in a file the commits touched
+	busy=$(git -c core.quotepath=off status --porcelain --no-renames |
+		cut -c4- | grep -Fxf "$P2VITMP.drop" || true)
+	if [ -n "$busy" ]; then
+		printf "%s\n" "UNCOMMITTED CHANGES in files to drop, commit or stash:" "$busy" >&2
+		rm -f "$P2VITMP.drop"
+		return 1
+	fi
+	git reset -q --soft "$base"
+	while IFS= read -r f
+	do
+		if git cat-file -e "$base:$f" 2>/dev/null; then
+			git checkout -q "$base" -- "$f"
+		else	# added by the commits
+			git rm -q --cached --ignore-unmatch -- "$f"
+			rm -f "$f"
+			case $f in */*) rmdir -p "${f%/*}" 2>/dev/null || true ;; esac
+		fi
+	done < "$P2VITMP.drop"
+	c=$(wc -l < "$P2VITMP.drop" | tr -d ' ')
+	rm -f "$P2VITMP.drop"
+	printf "%s\n" "DROPPED: $n commits, $c files, now at $(git log -1 --format='%h %s')" >&2
 )
 
 # Run every generated script, restoring the tree after each (1: also build).
