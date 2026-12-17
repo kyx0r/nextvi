@@ -23,6 +23,7 @@ Then call:          patch2vi_wrapper [flag] input.patch [output.sh]
                     run_patches [1]
                     regen_all [1]
                     rebuild_all [1]
+                    commit_chain script.sh...
 
 Set $P2VI to point to patch2vi binary.
 Functions look for the binary as ./patch2vi, then as patch2vi on $PATH.
@@ -1041,6 +1042,45 @@ discard_compats() (
 		p2v_reemit "$s"
 		printf "%s\n" "DISCARDED: $s"
 	done
+)
+
+# Apply scripts $@ in order on the current branch, committing each as
+# "tmp: name.sh". P2VI_PATCH carries the names applied so far, as in a chain.
+# Needs a clean tree. Stops at the first failure, leaving it uncommitted.
+# Usage: commit_chain script.sh...
+commit_chain() (
+	set -e
+	IFS=$P2VIFS
+	if [ "$#" -eq 0 ]; then
+		echo "Usage: commit_chain script.sh..." >&2
+		return 1
+	fi
+	for s in "$@"
+	do
+		if [ ! -f "$s" ] || ! p2v_ours "$s"; then
+			printf "%s\n" "NOT A PATCH2VI SCRIPT: $s" >&2
+			return 1
+		fi
+	done
+	if [ -n "$(git status --porcelain)" ]; then
+		echo "DIRTY TREE: commit or stash first" >&2
+		return 1
+	fi
+	P2VI_PATCH=
+	export P2VI_PATCH
+	for s in "$@"
+	do
+		s=${s#./}
+		printf "%s\n" "RUNNING: $s" >&2
+		if ! "./$s"; then
+			printf "%s\n" "FAILED: $s, left uncommitted" >&2
+			return 1
+		fi
+		git add -A
+		git commit -q --allow-empty -m "tmp: $s"
+		P2VI_PATCH="$P2VI_PATCH $s"
+	done
+	printf "%s\n" "DONE: $# commits" >&2
 )
 
 # Run every generated script, restoring the tree after each (1: also build).
