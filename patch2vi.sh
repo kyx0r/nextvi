@@ -611,7 +611,8 @@ p2v_cmdline() (
 	line=
 	for c in $1
 	do
-		[ -z "$line" ] && line="./$c" || line="$line $c"
+		case $c in ./*) ;; *) [ -z "$line" ] && c="./$c" ;; esac
+		line="${line:+$line }$c"
 	done
 	printf "%s\n" "$line"
 )
