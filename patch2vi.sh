@@ -452,13 +452,17 @@ p2v_splitcompat() {
 		printf "" > out
 		print n " " $4 " " lbl()
 		incb = 1
-		inpat = 0
+		inpat = 1
+		old = 0
+		hdr = 1
 		next
 	}
-	incb && $0 == "=== COMPAT PATCH ===" { inpat = 1; next }
-	incb && inpat && $0 == "=== END ===" { inpat = 0; next }
-	incb && $0 == "=== END COMPAT ===" { incb = 0; next }
-	inpat			{ print > out }
+	# Pre-2.0 scripts wrap the diff in === COMPAT PATCH === ... === END ===.
+	hdr && $0 == "=== COMPAT PATCH ===" { hdr = 0; old = 1; next }
+	{ hdr = 0 }
+	incb && old && inpat && $0 == "=== END ===" { inpat = 0; next }
+	incb && $0 == "=== END COMPAT ===" { incb = 0; inpat = 0; next }
+	incb && inpat		{ print > out }
 	' "$1"
 }
 
@@ -835,10 +839,11 @@ p2v_head() (
 	cat > "$work/extract.awk" <<'EOF'
 /^=== PATCH2VI PATCH ===$/ { patch = 1 }
 patch { print; next }
-/^=== PATCH2VI COMPAT / { compat = 1; print; next }
-compat && /^=== COMPAT PATCH ===$/ { diff = 1; next }
-compat && /^=== END ===$/ { diff = 0; next }
-compat && /^=== END COMPAT ===$/ { compat = 0; next }
+/^=== PATCH2VI COMPAT / { compat = 1; diff = 1; old = 0; hdr = 1; print; next }
+hdr && /^=== COMPAT PATCH ===$/ { hdr = 0; old = 1; next }
+{ hdr = 0 }
+compat && old && diff && /^=== END ===$/ { diff = 0; next }
+compat && /^=== END COMPAT ===$/ { compat = 0; diff = 0; next }
 compat && diff { print }
 EOF
 	root=$(git rev-parse --show-toplevel)

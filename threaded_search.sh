@@ -971,7 +971,6 @@ fi
 
 exit 0
 === PATCH2VI COMPAT 231 src=rstr.sh ===
-=== COMPAT PATCH ===
 --- a/lbuf.c
 +++ b/lbuf.c
 @@ -502,7 +502,7 @@
@@ -1027,7 +1026,6 @@ exit 0
  	rstr_cmp(2##gen, wbeg, wend, cmpcase) \
  } } \
  
-=== END ===
 === END COMPAT ===
 === PATCH2VI PATCH ===
 diff --git a/cbuild.sh b/cbuild.sh

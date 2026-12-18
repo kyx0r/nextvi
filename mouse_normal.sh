@@ -795,7 +795,6 @@ fi
 
 exit 0
 === PATCH2VI COMPAT 231 src=linewrap_v2.sh ===
-=== COMPAT PATCH ===
 --- a/vi.c
 +++ b/vi.c
 @@ -796,14 +796,30 @@
@@ -831,7 +830,6 @@ exit 0
  			*off = mln ? vi_col2off(xb, *row, MAX(0, p)) : 0;
  			return mv;
  		}
-=== END ===
 === END COMPAT ===
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c

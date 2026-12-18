@@ -4157,7 +4157,6 @@ fi
 
 exit 0
 === PATCH2VI COMPAT 231 src=lsp.sh ===
-=== COMPAT PATCH ===
 --- /dev/null
 +++ b/lsp.c
 @@ -1155,7 +1155,7 @@
@@ -4212,10 +4211,8 @@ exit 0
  }
  
  /* redraw the screen */
-=== END ===
 === END COMPAT ===
 === PATCH2VI COMPAT 232 src=visual.sh ===
-=== COMPAT PATCH ===
 --- a/vi.c
 +++ b/vi.c
 @@ -47,6 +47,7 @@
@@ -4253,7 +4250,6 @@ exit 0
  	restore(xrow)
  	restore(xoff)
  	restore(xtop)
-=== END ===
 === END COMPAT ===
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c

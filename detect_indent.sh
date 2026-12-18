@@ -952,7 +952,6 @@ fi
 
 exit 0
 === PATCH2VI COMPAT 231 src=splits.sh ===
-=== COMPAT PATCH ===
 --- a/vi.h
 +++ b/vi.h
 @@ -563,9 +563,9 @@
@@ -968,10 +967,8 @@ exit 0
  
  #define exbuf_save(buf) \
  	buf->row = xrow; \
-=== END ===
 === END COMPAT ===
 === PATCH2VI COMPAT 232 src=incsearch.sh ===
-=== COMPAT PATCH ===
 --- a/led.c
 +++ b/led.c
 @@ -554,13 +554,6 @@
@@ -1000,7 +997,6 @@ exit 0
  				sbuf_str(sb, cs)
  		}
  		is->sug = NULL;
-=== END ===
 === END COMPAT ===
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c

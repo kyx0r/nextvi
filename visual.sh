@@ -1415,7 +1415,6 @@ fi
 
 exit 0
 === PATCH2VI COMPAT 231 src=lsp.sh ===
-=== COMPAT PATCH ===
 --- a/vi.c
 +++ b/vi.c
 @@ -338,10 +338,10 @@
@@ -1447,7 +1446,6 @@ exit 0
  				} else if (k == 'K') {
  					if (xb_path && xb_path[0])
  						lsp_hover(xb_path, xrow, xoff);
-=== END ===
 === END COMPAT ===
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c

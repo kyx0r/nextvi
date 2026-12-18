@@ -166,7 +166,6 @@ fi
 
 exit 0
 === PATCH2VI COMPAT 231 src=visual.sh ===
-=== COMPAT PATCH ===
 --- a/vi.c
 +++ b/vi.c
 @@ -613,7 +613,7 @@
@@ -178,7 +177,6 @@ exit 0
  			xb_path[0] ? xb_path : "unnamed",
  			xb->modified ? "modified" : "unmodified",
  			xrow+1, lbuf_len(xb),
-=== END ===
 === END COMPAT ===
 === PATCH2VI PATCH ===
 diff --git a/vi.c b/vi.c

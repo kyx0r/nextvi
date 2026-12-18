@@ -3794,7 +3794,6 @@ fi
 
 exit 0
 === PATCH2VI COMPAT 231 src=./agent.sh src=bgagent.sh src=./advagent.sh src=./bgagent_epoch.sh ===
-=== COMPAT PATCH ===
 --- /dev/null
 +++ b/agent.c
 @@ -4,20 +4,20 @@
@@ -4066,7 +4065,6 @@ exit 0
  extern struct buf *ex_buf;
  extern struct buf *ex_pbuf;
  #define istempbuf(buf) (buf >= tempbufs && buf < tempbufs + LEN(tempbufs))
-=== END ===
 === END COMPAT ===
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c

@@ -891,7 +891,6 @@ fi
 
 exit 0
 === PATCH2VI COMPAT 231 src=detect_indent.sh ===
-=== COMPAT PATCH ===
 --- a/led.c
 +++ b/led.c
 @@ -641,7 +641,33 @@
@@ -962,10 +961,8 @@ exit 0
  		default:
  			if (c == '\n' || TK_INT(c))
  				return c;
-=== END ===
 === END COMPAT ===
 === PATCH2VI COMPAT 232 src=incsearch.sh ===
-=== COMPAT PATCH ===
 --- a/led.c
 +++ b/led.c
 @@ -597,11 +597,6 @@
@@ -997,10 +994,8 @@ exit 0
  			if ((cs = led_read(kmap, c)))
  				sbuf_str(sb, cs)
  		}
-=== END ===
 === END COMPAT ===
 === PATCH2VI COMPAT 233 src=arrowkeys_insert.sh ===
-=== COMPAT PATCH ===
 --- a/led.c
 +++ b/led.c
 @@ -896,7 +896,7 @@
@@ -1012,10 +1007,8 @@ exit 0
  						c = term_read(TK_CTL('l'));
  					} while (page && (c == '\t' || c == TK_CTL('_')));
  					term_clean();
-=== END ===
 === END COMPAT ===
 === PATCH2VI COMPAT 234 src=incsearch.sh src=detect_indent.sh ===
-=== COMPAT PATCH ===
 --- a/led.c
 +++ b/led.c
 @@ -641,7 +641,6 @@
@@ -1037,7 +1030,6 @@ exit 0
  			if (xtc && ai_max < 0 && sb->s[ps] == ':') {
  				int typed, full = c == TK_CTL('_') || xtc > 1;
  				if (!compsb)
-=== END ===
 === END COMPAT ===
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
