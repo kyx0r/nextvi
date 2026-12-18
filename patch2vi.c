@@ -5969,7 +5969,7 @@ static int compat_apply_file(file_patch_t *fp)
 	struct lbuf *lb;
 	char **lines, **out = NULL, **old = NULL, **new = NULL, *text;
 	int nlines, nout = 0, ocap = 0, ncap = 0, cap = 0;
-	int nold, nnew, cur = 0, i, k, lo, hi, pos, hint, st = 0;
+	int nold = 0, nnew = 0, cur = 0, i, k, lo, hi, pos, hint, st = 0;
 	if (!(lb = compat_openbuf(fp->path))) {
 		fprintf(stderr, "%s: cannot open %s\n", compat_pre, fp->path);
 		return -1;
