@@ -17,6 +17,7 @@ Then call:          patch2vi_wrapper [flag] input.patch [output.sh]
                     view_head [N] [file.sh ...]
                     compat_order [README]
                     compat_check [max]
+                    compat_fix
                     recompat target.sh [origin.sh]
                     reindex [file.sh | 1]
                     discard_compats [file.sh]
@@ -25,7 +26,7 @@ Then call:          patch2vi_wrapper [flag] input.patch [output.sh]
                     rebuild_all [1]
                     commit_chain script.sh...
                     commit_drop [N]
-                    compat_fix
+                    reanchor target.sh [commit...]
 
 Set $P2VI to point to patch2vi binary.
 Functions look for the binary as ./patch2vi, then as patch2vi on $PATH.
@@ -259,8 +260,92 @@ p2v_splitcompat() {
 
 # --- conversion --------------------------------------------------------------
 
+# Re-emit $1 in place with its base patch's pre-image files on disk, so the
+# anchors patch2vi checks against them (a6-a9) survive; they are restored
+# after. Pre-image from the index lines, else from the first commit of $3...
+# the patch applies to. None found: $2=1 fails, else re-emits without it.
+p2v_anchored() (
+	IFS=$P2VIFS
+	s=$1
+	strict=$2
+	shift 2
+	w=$P2VITMP.anchored
+	rm -rf "$w"
+	mkdir -p "$w/save"
+	sed '1,/^=== PATCH2VI PATCH ===$/d' "$s" > "$w/diff"
+	# only files the patch edits; new ones need no pre-image
+	files=$(git apply --numstat "$w/diff" 2>/dev/null | cut -f3 | grep -vxF "${s#./}" | sort -u)
+	if [ -z "$files" ]; then
+		rm -rf "$w"
+		$P2VI -o "$s" "$s"
+		return
+	fi
+	export GIT_INDEX_FILE="$w/idx"
+	ok=
+	if git apply --build-fake-ancestor="$w/idx" "$w/diff" 2>/dev/null; then
+		ok=1
+	else
+		for c in "$@"
+		do
+			rm -f "$w/idx"
+			if git read-tree "$c" 2>/dev/null &&
+				git apply --cached --check "$w/diff" 2>/dev/null; then
+				ok=1
+				break
+			fi
+		done
+	fi
+	pre=
+	[ -n "$ok" ] && pre=$(git ls-files -- $files)
+	unset GIT_INDEX_FILE
+	if [ -z "$ok" ]; then
+		if [ -n "$strict" ]; then
+			rm -rf "$w"
+			printf "%s\n" "NO PREIMAGE: $s left as it was, anchors 5-9 may be lost" >&2
+			return 1
+		fi
+		printf "%s\n" "NO PREIMAGE: $s re-emitted from the tree, anchors 5-9 may be lost" >&2
+	fi
+	for f in $pre
+	do
+		[ -e "$f" ] || continue
+		mkdir -p "$(dirname "$w/save/$f")"
+		cp -p "$f" "$w/save/$f"
+	done
+	[ -z "$pre" ] || GIT_INDEX_FILE="$w/idx" git checkout-index -f -- $pre
+	st=0
+	$P2VI -o "$s" "$s" || st=$?
+	for f in $pre
+	do
+		if [ -e "$w/save/$f" ]; then
+			cp -p "$w/save/$f" "$f"
+		else
+			rm -f "$f"
+			case $f in */*) rmdir -p "${f%/*}" 2>/dev/null || true ;; esac
+		fi
+	done
+	rm -rf "$w"
+	return $st
+)
+
 # Re-emit $1 in place from its embedded patch and compat blocks.
-p2v_reemit() { $P2VI -o "$1" "$1"; }
+p2v_reemit() { p2v_anchored "$1" "" ; }
+
+# Re-emit $1 keeping its base anchors, after -C/-E (never before: the replay
+# must see the real tree). commit...: pre-image candidates if index lines fail.
+# Usage: reanchor target.sh [commit...]
+reanchor() {
+	if [ -z "$1" ]; then
+		echo "Usage: reanchor target.sh [commit...]" >&2
+		return 1
+	fi
+	p2v_ours "$1" || return 1
+	p2v_getbin || return 1
+	p2v_ra=$1
+	shift
+	p2v_anchored "$p2v_ra" 1 "$@" || return 1
+	printf "%s\n" "REANCHORED: $p2v_ra" >&2
+}
 
 # Convert a .patch to a script; flag is passed to patch2vi.
 # Usage: patch2vi_wrapper [flag] input.patch [output.sh]
@@ -996,6 +1081,8 @@ recompat() (
 			return 1
 		fi
 		p2v_restore
+		# -C checked the base's anchors against this tree: redo them
+		reanchor "$target" || true
 		printf "%s\n" "COLLAPSED: $target <- $origin, $n blocks into 1"
 	done 3<<EOF
 $list
@@ -1174,6 +1261,8 @@ compat_fix() (
 		rm -f "$P2VITMP.fix"
 		return 1
 	fi
+	# pre-image candidates for reanchor: the tmp: commits and their base
+	cands=$(git rev-list --reverse -n "$((n + 1))" HEAD)
 	keep=/tmp/compat_fix.$$.patch
 	cp "$P2VITMP.fix" "$keep"
 	p2v_git_src checkout -q HEAD
@@ -1189,6 +1278,8 @@ compat_fix() (
 		rm -f "$P2VITMP.fix"
 		return 1
 	fi
+	# -C checked the base's anchors against the dropped tree: redo them
+	reanchor "$tgt" $cands || true
 	rm -f "$P2VITMP.fix" "$keep"
 	printf "%s\n" "FIXED: $tgt compat on $label" >&2
 )
