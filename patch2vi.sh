@@ -748,11 +748,11 @@ extract_compats() (
 				printf "%s\n" "EMPTY: $s block $n" >&2
 				continue
 			fi
-			# name: <script>-<n>-<origins>, .sh dropped, joined by -
+			# name: <script>-<n>-<origins>, ./ and .sh dropped, joined by -
 			p="compat/${s%.sh}-$n"
 			case $src in
 			?*)	p="$p-$(printf '%s' "$src" |
-				sed 's/\.sh$//; s/\.sh /-/g')" ;;
+				sed 's|^\./||; s| \./| |g; s/\.sh$//; s/\.sh /-/g')" ;;
 			esac
 			mv "$work/$n.patch" "$p.patch"
 			printf "%s\n" "EXTRACTED: $p.patch"
