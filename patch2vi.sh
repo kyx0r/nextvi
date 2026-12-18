@@ -21,6 +21,7 @@ compat_order [README]
 compat_check [max]
 compat_fix
 recompat target.sh [origin.sh]
+base_fix
 reindex [file.sh | 1]
 discard_compats [file.sh]
 run_patches [1]
@@ -32,6 +33,8 @@ reanchor target.sh [commit...]
 
 Workflow for a script whose compat misses hunks:
 commit_chain origin.sh... target.sh; edit sources; compat_fix
+Workflow for editing a script's own patch:
+commit_chain origin.sh... target.sh; edit sources; base_fix
 
 Environment:
 P2VI        patch2vi binary (default ./patch2vi, else patch2vi on $PATH)
@@ -113,6 +116,21 @@ compat_check [max]
 Build every combination of each target's origins, smallest first, and
 report those no order applies or builds in. max caps the combinations
 per target. Returns 1 if any failed. Needs a clean tree.
+EOF
+		;;
+	base_fix) cat <<'EOF'
+base_fix
+After "commit_chain origin.sh... target.sh" and hand edits to the
+sources that change target's own patch:
+1. reads the chain from the run of "tmp:" commits at HEAD (the newest
+   is the target); refuses if nothing was edited since;
+2. takes the target's patch plus the edits and new files as its new
+   base patch (scripts, *.patch and compat/ excluded) and reverts them;
+3. commit_drop's the tmp: commits;
+4. replaces the target's base patch and re-emits it from its pre-image.
+Compat blocks and scripts depending on the target are left as they
+are, stale by design. Does not commit. On failure the target is
+restored and the patch is kept in /tmp and its path printed.
 EOF
 		;;
 	compat_fix) cat <<'EOF'
@@ -1402,6 +1420,70 @@ compat_fix() (
 	reanchor "$tgt" $cands || true
 	rm -f "$P2VITMP.fix" "$keep"
 	printf "%s\n" "FIXED: $tgt compat on $label" >&2
+)
+
+# Like compat_fix, but the edits become the target's new base patch:
+# the diff from the commit before the target's tmp: commit to the tree.
+base_fix() (
+	set -e
+	IFS=$P2VIFS
+	chain=$(git log --format=%s | sed -n '/^tmp: /!q; s/^tmp: //p' | sed -n '1!G;h;$p')
+	n=$(printf '%s' "$chain" | grep -c '' || true)
+	if [ "$n" -lt 1 ]; then
+		echo "NO CHAIN: need tmp: commits at HEAD (origins + target)" >&2
+		return 1
+	fi
+	tgt=$(printf '%s\n' "$chain" | tail -n 1)
+	if [ ! -f "$tgt" ] || ! p2v_ours "$tgt"; then
+		printf "%s\n" "NOT A PATCH2VI SCRIPT: $tgt" >&2
+		return 1
+	fi
+	printf "%s\n" "CHAIN: $(printf '%s\n' "$chain" | tr '\n' ' ')" >&2
+	# the base patch applies on top of the origins: HEAD~1
+	pre=$(git rev-parse HEAD~1)
+	# sources only: not generated scripts, this file or extracted files
+	p2v_scripts > "$P2VITMP.ours"
+	echo patch2vi.sh >> "$P2VITMP.ours"
+	set -f
+	ps=". :!*.patch :!compat"
+	while IFS= read -r s
+	do
+		ps="$ps :!$s"
+	done < "$P2VITMP.ours"
+	new=$(p2v_newfiles | grep -v -e '^compat/' -e '\.patch$' | grep -vxF -f "$P2VITMP.ours" || true)
+	rm -f "$P2VITMP.ours"
+	p2v_addnew "$new"
+	rc=0 edits=0
+	git diff "$pre" -- $ps > "$P2VITMP.base" || rc=$?
+	git diff --quiet HEAD -- $ps || edits=1
+	[ -z "$new" ] || printf '%s\n' "$new" | xargs git reset -q HEAD --
+	if [ "$rc" -ne 0 ] || [ "$edits" -eq 0 ]; then
+		echo "NO FIX: no edits since the chain" >&2
+		rm -f "$P2VITMP.base"
+		return 1
+	fi
+	keep=/tmp/base_fix.$$.patch
+	cp "$P2VITMP.base" "$keep"
+	git checkout -q HEAD -- $ps
+	set +f
+	p2v_dropnew "$new"
+	if ! commit_drop "$n" || ! p2v_getbin; then
+		printf "%s\n" "FAILED, base patch kept: $keep" >&2
+		rm -f "$P2VITMP.base"
+		return 1
+	fi
+	cp "$tgt" "$P2VITMP.orig"
+	p2v_splice "$tgt" "$P2VITMP.base"
+	# the stored patch's index lines name $pre's blobs: anchors see them
+	if ! p2v_anchored "$tgt" 1 "$pre"; then
+		cp "$P2VITMP.orig" "$tgt"
+		chmod +x "$tgt"
+		printf "%s\n" "FAILED: $tgt left as it was, base patch kept: $keep" >&2
+		rm -f "$P2VITMP.base" "$P2VITMP.orig"
+		return 1
+	fi
+	rm -f "$P2VITMP.base" "$P2VITMP.orig" "$keep"
+	printf "%s\n" "BASE UPDATED: $tgt" >&2
 )
 
 run_patches() (
