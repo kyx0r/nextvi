@@ -139,8 +139,9 @@ After "commit_chain origin.sh... target.sh" and hand edits to the
 sources that fix target's compat:
 1. reads the chain from the run of "tmp:" commits at HEAD (at least 2;
    the newest is the target);
-2. saves the source edits and new files as the fix (scripts, *.patch
-   and compat/ excluded) and reverts them;
+2. saves the source edits and new files as the fix (generated scripts,
+   patch2vi.sh, *.patch and compat/ excluded; cbuild.sh is a source)
+   and reverts them;
 3. commit_drop's the tmp: commits;
 4. stacks the fix on the target as a new compat block gated on the
    origins (a matching existing label is reused verbatim), then
@@ -1388,10 +1389,21 @@ compat_fix() (
 		done)
 	label=${label:-$origins}
 	printf "%s\n" "CHAIN: $label -> $tgt" >&2
-	new=$(p2v_newfiles | grep -v -e '^compat/' -e '\.sh$' -e '\.patch$' || true)
+	# sources only: our scripts are generated, but other *.sh (cbuild.sh)
+	# are sources a fix may edit
+	p2v_scripts > "$P2VITMP.ours"
+	echo patch2vi.sh >> "$P2VITMP.ours"
+	set -f
+	ps=". :!*.patch :!compat"
+	while IFS= read -r s
+	do
+		ps="$ps :!$s"
+	done < "$P2VITMP.ours"
+	new=$(p2v_newfiles | grep -v -e '^compat/' -e '\.patch$' | grep -vxF -f "$P2VITMP.ours" || true)
+	rm -f "$P2VITMP.ours"
 	p2v_addnew "$new"
 	rc=0
-	p2v_git_src diff --binary HEAD > "$P2VITMP.fix" || rc=$?
+	git diff --binary HEAD -- $ps > "$P2VITMP.fix" || rc=$?
 	# undo intent-to-add
 	[ -z "$new" ] || printf '%s\n' "$new" | xargs git reset -q HEAD --
 	if [ "$rc" -ne 0 ] || [ ! -s "$P2VITMP.fix" ]; then
@@ -1403,8 +1415,9 @@ compat_fix() (
 	cands=$(git rev-list --reverse -n "$((n + 1))" HEAD)
 	keep=/tmp/compat_fix.$$.patch
 	cp "$P2VITMP.fix" "$keep"
-	p2v_git_src checkout -q HEAD
+	git checkout -q HEAD -- $ps
 	p2v_dropnew "$new"
+	set +f
 	if ! commit_drop "$n" || ! p2v_getbin; then
 		printf "%s\n" "FAILED, fix kept: $keep" >&2
 		rm -f "$P2VITMP.fix"
