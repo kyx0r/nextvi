@@ -3,33 +3,31 @@
 p2v_usage() {
 	cat <<'EOF'
 Patch2vi utility functions
+Source on demand: . ./patch2vi.sh
 
-Source on demand:   . ./patch2vi.sh
-Then call:          patch2vi_wrapper [flag] input.patch [output.sh]
-                    gitdiff2vi [flags] [output.sh]
-                    regen input.sh
-                    rebuild target.sh
-                    extract_patches [file.sh]
-                    extract_compats [file.sh]
-                    dump_patch file.sh
-                    view_patch file.sh
-                    dump_head [N] [file.sh ...]
-                    view_head [N] [file.sh ...]
-                    compat_order [README]
-                    compat_check [max]
-                    compat_fix
-                    recompat target.sh [origin.sh]
-                    reindex [file.sh | 1]
-                    discard_compats [file.sh]
-                    run_patches [1]
-                    regen_all [1]
-                    rebuild_all [1]
-                    commit_chain script.sh...
-                    commit_drop [N]
-                    reanchor target.sh [commit...]
-
-Set $P2VI to point to patch2vi binary.
-Functions look for the binary as ./patch2vi, then as patch2vi on $PATH.
+Functions:
+patch2vi_wrapper [flag] input.patch [output.sh]
+gitdiff2vi [flags] [output.sh]
+regen input.sh
+rebuild target.sh
+extract_patches [file.sh]
+extract_compats [file.sh]
+dump_patch file.sh
+view_patch file.sh
+dump_head [N] [file.sh ...]
+view_head [N] [file.sh ...]
+compat_order [README]
+compat_check [max]
+compat_fix
+recompat target.sh [origin.sh]
+reindex [file.sh | 1]
+discard_compats [file.sh]
+run_patches [1]
+regen_all [1]
+rebuild_all [1]
+commit_chain script.sh...
+commit_drop [N]
+reanchor target.sh [commit...]
 EOF
 }
 
