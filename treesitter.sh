@@ -3728,7 +3728,7 @@ exit 0
  	restore(rstate)
  }
  
-=== END COMPAT ===
+=== END COMPAT 231 ===
 === PATCH2VI COMPAT 232 src=linewrap_v2.sh ===
 --- a/led.c
 +++ b/led.c
@@ -3885,7 +3885,7 @@ exit 0
  	preserve(ren_state*, rstate, rstate = rstates + 1;)
  	for (int row = xtop; row < xtop + xrows; row++) {
  		if (row == current)
-=== END COMPAT ===
+=== END COMPAT 232 ===
 === PATCH2VI COMPAT 233 src=linewrap_v1.sh ===
 --- a/lbuf.c
 +++ b/lbuf.c
@@ -4141,7 +4141,7 @@ exit 0
  	s->capture_n = 0;
  	TSQueryCursor *cursor = ts_query_cursor_new();
  	ts_query_cursor_set_byte_range(cursor, s->offset[s->cache_beg], s->offset[s->cache_end]);
-=== END COMPAT ===
+=== END COMPAT 233 ===
 === PATCH2VI COMPAT 234 src=splits.sh src=linewrap_v2.sh ===
 --- a/led.c
 +++ b/led.c
@@ -4255,7 +4255,7 @@ exit 0
  #define led_srender(msg, sr, sc, beg, end, view, row, col) \
  { \
  	int record = term_record; \
-=== END COMPAT ===
+=== END COMPAT 234 ===
 === PATCH2VI COMPAT 235 src=visual.sh src=linewrap_v2.sh ===
 --- a/vi.c
 +++ b/vi.c
@@ -4269,7 +4269,7 @@ exit 0
  		preserve(int, syn_blockhl, syn_blockhl = -1;)
  		preserve(int, ftidx,)
  		syn_setft(nn_ft);
-=== END COMPAT ===
+=== END COMPAT 235 ===
 === PATCH2VI PATCH ===
 diff --git a/cbuild.sh b/cbuild.sh
 index c836c94c..76851789 100755

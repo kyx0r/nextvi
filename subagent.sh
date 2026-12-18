@@ -4065,7 +4065,7 @@ exit 0
  extern struct buf *ex_buf;
  extern struct buf *ex_pbuf;
  #define istempbuf(buf) (buf >= tempbufs && buf < tempbufs + LEN(tempbufs))
-=== END COMPAT ===
+=== END COMPAT 231 ===
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 index cdfddbd1..e9d57fba 100644

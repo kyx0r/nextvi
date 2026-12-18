@@ -1026,7 +1026,7 @@ exit 0
  	rstr_cmp(2##gen, wbeg, wend, cmpcase) \
  } } \
  
-=== END COMPAT ===
+=== END COMPAT 231 ===
 === PATCH2VI PATCH ===
 diff --git a/cbuild.sh b/cbuild.sh
 index c836c94c..276d65ef 100755

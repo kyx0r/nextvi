@@ -4211,7 +4211,7 @@ exit 0
  }
  
  /* redraw the screen */
-=== END COMPAT ===
+=== END COMPAT 231 ===
 === PATCH2VI COMPAT 232 src=visual.sh ===
 --- a/vi.c
 +++ b/vi.c
@@ -4250,7 +4250,7 @@ exit 0
  	restore(xrow)
  	restore(xoff)
  	restore(xtop)
-=== END COMPAT ===
+=== END COMPAT 232 ===
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
 index 2888d7c6..38163179 100644

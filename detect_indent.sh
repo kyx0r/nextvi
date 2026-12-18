@@ -967,7 +967,7 @@ exit 0
  
  #define exbuf_save(buf) \
  	buf->row = xrow; \
-=== END COMPAT ===
+=== END COMPAT 231 ===
 === PATCH2VI COMPAT 232 src=incsearch.sh ===
 --- a/led.c
 +++ b/led.c
@@ -997,7 +997,7 @@ exit 0
  				sbuf_str(sb, cs)
  		}
  		is->sug = NULL;
-=== END COMPAT ===
+=== END COMPAT 232 ===
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
 index 2888d7c6..725df7dc 100644

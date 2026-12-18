@@ -698,7 +698,7 @@ exit 0
  		xkwdrs = NULL;
  	}
  	free(okwd);
-=== END COMPAT ===
+=== END COMPAT 231 ===
 === PATCH2VI COMPAT 232 src=splits.sh ===
 --- a/vi.c
 +++ b/vi.c
@@ -729,7 +729,7 @@ exit 0
  		term_commit();
  		drawn = 1;
  	}
-=== END COMPAT ===
+=== END COMPAT 232 ===
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
 index 2888d7c6..8b188e97 100644

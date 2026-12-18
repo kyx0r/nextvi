@@ -377,7 +377,13 @@ p2v_snapdiff() {
 # The label of every compat block $1 carries, one per line, in storage order.
 p2v_compatsrc() {
 	awk "$P2VLBL"'
-	/^=== PATCH2VI COMPAT /	{ print lbl() }
+	!inb && /^=== PATCH2VI COMPAT / {
+		print lbl()
+		end = "=== END COMPAT " $4 " ==="
+		inb = 1
+		next
+	}
+	inb && $0 == end	{ inb = 0 }
 	' "$1"
 }
 
@@ -437,32 +443,34 @@ p2v_co() {
 # Print $1 without compat blocks labeled $2 (all if empty). Re-emit after.
 p2v_stripcompat() {
 	awk -v src="$2" "$P2VLBL"'
-	/^=== PATCH2VI COMPAT /	{ if (src == "" || lbl() == src) skip = 1 }
+	!inb && /^=== PATCH2VI COMPAT / {
+		inb = 1
+		end = "=== END COMPAT " $4 " ==="
+		skip = src == "" || lbl() == src
+	}
 	!skip			{ print }
-	/^=== END COMPAT ===$/	{ skip = 0 }
+	inb && $0 == end	{ inb = 0; skip = 0 }
 	' "$1"
 }
 
 # Split $1's compat blocks into $2/N.patch; print "N reg label" per block.
+# A block's header names its register, with a .N suffix when the plain
+# terminator would collide with a body line; the terminator repeats it.
 p2v_splitcompat() {
 	awk -v dir="$2" "$P2VLBL"'
-	/^=== PATCH2VI COMPAT /	{
+	/^=== PATCH2VI COMPAT / && !incb {
 		n++
 		out = dir "/" n ".patch"
 		printf "" > out
-		print n " " $4 " " lbl()
+		reg = $4
+		sub(/\..*/, "", reg)
+		print n " " reg " " lbl()
+		end = "=== END COMPAT " $4 " ==="
 		incb = 1
-		inpat = 1
-		old = 0
-		hdr = 1
 		next
 	}
-	# Pre-2.0 scripts wrap the diff in === COMPAT PATCH === ... === END ===.
-	hdr && $0 == "=== COMPAT PATCH ===" { hdr = 0; old = 1; next }
-	{ hdr = 0 }
-	incb && old && inpat && $0 == "=== END ===" { inpat = 0; next }
-	incb && $0 == "=== END COMPAT ===" { incb = 0; inpat = 0; next }
-	incb && inpat		{ print > out }
+	incb && $0 == end	{ incb = 0; next }
+	incb			{ print > out }
 	' "$1"
 }
 
@@ -839,12 +847,9 @@ p2v_head() (
 	cat > "$work/extract.awk" <<'EOF'
 /^=== PATCH2VI PATCH ===$/ { patch = 1 }
 patch { print; next }
-/^=== PATCH2VI COMPAT / { compat = 1; diff = 1; old = 0; hdr = 1; print; next }
-hdr && /^=== COMPAT PATCH ===$/ { hdr = 0; old = 1; next }
-{ hdr = 0 }
-compat && old && diff && /^=== END ===$/ { diff = 0; next }
-compat && /^=== END COMPAT ===$/ { compat = 0; diff = 0; next }
-compat && diff { print }
+!compat && /^=== PATCH2VI COMPAT / { compat = 1; end = "=== END COMPAT " $4 " ==="; print; next }
+compat && $0 == end { compat = 0; next }
+compat { print }
 EOF
 	root=$(git rev-parse --show-toplevel)
 	command cd "$root"

@@ -830,7 +830,7 @@ exit 0
  			*off = mln ? vi_col2off(xb, *row, MAX(0, p)) : 0;
  			return mv;
  		}
-=== END COMPAT ===
+=== END COMPAT 231 ===
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
 index 2888d7c6..129d1629 100644

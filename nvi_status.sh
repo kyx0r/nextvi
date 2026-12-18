@@ -177,7 +177,7 @@ exit 0
  			xb_path[0] ? xb_path : "unnamed",
  			xb->modified ? "modified" : "unmodified",
  			xrow+1, lbuf_len(xb),
-=== END COMPAT ===
+=== END COMPAT 231 ===
 === PATCH2VI PATCH ===
 diff --git a/vi.c b/vi.c
 index 4ced92f0..81db3b19 100644

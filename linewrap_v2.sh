@@ -6499,7 +6499,7 @@ exit 0
  }
  
  /* redraw the screen */
-=== END COMPAT ===
+=== END COMPAT 231 ===
 === PATCH2VI COMPAT 232 src=visual.sh src=splits.sh ===
 --- a/vi.c
 +++ b/vi.c
@@ -6523,7 +6523,7 @@ exit 0
  	rstate = rstates;
  	done:
  	if (lwx)			/* the markers only apply to this line */
-=== END COMPAT ===
+=== END COMPAT 232 ===
 === PATCH2VI COMPAT 233 src=threaded_redraw.sh ===
 --- a/vi.c
 +++ b/vi.c
@@ -6584,7 +6584,7 @@ exit 0
  	r->oleft = oleft;
  	r->orow = orow;
  	r->ooff = ooff;
-=== END COMPAT ===
+=== END COMPAT 233 ===
 === PATCH2VI COMPAT 234 src=splits.sh ===
 --- a/conf.c
 +++ b/conf.c
@@ -7088,7 +7088,7 @@ exit 0
  	return w > 0 ? w : 1;
  }
  
-=== END COMPAT ===
+=== END COMPAT 234 ===
 === PATCH2VI COMPAT 235 src=lsp.sh src=visual.sh src=splits.sh ===
 --- a/vi.c
 +++ b/vi.c
@@ -7109,7 +7109,7 @@ exit 0
  	done:
  	if (lwx)			/* the markers only apply to this line */
  		led_extdel(lwx);
-=== END COMPAT ===
+=== END COMPAT 235 ===
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
 index 2888d7c6..3d160ca6 100644

@@ -1164,7 +1164,7 @@ exit 0
  extern struct buf *ex_buf;
  extern struct buf *ex_pbuf;
  #define istempbuf(buf) (buf >= tempbufs && buf < tempbufs + LEN(tempbufs))
-=== END COMPAT ===
+=== END COMPAT 231 ===
 === PATCH2VI COMPAT 232 src=splits.sh ===
 --- a/vi.c
 +++ b/vi.c
@@ -1203,7 +1203,7 @@ exit 0
  					vi_mod |= 1;
  				} else if (k == '~' || k == 'u' || k == 'U')
  					vc_motion(k);
-=== END COMPAT ===
+=== END COMPAT 232 ===
 === PATCH2VI COMPAT 233 src=rstr.sh ===
 --- a/vi.c
 +++ b/vi.c
@@ -1225,7 +1225,7 @@ exit 0
  	if (ret)
  		*outline = row;
  	return ret;
-=== END COMPAT ===
+=== END COMPAT 233 ===
 === PATCH2VI PATCH ===
 diff --git a/ex.c b/ex.c
 index 2d8518dd..6e7637c7 100644
