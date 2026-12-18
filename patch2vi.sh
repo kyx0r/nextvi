@@ -290,10 +290,25 @@ p2v_dropnew() {
 	return 0
 }
 
-# git "$@" limited to sources (not scripts or extracted files).
-p2v_git_src() {
-	git "$@" -- ':!*.sh' ':!*.patch' ':!compat'
-}
+# git "$@" limited to sources: not generated scripts, this file or
+# extracted files. Other *.sh (cbuild.sh) are sources.
+p2v_git_src() (
+	# list the scripts before set -f: p2v_scripts globs *.sh
+	ours=$(p2v_scripts)
+	set -f
+	IFS='
+'
+	ps=".
+:!*.patch
+:!compat
+:!patch2vi.sh"
+	for s in $ours
+	do
+		ps="$ps
+:!$s"
+	done
+	git "$@" -- $ps
+)
 
 # Checkout everything except $1 and extracted files.
 p2v_checkout_but() {
