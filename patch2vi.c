@@ -3798,10 +3798,9 @@ static void emit_one_call(file_patch_t **active, int nactive)
 /* Every compat block as a terminator-fenced tail region after exit 0 and before
  * the host === PATCH2VI PATCH === (which stays last, to EOF). One region per
  * compat patch, self-contained - its whole unified diff - so a regen carries it
- * over without re-running the origin. === COMPAT PATCH === is that diff and
- * nothing else, stored verbatim, so a -C second positional comes back out as
- * the patch its author handed in. The sub-section closes with === END === like
- * the host's, so the reader reaches === END COMPAT === with no section open.
+ * over without re-running the origin. The region body is that diff and nothing
+ * else, stored verbatim, so a -C second positional comes back out as the patch
+ * its author handed in.
  *
  * A block's identity gate is the applied set, so nothing of it is stored here:
  * it is derived from $P2VI_PATCH at run time. */
@@ -3811,10 +3810,8 @@ static void emit_compat_storage(void)
 		compat_block_t *cb = &compat_blocks[c];
 		printf("=== PATCH2VI COMPAT %d src=%s ===\n",
 		       REG_SEC_BASE + c, cb->origin ? cb->origin : "");
-		printf("=== COMPAT PATCH ===\n");
 		for (int i = 0; i < cb->raw.n; i++)
 			fputs(cb->raw.v[i], stdout);
-		printf("%s\n", end_tag_wr);
 		printf("=== END COMPAT ===\n");
 	}
 }
@@ -6549,11 +6546,11 @@ static void parse_diff_text(const char *text)
 
 /*
  * A generated script's tail metadata in one left-to-right pass: every
- * === PATCH2VI COMPAT === region and the === COMPAT PATCH === diff it carries.
- * Regions nest one deep and are fenced by === END COMPAT ===, never by a line
- * count, so a hand-edit that adds or drops a line still parses. Stops at
- * === PATCH2VI PATCH ===, leaving the host diff to the caller. Anything else
- * stored back there is skipped, so a script an older patch2vi wrote reads too.
+ * === PATCH2VI COMPAT === region and the diff it carries. Regions do not nest
+ * and are fenced by === END COMPAT ===, never by a line count, so a hand-edit
+ * that adds or drops a line still parses. Stops at === PATCH2VI PATCH ===,
+ * leaving the host diff to the caller. Anything else stored back there is
+ * skipped, so a script an older patch2vi wrote reads too.
  */
 static int read_stored_sections(FILE *in)
 {
@@ -6576,34 +6573,61 @@ static int read_stored_sections(FILE *in)
 			input_file ? input_file : "<stdin>");
 		return -1;
 	}
-	/* Compat tail-region state, depth 1: in_compat_patch routes the
-	 * block's diff into its own files[] range and raw sink. It is closed by
-	 * === END ===, the region by === END COMPAT ===. */
+	/* cur_cb is the open region; its body is raw diff lines up to
+	 * === END COMPAT ===, so a source line that looks like a section tag is
+	 * harmless - all but the two tags a lost === END COMPAT === would run
+	 * into. Scripts before 2.0 wrapped the diff in === COMPAT PATCH ===
+	 * ... === END ===, possibly after other === X === ... === END ===
+	 * sub-sections (gates, deltas). legacy: 1 skipping such a sub-section,
+	 * 2 inside the old diff sub-section, 3 past its === END ===. */
 	compat_block_t *cur_cb = NULL;
-	int in_compat_patch = 0;
+	int legacy = 0, body = 0;
 	while (read_line(in, lb)) {
 		line = chomp_sb(lb);
-		/* === COMPAT PATCH === body: raw diff lines, so a source
-		 * line that looks like a section tag is harmless and only
-		 * a column-0 === END === closes it. */
-		if (in_compat_patch) {
-			if (strcmp(line, end_tag_rd) == 0) {
-				cur_cb->count = nfiles - cur_cb->first;
-				raw_sink = NULL;
-				in_compat_patch = 0;
-			} else {
-				sbufn_chr(lb, '\n')
-				add_raw(lb->s);
-				sbufn_cut(lb, lb->s_n - 1)
-				parse_diff_line(lb->s);
+		if (cur_cb && strcmp(line, "=== END COMPAT ===") == 0) {
+			cur_cb->count = nfiles - cur_cb->first;
+			raw_sink = NULL;
+			cur_cb = NULL;
+			continue;
+		}
+		if (cur_cb && (strncmp(line, "=== PATCH2VI COMPAT ", 20) == 0 ||
+			       strncmp(line, "=== PATCH2VI PATCH ===", 22) == 0)) {
+			fprintf(stderr, "unterminated COMPAT region\n");
+			free(lb->s);
+			return -1;
+		}
+		if (cur_cb && !body) {
+			if (legacy == 1) {
+				if (strcmp(line, end_tag_rd) == 0)
+					legacy = 0;
+				continue;
 			}
+			if (strcmp(line, "=== COMPAT PATCH ===") == 0) {
+				body = 1;
+				legacy = 2;
+				continue;
+			}
+			if (strncmp(line, "=== ", 4) == 0) {
+				legacy = 1;
+				continue;
+			}
+			body = 1;
+		}
+		if (cur_cb) {
+			/* the old diff sub-section's own close */
+			if (legacy == 2 && strcmp(line, end_tag_rd) == 0) {
+				legacy = 3;
+				continue;
+			}
+			if (legacy == 3)
+				continue;
+			sbufn_chr(lb, '\n')
+			add_raw(lb->s);
+			sbufn_cut(lb, lb->s_n - 1)
+			parse_diff_line(lb->s);
 			continue;
 		}
 		if (strncmp(line, "=== PATCH2VI COMPAT ", 20) == 0) {
-			if (cur_cb) {
-				fprintf(stderr, "nested COMPAT region\n");
-				return -1;
-			}
 			ARR_PUSH(compat_blocks, ncompat, compat_cap)
 			cur_cb = &compat_blocks[ncompat++];
 			/* "=== PATCH2VI COMPAT <reg> [src=<origin>...] ==="
@@ -6617,28 +6641,21 @@ static int read_stored_sections(FILE *in)
 				*e = '\0';
 			const char *origin = src ? src + 5 : "";
 			cur_cb->origin = sdup(origin, strlen(origin));
-			continue;
-		}
-		if (cur_cb && strcmp(line, "=== END COMPAT ===") == 0) {
-			cur_cb = NULL;
-			continue;
-		}
-		if (cur_cb && strcmp(line, "=== COMPAT PATCH ===") == 0) {
-			in_compat_patch = 1;
 			raw_sink = &cur_cb->raw;
 			parse_diff_reset();
 			cur_cb->first = nfiles;
+			legacy = body = 0;
 			continue;
 		}
-		if (strncmp(line, "=== PATCH2VI PATCH ===", 22) == 0) {
-			if (cur_cb) {
-				fprintf(stderr, "unterminated COMPAT region\n");
-				return -1;
-			}
+		if (strncmp(line, "=== PATCH2VI PATCH ===", 22) == 0)
 			break;
-		}
 	}
 	free(lb->s);
+	/* an open region ran to EOF and took the host diff with it */
+	if (cur_cb) {
+		fprintf(stderr, "unterminated COMPAT region\n");
+		return -1;
+	}
 	return 0;
 }
 
@@ -6676,7 +6693,7 @@ static void emit_compat_tail(void)
 static void usage(const char *prog, int err)
 {
 	FILE *f = err ? stderr : stdout;
-	fprintf(f, "Patch2vi-1.2 Usage:\n\n"
+	fprintf(f, "Patch2vi-2.0 Usage:\n\n"
 		"%s [-arh] [-o FILE] [-er TAG] [-ew TAG] [input.patch]\n"
 		"%s -e script.sh [script2.sh...]\n"
 		"%s [-ar]I [nextvi-opts...]\n"
@@ -7020,7 +7037,7 @@ int main(int argc, char **argv)
 			fclose(in);
 		in = NULL;
 		/* The stored compat blocks stand: each is re-emitted from its
-		 * own === COMPAT PATCH === with its register, label and
+		 * own stored diff with its register, label and
 		 * position, exactly as a plain regen re-emits them, while the
 		 * base patch is the part this run replaces. That is the layout
 		 * a regen already produces - blocks at the head of files[], the

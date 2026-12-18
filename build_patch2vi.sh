@@ -125,23 +125,13 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
         ;;
     p*)
         shift
-        # deltas.sh applies itself onto patch2vi.c and test_patch2vi.sh, so the
-        # training run rewrites them in place; keep copies and put them back.
-        pgorestore() {
-            [ -f patch2vi.c.pgo ] && mv -f patch2vi.c.pgo patch2vi.c
-            [ -f test_patch2vi.sh.pgo ] && mv -f test_patch2vi.sh.pgo test_patch2vi.sh
-            return 0
-        }
+        # The test suite is the training run: it drives every mode through
+        # the instrumented ./patch2vi in its own temp dir; P2VI_NOBUILD keeps
+        # it from rebuilding (and un-renaming vi.c's main) underneath us.
         pgotrain() {
-            cp -f patch2vi.c patch2vi.c.pgo &&
-            cp -f test_patch2vi.sh test_patch2vi.sh.pgo || return 1
-            trap 'pgorestore; rename_main nextvi_main main; cd "$cbuild_OPWD"' EXIT
-            # -e drives the script with the embedded editor, no shell involved
-            log "$B" "./patch2vi -e deltas.sh"
-            ./patch2vi -e deltas.sh >/dev/null 2>&1 ||
+            log "$B" "P2VI_NOBUILD=1 sh test_patch2vi.sh"
+            P2VI_NOBUILD=1 sh test_patch2vi.sh </dev/null >/dev/null 2>&1 ||
                 log "$R" "Training run failed; the profile may be incomplete"
-            pgorestore
-            trap 'rename_main nextvi_main main; cd "$cbuild_OPWD"' EXIT
         }
         pgobuild() {
             ccversion="$($CC --version)"
@@ -159,18 +149,20 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
                 exit 1
             }
             trap 'rename_main nextvi_main main; cd "$cbuild_OPWD"' EXIT
-            run "$CC patch2vi.c -fprofile-generate=. -o patch2vi -O2 $CFLAGS" || return 1
+            # Absolute: the training run executes ./patch2vi from temp dirs.
+            pgodir=$(pwd)
+            run "$CC patch2vi.c -fprofile-generate=$pgodir -o patch2vi -O2 $CFLAGS" || return 1
             pgotrain || return 1
             [ "$clang" = 1 ] && run "$PROFDATA" merge ./*.profraw -o default.profdata
-            run "$CC patch2vi.c -fprofile-use=. -o patch2vi -O2 $CFLAGS" || return 1
+            run "$CC patch2vi.c -fprofile-use=$pgodir -o patch2vi -O2 $CFLAGS" || return 1
             rm -f ./*.gcda ./*.profraw ./default.profdata
             rename_main nextvi_main main
             trap 'cd "$cbuild_OPWD"' EXIT
         }
         require "${CC}"
         require sed
-        [ -f ./deltas.sh ] || {
-            log "$R" "pgobuild needs deltas.sh for the training run"
+        [ -f ./test_patch2vi.sh ] || {
+            log "$R" "pgobuild needs test_patch2vi.sh for the training run"
             exit 1
         }
         log "$G" "Entering step: \"Build \"${BASE##*/}\" using \"$CC\" and PGO\""
@@ -181,7 +173,7 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
         ;;
     c*)
         shift
-        run rm -f patch2vi patch2vi.c.pgo test_patch2vi.sh.pgo \
+        run rm -f patch2vi \
             ./*.gcda ./*.profraw default.profdata 2>/dev/null
         exit 0
         ;;
