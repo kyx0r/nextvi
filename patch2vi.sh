@@ -25,6 +25,7 @@ Then call:          patch2vi_wrapper [flag] input.patch [output.sh]
                     rebuild_all [1]
                     commit_chain script.sh...
                     commit_drop [N]
+                    compat_fix
 
 Set $P2VI to point to patch2vi binary.
 Functions look for the binary as ./patch2vi, then as patch2vi on $PATH.
@@ -1047,7 +1048,8 @@ discard_compats() (
 
 # Apply scripts $@ in order on the current branch, committing each as
 # "tmp: name.sh". P2VI_PATCH carries the names applied so far, as in a chain.
-# Needs a clean tree. Stops at the first failure, leaving it uncommitted.
+# Needs a clean tree. Runs with QF2=1: a script's missed hunks are reported
+# and committed anyway, so the chain always runs to the end.
 # Usage: commit_chain script.sh...
 commit_chain() (
 	set -e
@@ -1067,16 +1069,16 @@ commit_chain() (
 		echo "DIRTY TREE: commit or stash first" >&2
 		return 1
 	fi
+	p2v_batch
+	# keep going past missed hunks; never fail early
+	QF2=1
 	P2VI_PATCH=
-	export P2VI_PATCH
+	export QF2 P2VI_PATCH
 	for s in "$@"
 	do
 		s=${s#./}
 		printf "%s\n" "RUNNING: $s" >&2
-		if ! "./$s"; then
-			printf "%s\n" "FAILED: $s, left uncommitted" >&2
-			return 1
-		fi
+		"./$s" || printf "%s\n" "FAILED: $s, committing anyway" >&2
 		git add -A
 		git commit -q --allow-empty -m "tmp: $s"
 		P2VI_PATCH="$P2VI_PATCH $s"
@@ -1129,6 +1131,66 @@ commit_drop() (
 	c=$(wc -l < "$P2VITMP.drop" | tr -d ' ')
 	rm -f "$P2VITMP.drop"
 	printf "%s\n" "DROPPED: $n commits, $c files, now at $(git log -1 --format='%h %s')" >&2
+)
+
+# After commit_chain and hand edits fixing its target's compat: save the edits
+# (sources and new files, not scripts) as a fix, drop the chain's tmp: commits
+# and the edits, then stack the fix on the target as a new compat block gated
+# on the origins. The chain is read from the run of tmp: commits at HEAD;
+# the last is the target. The label reuses a matching existing one verbatim
+# (it may keep ./ the commits drop). The fix is kept on failure.
+# Usage: compat_fix
+compat_fix() (
+	set -e
+	IFS=$P2VIFS
+	# the run of tmp: commits at HEAD, oldest first
+	chain=$(git log --format=%s | sed -n '/^tmp: /!q; s/^tmp: //p' | sed -n '1!G;h;$p')
+	n=$(printf '%s' "$chain" | grep -c '' || true)
+	if [ "$n" -lt 2 ]; then
+		echo "NO CHAIN: need at least 2 tmp: commits at HEAD (origins + target)" >&2
+		return 1
+	fi
+	tgt=$(printf '%s\n' "$chain" | tail -n 1)
+	origins=$(printf '%s\n' "$chain" | sed '$d' | tr '\n' ' ' | sed 's/ $//')
+	if [ ! -f "$tgt" ] || ! p2v_ours "$tgt"; then
+		printf "%s\n" "NOT A PATCH2VI SCRIPT: $tgt" >&2
+		return 1
+	fi
+	label=$(p2v_compatsrc "$tgt" | sort -u | while IFS= read -r l
+		do
+			[ "$(printf '%s\n' $l | sed 's|^\./||' | tr '\n' ' ' | sed 's/ $//')" = "$origins" ] &&
+				{ printf '%s\n' "$l"; break; }
+		done)
+	label=${label:-$origins}
+	printf "%s\n" "CHAIN: $label -> $tgt" >&2
+	new=$(p2v_newfiles | grep -v -e '^compat/' -e '\.sh$' -e '\.patch$' || true)
+	p2v_addnew "$new"
+	rc=0
+	p2v_git_src diff --binary HEAD > "$P2VITMP.fix" || rc=$?
+	# undo intent-to-add
+	[ -z "$new" ] || printf '%s\n' "$new" | xargs git reset -q HEAD --
+	if [ "$rc" -ne 0 ] || [ ! -s "$P2VITMP.fix" ]; then
+		echo "NO FIX: no source edits in the tree" >&2
+		rm -f "$P2VITMP.fix"
+		return 1
+	fi
+	keep=/tmp/compat_fix.$$.patch
+	cp "$P2VITMP.fix" "$keep"
+	p2v_git_src checkout -q HEAD
+	p2v_dropnew "$new"
+	if ! commit_drop "$n" || ! p2v_getbin; then
+		printf "%s\n" "FAILED, fix kept: $keep" >&2
+		rm -f "$P2VITMP.fix"
+		return 1
+	fi
+	p2v_batch
+	if ! p2v_co "$label" "$tgt" "$P2VITMP.fix"; then
+		printf "%s\n" "FAILED: $tgt compat, fix kept: $keep" >&2
+		rm -f "$P2VITMP.fix"
+		return 1
+	fi
+	rm -f "$P2VITMP.fix" "$keep"
+	printf "%s\n" "FIXED: $tgt compat on $label" >&2
 )
 
 # Run every generated script, restoring the tree after each (1: also build).
