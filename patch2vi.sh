@@ -517,10 +517,10 @@ p2v_anchored() (
 	if [ -z "$ok" ]; then
 		if [ -n "$strict" ]; then
 			rm -rf "$w"
-			printf "%s\n" "NO PREIMAGE: $s left as it was, anchors 5-9 may be lost" >&2
+			printf "%s\n" "NO PREIMAGE: $s left as it was, anchors a6-a9 may be lost" >&2
 			return 1
 		fi
-		printf "%s\n" "NO PREIMAGE: $s re-emitted from the tree, anchors 5-9 may be lost" >&2
+		printf "%s\n" "NO PREIMAGE: $s re-emitted from the tree, anchors a6-a9 may be lost" >&2
 	fi
 	for f in $pre
 	do
