@@ -655,27 +655,33 @@ those the fork log moves from b-9 to b-10.
 
 The new ex command "afork [instructions]" starts a fork. The text is its
 task; without one it works on the agent goal, or a default task. The fork
-logs its own conversation to the /forks/ buffer. When it stops, its last
-message joins the main conversation, which carries on with what the fork
-found out. Checkpoints and autocompaction do not apply inside a fork, and
-a fork cannot fork.
+logs its own conversation to the /forks/ buffer (b-9, or b-10 in the
+full chain). When it stops, its last message joins the main conversation,
+which carries on with what the fork found out. Checkpoints and
+autocompaction do not apply inside a fork, and a fork cannot fork.
 
-While a fork runs, Escape stops it and opens a prompt on its log, where a
-message steers the fork and continues it in its own context; the fork
-joins once a run ends on its own. Ctrl-C cancels the fork alone: the main
-conversation goes on with a note that it was cancelled. Ctrl-O suspends to
-the editor as usual.
+While a fork runs, its output is printed with a "fork| " prefix. Escape
+stops it and opens a prompt on its log, where a message steers the fork
+and continues it in its own context; the fork joins once a run ends on
+its own, and only the last message of that final run joins the main
+conversation. Ctrl-C cancels the fork alone: nothing of it joins, and the
+main conversation goes on with a note that it was cancelled. The fork
+done/cancelled notice goes to the log the fork was started from. Ctrl-O
+suspends to the editor as usual.
 
 The new option "afa" lets the agent decide when to fork. Like acl, once
 the context has grown by afa tokens it stops and is asked the fork
-question as a checkpoint. It answers with afork to fork now, or with a
-count such as 5000afork to ask again later. No argument enables at 5000
-or toggles off.
+question as a checkpoint in b-8. It answers with afork to fork now, which
+keeps that exchange, or with "apass N" to ask again once the context has
+grown by N more tokens, which drops the exchange. N replaces the afa step
+for that one wait, so with a 15000 token context "apass 5000" asks again
+at about 20000. No argument enables at 5000 or toggles off. afork and
+apass are refused inside a fork.
 
 The new option "afco" caps how large a fork's context may grow. At the
 limit the fork is asked to summarise in one reply, and that summary is
-what joins the main conversation. No argument enables at 20000 or
-toggles off.
+what joins the main conversation; tool calls in that reply are skipped.
+No argument enables at 20000 or toggles off.
 
 lsp.sh
 --------------
