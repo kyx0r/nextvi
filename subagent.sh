@@ -32,10 +32,12 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 '230reg 0fr 2290?
 f> [ /]agent[.]sh 20??f> [ /]bgagent[.]sh 21??f> [ /]advagent[.]sh 22??f> [ /]bgagent_epoch[.]sh 23??b720,21,22,23?? %ya 231230reg 1231??0?
 f> [ /]agent[.]sh 20??f> [ /]bgagent[.]sh 21??f> [ /]advagent[.]sh 22??f> [ /]bgagent_epoch[.]sh 23??b820,21,22,23?? %ya 232230reg 1232??0?
+f> [ /]agent[.]sh 20??f> [ /]bgagent[.]sh 21??f> [ /]advagent[.]sh 22??f> [ /]bgagent_epoch[.]sh 23??b920,21,22,23?? %ya 233230reg 1233??0?
 fr 98211reg fr 230f> 1??!? %@221fr 980?
-b6%ya 972sc %? %@972sc!b01b21b41b51232??211reg232??!211reg ? %@2210?
-2sc %? %@2312sc!b01b21211reg ? %@2210?
-2sc %? %@2322sc!vis 2b0wb1wb2wb3wb4wb5w2q' > "$P2VIF".d
+b6%ya 972sc %? %@972sc!b01b21b41b51232;233??211reg232;233??!211reg ? %@2210?
+2sc %? %@2312sc!b01b21233??211reg233??!211reg ? %@2210?
+2sc %? %@2322sc!b01211reg ? %@2210?
+2sc %? %@2332sc!vis 2b0wb1wb2wb3wb4wb5w2q' > "$P2VIF".d
 printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 %f> static int agent_ready, agent_syncing, agent_child_status;
 static pid_t agent_jobs\[16];	/\* shells detached by ato, not yet reaped \*/
@@ -4079,7 +4081,140 @@ printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 5??-1m 1220reg p OK cbuild.sh:324:a52sc %? %@2152sc!0?
 1;2;3;4;5??!219reg cbuild.sh:324:r2322sc %? %@2132sc!0?
 '\''1s/9/10/??!219reg cbuild.sh:324:r232:m12sc %? %@2142sc!p compat 232 applied: src=./agent.sh src=bgagent.sh src=./advagent.sh src=./bgagent_epoch.sh' > "$P2VIF".232
-EXINIT='%ya 97:? %@97' $VI -e 'agent.c' 'agent.h' 'cbuild.sh' 'conf.c' 'ex.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".d
+# Compat 233 src=agent.sh src=bgagent.sh src=advagent.sh src=bgagent_epoch.sh
+printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
+%f> /\* 1 once the running fork question was answered with a fork: its exchange
+ \* stays in the context, and the fork result joins it there \*/
+static int agent_fork_posted;
+/\* b-9 line the fork'\''s last run started at: its last message is that
+ \* run'\''s, not one left over from a run before a steer \*/
+static int agent_fork_from;
+/\* afco: what a fork is asked once its context reaches the limit\. Its1??0?
+1??+3m 11q0?
+%f> /\* b-9 line the fork'\''s last run started at: its last message is that
+ \* run'\''s, not one left over from a run before a steer \*/
+static int agent_fork_from;
+/\* afco: what a fork is asked once its context reaches the limit\. Its2??0?
+2??m 1220reg p OK agent.c:135:a22sc %? %@2152sc!1q0?
+;0fr.,$f> ^/\* b-9 line the fork'\''s last run started at: its last message is that$3??0?
+3??m 1220reg p OK agent.c:135:a32sc %? %@2152sc!fr 981qfr 980?
+%f> /\* 1 once the running fork question was answered with a fork: its exchange
+ \* stays in the context, and the fork result joins it there \*/
+static int agent_fork_posted;4??0?
+4??+3m 1220reg p OK agent.c:135:a42sc %? %@2152sc!1q0?
+%f>  \* run'\''s, not one left over from a run before a steer \*/
+static int agent_fork_from;
+/\* afco: what a fork is asked once its context reaches the limit\. Its5??0?
+5??-1m 1220reg p OK agent.c:135:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg agent.c:135:r2332sc %? %@2132sc!0?
+?0?
+%f+ 	ins_init\(is\)
+	/\* :async: a held autocompaction shows its progress again; a key
+	 \* leaves the display for the prompt, its end compacts\. \*/
+	if \(agent_async_pending == agent_epoch \+ 1 && !compact && agent_ready &&
+			agent_async_wait\(1\) && epoch == agent_epoch\) \{
+		agent_async_pending = 0;
+		agent_status\(1\);1??0?
+1??+3m 21q0?
+%f+ 	if \(agent_async_pending == agent_epoch \+ 1 && !compact && agent_ready &&
+			agent_async_wait\(1\) && epoch == agent_epoch\) \{
+		agent_async_pending = 0;
+		agent_status\(1\);2??0?
+2??m 2220reg p OK agent.c:7931:a22sc %? %@2152sc!1q0?
+;0fr.,$f+ ^	if \(agent_async_pending == agent_epoch \+ 1 && !compact && agent_ready &&$3??0?
+3??m 2220reg p OK agent.c:7931:a32sc %? %@2152sc!fr 981qfr 980?
+%f+ 	ins_init\(is\)
+	/\* :async: a held autocompaction shows its progress again; a key
+	 \* leaves the display for the prompt, its end compacts\. \*/4??0?
+4??+3m 2220reg p OK agent.c:7931:a42sc %? %@2152sc!1q0?
+%f+ 			agent_async_wait\(1\) && epoch == agent_epoch\) \{
+		agent_async_pending = 0;
+		agent_status\(1\);5??0?
+5??-1m 2220reg p OK agent.c:7931:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg agent.c:7931:r2332sc %? %@2132sc!0?
+?0?
+%f+ 				else \{
+					agent_status\(1\);
+					if \(fork\)
+						agent_fork_from = lbuf_len\(tempbufs\[8]\.lb\);
+					agent_run\(draft->s\);
+					agent_status\(0\);
+				}1??0?
+1??+3m 31q0?
+%f+ 						agent_fork_from = lbuf_len\(tempbufs\[8]\.lb\);
+					agent_run\(draft->s\);
+					agent_status\(0\);
+				}2??0?
+2??m 3220reg p OK agent.c:7987:a22sc %? %@2152sc!1q0?
+;0fr.,$f+ ^						agent_fork_from = lbuf_len\(tempbufs\[8]\.lb\);$3??0?
+3??m 3220reg p OK agent.c:7987:a32sc %? %@2152sc!fr 981qfr 980?
+%f+ 				else \{
+					agent_status\(1\);
+					if \(fork\)4??0?
+4??+3m 3220reg p OK agent.c:7987:a42sc %? %@2152sc!1q0?
+%f+ 					agent_run\(draft->s\);
+					agent_status\(0\);
+				}5??0?
+5??-1m 3220reg p OK agent.c:7987:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg agent.c:7987:r2332sc %? %@2132sc!0?
+?0?
+%f+ 	restore\(agent_tool\)
+	free\(task\);
+	last = cancelled \? NULL :
+		agent_log_last_assistant\(tempbufs\[8]\.lb, agent_fork_from\);
+	agent_forking = 0;
+	agent_checkpointing = cp\.kind;
+	agent_cp = cp\.cp;1??0?
+1??+3m 41q0?
+%f+ 		agent_log_last_assistant\(tempbufs\[8]\.lb, agent_fork_from\);
+	agent_forking = 0;
+	agent_checkpointing = cp\.kind;
+	agent_cp = cp\.cp;2??0?
+2??m 4220reg p OK agent.c:8579:a22sc %? %@2152sc!1q0?
+;0fr.,$f+ ^		agent_log_last_assistant\(tempbufs\[8]\.lb, agent_fork_from\);$3??0?
+3??m 4220reg p OK agent.c:8579:a32sc %? %@2152sc!fr 981qfr 980?
+%f+ 	restore\(agent_tool\)
+	free\(task\);
+	last = cancelled \? NULL :4??0?
+4??+3m 4220reg p OK agent.c:8579:a42sc %? %@2152sc!1q0?
+%f+ 	agent_forking = 0;
+	agent_checkpointing = cp\.kind;
+	agent_cp = cp\.cp;5??0?
+5??-1m 4220reg p OK agent.c:8579:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg agent.c:8579:r2332sc %? %@2132sc!0?
+?0?
+%f+ 	agent_think_up = up;
+	agent_rounds = rounds;
+	agent_logbuf = logbuf;
+	/\* Logged to the log the fork was run from, not to b-9\. \*/
+	agent_log\("NOTICE", cancelled \? "fork cancelled" : last \? "fork done" :
+		"fork done without a last message"\);
+	if \(epoch == agent_epoch\) \{1??0?
+1??+3m 51q0?
+%f+ 	/\* Logged to the log the fork was run from, not to b-9\. \*/
+	agent_log\("NOTICE", cancelled \? "fork cancelled" : last \? "fork done" :
+		"fork done without a last message"\);
+	if \(epoch == agent_epoch\) \{2??0?
+2??m 5220reg p OK agent.c:8600:a22sc %? %@2152sc!1q0?
+;0fr.,$f+ ^	/\* Logged to the log the fork was run from, not to b-9\. \*/$3??0?
+3??m 5220reg p OK agent.c:8600:a32sc %? %@2152sc!fr 981qfr 980?
+%f+ 	agent_think_up = up;
+	agent_rounds = rounds;
+	agent_logbuf = logbuf;4??0?
+4??+3m 5220reg p OK agent.c:8600:a42sc %? %@2152sc!1q0?
+%f+ 	agent_log\("NOTICE", cancelled \? "fork cancelled" : last \? "fork done" :
+		"fork done without a last message"\);
+	if \(epoch == agent_epoch\) \{5??0?
+5??-1m 5220reg p OK agent.c:8600:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg agent.c:8600:r2332sc %? %@2132sc!0?
+'\''1s/9/10/??!219reg agent.c:135:r233:m12sc %? %@2142sc!0?
+'\''2c 	if (!fork && agent_async_pending == agent_epoch + 1 && !compact &&
+			agent_ready &&
+??!219reg agent.c:7931:r233:m22sc %? %@2142sc!0?
+'\''3s/8/9/??!219reg agent.c:7987:r233:m32sc %? %@2142sc!0?
+'\''4s/8/9/??!219reg agent.c:8579:r233:m42sc %? %@2142sc!0?
+'\''5s/9/10/??!219reg agent.c:8600:r233:m52sc %? %@2142sc!p compat 233 applied: src=./agent.sh src=bgagent.sh src=./advagent.sh src=./bgagent_epoch.sh' > "$P2VIF".233
+EXINIT='%ya 97:? %@97' $VI -e 'agent.c' 'agent.h' 'cbuild.sh' 'conf.c' 'ex.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".233 "$P2VIF".d
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -4417,6 +4552,56 @@ exit 0
                  "Ctrl-O suspends to the editor.\n\n" \
                  "Example: hand the rest of the work to a subagent\n:afork finish test.sh")
 === END COMPAT 232 ===
+=== PATCH2VI COMPAT 233 src=./agent.sh src=bgagent.sh src=./advagent.sh src=./bgagent_epoch.sh ===
+--- /dev/null
++++ b/agent.c
+@@ -132,7 +132,7 @@
+ /* 1 once the running fork question was answered with a fork: its exchange
+  * stays in the context, and the fork result joins it there */
+ static int agent_fork_posted;
+-/* b-9 line the fork's last run started at: its last message is that
++/* b-10 line the fork's last run started at: its last message is that
+  * run's, not one left over from a run before a steer */
+ static int agent_fork_from;
+ /* afco: what a fork is asked once its context reaches the limit. Its
+@@ -7928,7 +7928,8 @@
+ 	ins_init(is)
+ 	/* :async: a held autocompaction shows its progress again; a key
+ 	 * leaves the display for the prompt, its end compacts. */
+-	if (agent_async_pending == agent_epoch + 1 && !compact && agent_ready &&
++	if (!fork && agent_async_pending == agent_epoch + 1 && !compact &&
++			agent_ready &&
+ 			agent_async_wait(1) && epoch == agent_epoch) {
+ 		agent_async_pending = 0;
+ 		agent_status(1);
+@@ -7984,7 +7985,7 @@
+ 				else {
+ 					agent_status(1);
+ 					if (fork)
+-						agent_fork_from = lbuf_len(tempbufs[8].lb);
++						agent_fork_from = lbuf_len(tempbufs[9].lb);
+ 					agent_run(draft->s);
+ 					agent_status(0);
+ 				}
+@@ -8576,7 +8577,7 @@
+ 	restore(agent_tool)
+ 	free(task);
+ 	last = cancelled ? NULL :
+-		agent_log_last_assistant(tempbufs[8].lb, agent_fork_from);
++		agent_log_last_assistant(tempbufs[9].lb, agent_fork_from);
+ 	agent_forking = 0;
+ 	agent_checkpointing = cp.kind;
+ 	agent_cp = cp.cp;
+@@ -8597,7 +8598,7 @@
+ 	agent_think_up = up;
+ 	agent_rounds = rounds;
+ 	agent_logbuf = logbuf;
+-	/* Logged to the log the fork was run from, not to b-9. */
++	/* Logged to the log the fork was run from, not to b-10. */
+ 	agent_log("NOTICE", cancelled ? "fork cancelled" : last ? "fork done" :
+ 		"fork done without a last message");
+ 	if (epoch == agent_epoch) {
+=== END COMPAT 233 ===
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 index cdfddbd1..81ceb4f6 100644
