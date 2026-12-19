@@ -2037,7 +2037,7 @@ static void agent_show_log(const char *s)
 '\''24s/ \{/ agent_cp_frame {/??!219reg agent.c:1723:m242sc %? %@2142sc!0?
 '\''25i /* The opening message of the afa fork question, asked as a checkpoint:
  * fork now, or more tokens first. Only afork answers it: afork keeps the
- * exchange that answers, Nafork drops it and postpones the question. */
+ * exchange that answers, apass drops it and postpones the question. */
 static char *agent_fork_open(void)
 {
 	char *s = emalloc(768);
@@ -2049,9 +2049,9 @@ static char *agent_fork_open(void)
 		"subagent: it runs on the same model and endpoint with a fresh "
 		"context, logs to b-9, and its last message is joined back here.\n"
 		"Call the ex tool: command afork [instructions] to fork now, or "
-		"Nafork to defer the question for N tokens.\n"
+		"apass to defer the question for N tokens.\n"
 		"Example ex command to fork now:\nafork instructions\n"
-		"Example ex command to defer it for 5000 tokens:\n5000afork");
+		"Example ex command to defer it for 5000 tokens:\napass 5000");
 	return s;
 }
 
@@ -2131,7 +2131,7 @@ static char *agent_fork_open(void)
 		}
 		/* afa: the fork question, asked as a checkpoint once the context
 		 * grows by afa tokens from the mark, as acl does: the first
-		 * request only sets the mark. Nafork postpones it, adding N
+		 * request only sets the mark. apass postpones it, adding N
 		 * tokens as agent_fork_budget. */
 		if (xafa > 0 && !agent_forking && !agent_packing &&
 				agent_logbuf == 3 && !agent_checkpointing && !asked) {
@@ -2151,7 +2151,7 @@ static char *agent_fork_open(void)
 		if (agent_forking && agent_fork_sum)
 			return;
 ??!219reg agent.c:3966:m382sc %? %@2142sc!0?
-'\''40i 						agent_checkpointing == 4 ? "Nafork or afork" :
+'\''40i 						agent_checkpointing == 4 ? "apass or afork" :
 ??!219reg agent.c:4055:m402sc %? %@2142sc!0?
 '\''41i 	int k = xafa > 0
 		? snprintf(msg, sizeof(msg), "afa        %d tokens of growth, %s",
@@ -2169,54 +2169,45 @@ static char *agent_fork_open(void)
 		strncat(msg, ", summary asked", sizeof(msg) - strlen(msg) - 1);
 	ex_print(msg, msg_ft)
 ??!219reg agent.c:4229:m412sc %? %@2142sc!0?
-'\''43i /* [N]afork [instructions] forks: the same model and endpoint drops this
- * context and runs instructions as a subagent in b-9. A digit prefix
- * instead postpones the fork question for that many tokens. A fork
- * cannot fork. */
-static void *ec_afork(char *loc, char *cmd, char *arg)
+'\''43i /* apass N postpones the afa fork question for N tokens, pushing the mark
+ * forward as acheck N does for acl; as the answer of a fork question it
+ * drops the exchange that asked it. */
+static void *ec_apass(char *loc, char *cmd, char *arg)
 {
-	char msg[192], *s = loc;
+	char msg[192], *s = arg;
 	long n = 0;
 	while (*s >= '\''0'\'' && *s <= '\''9'\'')
 		s++;
-	if (*loc) {
-		if (*s || s == loc || (n = strtol(loc, NULL, 10)) <= 0 ||
-				n > INT_MAX)
-			return "afork takes a token count as a digit prefix, as "
-				"5000afork";
+	if (!*arg || *s || (n = strtol(arg, NULL, 10)) <= 0 || n > INT_MAX)
+		return "apass takes a token count, as apass 5000";
+	if (agent_forking)
+		return "a fork is running; a fork cannot fork";
+	if (!agent_ready || !agent_messages)
+		return "apass needs a running agent";
+	/* A deferral sets the mark when it is given, as acheck N does,
+	 * and the tokens it asks for as its budget. */
+	agent_fork_mark = agent_tokens();
+	agent_fork_budget = n;
+	if (agent_checkpointing == 4) {
+		agent_fork_posted = 0;
+		agent_cp_done = 1;
 	}
+	snprintf(msg, sizeof(msg), "fork question postponed ~%ld tokens, "
+			"next at ~%.0f", n, agent_fork_mark + n + xafa);
+	ex_print(msg, msg_ft)
+	return NULL;
+}
+
+/* afork [instructions] forks: the same model and endpoint drops this
+ * context and runs instructions as a subagent in b-9. A fork cannot fork. */
+static void *ec_afork(char *loc, char *cmd, char *arg)
+{
 	if (agent_forking)
 		return "a fork is running; a fork cannot fork";
 	if (!agent_ready || !agent_messages)
 		return "afork needs a running agent";
 	while (*arg && strchr(" \t\n", *arg))
 		arg++;
-	/* A digit prefix postpones the fork question for that many tokens,
-	 * pushing the afa mark forward as acheck N does for acl; as the
-	 * answer of a fork question it drops the exchange that asked it.
-	 */
-	if (*arg) {
-		s = arg;
-		while (*s >= '\''0'\'' && *s <= '\''9'\'')
-			s++;
-		if (!*s)
-			return "the token count goes before the command, as "
-				"500afork";
-	}
-	if (n) {
-		/* A deferral sets the mark when it is given, as acheck N does,
-		 * and the tokens it asks for as its budget. */
-		agent_fork_mark = agent_tokens();
-		agent_fork_budget = n;
-		if (agent_checkpointing == 4) {
-			agent_fork_posted = 0;
-			agent_cp_done = 1;
-		}
-		snprintf(msg, sizeof(msg), "fork question postponed ~%ld tokens, "
-				"next at ~%.0f", n, agent_fork_mark + n + xafa);
-		ex_print(msg, msg_ft)
-		return NULL;
-	}
 	/* An answer that runs the fork keeps its exchange, as the fork
 	 * result joins the context; agent_fork_posted must not stay set
 	 * from an earlier question. */
@@ -2538,10 +2529,10 @@ static void \*ec_compact\(char \*loc, char \*cmd, char \*arg\);9??0?
 '\''1i /* afork: context tokens the fork question measured from, 0 unset. As
  * with acl, the first request only sets it; the question is asked once
  * the context grows by afa tokens past it, and the mark moves to that
- * point. Nafork pushes it forward for N tokens, dropping the exchange
+ * point. apass pushes it forward for N tokens, dropping the exchange
  * that answered the question. */
 static double agent_fork_mark;
-/* Nafork: the tokens the fork question was postponed by, 0 while it was
+/* apass: the tokens the fork question was postponed by, 0 while it was
  * not; the question is due agent_fork_mark + agent_fork_budget + xafa
  * tokens in. */
 static double agent_fork_budget;
@@ -2553,10 +2544,11 @@ static int agent_forking;
 ??!219reg agent.h:25:m12sc %? %@2142sc!0?
 '\''2c  * pack, 1 or 2, which goes on once it ends;
  * 4: afa fork question, only afork runs;
- * afork keeps the exchange that answers it, Nafork drops it and
+ * afork keeps the exchange that answers it, apass drops it and
  * postpones the question */
 ??!219reg agent.h:32:m22sc %? %@2142sc!0?
-'\''3i static void *ec_afork(char *loc, char *cmd, char *arg);
+'\''3i static void *ec_apass(char *loc, char *cmd, char *arg);
+static void *ec_afork(char *loc, char *cmd, char *arg);
 ??!219reg agent.h:47:m32sc %? %@2142sc!b2m!%ya 98?0?
 %f>                 "Example: limit replies to 8192 tokens\\n:arq \{\\"max_tokens\\"\\\\:8192}\\n" \\
                 "Example: remove the limit again\\n:arq \{\\"max_tokens\\"\\\\:null}\\n" \\
@@ -2929,11 +2921,13 @@ _EO\(aepo, xaepo = \*arg \? MAX\(0, eo_val\(arg\)\) : xaepo \? 0 : 4000; return 
 _EO(afco, xafco = *arg ? MAX(0, eo_val(arg)) : xafco ? 0 : 20000; return NULL;)
 ??!219reg ex.c:2016:m32sc %? %@2142sc!0?
 '\''4i 	{"afork", ec_afork},
+	{"apass", ec_apass},
 	EO(afco),
 	EO(afa),
 ??!219reg ex.c:2095:m42sc %? %@2142sc!0?
-'\''5i 	else if (agent_checkpointing == 4 && c->ec != ec_afork)
-		why = "the afa fork question; only Nafork or afork runs";
+'\''5i 	else if (agent_checkpointing == 4 && c->ec != ec_afork &&
+			c->ec != ec_apass)
+		why = "the afa fork question; only apass or afork runs";
 ??!219reg ex.c:2324:m52sc %? %@2142sc!b5m!%ya 98?0?
 %f> extern int xregs_n;
 extern int xdefreg;
@@ -4068,7 +4062,7 @@ exit 0
 === END COMPAT 231 ===
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index cdfddbd1..e9d57fba 100644
+index cdfddbd1..ef9710af 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -4,14 +4,14 @@ static unsigned long agent_epoch, agent_serial;
@@ -4321,7 +4315,7 @@ index cdfddbd1..e9d57fba 100644
  
 +/* The opening message of the afa fork question, asked as a checkpoint:
 + * fork now, or more tokens first. Only afork answers it: afork keeps the
-+ * exchange that answers, Nafork drops it and postpones the question. */
++ * exchange that answers, apass drops it and postpones the question. */
 +static char *agent_fork_open(void)
 +{
 +	char *s = emalloc(768);
@@ -4333,9 +4327,9 @@ index cdfddbd1..e9d57fba 100644
 +		"subagent: it runs on the same model and endpoint with a fresh "
 +		"context, logs to b-9, and its last message is joined back here.\n"
 +		"Call the ex tool: command afork [instructions] to fork now, or "
-+		"Nafork to defer the question for N tokens.\n"
++		"apass to defer the question for N tokens.\n"
 +		"Example ex command to fork now:\nafork instructions\n"
-+		"Example ex command to defer it for 5000 tokens:\n5000afork");
++		"Example ex command to defer it for 5000 tokens:\napass 5000");
 +	return s;
 +}
 +
@@ -4476,7 +4470,7 @@ index cdfddbd1..e9d57fba 100644
 +		}
 +		/* afa: the fork question, asked as a checkpoint once the context
 +		 * grows by afa tokens from the mark, as acl does: the first
-+		 * request only sets the mark. Nafork postpones it, adding N
++		 * request only sets the mark. apass postpones it, adding N
 +		 * tokens as agent_fork_budget. */
 +		if (xafa > 0 && !agent_forking && !agent_packing &&
 +				agent_logbuf == 3 && !agent_checkpointing && !asked) {
@@ -4516,7 +4510,7 @@ index cdfddbd1..e9d57fba 100644
  						"ex tool with command %s%s", textcall ? ": your reply "
  						"wrote a tool call as text, or called a tool that does "
  						"not exist. The only tool is ex" : "",
-+						agent_checkpointing == 4 ? "Nafork or afork" :
++						agent_checkpointing == 4 ? "apass or afork" :
  						think ? "acap N [note] or acap" : "acheck N or acheck",
  						agent_think_retry());
  					cJSON_AddItemToArray(agent_messages, agent_msg("user", msg));
@@ -4542,58 +4536,49 @@ index cdfddbd1..e9d57fba 100644
  	if (agent_goal)
  		AST("goal       %.200s", agent_goal);
  	if (lbuf_len(tempbufs[6].lb)) {
-@@ -4372,6 +4534,69 @@ static void *ec_agoal(char *loc, char *cmd, char *arg)
+@@ -4372,6 +4534,60 @@ static void *ec_agoal(char *loc, char *cmd, char *arg)
  	return NULL;
  }
  
-+/* [N]afork [instructions] forks: the same model and endpoint drops this
-+ * context and runs instructions as a subagent in b-9. A digit prefix
-+ * instead postpones the fork question for that many tokens. A fork
-+ * cannot fork. */
-+static void *ec_afork(char *loc, char *cmd, char *arg)
++/* apass N postpones the afa fork question for N tokens, pushing the mark
++ * forward as acheck N does for acl; as the answer of a fork question it
++ * drops the exchange that asked it. */
++static void *ec_apass(char *loc, char *cmd, char *arg)
 +{
-+	char msg[192], *s = loc;
++	char msg[192], *s = arg;
 +	long n = 0;
 +	while (*s >= '0' && *s <= '9')
 +		s++;
-+	if (*loc) {
-+		if (*s || s == loc || (n = strtol(loc, NULL, 10)) <= 0 ||
-+				n > INT_MAX)
-+			return "afork takes a token count as a digit prefix, as "
-+				"5000afork";
++	if (!*arg || *s || (n = strtol(arg, NULL, 10)) <= 0 || n > INT_MAX)
++		return "apass takes a token count, as apass 5000";
++	if (agent_forking)
++		return "a fork is running; a fork cannot fork";
++	if (!agent_ready || !agent_messages)
++		return "apass needs a running agent";
++	/* A deferral sets the mark when it is given, as acheck N does,
++	 * and the tokens it asks for as its budget. */
++	agent_fork_mark = agent_tokens();
++	agent_fork_budget = n;
++	if (agent_checkpointing == 4) {
++		agent_fork_posted = 0;
++		agent_cp_done = 1;
 +	}
++	snprintf(msg, sizeof(msg), "fork question postponed ~%ld tokens, "
++			"next at ~%.0f", n, agent_fork_mark + n + xafa);
++	ex_print(msg, msg_ft)
++	return NULL;
++}
++
++/* afork [instructions] forks: the same model and endpoint drops this
++ * context and runs instructions as a subagent in b-9. A fork cannot fork. */
++static void *ec_afork(char *loc, char *cmd, char *arg)
++{
 +	if (agent_forking)
 +		return "a fork is running; a fork cannot fork";
 +	if (!agent_ready || !agent_messages)
 +		return "afork needs a running agent";
 +	while (*arg && strchr(" \t\n", *arg))
 +		arg++;
-+	/* A digit prefix postpones the fork question for that many tokens,
-+	 * pushing the afa mark forward as acheck N does for acl; as the
-+	 * answer of a fork question it drops the exchange that asked it.
-+	 */
-+	if (*arg) {
-+		s = arg;
-+		while (*s >= '0' && *s <= '9')
-+			s++;
-+		if (!*s)
-+			return "the token count goes before the command, as "
-+				"500afork";
-+	}
-+	if (n) {
-+		/* A deferral sets the mark when it is given, as acheck N does,
-+		 * and the tokens it asks for as its budget. */
-+		agent_fork_mark = agent_tokens();
-+		agent_fork_budget = n;
-+		if (agent_checkpointing == 4) {
-+			agent_fork_posted = 0;
-+			agent_cp_done = 1;
-+		}
-+		snprintf(msg, sizeof(msg), "fork question postponed ~%ld tokens, "
-+				"next at ~%.0f", n, agent_fork_mark + n + xafa);
-+		ex_print(msg, msg_ft)
-+		return NULL;
-+	}
 +	/* An answer that runs the fork keeps its exchange, as the fork
 +	 * result joins the context; agent_fork_posted must not stay set
 +	 * from an earlier question. */
@@ -4612,7 +4597,7 @@ index cdfddbd1..e9d57fba 100644
  /* Split url u into scheme with "://", host, ":port" (or empty) and path
   * (or empty); each output holds 256 bytes. */
  static void agent_ep_split(const char *u, char *sch, char *host,
-@@ -5174,6 +5399,11 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5174,6 +5390,11 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  	int key, savedvis = xvis, term_owned = !term_sbuf, spec = 0;
  	cJSON *config;
  	unsigned long epoch;
@@ -4624,7 +4609,7 @@ index cdfddbd1..e9d57fba 100644
  	if (strchr(cmd, '!'))
  		exspec_reset();
  	/* The session files are created on the first message, not here, so a
-@@ -5205,6 +5435,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5205,6 +5426,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  		 * commit opens one in agent_epoch_commit. */
  		if (!compact)
  			agent_acl_count[0] = agent_acl_count[1] = 0;
@@ -4632,7 +4617,7 @@ index cdfddbd1..e9d57fba 100644
  		if (cmd[1] == '!') {
  			struct lbuf *lb = tempbufs[3].lb;
  			agent_syncing = 1;
-@@ -5227,7 +5458,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5227,7 +5449,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  		agent_history(cmd[1] == '~');
  	}
  	epoch = agent_epoch;
@@ -4641,7 +4626,7 @@ index cdfddbd1..e9d57fba 100644
  	if (compact == 1)
  		agent_entries[0] = agent_turn[0] = 0;
  	if (term_owned)
-@@ -5255,8 +5486,12 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5255,8 +5477,12 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  		key = led_prompt(line, NULL, &xkmap, &is, 0, 2|LED_AGENT);
  		restore(xvis)
  		restore(ftidx)
@@ -4655,7 +4640,7 @@ index cdfddbd1..e9d57fba 100644
  		if (key == TK_CTL('o')) {
  			agent_editor();
  			if (epoch != agent_epoch)
-@@ -5294,6 +5529,10 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5294,6 +5520,10 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  				sbufn_cut(draft, 0)
  				if (agent_cancel == 1)
  					break;
@@ -4666,7 +4651,7 @@ index cdfddbd1..e9d57fba 100644
  				/* Only agent_pack_ended ends it; ESC leaves agent_cancel 2,
  				 * so the pack stays live and the next message steers it.
  				 * A refused summary is asked for again, up to
-@@ -5718,6 +5957,179 @@ static int agent_autocompact(void)
+@@ -5718,6 +5948,179 @@ static int agent_autocompact(void)
  	return ok;
  }
  
@@ -4847,7 +4832,7 @@ index cdfddbd1..e9d57fba 100644
   * (bytes / 3, as agent_span_tokens). Over it, a headless apack of the log,
   * which then holds only those entries, merges them into one and replaces
 diff --git a/agent.h b/agent.h
-index 82cc47d0..05b3d2b4 100644
+index 82cc47d0..fc92e5cc 100644
 --- a/agent.h
 +++ b/agent.h
 @@ -23,13 +23,31 @@ static int agent_acl_budget[2];
@@ -4857,10 +4842,10 @@ index 82cc47d0..05b3d2b4 100644
 +/* afork: context tokens the fork question measured from, 0 unset. As
 + * with acl, the first request only sets it; the question is asked once
 + * the context grows by afa tokens past it, and the mark moves to that
-+ * point. Nafork pushes it forward for N tokens, dropping the exchange
++ * point. apass pushes it forward for N tokens, dropping the exchange
 + * that answered the question. */
 +static double agent_fork_mark;
-+/* Nafork: the tokens the fork question was postponed by, 0 while it was
++/* apass: the tokens the fork question was postponed by, 0 while it was
 + * not; the question is due agent_fork_mark + agent_fork_budget + xafa
 + * tokens in. */
 +static double agent_fork_budget;
@@ -4878,15 +4863,16 @@ index 82cc47d0..05b3d2b4 100644
 - * pack, 1 or 2, which goes on once it ends */
 + * pack, 1 or 2, which goes on once it ends;
 + * 4: afa fork question, only afork runs;
-+ * afork keeps the exchange that answers it, Nafork drops it and
++ * afork keeps the exchange that answers it, apass drops it and
 + * postpones the question */
  static int agent_checkpointing;
  static char agent_deferred[32];	/* first command aspec deferred in the tool call */
  static void *ec_agent(char *loc, char *cmd, char *arg);
-@@ -45,6 +63,7 @@ static void *ec_acp(char *loc, char *cmd, char *arg);
+@@ -45,6 +63,8 @@ static void *ec_acp(char *loc, char *cmd, char *arg);
  static void *ec_ast(char *loc, char *cmd, char *arg);
  static void *ec_acap(char *loc, char *cmd, char *arg);
  static void *ec_agoal(char *loc, char *cmd, char *arg);
++static void *ec_apass(char *loc, char *cmd, char *arg);
 +static void *ec_afork(char *loc, char *cmd, char *arg);
  static void *ec_aep(char *loc, char *cmd, char *arg);
  static void *ec_arq(char *loc, char *cmd, char *arg);
@@ -4961,7 +4947,7 @@ index aba4a9fc..83a417ba 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index f6124a83..18325ef4 100644
+index f6124a83..907ec557 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -43,7 +43,7 @@ sbuf **xregs;			/* string registers */
@@ -4992,22 +4978,24 @@ index f6124a83..18325ef4 100644
  
  _EO(ts, xts = *arg ? eo_val(arg) : !xts; xts = MAX(0, xts); RST_NULL(0, 1, 2) return NULL;)
  _EO(td, xtd = *arg ? eo_val(arg) : !xtd; RST_NULL(0, 1) return NULL;)
-@@ -2093,6 +2096,9 @@ static struct excmd excmds[] = {
+@@ -2093,6 +2096,10 @@ static struct excmd excmds[] = {
  	{"acp", ec_acp},
  	{"ali", ec_acp},
  	{"auli", ec_acp},
 +	{"afork", ec_afork},
++	{"apass", ec_apass},
 +	EO(afco),
 +	EO(afa),
  	{"aco!", eo_aco},
  	EO(aco),
  	EO(aclr),
-@@ -2322,6 +2328,8 @@ For forward or backward search+print try:\n\
+@@ -2322,6 +2329,9 @@ For forward or backward search+print try:\n\
  		why = "the checkpoint; acp command prints the instructions";
  	else if (agent_checkpointing == 2 && c->ec != ec_acheck)
  		why = "the budget check; only acheck N or acheck runs";
-+	else if (agent_checkpointing == 4 && c->ec != ec_afork)
-+		why = "the afa fork question; only Nafork or afork runs";
++	else if (agent_checkpointing == 4 && c->ec != ec_afork &&
++			c->ec != ec_apass)
++		why = "the afa fork question; only apass or afork runs";
  	else if (agent_checkpointing == 3 && c->ec != ec_acap) {
  		why = "the budget check; only acap N [note] or acap runs";
  		tail = agent_think_retry();
