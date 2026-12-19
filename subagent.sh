@@ -31,9 +31,11 @@ ${QF2:+ya!221}\
 ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! |:vis 3q1}"\
 '230reg 0fr 2290?
 f> [ /]agent[.]sh 20??f> [ /]bgagent[.]sh 21??f> [ /]advagent[.]sh 22??f> [ /]bgagent_epoch[.]sh 23??b720,21,22,23?? %ya 231230reg 1231??0?
+f> [ /]agent[.]sh 20??f> [ /]bgagent[.]sh 21??f> [ /]advagent[.]sh 22??f> [ /]bgagent_epoch[.]sh 23??b820,21,22,23?? %ya 232230reg 1232??0?
 fr 98211reg fr 230f> 1??!? %@221fr 980?
-b6%ya 972sc %? %@972sc!b01b21b41b51211reg ? %@2210?
-2sc %? %@2312sc!vis 2b0wb1wb2wb3wb4wb5w2q' > "$P2VIF".d
+b6%ya 972sc %? %@972sc!b01b21b41b51232??211reg232??!211reg ? %@2210?
+2sc %? %@2312sc!b01b21211reg ? %@2210?
+2sc %? %@2322sc!vis 2b0wb1wb2wb3wb4wb5w2q' > "$P2VIF".d
 printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 %f> static int agent_ready, agent_syncing, agent_child_status;
 static pid_t agent_jobs\[16];	/\* shells detached by ato, not yet reaped \*/
@@ -3858,7 +3860,111 @@ extern struct buf \*ex_pbuf;
 5??-1m 1220reg p OK vi.h:526:a52sc %? %@2152sc!0?
 1;2;3;4;5??!219reg vi.h:526:r2312sc %? %@2132sc!0?
 '\''1s/9/10/??!219reg vi.h:526:r231:m12sc %? %@2142sc!p compat 231 applied: src=./agent.sh src=bgagent.sh src=./advagent.sh src=./bgagent_epoch.sh' > "$P2VIF".231
-EXINIT='%ya 97:? %@97' $VI -e 'agent.c' 'agent.h' 'cbuild.sh' 'conf.c' 'ex.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".d
+# Compat 232 src=agent.sh src=bgagent.sh src=advagent.sh src=bgagent_epoch.sh
+printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
+%f> 	int key, savedvis = xvis, term_owned = !term_sbuf, spec = 0;
+	cJSON \*config;
+	unsigned long epoch;
+	/\* compact 3 steers a stopped fork: its log is b-9 and its run
+	 \* goes on in the fork'\''s context, a plain conversation otherwise\. \*/
+	int fork = compact == 3;
+	if \(fork\)1??0?
+1??+3m 11q0?
+%f> 	/\* compact 3 steers a stopped fork: its log is b-9 and its run
+	 \* goes on in the fork'\''s context, a plain conversation otherwise\. \*/
+	int fork = compact == 3;
+	if \(fork\)2??0?
+2??m 1220reg p OK agent.c:7839:a22sc %? %@2152sc!1q0?
+;0fr.,$f> ^	/\* compact 3 steers a stopped fork: its log is b-9 and its run$3??0?
+3??m 1220reg p OK agent.c:7839:a32sc %? %@2152sc!fr 981qfr 980?
+%f> 	int key, savedvis = xvis, term_owned = !term_sbuf, spec = 0;
+	cJSON \*config;
+	unsigned long epoch;4??0?
+4??+3m 1220reg p OK agent.c:7839:a42sc %? %@2152sc!1q0?
+%f> 	 \* goes on in the fork'\''s context, a plain conversation otherwise\. \*/
+	int fork = compact == 3;
+	if \(fork\)5??0?
+5??-1m 1220reg p OK agent.c:7839:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg agent.c:7839:r2322sc %? %@2132sc!0?
+?0?
+%f+ 		agent_history\(cmd\[1] == '\''~'\''\);
+	}
+	epoch = agent_epoch;
+	preserve\(int, agent_logbuf, agent_logbuf = fork \? 8 : compact \? 7 : 3;\)
+	if \(compact == 1\)
+		agent_entries\[0] = agent_turn\[0] = 0;
+	if \(term_owned\)1??0?
+1??+3m 21q0?
+%f+ 	preserve\(int, agent_logbuf, agent_logbuf = fork \? 8 : compact \? 7 : 3;\)
+	if \(compact == 1\)
+		agent_entries\[0] = agent_turn\[0] = 0;
+	if \(term_owned\)2??0?
+2??m 2220reg p OK agent.c:7898:a22sc %? %@2152sc!1q0?
+;0fr.,$f+ ^	preserve\(int, agent_logbuf, agent_logbuf = fork \? 8 : compact \? 7 : 3;\)$3??0?
+3??m 2220reg p OK agent.c:7898:a32sc %? %@2152sc!fr 981qfr 980?
+%f+ 		agent_history\(cmd\[1] == '\''~'\''\);
+	}
+	epoch = agent_epoch;4??0?
+4??+3m 2220reg p OK agent.c:7898:a42sc %? %@2152sc!1q0?
+%f+ 	if \(compact == 1\)
+		agent_entries\[0] = agent_turn\[0] = 0;
+	if \(term_owned\)5??0?
+5??-1m 2220reg p OK agent.c:7898:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg agent.c:7898:r2322sc %? %@2132sc!0?
+?0?
+%f+ 	}
+	free\(last\);
+	if \(agent_ready\)
+		agent_save\(8\);
+	if \(savedtemp\)
+		temp_switch\(savedbuf, 0\);
+	else if \(savedbuf < xbufcur\) \{1??0?
+1??+3m 31q0?
+%f+ 		agent_save\(8\);
+	if \(savedtemp\)
+		temp_switch\(savedbuf, 0\);
+	else if \(savedbuf < xbufcur\) \{2??0?
+2??m 3220reg p OK agent.c:8602:a22sc %? %@2152sc!1q0?
+;0fr.,$f+ ^		agent_save\(8\);$3??0?
+3??m 3220reg p OK agent.c:8602:a32sc %? %@2152sc!fr 981qfr 980?
+%f+ 	}
+	free\(last\);
+	if \(agent_ready\)4??0?
+4??+3m 3220reg p OK agent.c:8602:a42sc %? %@2152sc!1q0?
+%f+ 	if \(savedtemp\)
+		temp_switch\(savedbuf, 0\);
+	else if \(savedbuf < xbufcur\) \{5??0?
+5??-1m 3220reg p OK agent.c:8602:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg agent.c:8602:r2322sc %? %@2132sc!0?
+'\''1s/9/10/??!219reg agent.c:7839:r232:m12sc %? %@2142sc!0?
+'\''2s/8/9/??!219reg agent.c:7898:r232:m22sc %? %@2142sc!0?
+'\''3s/8/9/??!219reg agent.c:8602:r232:m32sc %? %@2142sc!b2m!%ya 98?0?
+%f>                 "ends when the agent inside stops; its last message is joined to b-4 and\\n" \\
+                "to the context, so the conversation goes on with what the fork found\\n" \\
+                "out\. A fork cannot fork\. Escape stops a running fork at a prompt\\n" \\
+                "that steers it in b-9; a message there continues the fork, which\\n" \\
+                "joins when a run ends on its own\. Ctrl-C cancels the fork alone, and\\n" \\
+                "Ctrl-O suspends to the editor\.\\n\\n" \\
+                "Example: hand the rest of the work to a subagent\\n:afork finish test\.sh"\)1??0?
+1??+3m 11q0?
+%f>                 "that steers it in b-9; a message there continues the fork, which\\n" \\
+                "joins when a run ends on its own\. Ctrl-C cancels the fork alone, and\\n" \\
+                "Ctrl-O suspends to the editor\.\\n\\n" \\
+                "Example: hand the rest of the work to a subagent\\n:afork finish test\.sh"\)2??0?
+2??m 1220reg p OK cbuild.sh:324:a22sc %? %@2152sc!1q0?
+;0fr.,$f> ^                "that steers it in b-9; a message there continues the fork, which\\n" \\$3??0?
+3??m 1220reg p OK cbuild.sh:324:a32sc %? %@2152sc!fr 981qfr 980?
+%f>                 "ends when the agent inside stops; its last message is joined to b-4 and\\n" \\
+                "to the context, so the conversation goes on with what the fork found\\n" \\
+                "out\. A fork cannot fork\. Escape stops a running fork at a prompt\\n" \\4??0?
+4??+3m 1220reg p OK cbuild.sh:324:a42sc %? %@2152sc!1q0?
+%f>                 "joins when a run ends on its own\. Ctrl-C cancels the fork alone, and\\n" \\
+                "Ctrl-O suspends to the editor\.\\n\\n" \\
+                "Example: hand the rest of the work to a subagent\\n:afork finish test\.sh"\)5??0?
+5??-1m 1220reg p OK cbuild.sh:324:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg cbuild.sh:324:r2322sc %? %@2132sc!0?
+'\''1s/9/10/??!219reg cbuild.sh:324:r232:m12sc %? %@2142sc!p compat 232 applied: src=./agent.sh src=bgagent.sh src=./advagent.sh src=./bgagent_epoch.sh' > "$P2VIF".232
+EXINIT='%ya 97:? %@97' $VI -e 'agent.c' 'agent.h' 'cbuild.sh' 'conf.c' 'ex.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".d
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -4154,6 +4260,48 @@ exit 0
  extern struct buf *ex_pbuf;
  #define istempbuf(buf) (buf >= tempbufs && buf < tempbufs + LEN(tempbufs))
 === END COMPAT 231 ===
+=== PATCH2VI COMPAT 232 src=./agent.sh src=bgagent.sh src=./advagent.sh src=./bgagent_epoch.sh ===
+--- /dev/null
++++ b/agent.c
+@@ -7836,7 +7836,7 @@
+ 	int key, savedvis = xvis, term_owned = !term_sbuf, spec = 0;
+ 	cJSON *config;
+ 	unsigned long epoch;
+-	/* compact 3 steers a stopped fork: its log is b-9 and its run
++	/* compact 3 steers a stopped fork: its log is b-10 and its run
+ 	 * goes on in the fork's context, a plain conversation otherwise. */
+ 	int fork = compact == 3;
+ 	if (fork)
+@@ -7895,7 +7895,7 @@
+ 		agent_history(cmd[1] == '~');
+ 	}
+ 	epoch = agent_epoch;
+-	preserve(int, agent_logbuf, agent_logbuf = fork ? 8 : compact ? 7 : 3;)
++	preserve(int, agent_logbuf, agent_logbuf = fork ? 9 : compact ? 7 : 3;)
+ 	if (compact == 1)
+ 		agent_entries[0] = agent_turn[0] = 0;
+ 	if (term_owned)
+@@ -8599,7 +8599,7 @@
+ 	}
+ 	free(last);
+ 	if (agent_ready)
+-		agent_save(8);
++		agent_save(9);
+ 	if (savedtemp)
+ 		temp_switch(savedbuf, 0);
+ 	else if (savedbuf < xbufcur) {
+--- a/cbuild.sh
++++ b/cbuild.sh
+@@ -321,7 +321,7 @@
+                 "ends when the agent inside stops; its last message is joined to b-4 and\n" \
+                 "to the context, so the conversation goes on with what the fork found\n" \
+                 "out. A fork cannot fork. Escape stops a running fork at a prompt\n" \
+-                "that steers it in b-9; a message there continues the fork, which\n" \
++                "that steers it in b-10; a message there continues the fork, which\n" \
+                 "joins when a run ends on its own. Ctrl-C cancels the fork alone, and\n" \
+                 "Ctrl-O suspends to the editor.\n\n" \
+                 "Example: hand the rest of the work to a subagent\n:afork finish test.sh")
+=== END COMPAT 232 ===
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 index cdfddbd1..dfdea576 100644
