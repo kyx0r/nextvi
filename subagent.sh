@@ -3062,9 +3062,7 @@ _EO\(aepo, xaepo = \*arg \? MAX\(0, eo_val\(arg\)\) : xaepo \? 0 : 4000; return 
 grp 09??-7m 5220reg p OK ex.c:2324:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg ex.c:23242sc %? %@2132sc!0?
 '\''1s/8/9/??!219reg ex.c:46:m12sc %? %@2142sc!0?
-'\''2c 		"w!", "exspec", "d", "s", "cd", "fd", "inc", "ud", "afork",
-		"apass"
-??!219reg ex.c:1839:m22sc %? %@2142sc!0?
+'\''2s/ud"/ud", "afork"/??!219reg ex.c:1839:m22sc %? %@2142sc!0?
 '\''3i _EO(afa, xafa = *arg ? MAX(0, eo_val(arg)) : (xafa ? 0 : 5000);
 	agent_fork_mark = agent_fork_budget = 0; return NULL;)
 _EO(afco, xafco = *arg ? MAX(0, eo_val(arg)) : xafco ? 0 : 20000; return NULL;)
@@ -5484,7 +5482,7 @@ index aba4a9fc..fd238024 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index f6124a83..4076bedf 100644
+index f6124a83..907ec557 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -43,7 +43,7 @@ sbuf **xregs;			/* string registers */
@@ -5496,17 +5494,16 @@ index f6124a83..4076bedf 100644
  struct buf *ex_buf;		/* current buffer */
  struct buf *ex_pbuf;		/* prev buffer */
  static struct buf *ex_tpbuf;	/* temp prev buffer */
-@@ -1836,7 +1836,8 @@ static void *ec_exspec(char *loc, char *cmd, char *arg)
+@@ -1836,7 +1836,7 @@ static void *ec_exspec(char *loc, char *cmd, char *arg)
  	char msg[512], *text = NULL;
  	static char *agent_cmds[] = {
  		"p", "=p", "g", "!", "i", "c", "e", "=", "b", "r", "w",
 -		"w!", "exspec", "d", "s", "cd", "fd", "inc", "ud"
-+		"w!", "exspec", "d", "s", "cd", "fd", "inc", "ud", "afork",
-+		"apass"
++		"w!", "exspec", "d", "s", "cd", "fd", "inc", "ud", "afork"
  	};
  	if (!*arg || !strcmp(arg, "catalog")) {
  		exspec_listed |= agent_tool;
-@@ -2014,6 +2015,9 @@ _EO(acl, xacl = *arg ? eo_val(arg) : (xacl ? 0 : 5000);
+@@ -2014,6 +2014,9 @@ _EO(acl, xacl = *arg ? eo_val(arg) : (xacl ? 0 : 5000);
  _EO(aclr, xaclr = *arg ? eo_val(arg) : (xaclr ? 0 : 5000);
  	agent_acl_limit[1] = MAX(0, atoi(loc)); agent_acl_count[1] = 0;
  	agent_acl_mark[1] = agent_acl_budget[1] = 0; return NULL;)
@@ -5516,7 +5513,7 @@ index f6124a83..4076bedf 100644
  
  _EO(ts, xts = *arg ? eo_val(arg) : !xts; xts = MAX(0, xts); RST_NULL(0, 1, 2) return NULL;)
  _EO(td, xtd = *arg ? eo_val(arg) : !xtd; RST_NULL(0, 1) return NULL;)
-@@ -2093,6 +2097,10 @@ static struct excmd excmds[] = {
+@@ -2093,6 +2096,10 @@ static struct excmd excmds[] = {
  	{"acp", ec_acp},
  	{"ali", ec_acp},
  	{"auli", ec_acp},
@@ -5527,7 +5524,7 @@ index f6124a83..4076bedf 100644
  	{"aco!", eo_aco},
  	EO(aco),
  	EO(aclr),
-@@ -2322,6 +2330,9 @@ For forward or backward search+print try:\n\
+@@ -2322,6 +2329,9 @@ For forward or backward search+print try:\n\
  		why = "the checkpoint; acp command prints the instructions";
  	else if (agent_checkpointing == 2 && c->ec != ec_acheck)
  		why = "the budget check; only acheck N or acheck runs";
