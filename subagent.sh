@@ -32,10 +32,12 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 '230reg 0fr 2290?
 f> [ /]agent[.]sh 20??f> [ /]bgagent[.]sh 21??f> [ /]advagent[.]sh 22??f> [ /]bgagent_epoch[.]sh 23??b720,21,22,23?? %ya 231230reg 1231??0?
 f> [ /]agent[.]sh 20??f> [ /]bgagent[.]sh 21??f> [ /]advagent[.]sh 22??f> [ /]bgagent_epoch[.]sh 23??b820,21,22,23?? %ya 232230reg 1232??0?
+f> [ /]agent[.]sh 20??f> [ /]bgagent[.]sh 21??f> [ /]advagent[.]sh 22??f> [ /]bgagent_epoch[.]sh 23??b920,21,22,23?? %ya 233230reg 1233??0?
 fr 98211reg fr 230f> 1??!? %@221fr 980?
-b6%ya 972sc %? %@972sc!b01b21b41b51232??211reg232??!211reg ? %@2210?
-2sc %? %@2312sc!b01b21211reg ? %@2210?
-2sc %? %@2322sc!vis 2b0wb1wb2wb3wb4wb5w2q' > "$P2VIF".d
+b6%ya 972sc %? %@972sc!b01b21b41b51232;233??211reg232;233??!211reg ? %@2210?
+2sc %? %@2312sc!b01b21233??211reg233??!211reg ? %@2210?
+2sc %? %@2322sc!b01211reg ? %@2210?
+2sc %? %@2332sc!vis 2b0wb1wb2wb3wb4wb5w2q' > "$P2VIF".d
 printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 %f> static int agent_ready, agent_syncing, agent_child_status;
 static pid_t agent_jobs\[16];	/\* shells detached by ato, not yet reaped \*/
@@ -4284,7 +4286,78 @@ printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 5??-1m 1220reg p OK cbuild.sh:324:a52sc %? %@2152sc!0?
 1;2;3;4;5??!219reg cbuild.sh:324:r2322sc %? %@2132sc!0?
 '\''1s/9/10/??!219reg cbuild.sh:324:r232:m12sc %? %@2142sc!p compat 232 applied: src=./agent.sh src=bgagent.sh src=./advagent.sh src=./bgagent_epoch.sh' > "$P2VIF".232
-EXINIT='%ya 97:? %@97' $VI -e 'agent.c' 'agent.h' 'cbuild.sh' 'conf.c' 'ex.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".d
+# Compat 233 src=agent.sh src=bgagent.sh src=advagent.sh src=bgagent_epoch.sh
+printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
+%f> 		agent_log_stale\[2] = 1;
+	if \(lb == tempbufs\[9]\.lb && !agent_logging\)
+		agent_log_stale\[3] = 1;
+	if \(lb == tempbufs\[9]\.lb && !agent_logging\)
+		agent_log_stale\[3] = 1;
+	if \(!agent_ready \|\| agent_syncing\)
+		return;
+	for \(int i = 3; i < 10; i\+\+\) \{1??0?
+1??+3m 11q0?
+%f> 	if \(lb == tempbufs\[9]\.lb && !agent_logging\)
+		agent_log_stale\[3] = 1;
+	if \(!agent_ready \|\| agent_syncing\)
+		return;
+	for \(int i = 3; i < 10; i\+\+\) \{2??0?
+2??m 1220reg p OK agent.c:666:a22sc %? %@2152sc!1q0?
+%f> 	if \(lb == tempbufs\[9]\.lb && !agent_logging\)
+		agent_log_stale\[3] = 1;3??0?
+3??m 1220reg p OK agent.c:666:a32sc %? %@2152sc!1q0?
+%f> 		agent_log_stale\[2] = 1;
+	if \(lb == tempbufs\[9]\.lb && !agent_logging\)
+		agent_log_stale\[3] = 1;4??0?
+4??+3m 1220reg p OK agent.c:666:a42sc %? %@2152sc!1q0?
+%f> 	if \(!agent_ready \|\| agent_syncing\)
+		return;
+	for \(int i = 3; i < 10; i\+\+\) \{5??0?
+5??-2m 1220reg p OK agent.c:666:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg agent.c:666:r2332sc %? %@2132sc!0?
+?0?
+%f+ 	temp_open\(5, "/notes/", _ft\);
+	temp_open\(6, "/discarded/", _ft\);
+	temp_open\(7, "/asides/", _ft\);
+	temp_open\(9, "/forks/", _ft\);
+	lbuf_edit\(tempbufs\[4]\.lb, nextvi_skill, 0, 0, 0, 0\);
+	lbuf_saved\(tempbufs\[4]\.lb, 1\);1??0?
+1??+2m 21q0?
+%f+ 	temp_open\(5, "/notes/", _ft\);
+	temp_open\(6, "/discarded/", _ft\);
+	temp_open\(7, "/asides/", _ft\);4??0?
+4??+2m 2220reg p OK agent.c:724:a42sc %? %@2152sc!0?
+1;4??!219reg agent.c:724:r2332sc %? %@2132sc!0?
+?0?
+%f+  \* b-8, 1 for b-4, 2 for b-9, 3 for b-10\. \*/
+static int agent_logidx\(void\)
+\{
+	return agent_logbuf == 3 \? 1 : agent_logbuf == 9 \? 3 : agent_logbuf == 9 \? 3 : agent_logbuf == 8 \? 2 : 0;
+}
+
+/\* The number of the last entry of the log being written; sets open to the1??0?
+1??+3m 31q0?
+%f+ 	return agent_logbuf == 3 \? 1 : agent_logbuf == 9 \? 3 : agent_logbuf == 9 \? 3 : agent_logbuf == 8 \? 2 : 0;
+}
+
+/\* The number of the last entry of the log being written; sets open to the2??0?
+2??m 3220reg p OK agent.c:1136:a22sc %? %@2152sc!1q0?
+;0fr.,$f+ ^	return agent_logbuf == 3 \? 1 : agent_logbuf == 9 \? 3 : agent_logbuf == 9 \? 3 : agent_logbuf == 8 \? 2 : 0;$3??0?
+3??m 3220reg p OK agent.c:1136:a32sc %? %@2152sc!fr 981qfr 980?
+%f+  \* b-8, 1 for b-4, 2 for b-9, 3 for b-10\. \*/
+static int agent_logidx\(void\)
+\{4??0?
+4??+3m 3220reg p OK agent.c:1136:a42sc %? %@2152sc!1q0?
+%f+ }
+
+/\* The number of the last entry of the log being written; sets open to the5??0?
+5??-1m 3220reg p OK agent.c:1136:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg agent.c:1136:r2332sc %? %@2132sc!0?
+'\''1,#+1d??!219reg agent.c:666:r233:m12sc %? %@2142sc!0?
+'\''2i 	temp_open(8, "/adversary/", _ft);
+??!219reg agent.c:724:r233:m22sc %? %@2142sc!0?
+'\''3s/ 9 \? 3 : agent_logbuf == 8/ 8/??!219reg agent.c:1136:r233:m32sc %? %@2142sc!p compat 233 applied: src=./agent.sh src=bgagent.sh src=./advagent.sh src=./bgagent_epoch.sh' > "$P2VIF".233
+EXINIT='%ya 97:? %@97' $VI -e 'agent.c' 'agent.h' 'cbuild.sh' 'conf.c' 'ex.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".233 "$P2VIF".d
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -4622,6 +4695,36 @@ exit 0
                  "Ctrl-O suspends to the editor.\n\n" \
                  "Example: hand the rest of the work to a subagent\n:afork finish test.sh")
 === END COMPAT 232 ===
+=== PATCH2VI COMPAT 233 src=./agent.sh src=bgagent.sh src=./advagent.sh src=./bgagent_epoch.sh ===
+--- /dev/null
++++ b/agent.c
+@@ -663,8 +663,6 @@
+ 		agent_log_stale[2] = 1;
+ 	if (lb == tempbufs[9].lb && !agent_logging)
+ 		agent_log_stale[3] = 1;
+-	if (lb == tempbufs[9].lb && !agent_logging)
+-		agent_log_stale[3] = 1;
+ 	if (!agent_ready || agent_syncing)
+ 		return;
+ 	for (int i = 3; i < 10; i++) {
+@@ -722,6 +720,7 @@
+ 	temp_open(5, "/notes/", _ft);
+ 	temp_open(6, "/discarded/", _ft);
+ 	temp_open(7, "/asides/", _ft);
++	temp_open(8, "/adversary/", _ft);
+ 	temp_open(9, "/forks/", _ft);
+ 	lbuf_edit(tempbufs[4].lb, nextvi_skill, 0, 0, 0, 0);
+ 	lbuf_saved(tempbufs[4].lb, 1);
+@@ -1133,7 +1132,7 @@
+  * b-8, 1 for b-4, 2 for b-9, 3 for b-10. */
+ static int agent_logidx(void)
+ {
+-	return agent_logbuf == 3 ? 1 : agent_logbuf == 9 ? 3 : agent_logbuf == 9 ? 3 : agent_logbuf == 8 ? 2 : 0;
++	return agent_logbuf == 3 ? 1 : agent_logbuf == 9 ? 3 : agent_logbuf == 8 ? 2 : 0;
+ }
+ 
+ /* The number of the last entry of the log being written; sets open to the
+=== END COMPAT 233 ===
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 index b5c0f4d2..3ca5ee78 100644
