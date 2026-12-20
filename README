@@ -660,7 +660,7 @@ full chain). When it stops, its last message joins the main conversation,
 which carries on with what the fork found out. Checkpoints and
 autocompaction do not apply inside a fork, and a fork cannot fork.
 
-While a fork runs, its output is printed with a "fork| " prefix. Escape
+While a fork runs, the status prompt carries the word "fork". Escape
 stops it and opens a prompt on its log, where a message steers the fork
 and continues it in its own context; the fork joins once a run ends on
 its own, and only the last message of that final run joins the main
