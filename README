@@ -410,9 +410,8 @@ printing it during the run; 2 logs and prints it. Reasoning shows
 before the answer after a response completes, if the server supplies
 reasoning_content or reasoning text.
 
-The new ex command "ast" shows model state, context and settings, the
-thinking cap, what acap has banked onto later replies, the average
-that "ata" follows and the goal set by "agoal".
+The new ex command "ast" shows model settings and statistics.
+
 The new ex command "[N[,M]]ath [effort]" sets an N token cap on thinking
 and the reasoning effort, one word such as none or high. An omitted part
 is not sent and "ath" alone sends neither, leaving request_extra in
@@ -444,11 +443,20 @@ a quarter of the way to its tokens; one cut at the cap counts double, so
 cuts raise it. Replies are counted with "ata" off too. The cap stays
 between 1 and M of "ath N,M", else at N; "ath" restarts the average.
 
-The new ex command "agoal [text]" sets the agent goal; "agoal" alone
-clears it. While a goal is set, a reply without commands does not end
-the run: the agent is shown the goal and asked whether it is finished.
-The run ends with a reply without commands once the goal is cleared, or
-by ^C or the tool round limit.
+The new ex command "[N]agoal [text]" sets the agent goal; "agoal" alone
+clears it. A count N, which needs goal text, gives the goal N
+minutes: until they pass, the agent can neither clear nor replace
+it, though the user can do either at any time. A reply without
+commands before then is told the time left and asked to keep
+reviewing the work critically, verifying and testing it, looking
+for bugs, edge cases and omissions, considering new approaches
+and trying things it has not tried yet. Once the time is up, such
+a reply is told its N minutes are up and asked whether the goal
+is finished. While a goal is set, a reply without commands does
+not end the run: the agent is shown the goal and asked whether it
+is finished. A goal set without N has no time. The run ends with
+a reply without commands once the goal is cleared, or by ^C or
+the tool round limit.
 
 The new ex command "apack" to compact the conversation using current agent
 context.
