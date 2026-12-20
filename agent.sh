@@ -138,8 +138,39 @@ static int agent_banner_on;
  * dropping it would change the request prefix and void the server cache */
 static char *agent_banner_was, *agent_banner_was_key;
 static char agent_goal_ask[] =
-	"The goal is still set:\n%s\n\nIs it finished? If so, clear it with "
+	"The goal is still set:\n%s\n\n%sIs it finished? If so, clear it with "
 	"agoal and then reply. If not, keep working toward it.";
+/* N agoal: the agent can neither clear nor replace the goal until N minutes
+ * after it was set; until then a reply without commands gets
+ * agent_goal_early, and both questions tell the time left */
+static time_t agent_goal_end;	/* CLOCK_MONOTONIC second it frees, 0 none */
+static int agent_goal_min;	/* the minutes it was set for */
+static char agent_goal_early[] =
+	"The goal is still set:\n%s\n\nIt was given %d minute%s, with %s left, "
+	"so it cannot be cleared yet. Do not stop early: use the remaining time "
+	"to review the work done so far critically against the goal, verify and "
+	"test it, look for bugs, edge cases and omissions, consider new "
+	"approaches and try things you have not tried yet.";
+
+/* Seconds left before the goal of N agoal may be cleared, 0 when it may. */
+static long agent_goal_left(void)
+{
+	struct timespec now;
+	if (!agent_goal_end || clock_gettime(CLOCK_MONOTONIC, &now))
+		return 0;
+	return agent_goal_end > now.tv_sec ? (long)(agent_goal_end - now.tv_sec) : 0;
+}
+
+/* The time left, as "M minutes S seconds", into buf of 64 bytes. */
+static char *agent_goal_lefts(char *buf, long s)
+{
+	if (s >= 60)
+		snprintf(buf, 64, "%ld minute%s %ld second%s", s / 60,
+			s / 60 == 1 ? "" : "s", s % 60, s % 60 == 1 ? "" : "s");
+	else
+		snprintf(buf, 64, "%ld second%s", s, s == 1 ? "" : "s");
+	return buf;
+}
 #define AGENT_THINK_TRIES	5	/* retries a thinking question allows */
 #define AGENT_PACK_ASKS	3	/* times a refused summary is asked for again */
 #define AGENT_BAD_TRIES	5	/* malformed-response retries before one nudge */
@@ -3608,8 +3639,22 @@ static void agent_run_loop(const char *input)
 		if (goal_due && !agent_checkpointing) {
 			if (!agent_goal)
 				return;
-			char *msg = emalloc(sizeof(agent_goal_ask) + strlen(agent_goal));
-			sprintf(msg, agent_goal_ask, agent_goal);
+			long left = agent_goal_left();
+			char lefts[64], *msg = emalloc(sizeof(agent_goal_early) +
+				sizeof(agent_goal_ask) + strlen(agent_goal) + 128);
+			if (left)
+				sprintf(msg, agent_goal_early, agent_goal,
+					agent_goal_min, agent_goal_min == 1 ? "" : "s",
+					agent_goal_lefts(lefts, left));
+			else {
+				if (agent_goal_end)
+					snprintf(lefts, sizeof(lefts), "Its %d minute%s "
+						"%s up. ", agent_goal_min,
+						agent_goal_min == 1 ? "" : "s",
+						agent_goal_min == 1 ? "is" : "are");
+				sprintf(msg, agent_goal_ask, agent_goal,
+					agent_goal_end ? lefts : "");
+			}
 			cJSON_AddItemToArray(agent_messages, agent_msg("user", msg));
 			agent_log("USER", msg);
 			free(msg);
@@ -4259,8 +4304,15 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
 		AST("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
 			agent_notes_live(0), removed, epochs, n);
 	}
-	if (agent_goal)
+	if (agent_goal) {
+		char lefts[64];
+		long left = agent_goal_left();
 		AST("goal       %.200s", agent_goal);
+		if (agent_goal_end)
+			AST("goal time  %d minute%s, %s", agent_goal_min,
+				agent_goal_min == 1 ? "" : "s", left ?
+				agent_goal_lefts(lefts, left) : "up");
+	}
 	if (lbuf_len(tempbufs[6].lb)) {
 		struct agent_span *spans;
 		int n = agent_spans_of(tempbufs[6].lb, &spans);
@@ -4391,16 +4443,46 @@ static void *ec_acap(char *loc, char *cmd, char *arg)
 
 /* [N[,M]]ath[effort] sets the thinking cap, the ceiling acap may raise it to
  * and the effort. */
-/* agoal text sets the goal, agoal alone clears it. */
+/* [N]agoal text sets the goal, agoal alone clears it. With N the agent
+ * cannot clear or replace it until N minutes have passed; the user can. */
 static void *ec_agoal(char *loc, char *cmd, char *arg)
 {
-	if (*loc)
-		return "agoal takes no range";
+	static char msg[512];
+	char lefts[64];
+	int min = 0;
+	long left = agent_goal_left();
+	if (*loc) {
+		char *s = agent_count(loc, &min);
+		if (!s || *s || min < 1)
+			return "agoal range must be a positive count of minutes: N agoal text";
+	}
 	while (*arg && strchr(" \t\n", *arg))
 		arg++;
+	if (min && !*arg)
+		return "agoal N needs goal text";
+	if (agent_tool && left) {
+		snprintf(msg, sizeof(msg), "the goal was given %d minute%s, with %s "
+			"left; it cannot be cleared or replaced yet. Keep working: "
+			"review the work done, verify it, consider new approaches and "
+			"try things you have not tried yet", agent_goal_min,
+			agent_goal_min == 1 ? "" : "s", agent_goal_lefts(lefts, left));
+		return msg;
+	}
 	free(agent_goal);
 	agent_goal = *arg ? agent_safe_text(arg, strlen(arg)) : NULL;
-	ex_print(agent_goal ? "goal set" : "goal cleared", msg_ft)
+	agent_goal_end = 0;
+	agent_goal_min = 0;
+	if (agent_goal && min) {
+		struct timespec now;
+		if (!clock_gettime(CLOCK_MONOTONIC, &now)) {
+			agent_goal_end = now.tv_sec + (time_t)min * 60;
+			agent_goal_min = min;
+		}
+	}
+	if (agent_goal_end)
+		snprintf(msg, sizeof(msg), "goal set for %d minute%s", min,
+			min == 1 ? "" : "s");
+	ex_print(agent_goal_end ? msg : agent_goal ? "goal set" : "goal cleared", msg_ft)
 	return NULL;
 }
 
@@ -9708,7 +9790,7 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "A cut reply without text and commands is requested again either\n" \
                 "way.\n\n" \
                 "Example: think up to 8192 tokens in the next reply\n:acap 8192")
-            spec("agoal[text]", "Set or clear the agent goal",
+            spec("[N]agoal[text]", "Set or clear the agent goal",
                 "Text sets the goal; agoal alone clears it. While a goal is set,\n" \
                 "every agent request opens with it: joined to the front of the first\n" \
                 "message after the system prompt if a user message, else as a user\n" \
@@ -9717,12 +9799,19 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "end the run: the agent is shown the goal and asked whether it is\n" \
                 "finished, and the run ends only with a reply without commands after\n" \
                 "the goal is cleared. Ctrl-C and the tool round limit still end it.\n" \
+                "A count N gives the goal N minutes: until they pass, the agent can\n" \
+                "neither clear nor replace it, and a reply without commands is told\n" \
+                "the time left and asked to keep reviewing the work, verify it,\n" \
+                "consider new approaches and try what it has not. The user can clear\n" \
+                "or replace it any time; a goal set without N has no time.\n" \
                 "A cleared goal stays at the front while the first message only\n" \
                 "extends the one last sent, so the server cache is kept; once that\n" \
                 "message changes, as by compaction or a new conversation, it goes.\n" \
-                "Takes no range. ast shows the goal.\n\n" \
+                "ast shows the goal and its time left.\n\n" \
                 "Example: keep the agent working until the tests pass\n" \
-                ":agoal all tests in test.sh pass")
+                ":agoal all tests in test.sh pass\n" \
+                "Example: keep the agent working on it for at least 15 minutes\n" \
+                ":15agoal optimize the regex engine")
             spec("aep[endpoint]", "Set the agent endpoint",
                 "Changes the parts of the endpoint url the argument names and keeps\n" \
                 "the rest. A number or :number sets the port; /path sets the path;\n" \
@@ -13788,10 +13877,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..8bb20d1b
+index 00000000..9e7c81cb
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5754 @@
+@@ -0,0 +1,5836 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -13900,8 +13989,39 @@ index 00000000..8bb20d1b
 + * dropping it would change the request prefix and void the server cache */
 +static char *agent_banner_was, *agent_banner_was_key;
 +static char agent_goal_ask[] =
-+	"The goal is still set:\n%s\n\nIs it finished? If so, clear it with "
++	"The goal is still set:\n%s\n\n%sIs it finished? If so, clear it with "
 +	"agoal and then reply. If not, keep working toward it.";
++/* N agoal: the agent can neither clear nor replace the goal until N minutes
++ * after it was set; until then a reply without commands gets
++ * agent_goal_early, and both questions tell the time left */
++static time_t agent_goal_end;	/* CLOCK_MONOTONIC second it frees, 0 none */
++static int agent_goal_min;	/* the minutes it was set for */
++static char agent_goal_early[] =
++	"The goal is still set:\n%s\n\nIt was given %d minute%s, with %s left, "
++	"so it cannot be cleared yet. Do not stop early: use the remaining time "
++	"to review the work done so far critically against the goal, verify and "
++	"test it, look for bugs, edge cases and omissions, consider new "
++	"approaches and try things you have not tried yet.";
++
++/* Seconds left before the goal of N agoal may be cleared, 0 when it may. */
++static long agent_goal_left(void)
++{
++	struct timespec now;
++	if (!agent_goal_end || clock_gettime(CLOCK_MONOTONIC, &now))
++		return 0;
++	return agent_goal_end > now.tv_sec ? (long)(agent_goal_end - now.tv_sec) : 0;
++}
++
++/* The time left, as "M minutes S seconds", into buf of 64 bytes. */
++static char *agent_goal_lefts(char *buf, long s)
++{
++	if (s >= 60)
++		snprintf(buf, 64, "%ld minute%s %ld second%s", s / 60,
++			s / 60 == 1 ? "" : "s", s % 60, s % 60 == 1 ? "" : "s");
++	else
++		snprintf(buf, 64, "%ld second%s", s, s == 1 ? "" : "s");
++	return buf;
++}
 +#define AGENT_THINK_TRIES	5	/* retries a thinking question allows */
 +#define AGENT_PACK_ASKS	3	/* times a refused summary is asked for again */
 +#define AGENT_BAD_TRIES	5	/* malformed-response retries before one nudge */
@@ -17370,8 +17490,22 @@ index 00000000..8bb20d1b
 +		if (goal_due && !agent_checkpointing) {
 +			if (!agent_goal)
 +				return;
-+			char *msg = emalloc(sizeof(agent_goal_ask) + strlen(agent_goal));
-+			sprintf(msg, agent_goal_ask, agent_goal);
++			long left = agent_goal_left();
++			char lefts[64], *msg = emalloc(sizeof(agent_goal_early) +
++				sizeof(agent_goal_ask) + strlen(agent_goal) + 128);
++			if (left)
++				sprintf(msg, agent_goal_early, agent_goal,
++					agent_goal_min, agent_goal_min == 1 ? "" : "s",
++					agent_goal_lefts(lefts, left));
++			else {
++				if (agent_goal_end)
++					snprintf(lefts, sizeof(lefts), "Its %d minute%s "
++						"%s up. ", agent_goal_min,
++						agent_goal_min == 1 ? "" : "s",
++						agent_goal_min == 1 ? "is" : "are");
++				sprintf(msg, agent_goal_ask, agent_goal,
++					agent_goal_end ? lefts : "");
++			}
 +			cJSON_AddItemToArray(agent_messages, agent_msg("user", msg));
 +			agent_log("USER", msg);
 +			free(msg);
@@ -18021,8 +18155,15 @@ index 00000000..8bb20d1b
 +		AST("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
 +			agent_notes_live(0), removed, epochs, n);
 +	}
-+	if (agent_goal)
++	if (agent_goal) {
++		char lefts[64];
++		long left = agent_goal_left();
 +		AST("goal       %.200s", agent_goal);
++		if (agent_goal_end)
++			AST("goal time  %d minute%s, %s", agent_goal_min,
++				agent_goal_min == 1 ? "" : "s", left ?
++				agent_goal_lefts(lefts, left) : "up");
++	}
 +	if (lbuf_len(tempbufs[6].lb)) {
 +		struct agent_span *spans;
 +		int n = agent_spans_of(tempbufs[6].lb, &spans);
@@ -18153,16 +18294,46 @@ index 00000000..8bb20d1b
 +
 +/* [N[,M]]ath[effort] sets the thinking cap, the ceiling acap may raise it to
 + * and the effort. */
-+/* agoal text sets the goal, agoal alone clears it. */
++/* [N]agoal text sets the goal, agoal alone clears it. With N the agent
++ * cannot clear or replace it until N minutes have passed; the user can. */
 +static void *ec_agoal(char *loc, char *cmd, char *arg)
 +{
-+	if (*loc)
-+		return "agoal takes no range";
++	static char msg[512];
++	char lefts[64];
++	int min = 0;
++	long left = agent_goal_left();
++	if (*loc) {
++		char *s = agent_count(loc, &min);
++		if (!s || *s || min < 1)
++			return "agoal range must be a positive count of minutes: N agoal text";
++	}
 +	while (*arg && strchr(" \t\n", *arg))
 +		arg++;
++	if (min && !*arg)
++		return "agoal N needs goal text";
++	if (agent_tool && left) {
++		snprintf(msg, sizeof(msg), "the goal was given %d minute%s, with %s "
++			"left; it cannot be cleared or replaced yet. Keep working: "
++			"review the work done, verify it, consider new approaches and "
++			"try things you have not tried yet", agent_goal_min,
++			agent_goal_min == 1 ? "" : "s", agent_goal_lefts(lefts, left));
++		return msg;
++	}
 +	free(agent_goal);
 +	agent_goal = *arg ? agent_safe_text(arg, strlen(arg)) : NULL;
-+	ex_print(agent_goal ? "goal set" : "goal cleared", msg_ft)
++	agent_goal_end = 0;
++	agent_goal_min = 0;
++	if (agent_goal && min) {
++		struct timespec now;
++		if (!clock_gettime(CLOCK_MONOTONIC, &now)) {
++			agent_goal_end = now.tv_sec + (time_t)min * 60;
++			agent_goal_min = min;
++		}
++	}
++	if (agent_goal_end)
++		snprintf(msg, sizeof(msg), "goal set for %d minute%s", min,
++			min == 1 ? "" : "s");
++	ex_print(agent_goal_end ? msg : agent_goal ? "goal set" : "goal cleared", msg_ft)
 +	return NULL;
 +}
 +
@@ -23126,10 +23297,10 @@ index 00000000..cab5feb4
 +
 +#endif
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c..48198936 100755
+index c836c94c..bd9a6fb5 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
-@@ -65,6 +65,386 @@ build() {
+@@ -65,6 +65,393 @@ build() {
      }
  }
  
@@ -23338,7 +23509,7 @@ index c836c94c..48198936 100755
 +                "A cut reply without text and commands is requested again either\n" \
 +                "way.\n\n" \
 +                "Example: think up to 8192 tokens in the next reply\n:acap 8192")
-+            spec("agoal[text]", "Set or clear the agent goal",
++            spec("[N]agoal[text]", "Set or clear the agent goal",
 +                "Text sets the goal; agoal alone clears it. While a goal is set,\n" \
 +                "every agent request opens with it: joined to the front of the first\n" \
 +                "message after the system prompt if a user message, else as a user\n" \
@@ -23347,12 +23518,19 @@ index c836c94c..48198936 100755
 +                "end the run: the agent is shown the goal and asked whether it is\n" \
 +                "finished, and the run ends only with a reply without commands after\n" \
 +                "the goal is cleared. Ctrl-C and the tool round limit still end it.\n" \
++                "A count N gives the goal N minutes: until they pass, the agent can\n" \
++                "neither clear nor replace it, and a reply without commands is told\n" \
++                "the time left and asked to keep reviewing the work, verify it,\n" \
++                "consider new approaches and try what it has not. The user can clear\n" \
++                "or replace it any time; a goal set without N has no time.\n" \
 +                "A cleared goal stays at the front while the first message only\n" \
 +                "extends the one last sent, so the server cache is kept; once that\n" \
 +                "message changes, as by compaction or a new conversation, it goes.\n" \
-+                "Takes no range. ast shows the goal.\n\n" \
++                "ast shows the goal and its time left.\n\n" \
 +                "Example: keep the agent working until the tests pass\n" \
-+                ":agoal all tests in test.sh pass")
++                ":agoal all tests in test.sh pass\n" \
++                "Example: keep the agent working on it for at least 15 minutes\n" \
++                ":15agoal optimize the regex engine")
 +            spec("aep[endpoint]", "Set the agent endpoint",
 +                "Changes the parts of the endpoint url the argument names and keeps\n" \
 +                "the rest. A number or :number sets the port; /path sets the path;\n" \
@@ -23516,7 +23694,7 @@ index c836c94c..48198936 100755
  install() {
      run rm -f "$DESTDIR$PREFIX/bin/vi" 2> /dev/null
      command -v "$STRIP" >/dev/null 2>&1 && run "$STRIP" vi
-@@ -74,7 +454,7 @@ install() {
+@@ -74,7 +461,7 @@ install() {
  }
  
  print_usage() {
@@ -23525,7 +23703,7 @@ index c836c94c..48198936 100755
      echo "Options may be shortened to a prefix"
      exit "$1"
  }
-@@ -82,6 +462,9 @@ print_usage() {
+@@ -82,6 +469,9 @@ print_usage() {
  # Argument processing
  while [ $# -gt 0 ] || [ "$1" = "" ]; do
      case "$1" in
@@ -23535,7 +23713,7 @@ index c836c94c..48198936 100755
      i*)
          shift
          [ -x ./vi ] && install && exit 0 || build && install && exit 0
-@@ -105,7 +488,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
+@@ -105,7 +495,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
              fi
          fi
          # Start build process
