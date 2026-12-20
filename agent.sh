@@ -202,8 +202,7 @@ static double agent_tokens_at(double bytes)
 {
 	if (!agent_usage.anchored)
 		return (bytes + 2) / 3;
-	/* The change from the anchor, either way, is estimated at 3 bytes per token. */
-	return MAX(0, agent_usage.input + (bytes - agent_usage.bytes) / 3.0);
+	return agent_usage.input + (bytes - agent_usage.bytes) / 3.0;
 }
 
 static double agent_tokens(void)
@@ -2439,6 +2438,7 @@ static void agent_cp_collect(void)
 	while (open--)
 		cJSON_DeleteItemFromArray(agent_messages, agent_cp_base);
 	agent_cp_base = -1;
+	agent_usage.anchored = 0;
 }
 
 /* Append the opening message and the exchange to the context. */
@@ -13788,7 +13788,7 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..cdfddbd1
+index 00000000..69b422c9
 --- /dev/null
 +++ b/agent.c
 @@ -0,0 +1,5754 @@
@@ -13964,8 +13964,7 @@ index 00000000..cdfddbd1
 +{
 +	if (!agent_usage.anchored)
 +		return (bytes + 2) / 3;
-+	/* The change from the anchor, either way, is estimated at 3 bytes per token. */
-+	return MAX(0, agent_usage.input + (bytes - agent_usage.bytes) / 3.0);
++	return agent_usage.input + (bytes - agent_usage.bytes) / 3.0;
 +}
 +
 +static double agent_tokens(void)
@@ -16201,6 +16200,7 @@ index 00000000..cdfddbd1
 +	while (open--)
 +		cJSON_DeleteItemFromArray(agent_messages, agent_cp_base);
 +	agent_cp_base = -1;
++	agent_usage.anchored = 0;
 +}
 +
 +/* Append the opening message and the exchange to the context. */
