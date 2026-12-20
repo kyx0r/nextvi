@@ -2438,7 +2438,7 @@ static void agent_cp_collect(void)
 	while (open--)
 		cJSON_DeleteItemFromArray(agent_messages, agent_cp_base);
 	agent_cp_base = -1;
-	agent_usage.anchored = 0;
+	agent_usage.bytes = agent_context_bytes();
 }
 
 /* Append the opening message and the exchange to the context. */
@@ -13788,7 +13788,7 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..69b422c9
+index 00000000..8bb20d1b
 --- /dev/null
 +++ b/agent.c
 @@ -0,0 +1,5754 @@
@@ -16200,7 +16200,7 @@ index 00000000..69b422c9
 +	while (open--)
 +		cJSON_DeleteItemFromArray(agent_messages, agent_cp_base);
 +	agent_cp_base = -1;
-+	agent_usage.anchored = 0;
++	agent_usage.bytes = agent_context_bytes();
 +}
 +
 +/* Append the opening message and the exchange to the context. */
