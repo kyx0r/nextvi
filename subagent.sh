@@ -2526,6 +2526,11 @@ static void agent_fork_run(char *instr)
 	unsigned long epoch = agent_epoch;
 	unsigned long rounds = agent_rounds;
 	int logbuf = agent_logbuf;
+	double acl_mark[2] = {agent_acl_mark[0], agent_acl_mark[1]};
+	int acl_budget[2] = {agent_acl_budget[0], agent_acl_budget[1]};
+	int acl_count[2] = {agent_acl_count[0], agent_acl_count[1]};
+	double fork_mark = agent_fork_mark, fork_budget = agent_fork_budget;
+	int fork_sum = agent_fork_sum;
 	char msg[320], *last, *task;
 	/* Store indices rather than pointers: a tool can grow the array. */
 	int savedtemp = istempbuf(ex_buf);
@@ -2634,6 +2639,15 @@ static void agent_fork_run(char *instr)
 		cJSON_Delete(agent_messages);
 		agent_messages = history;
 		agent_usage = usage;
+		agent_acl_mark[0] = acl_mark[0];
+		agent_acl_mark[1] = acl_mark[1];
+		agent_acl_budget[0] = acl_budget[0];
+		agent_acl_budget[1] = acl_budget[1];
+		agent_acl_count[0] = acl_count[0];
+		agent_acl_count[1] = acl_count[1];
+		agent_fork_mark = fork_mark;
+		agent_fork_budget = fork_budget;
+		agent_fork_sum = fork_sum;
 		if (cancelled) {
 			agent_fork_res = emalloc(sizeof(agent_fork_cancelled));
 			strcpy(agent_fork_res, agent_fork_cancelled);
@@ -4606,7 +4620,7 @@ exit 0
 === END COMPAT 231 ===
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 9e7c81cb..92bbc82a 100644
+index 9e7c81cb..12619ae9 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -4,14 +4,14 @@ static unsigned long agent_epoch, agent_serial;
@@ -5238,7 +5252,7 @@ index 9e7c81cb..92bbc82a 100644
  				/* Only agent_pack_ended ends it; ESC leaves agent_cancel 2,
  				 * so the pack stays live and the next message steers it.
  				 * A refused summary is asked for again, up to
-@@ -5800,6 +6039,183 @@ static int agent_autocompact(void)
+@@ -5800,6 +6039,197 @@ static int agent_autocompact(void)
  	return ok;
  }
  
@@ -5289,6 +5303,11 @@ index 9e7c81cb..92bbc82a 100644
 +	unsigned long epoch = agent_epoch;
 +	unsigned long rounds = agent_rounds;
 +	int logbuf = agent_logbuf;
++	double acl_mark[2] = {agent_acl_mark[0], agent_acl_mark[1]};
++	int acl_budget[2] = {agent_acl_budget[0], agent_acl_budget[1]};
++	int acl_count[2] = {agent_acl_count[0], agent_acl_count[1]};
++	double fork_mark = agent_fork_mark, fork_budget = agent_fork_budget;
++	int fork_sum = agent_fork_sum;
 +	char msg[320], *last, *task;
 +	/* Store indices rather than pointers: a tool can grow the array. */
 +	int savedtemp = istempbuf(ex_buf);
@@ -5397,6 +5416,15 @@ index 9e7c81cb..92bbc82a 100644
 +		cJSON_Delete(agent_messages);
 +		agent_messages = history;
 +		agent_usage = usage;
++		agent_acl_mark[0] = acl_mark[0];
++		agent_acl_mark[1] = acl_mark[1];
++		agent_acl_budget[0] = acl_budget[0];
++		agent_acl_budget[1] = acl_budget[1];
++		agent_acl_count[0] = acl_count[0];
++		agent_acl_count[1] = acl_count[1];
++		agent_fork_mark = fork_mark;
++		agent_fork_budget = fork_budget;
++		agent_fork_sum = fork_sum;
 +		if (cancelled) {
 +			agent_fork_res = emalloc(sizeof(agent_fork_cancelled));
 +			strcpy(agent_fork_res, agent_fork_cancelled);
