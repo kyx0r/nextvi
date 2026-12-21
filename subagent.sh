@@ -2369,11 +2369,14 @@ static char *agent_fork_open(void)
 		}
 ??!219reg agent.c:3604:m432sc %? %@2142sc!0?
 '\''44s/buf == 3/idx()/??!219reg agent.c:3878:m442sc %? %@2142sc!0?
-'\''45i 			else if (agent_forking && agent_fork_sum)
+'\''45i 			else if (agent_forking && agent_fork_sum && agent_checkpointing != 3)
 				err = "skipped: the fork summary ends the fork";
 ??!219reg agent.c:3883:m452sc %? %@2142sc!0?
-'\''46i 		/* afco: the summary reply is the fork'\''s last one; it ends. */
-		if (agent_forking && agent_fork_sum)
+'\''46i 		/* afco: the summary reply is the fork'\''s last one; it ends.
+		 * A thinking question (checkpointing 3) is not it: its answer
+		 * turn runs below, then the withheld reply runs or one more
+		 * reply is requested. */
+		if (agent_forking && agent_fork_sum && agent_checkpointing != 3)
 			return;
 ??!219reg agent.c:4011:m462sc %? %@2142sc!0?
 '\''47i 						agent_checkpointing == 4 ? "apass or afork" :
@@ -4620,7 +4623,7 @@ exit 0
 === END COMPAT 231 ===
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 9e7c81cb..12619ae9 100644
+index 9e7c81cb..f3401163 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -4,14 +4,14 @@ static unsigned long agent_epoch, agent_serial;
@@ -5078,22 +5081,25 @@ index 9e7c81cb..12619ae9 100644
  				err = "skipped: execution cancelled or suspended";
  			else if (agent_pack_stop && agent_packing)
  				err = "skipped: asum ended the pack";
-+			else if (agent_forking && agent_fork_sum)
++			else if (agent_forking && agent_fork_sum && agent_checkpointing != 3)
 +				err = "skipped: the fork summary ends the fork";
  			else if (!cJSON_IsString(name) ||
  					strcmp(name->valuestring, "ex"))
  				err = "unknown tool (expected ex)";
-@@ -4009,6 +4153,9 @@ reply:
+@@ -4009,6 +4153,12 @@ reply:
  		}
  		agent_turn_close();
  		int has_calls = cJSON_GetArraySize(calls);
-+		/* afco: the summary reply is the fork's last one; it ends. */
-+		if (agent_forking && agent_fork_sum)
++		/* afco: the summary reply is the fork's last one; it ends.
++		 * A thinking question (checkpointing 3) is not it: its answer
++		 * turn runs below, then the withheld reply runs or one more
++		 * reply is requested. */
++		if (agent_forking && agent_fork_sum && agent_checkpointing != 3)
 +			return;
  		/* Read now: a pause below may run a nested session. */
  		int summed = agent_summed;
  		cJSON *finish = cJSON_GetObjectItem(cJSON_GetArrayItem(
-@@ -4098,6 +4245,7 @@ reply:
+@@ -4098,6 +4248,7 @@ reply:
  						"ex tool with command %s%s", textcall ? ": your reply "
  						"wrote a tool call as text, or called a tool that does "
  						"not exist. The only tool is ex" : "",
@@ -5101,7 +5107,7 @@ index 9e7c81cb..12619ae9 100644
  						think ? "acap N [note] or acap" : "acheck N or acheck",
  						agent_think_retry());
  					cJSON_AddItemToArray(agent_messages, agent_msg("user", msg));
-@@ -4272,6 +4420,21 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
+@@ -4272,6 +4423,21 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
  		AST("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
  			agent_notes_live(0), removed, epochs, n);
  	}
@@ -5123,7 +5129,7 @@ index 9e7c81cb..12619ae9 100644
  	if (agent_goal) {
  		char lefts[64];
  		long left = agent_goal_left();
-@@ -4454,6 +4617,66 @@ static void *ec_agoal(char *loc, char *cmd, char *arg)
+@@ -4454,6 +4620,66 @@ static void *ec_agoal(char *loc, char *cmd, char *arg)
  	return NULL;
  }
  
@@ -5190,7 +5196,7 @@ index 9e7c81cb..12619ae9 100644
  /* Split url u into scheme with "://", host, ":port" (or empty) and path
   * (or empty); each output holds 256 bytes. */
  static void agent_ep_split(const char *u, char *sch, char *host,
-@@ -5256,6 +5479,11 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5256,6 +5482,11 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  	int key, savedvis = xvis, term_owned = !term_sbuf, spec = 0;
  	cJSON *config;
  	unsigned long epoch;
@@ -5202,7 +5208,7 @@ index 9e7c81cb..12619ae9 100644
  	if (strchr(cmd, '!'))
  		exspec_reset();
  	/* The session files are created on the first message, not here, so a
-@@ -5287,6 +5515,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5287,6 +5518,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  		 * commit opens one in agent_epoch_commit. */
  		if (!compact)
  			agent_acl_count[0] = agent_acl_count[1] = 0;
@@ -5210,7 +5216,7 @@ index 9e7c81cb..12619ae9 100644
  		if (cmd[1] == '!') {
  			struct lbuf *lb = tempbufs[3].lb;
  			agent_syncing = 1;
-@@ -5309,7 +5538,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5309,7 +5541,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  		agent_history(cmd[1] == '~');
  	}
  	epoch = agent_epoch;
@@ -5219,7 +5225,7 @@ index 9e7c81cb..12619ae9 100644
  	if (compact == 1)
  		agent_entries[0] = agent_turn[0] = 0;
  	if (term_owned)
-@@ -5337,8 +5566,12 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5337,8 +5569,12 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  		key = led_prompt(line, NULL, &xkmap, &is, 0, 2|LED_AGENT);
  		restore(xvis)
  		restore(ftidx)
@@ -5233,7 +5239,7 @@ index 9e7c81cb..12619ae9 100644
  		if (key == TK_CTL('o')) {
  			agent_editor();
  			if (epoch != agent_epoch)
-@@ -5370,12 +5603,18 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5370,12 +5606,18 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  					ex_print(agent_init_error, msg_ft)
  				else {
  					agent_status(1);
@@ -5252,7 +5258,7 @@ index 9e7c81cb..12619ae9 100644
  				/* Only agent_pack_ended ends it; ESC leaves agent_cancel 2,
  				 * so the pack stays live and the next message steers it.
  				 * A refused summary is asked for again, up to
-@@ -5800,6 +6039,197 @@ static int agent_autocompact(void)
+@@ -5800,6 +6042,197 @@ static int agent_autocompact(void)
  	return ok;
  }
  
