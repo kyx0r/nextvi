@@ -124,6 +124,8 @@ After "commit_chain origin.sh... target.sh" and hand edits to the
 sources that change target's own patch:
 1. reads the chain from the run of "tmp:" commits at HEAD (the newest
    is the target); refuses if nothing was edited since;
+   then runs "*build.sh b" if there is one; if it fails, stops with the
+   tree as it was;
 2. takes the target's patch plus the edits and new files as its new
    base patch (scripts, *.patch and compat/ excluded) and reverts them;
 3. commit_drop's the tmp: commits;
@@ -139,6 +141,8 @@ After "commit_chain origin.sh... target.sh" and hand edits to the
 sources that fix target's compat:
 1. reads the chain from the run of "tmp:" commits at HEAD (at least 2;
    the newest is the target);
+   then runs "*build.sh b" if there is one; if it fails, stops with the
+   tree as it was;
 2. saves the source edits and new files as the fix (generated scripts,
    patch2vi.sh, *.patch and compat/ excluded; cbuild.sh is a source)
    and reverts them;
@@ -1395,6 +1399,20 @@ commit_drop() (
 	printf "%s\n" "DROPPED: $n commits, $c files, now at $(git log -1 --format='%h %s')" >&2
 )
 
+# Build the tree with the project's *build.sh (cbuild.sh, build.sh, ...), the
+# first one that is not a generated script. None there: nothing to do.
+# A subshell: callers have globbing off.
+p2v_prebuild() (
+	set +f
+	for s in ./*build.sh
+	do
+		[ -f "$s" ] && [ -x "$s" ] && ! p2v_ours "$s" || continue
+		"$s" b >&2
+		return
+	done
+	return 0
+)
+
 # Order matters: the fix is saved and the tree reverted before commit_drop,
 # and -C runs on the dropped tree, so reanchor needs the tmp: commits.
 compat_fix() (
@@ -1439,6 +1457,12 @@ compat_fix() (
 	[ -z "$new" ] || printf '%s\n' "$new" | xargs git reset -q HEAD --
 	if [ "$rc" -ne 0 ] || [ ! -s "$P2VITMP.fix" ]; then
 		echo "NO FIX: no source edits in the tree" >&2
+		rm -f "$P2VITMP.fix"
+		return 1
+	fi
+	# build the edited tree before reverting it; on failure leave it all as is
+	if ! p2v_prebuild; then
+		echo "BUILD FAILED: edits left in the tree" >&2
 		rm -f "$P2VITMP.fix"
 		return 1
 	fi
@@ -1503,6 +1527,12 @@ base_fix() (
 	[ -z "$new" ] || printf '%s\n' "$new" | xargs git reset -q HEAD --
 	if [ "$rc" -ne 0 ] || [ "$edits" -eq 0 ]; then
 		echo "NO FIX: no edits since the chain" >&2
+		rm -f "$P2VITMP.base"
+		return 1
+	fi
+	# build the edited tree before reverting it; on failure leave it all as is
+	if ! p2v_prebuild; then
+		echo "BUILD FAILED: edits left in the tree" >&2
 		rm -f "$P2VITMP.base"
 		return 1
 	fi
