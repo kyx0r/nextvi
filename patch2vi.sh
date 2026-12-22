@@ -15,8 +15,8 @@ extract_patches [file.sh]
 extract_compats [file.sh]
 dump_patch file.sh
 view_patch file.sh
-dump_head [N] [file.sh ...]
-view_head [N] [file.sh ...]
+dump_commit [commit] [file.sh ...]
+view_commit [commit] [file.sh ...]
 compat_order [README]
 compat_check [max]
 compat_fix
@@ -95,12 +95,12 @@ Write dump_patch's output to /tmp/<base>.patch (./<base>.patch if /tmp
 is not writable) and open it in $EDITOR, else ./vi, else vi.
 EOF
 		;;
-	dump_head|view_head) cat <<'EOF'
-dump_head [N] [file.sh ...]
-view_head [N] [file.sh ...]
-Like "git diff HEAD~N" (N default 1, files default *.sh), restricted to
-the stored patches and compat diffs. dump_head prints without a pager,
-view_head uses Git's pager.
+	dump_commit|view_commit) cat <<'EOF'
+dump_commit [commit] [file.sh ...]
+view_commit [commit] [file.sh ...]
+Like "git diff <commit>^ <commit>" (commit defaults to HEAD, files
+default *.sh), restricted to the stored patches and compat diffs.
+dump_commit prints without a pager, view_commit uses Git's pager.
 EOF
 		;;
 	compat_order) cat <<'EOF'
@@ -831,19 +831,24 @@ view_patch() (
 	p2v_tty "${EDITOR:-$editor}" "$out"
 )
 
-# Like git diff HEAD~N, restricted to stored patches and compat diffs.
-# Usage: p2v_head pager-option [N] [file.sh ...] (N defaults to 1)
-p2v_head() (
+# Like git diff <commit>^ <commit>, restricted to stored patches and compat diffs.
+# Usage: p2v_commit pager-option [commit] [file.sh ...] (commit defaults to HEAD)
+p2v_commit() (
 	set -e
 	pager=$1
 	shift
-	rev=$(git rev-parse --verify "HEAD~${1:-1}^{commit}")
+	commit=$(git rev-parse --verify "${1:-HEAD}^{commit}")
 	[ "$#" -eq 0 ] || shift
 	[ "$#" -gt 0 ] || set -- '*.sh'
+	parent=$(git rev-parse --verify -q "$commit~1^{commit}" 2>/dev/null || true)
 	work=$(mktemp -d "${TMPDIR:-/tmp}/p2vi.diff.XXXXXX")
 	trap 'rm -rf "$work"' EXIT
 	trap 'exit 1' HUP INT TERM
-	git diff --name-only --no-renames --no-relative "$rev" -- "$@" > "$work/files"
+	if [ -n "$parent" ]; then
+		git diff --name-only --no-renames --no-relative "$parent" "$commit" -- "$@" > "$work/files"
+	else
+		git diff --name-only --root "$commit" -- "$@" > "$work/files"
+	fi
 	cat > "$work/extract.awk" <<'EOF'
 /^=== PATCH2VI PATCH ===$/ { patch = 1 }
 patch { print; next }
@@ -858,14 +863,15 @@ EOF
 	do
 		mkdir -p "$work/a/$(dirname "$s")" "$work/b/$(dirname "$s")"
 		: > "$work/old"
-		if git cat-file -e "$rev:$s" 2>/dev/null; then
-			git show "$rev:$s" > "$work/old"
+		if [ -n "$parent" ] && git cat-file -e "$parent:$s" 2>/dev/null; then
+			git show "$parent:$s" > "$work/old"
 		fi
 		awk -f "$work/extract.awk" "$work/old" > "$work/a/$s"
-		: > "$work/b/$s"
-		if [ -f "$s" ]; then
-			awk -f "$work/extract.awk" "$s" > "$work/b/$s"
+		: > "$work/new"
+		if git cat-file -e "$commit:$s" 2>/dev/null; then
+			git show "$commit:$s" > "$work/new"
 		fi
+		awk -f "$work/extract.awk" "$work/new" > "$work/b/$s"
 	done < "$work/files"
 	command cd "$work"
 	status=0
@@ -873,9 +879,9 @@ EOF
 	[ "$status" -le 1 ]
 )
 
-dump_head() { p2v_head --no-pager "$@"; }
+dump_commit() { p2v_commit --no-pager "$@"; }
 
-view_head() { p2v_head --paginate "$@"; }
+view_commit() { p2v_commit --paginate "$@"; }
 
 # The origins script $1 depends on, out of the edge list compat_order builds.
 p2v_deps() { awk -v s="$1" '$1 == s && NF > 1 { print $2 }' "$P2VITMP.edges"; }
