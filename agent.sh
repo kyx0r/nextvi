@@ -4639,12 +4639,25 @@ static void *ec_ath(char *loc, char *cmd, char *arg)
 	return NULL;
 }
 
+/* A byte address: N, or $ the last byte, or $-N / $+N an offset from it. */
 static int agent_byteaddr(char **s, long *pos)
 {
 	char *e;
+	long off = 0;
 	if (**s == '\''$'\'') {
-		*pos = (long)agent_show_n - 1;
 		(*s)++;
+		if (**s == '\''-'\'' || **s == '\''+'\'') {
+			off = **s == '\''-'\'' ? -1 : 1;
+			(*s)++;
+			if (!uc_isdigit(**s))
+				return 1;
+			errno = 0;
+			off *= strtol(*s, &e, 10);
+			*s = e;
+			if (errno == ERANGE)
+				return 1;
+		}
+		*pos = (long)agent_show_n - 1 + off;
 		return 0;
 	}
 	if (!uc_isdigit(**s))
@@ -4655,12 +4668,17 @@ static int agent_byteaddr(char **s, long *pos)
 	return errno == ERANGE;
 }
 
-/* Print bytes beg through end of the saved tool output; $ is the last byte. */
+/* Print bytes beg through end of the saved tool output; $ is the last byte,
+ * $-N the byte N before it. The range is a prefix, as in 50,$aout, or the
+ * argument, as in aout 50,$; giving both is an error. */
 static void *ec_aout(char *loc, char *cmd, char *arg)
 {
 	long beg = 0, end = (long)agent_show_n - 1;
-	if (*arg)
-		return "aout takes only a byte range";
+	if (*arg) {
+		if (*loc)
+			return "aout takes one byte range, as a prefix or an argument";
+		loc = arg;
+	}
 	if (!agent_show_n)
 		return "no withheld agent output to show";
 	if (*loc) {
@@ -4673,6 +4691,10 @@ static void *ec_aout(char *loc, char *cmd, char *arg)
 			return "invalid byte range";
 	}
 	if (beg > end || beg >= (long)agent_show_n)
+		return "byte range out of bounds";
+	if (beg < 0)		/* a relative offset may run past the first byte */
+		beg = 0;
+	if (end < beg)		/* the whole range ran past the first byte */
 		return "byte range out of bounds";
 	end = MIN(end, (long)agent_show_n - 1);
 	if (agent_capture)	/* exempt from agr: not counted in the total */
@@ -9591,10 +9613,11 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
     # Keep in sync with the agent commands of the excmds table in ex.c.
     tmp="$(mktemp)"
     awk '\''
-        function spec(name, desc, body) {
+        function spec(name, desc, body, name2) {
             gsub(/\n/, "\n             ", desc)
             gsub(/\n/, "\n             ", body)
             print "     " name
+            if (name2 != "") print "     " name2
             print "             " desc
             print ""
             if (body != "") {
@@ -9662,9 +9685,12 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "Example: execute a deferred command\n:aretry")
             spec("[brange]aout", "Print the last agent tool output the guardrail withheld",
                 "brange is first,last in 0-based byte offsets, inclusive; $ is the\n" \
-                "last byte; one offset selects one byte; none prints everything.\n\n" \
+                "last byte and $-N the byte N before it; one offset selects one\n" \
+                "byte; none prints everything.\n\n" \
                 "Example: print everything\n:aout\n" \
-                "Example: bytes 50 till the end\n:50,$aout")
+                "Example: bytes 50 till the end\n:50,$aout\n" \
+                "Example: the same range as an argument\n:aout 50,$\n" \
+                "Example: the last 100 bytes\n:aout $-100,$", "aout[brange]")
             spec("[entries]anote[text]", "Replace or remove agent session log entries",
                 "entries is N or N,M, the numbers in the USER N, TURN N and NOTICE N\n" \
                 "headers of b-4; $ is the last entry, 0 the text before the first\n" \
@@ -13877,10 +13903,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..9e7c81cb
+index 00000000..310debfa
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5836 @@
+@@ -0,0 +1,5858 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -18490,12 +18516,25 @@ index 00000000..9e7c81cb
 +	return NULL;
 +}
 +
++/* A byte address: N, or $ the last byte, or $-N / $+N an offset from it. */
 +static int agent_byteaddr(char **s, long *pos)
 +{
 +	char *e;
++	long off = 0;
 +	if (**s == '$') {
-+		*pos = (long)agent_show_n - 1;
 +		(*s)++;
++		if (**s == '-' || **s == '+') {
++			off = **s == '-' ? -1 : 1;
++			(*s)++;
++			if (!uc_isdigit(**s))
++				return 1;
++			errno = 0;
++			off *= strtol(*s, &e, 10);
++			*s = e;
++			if (errno == ERANGE)
++				return 1;
++		}
++		*pos = (long)agent_show_n - 1 + off;
 +		return 0;
 +	}
 +	if (!uc_isdigit(**s))
@@ -18506,12 +18545,17 @@ index 00000000..9e7c81cb
 +	return errno == ERANGE;
 +}
 +
-+/* Print bytes beg through end of the saved tool output; $ is the last byte. */
++/* Print bytes beg through end of the saved tool output; $ is the last byte,
++ * $-N the byte N before it. The range is a prefix, as in 50,$aout, or the
++ * argument, as in aout 50,$; giving both is an error. */
 +static void *ec_aout(char *loc, char *cmd, char *arg)
 +{
 +	long beg = 0, end = (long)agent_show_n - 1;
-+	if (*arg)
-+		return "aout takes only a byte range";
++	if (*arg) {
++		if (*loc)
++			return "aout takes one byte range, as a prefix or an argument";
++		loc = arg;
++	}
 +	if (!agent_show_n)
 +		return "no withheld agent output to show";
 +	if (*loc) {
@@ -18524,6 +18568,10 @@ index 00000000..9e7c81cb
 +			return "invalid byte range";
 +	}
 +	if (beg > end || beg >= (long)agent_show_n)
++		return "byte range out of bounds";
++	if (beg < 0)		/* a relative offset may run past the first byte */
++		beg = 0;
++	if (end < beg)		/* the whole range ran past the first byte */
 +		return "byte range out of bounds";
 +	end = MIN(end, (long)agent_show_n - 1);
 +	if (agent_capture)	/* exempt from agr: not counted in the total */
@@ -23297,10 +23345,10 @@ index 00000000..cab5feb4
 +
 +#endif
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c..bd9a6fb5 100755
+index c836c94c..1dee044c 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
-@@ -65,6 +65,393 @@ build() {
+@@ -65,6 +65,397 @@ build() {
      }
  }
  
@@ -23310,10 +23358,11 @@ index c836c94c..bd9a6fb5 100755
 +    # Keep in sync with the agent commands of the excmds table in ex.c.
 +    tmp="$(mktemp)"
 +    awk '
-+        function spec(name, desc, body) {
++        function spec(name, desc, body, name2) {
 +            gsub(/\n/, "\n             ", desc)
 +            gsub(/\n/, "\n             ", body)
 +            print "     " name
++            if (name2 != "") print "     " name2
 +            print "             " desc
 +            print ""
 +            if (body != "") {
@@ -23381,9 +23430,12 @@ index c836c94c..bd9a6fb5 100755
 +                "Example: execute a deferred command\n:aretry")
 +            spec("[brange]aout", "Print the last agent tool output the guardrail withheld",
 +                "brange is first,last in 0-based byte offsets, inclusive; $ is the\n" \
-+                "last byte; one offset selects one byte; none prints everything.\n\n" \
++                "last byte and $-N the byte N before it; one offset selects one\n" \
++                "byte; none prints everything.\n\n" \
 +                "Example: print everything\n:aout\n" \
-+                "Example: bytes 50 till the end\n:50,$aout")
++                "Example: bytes 50 till the end\n:50,$aout\n" \
++                "Example: the same range as an argument\n:aout 50,$\n" \
++                "Example: the last 100 bytes\n:aout $-100,$", "aout[brange]")
 +            spec("[entries]anote[text]", "Replace or remove agent session log entries",
 +                "entries is N or N,M, the numbers in the USER N, TURN N and NOTICE N\n" \
 +                "headers of b-4; $ is the last entry, 0 the text before the first\n" \
@@ -23694,7 +23746,7 @@ index c836c94c..bd9a6fb5 100755
  install() {
      run rm -f "$DESTDIR$PREFIX/bin/vi" 2> /dev/null
      command -v "$STRIP" >/dev/null 2>&1 && run "$STRIP" vi
-@@ -74,7 +461,7 @@ install() {
+@@ -74,7 +465,7 @@ install() {
  }
  
  print_usage() {
@@ -23703,7 +23755,7 @@ index c836c94c..bd9a6fb5 100755
      echo "Options may be shortened to a prefix"
      exit "$1"
  }
-@@ -82,6 +469,9 @@ print_usage() {
+@@ -82,6 +473,9 @@ print_usage() {
  # Argument processing
  while [ $# -gt 0 ] || [ "$1" = "" ]; do
      case "$1" in
@@ -23713,7 +23765,7 @@ index c836c94c..bd9a6fb5 100755
      i*)
          shift
          [ -x ./vi ] && install && exit 0 || build && install && exit 0
-@@ -105,7 +495,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
+@@ -105,7 +499,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
              fi
          fi
          # Start build process
