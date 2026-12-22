@@ -2379,7 +2379,7 @@ static void agent_checkpoint_end(void)
  * entry has that number, since numbering starts at 1. */
 #define ADV_NAME 0
 #define ADV_NAME_MAX 2000		/* log bytes the name request shows */
-#define ADV_NAME_WORDS 3		/* words the identifier may hold */
+#define ADV_NAME_WORDS 4		/* words the identifier may hold */
 #define ADV_NAME_LEN 48			/* bytes of the identifier */
 
 /* One prompt waiting for the worker, one answer waiting for the main
@@ -2388,7 +2388,7 @@ static void agent_checkpoint_end(void)
 struct agent_adv_work {
 	unsigned long n;
 	int attempt, timeout;
-	char *sys, *prompt, *prev, *url, *key, *extra;
+	char *sys, *prompt, *prev, *again, *url, *key, *extra;
 };
 struct agent_adv_job { unsigned long n; char *text; int st, attempt; };
 /* Whether the endpoint is the sleeper'\''s: the session sets it before the
@@ -2804,7 +2804,7 @@ static void agent_adv_qadd(struct agent_adv_work *w)
 static char agent_adv_name_intro[] =
 	"You name the session log of another model.\n"
 	"You have no access to the editor: you only answer with a name.\n"
-	"Reply with a name that is two or three short words in lower case joined with\n"
+	"Reply with a name that is two to four short words in lower case joined with\n"
 	"underscores that say what the session is about.\n"
 	"Example: avalon_hrx_gpu\n"
 	"Reply with only that name, nothing else.\n";
@@ -2865,11 +2865,12 @@ static char *agent_adv_name_sys(void)
 	sbufn_ret(sb, sb->s)
 }
 
-/* Its user message: the start of the session, capped. A retry is told what
- * was wrong with the answer before it, so the model has something to change. */
+/* Its user message: the start of the session, capped. A retry is asked again with
+ * agent_adv_name_again, so the model has something to change. */
 static char *agent_adv_name_parse(const char *, char *);
+static char *agent_adv_name_again(const char *);
 
-static char *agent_adv_name_prompt(int attempt, const char *prev)
+static char *agent_adv_name_prompt(void)
 {
 	struct lbuf *lb = tempbufs[3].lb;
 	struct agent_span *spans;
@@ -2886,23 +2887,32 @@ static char *agent_adv_name_prompt(int attempt, const char *prev)
 	}
 	free(spans);
 	sbuf_str(sb, "\nReply with the name of this session.\n")
-	if (attempt > 0) {
-		char why[32] = "";
-		if (prev && *prev)
-			agent_adv_name_parse(prev, why);
+	sbufn_ret(sb, sb->s)
+}
+
+/* The correction a retry is asked with: what the answer before it got wrong,
+ * and the one line it must answer with instead. */
+static char *agent_adv_name_again(const char *prev)
+{
+	char why[32] = "";
+	sbuf_smake(sb, 512)
+	if (prev && *prev) {
+		agent_adv_name_parse(prev, why);
 		sbuf_str(sb, "Your previous answer was rejected")
 		if (*why) {
 			sbuf_str(sb, ": ")
 			sbuf_str(sb, why)
 		}
-		sbuf_str(sb, ". Reply with only two or three short "
-			"lower-case words joined by underscores, e.g. "
-			"avalon_hrx_gpu, nothing else.\n")
+	} else {
+		sbuf_str(sb, "No usable name came back")
 	}
+	sbuf_str(sb, ". Reply with only two to four short lower-case "
+		"words joined by underscores, e.g. avalon_hrx_gpu, "
+		"nothing else.\n")
 	sbufn_ret(sb, sb->s)
 }
 /* The name a reply carries. Strict: the whole reply, once leading and
- * trailing whitespace is trimmed, must be two or three words of two or more
+ * trailing whitespace is trimmed, must be two to four words of two or more
  * lower-case letters and digits, the first of each a letter, joined by single
  * underscores, at most ADV_NAME_LEN bytes. Nothing else is a name: no prose,
  * no case folding, no filler to drop, no half-name kept. On failure why, when
@@ -2959,7 +2969,7 @@ static char *agent_adv_name_parse(const char *reply, char *why)
 		}
 		if (n >= ADV_NAME_WORDS) {
 			if (why)
-				strcpy(why, "four or more words");
+				strcpy(why, "five or more words");
 			return NULL;
 		}
 		if (q - p < 2) {
@@ -3046,7 +3056,8 @@ static int agent_adv_name_apply(const char *name)
 }
 
 /* Ask again about the topic: the same first entries, its previous answer
- * back as an assistant turn. Built on the main thread. */
+ * back as an assistant turn and the reason it was rejected as a user turn
+ * after it, so the retry ends on a question. Built on the main thread. */
 static void agent_adv_name_requeue(int attempt, const char *prev)
 {
 	struct agent_adv_work w;
@@ -3054,16 +3065,19 @@ static void agent_adv_name_requeue(int attempt, const char *prev)
 	w.attempt = attempt;
 	w.timeout = request_timeout;
 	w.sys = agent_adv_name_sys();
-	w.prompt = agent_adv_name_prompt(attempt, prev);
+	w.prompt = agent_adv_name_prompt();
 	w.prev = prev && *prev ? sdup(prev, strlen(prev)) : NULL;
+	w.again = agent_adv_name_again(prev);
 	w.url = endpoint ? sdup(endpoint, strlen(endpoint)) : NULL;
 	w.key = api_key ? sdup(api_key, strlen(api_key)) : NULL;
 	w.extra = request_extra ?
 		sdup(request_extra, strlen(request_extra)) : NULL;
-	if (!w.sys || !w.prompt || !w.url || !w.key || !w.extra) {
+	if (!w.sys || !w.prompt || !w.again ||
+			!w.url || !w.key || !w.extra) {
 		free(w.sys);
 		free(w.prompt);
 		free(w.prev);
+		free(w.again);
 		free(w.url);
 		free(w.key);
 		free(w.extra);
@@ -3111,6 +3125,19 @@ static void agent_adv_name_reply(char *text, int st, int attempt)
 		attempt, ADV_ATTEMPTS, st);
 	agent_adv_log(text);
 	root = cJSON_ParseWithOpts(text, NULL, 1);
+	if (cJSON_GetObjectItem(root, "error")) {
+		char *em = cJSON_GetStringValue(cJSON_GetObjectItem(
+			cJSON_GetObjectItem(root, "error"), "message"));
+		agent_adv_note("endpoint error: %s", em ? em : "no message");
+		cJSON_Delete(root);
+		if (attempt + 1 >= ADV_ATTEMPTS) {
+			agent_adv_named = 2;
+			return;
+		}
+		agent_adv_name_try = attempt + 1;
+		agent_adv_name_requeue(attempt + 1, NULL);
+		return;
+	}
 	msg = agent_reply(root);
 	if (cJSON_IsString(cJSON_GetObjectItem(msg, "content")))
 		content = cJSON_GetObjectItem(msg, "content")->valuestring;
@@ -3121,6 +3148,11 @@ static void agent_adv_name_reply(char *text, int st, int attempt)
 	cJSON_Delete(root);
 	if (name && agent_adv_name_apply(name))
 		agent_adv_note("the session is named \"%s\"", name);
+	else if (agent_adv_named)
+		/* agent_adv_name_apply() found the session already named and
+		 * set agent_adv_named; the name stands, do not give up. */
+		agent_adv_note("the session is already named; keeping \"%s\"",
+			name ? name : "");
 	else if (attempt + 1 >= ADV_ATTEMPTS) {
 		agent_adv_note("no name for the session after %d attempts; "
 			"giving up", ADV_ATTEMPTS);
@@ -3164,14 +3196,16 @@ static void agent_adv_fill(void)
 		w.n = ADV_NAME;
 		w.attempt = agent_adv_name_try;
 		w.prev = NULL;
+		w.again = NULL;
 		w.timeout = request_timeout;
 		w.sys = agent_adv_name_sys();
-		w.prompt = agent_adv_name_prompt(w.attempt, NULL);
+		w.prompt = agent_adv_name_prompt();
 		w.url = endpoint ? sdup(endpoint, strlen(endpoint)) : NULL;
 		w.key = api_key ? sdup(api_key, strlen(api_key)) : NULL;
 		w.extra = request_extra ?
 			sdup(request_extra, strlen(request_extra)) : NULL;
-		if (!w.sys || !w.prompt || !w.url || !w.key || !w.extra) {
+		if (!w.sys || !w.prompt ||
+				!w.url || !w.key || !w.extra) {
 			free(w.sys);
 			free(w.prompt);
 			free(w.url);
@@ -3200,6 +3234,7 @@ static void agent_adv_fill(void)
 		w.n = n;
 		w.attempt = 0;
 		w.prev = NULL;
+		w.again = NULL;
 		w.timeout = request_timeout;
 		w.sys = agent_adv_sys();
 		w.prompt = agent_adv_prompt(n);
@@ -3259,8 +3294,9 @@ static char *agent_adv_ask(struct agent_adv_work *w, int *st)
 	}
 	/* The prompt is the whole task: the rules and what it already rated as
 	 * the system message, the entry alone as the user turn. A malformed
-	 * answer comes back as an assistant turn on a retry, so the model
-	 * corrects a line rather than starting over. */
+	 * answer comes back as an assistant turn on a retry, and the reason it
+	 * was rejected as a user turn after it, so the model corrects a line
+	 * rather than starting over, and the turn never ends on its own answer. */
 	arr = cJSON_CreateArray();
 	msg = cJSON_CreateObject();
 	cJSON_AddStringToObject(msg, "role", "system");
@@ -3274,6 +3310,12 @@ static char *agent_adv_ask(struct agent_adv_work *w, int *st)
 		msg = cJSON_CreateObject();
 		cJSON_AddStringToObject(msg, "role", "assistant");
 		cJSON_AddStringToObject(msg, "content", w->prev);
+		cJSON_AddItemToArray(arr, msg);
+	}
+	if (w->again) {
+		msg = cJSON_CreateObject();
+		cJSON_AddStringToObject(msg, "role", "user");
+		cJSON_AddStringToObject(msg, "content", w->again);
 		cJSON_AddItemToArray(arr, msg);
 	}
 	cJSON_AddItemToObject(req, "messages", arr);
@@ -3406,6 +3448,7 @@ static void agent_adv_untake(void)
 		free(agent_adv.queue[i].sys);
 		free(agent_adv.queue[i].prompt);
 		free(agent_adv.queue[i].prev);
+		free(agent_adv.queue[i].again);
 		free(agent_adv.queue[i].url);
 		free(agent_adv.queue[i].key);
 		free(agent_adv.queue[i].extra);
@@ -3506,6 +3549,7 @@ static void *agent_adv_worker(void *unused)
 		free(w.sys);
 		free(w.prompt);
 		free(w.prev);
+		free(w.again);
 		free(w.url);
 		free(w.key);
 		free(w.extra);
@@ -4528,7 +4572,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 9e7c81cb..e09622c7 100644
+index 9e7c81cb..1b2795bb 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -17,6 +17,16 @@ static unsigned long agent_tool_calls;	/* ex tool calls executed, cumulative */
@@ -4943,7 +4987,7 @@ index 9e7c81cb..e09622c7 100644
  	char hdrpath[] = "/tmp/nextvi-header-XXXXXX", timeout[32], hdrarg[80];
  	int fd = mkstemp(hdrpath);
  	sbuf *out = NULL;
-@@ -3313,6 +3372,1611 @@ ret:
+@@ -3313,6 +3372,1655 @@ ret:
  	free(out);
  	return s;
  }
@@ -4967,7 +5011,7 @@ index 9e7c81cb..e09622c7 100644
 + * entry has that number, since numbering starts at 1. */
 +#define ADV_NAME 0
 +#define ADV_NAME_MAX 2000		/* log bytes the name request shows */
-+#define ADV_NAME_WORDS 3		/* words the identifier may hold */
++#define ADV_NAME_WORDS 4		/* words the identifier may hold */
 +#define ADV_NAME_LEN 48			/* bytes of the identifier */
 +
 +/* One prompt waiting for the worker, one answer waiting for the main
@@ -4976,7 +5020,7 @@ index 9e7c81cb..e09622c7 100644
 +struct agent_adv_work {
 +	unsigned long n;
 +	int attempt, timeout;
-+	char *sys, *prompt, *prev, *url, *key, *extra;
++	char *sys, *prompt, *prev, *again, *url, *key, *extra;
 +};
 +struct agent_adv_job { unsigned long n; char *text; int st, attempt; };
 +/* Whether the endpoint is the sleeper's: the session sets it before the
@@ -5392,7 +5436,7 @@ index 9e7c81cb..e09622c7 100644
 +static char agent_adv_name_intro[] =
 +	"You name the session log of another model.\n"
 +	"You have no access to the editor: you only answer with a name.\n"
-+	"Reply with a name that is two or three short words in lower case joined with\n"
++	"Reply with a name that is two to four short words in lower case joined with\n"
 +	"underscores that say what the session is about.\n"
 +	"Example: avalon_hrx_gpu\n"
 +	"Reply with only that name, nothing else.\n";
@@ -5453,11 +5497,12 @@ index 9e7c81cb..e09622c7 100644
 +	sbufn_ret(sb, sb->s)
 +}
 +
-+/* Its user message: the start of the session, capped. A retry is told what
-+ * was wrong with the answer before it, so the model has something to change. */
++/* Its user message: the start of the session, capped. A retry is asked again with
++ * agent_adv_name_again, so the model has something to change. */
 +static char *agent_adv_name_parse(const char *, char *);
++static char *agent_adv_name_again(const char *);
 +
-+static char *agent_adv_name_prompt(int attempt, const char *prev)
++static char *agent_adv_name_prompt(void)
 +{
 +	struct lbuf *lb = tempbufs[3].lb;
 +	struct agent_span *spans;
@@ -5474,23 +5519,32 @@ index 9e7c81cb..e09622c7 100644
 +	}
 +	free(spans);
 +	sbuf_str(sb, "\nReply with the name of this session.\n")
-+	if (attempt > 0) {
-+		char why[32] = "";
-+		if (prev && *prev)
-+			agent_adv_name_parse(prev, why);
++	sbufn_ret(sb, sb->s)
++}
++
++/* The correction a retry is asked with: what the answer before it got wrong,
++ * and the one line it must answer with instead. */
++static char *agent_adv_name_again(const char *prev)
++{
++	char why[32] = "";
++	sbuf_smake(sb, 512)
++	if (prev && *prev) {
++		agent_adv_name_parse(prev, why);
 +		sbuf_str(sb, "Your previous answer was rejected")
 +		if (*why) {
 +			sbuf_str(sb, ": ")
 +			sbuf_str(sb, why)
 +		}
-+		sbuf_str(sb, ". Reply with only two or three short "
-+			"lower-case words joined by underscores, e.g. "
-+			"avalon_hrx_gpu, nothing else.\n")
++	} else {
++		sbuf_str(sb, "No usable name came back")
 +	}
++	sbuf_str(sb, ". Reply with only two to four short lower-case "
++		"words joined by underscores, e.g. avalon_hrx_gpu, "
++		"nothing else.\n")
 +	sbufn_ret(sb, sb->s)
 +}
 +/* The name a reply carries. Strict: the whole reply, once leading and
-+ * trailing whitespace is trimmed, must be two or three words of two or more
++ * trailing whitespace is trimmed, must be two to four words of two or more
 + * lower-case letters and digits, the first of each a letter, joined by single
 + * underscores, at most ADV_NAME_LEN bytes. Nothing else is a name: no prose,
 + * no case folding, no filler to drop, no half-name kept. On failure why, when
@@ -5547,7 +5601,7 @@ index 9e7c81cb..e09622c7 100644
 +		}
 +		if (n >= ADV_NAME_WORDS) {
 +			if (why)
-+				strcpy(why, "four or more words");
++				strcpy(why, "five or more words");
 +			return NULL;
 +		}
 +		if (q - p < 2) {
@@ -5634,7 +5688,8 @@ index 9e7c81cb..e09622c7 100644
 +}
 +
 +/* Ask again about the topic: the same first entries, its previous answer
-+ * back as an assistant turn. Built on the main thread. */
++ * back as an assistant turn and the reason it was rejected as a user turn
++ * after it, so the retry ends on a question. Built on the main thread. */
 +static void agent_adv_name_requeue(int attempt, const char *prev)
 +{
 +	struct agent_adv_work w;
@@ -5642,16 +5697,19 @@ index 9e7c81cb..e09622c7 100644
 +	w.attempt = attempt;
 +	w.timeout = request_timeout;
 +	w.sys = agent_adv_name_sys();
-+	w.prompt = agent_adv_name_prompt(attempt, prev);
++	w.prompt = agent_adv_name_prompt();
 +	w.prev = prev && *prev ? sdup(prev, strlen(prev)) : NULL;
++	w.again = agent_adv_name_again(prev);
 +	w.url = endpoint ? sdup(endpoint, strlen(endpoint)) : NULL;
 +	w.key = api_key ? sdup(api_key, strlen(api_key)) : NULL;
 +	w.extra = request_extra ?
 +		sdup(request_extra, strlen(request_extra)) : NULL;
-+	if (!w.sys || !w.prompt || !w.url || !w.key || !w.extra) {
++	if (!w.sys || !w.prompt || !w.again ||
++			!w.url || !w.key || !w.extra) {
 +		free(w.sys);
 +		free(w.prompt);
 +		free(w.prev);
++		free(w.again);
 +		free(w.url);
 +		free(w.key);
 +		free(w.extra);
@@ -5699,6 +5757,19 @@ index 9e7c81cb..e09622c7 100644
 +		attempt, ADV_ATTEMPTS, st);
 +	agent_adv_log(text);
 +	root = cJSON_ParseWithOpts(text, NULL, 1);
++	if (cJSON_GetObjectItem(root, "error")) {
++		char *em = cJSON_GetStringValue(cJSON_GetObjectItem(
++			cJSON_GetObjectItem(root, "error"), "message"));
++		agent_adv_note("endpoint error: %s", em ? em : "no message");
++		cJSON_Delete(root);
++		if (attempt + 1 >= ADV_ATTEMPTS) {
++			agent_adv_named = 2;
++			return;
++		}
++		agent_adv_name_try = attempt + 1;
++		agent_adv_name_requeue(attempt + 1, NULL);
++		return;
++	}
 +	msg = agent_reply(root);
 +	if (cJSON_IsString(cJSON_GetObjectItem(msg, "content")))
 +		content = cJSON_GetObjectItem(msg, "content")->valuestring;
@@ -5709,6 +5780,11 @@ index 9e7c81cb..e09622c7 100644
 +	cJSON_Delete(root);
 +	if (name && agent_adv_name_apply(name))
 +		agent_adv_note("the session is named \"%s\"", name);
++	else if (agent_adv_named)
++		/* agent_adv_name_apply() found the session already named and
++		 * set agent_adv_named; the name stands, do not give up. */
++		agent_adv_note("the session is already named; keeping \"%s\"",
++			name ? name : "");
 +	else if (attempt + 1 >= ADV_ATTEMPTS) {
 +		agent_adv_note("no name for the session after %d attempts; "
 +			"giving up", ADV_ATTEMPTS);
@@ -5752,14 +5828,16 @@ index 9e7c81cb..e09622c7 100644
 +		w.n = ADV_NAME;
 +		w.attempt = agent_adv_name_try;
 +		w.prev = NULL;
++		w.again = NULL;
 +		w.timeout = request_timeout;
 +		w.sys = agent_adv_name_sys();
-+		w.prompt = agent_adv_name_prompt(w.attempt, NULL);
++		w.prompt = agent_adv_name_prompt();
 +		w.url = endpoint ? sdup(endpoint, strlen(endpoint)) : NULL;
 +		w.key = api_key ? sdup(api_key, strlen(api_key)) : NULL;
 +		w.extra = request_extra ?
 +			sdup(request_extra, strlen(request_extra)) : NULL;
-+		if (!w.sys || !w.prompt || !w.url || !w.key || !w.extra) {
++		if (!w.sys || !w.prompt ||
++				!w.url || !w.key || !w.extra) {
 +			free(w.sys);
 +			free(w.prompt);
 +			free(w.url);
@@ -5788,6 +5866,7 @@ index 9e7c81cb..e09622c7 100644
 +		w.n = n;
 +		w.attempt = 0;
 +		w.prev = NULL;
++		w.again = NULL;
 +		w.timeout = request_timeout;
 +		w.sys = agent_adv_sys();
 +		w.prompt = agent_adv_prompt(n);
@@ -5847,8 +5926,9 @@ index 9e7c81cb..e09622c7 100644
 +	}
 +	/* The prompt is the whole task: the rules and what it already rated as
 +	 * the system message, the entry alone as the user turn. A malformed
-+	 * answer comes back as an assistant turn on a retry, so the model
-+	 * corrects a line rather than starting over. */
++	 * answer comes back as an assistant turn on a retry, and the reason it
++	 * was rejected as a user turn after it, so the model corrects a line
++	 * rather than starting over, and the turn never ends on its own answer. */
 +	arr = cJSON_CreateArray();
 +	msg = cJSON_CreateObject();
 +	cJSON_AddStringToObject(msg, "role", "system");
@@ -5862,6 +5942,12 @@ index 9e7c81cb..e09622c7 100644
 +		msg = cJSON_CreateObject();
 +		cJSON_AddStringToObject(msg, "role", "assistant");
 +		cJSON_AddStringToObject(msg, "content", w->prev);
++		cJSON_AddItemToArray(arr, msg);
++	}
++	if (w->again) {
++		msg = cJSON_CreateObject();
++		cJSON_AddStringToObject(msg, "role", "user");
++		cJSON_AddStringToObject(msg, "content", w->again);
 +		cJSON_AddItemToArray(arr, msg);
 +	}
 +	cJSON_AddItemToObject(req, "messages", arr);
@@ -5994,6 +6080,7 @@ index 9e7c81cb..e09622c7 100644
 +		free(agent_adv.queue[i].sys);
 +		free(agent_adv.queue[i].prompt);
 +		free(agent_adv.queue[i].prev);
++		free(agent_adv.queue[i].again);
 +		free(agent_adv.queue[i].url);
 +		free(agent_adv.queue[i].key);
 +		free(agent_adv.queue[i].extra);
@@ -6094,6 +6181,7 @@ index 9e7c81cb..e09622c7 100644
 +		free(w.sys);
 +		free(w.prompt);
 +		free(w.prev);
++		free(w.again);
 +		free(w.url);
 +		free(w.key);
 +		free(w.extra);
@@ -6555,7 +6643,7 @@ index 9e7c81cb..e09622c7 100644
  
  static char *agent_snapshot(char *loc)
  {
-@@ -3539,6 +5203,10 @@ static void agent_run_loop(const char *input)
+@@ -3539,6 +5247,10 @@ static void agent_run_loop(const char *input)
  	agent_add_user(agent_messages, input);
  	agent_log("USER", input);
  	for (int round = 0; ; ) {
@@ -6566,7 +6654,7 @@ index 9e7c81cb..e09622c7 100644
  		/* Stop before requesting a reply whose calls could not run. */
  		if (max_tool_rounds && round == max_tool_rounds) {
  			agent_log("NOTICE", "maximum tool rounds reached; "
-@@ -3950,6 +5618,7 @@ reply:
+@@ -3950,6 +5662,7 @@ reply:
  				agent_capture = NULL;
  				agent_tool = 0;
  				agent_sync_pending();
@@ -6574,7 +6662,7 @@ index 9e7c81cb..e09622c7 100644
  				if (agent_input_blocked) {
  					xquit = savedquit;
  					xqprop = savedqprop;
-@@ -5411,6 +7080,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5411,6 +7124,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  					if (nogr)
  						restore(xagr)
  					nogr = 0;
@@ -6582,7 +6670,7 @@ index 9e7c81cb..e09622c7 100644
  					/* Inside the pack's ex_buf state; the merge
  					 * restores the buffer it found. */
  					agent_epoch_merge();
-@@ -5505,10 +7175,17 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
+@@ -5505,10 +7219,17 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
  			"2 - useful, informs the remaining work: a summary\n",
  			"3 - essential, a decision, finding or state the task depends on\n"};
  		int seen = 0, r, row, unrated = 0;
@@ -6602,7 +6690,7 @@ index 9e7c81cb..e09622c7 100644
  		for (int k = 0; k < cnt && !unrated; k++)
  			unrated = agent_ratable(spans + k) &&
  				!agent_note(spans[k].n, &r, &row);
-@@ -5553,6 +7230,11 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
+@@ -5553,6 +7274,11 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
  	int merge = 0;
  	if (agent_start())
  		return agent_init_error;
@@ -6614,7 +6702,7 @@ index 9e7c81cb..e09622c7 100644
  	char *task = agent_compact_task(browse, arg, 0);
  	/* Indices survive buffer-array growth during tool calls. */
  	int savedtemp = istempbuf(ex_buf);
-@@ -5639,6 +7321,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
+@@ -5639,6 +7365,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
  			agent_save(3);
  		cJSON_Delete(history);
  	}
@@ -6622,7 +6710,7 @@ index 9e7c81cb..e09622c7 100644
  	if (savedtemp)
  		temp_switch(savedbuf, 0);
  	else if (savedbuf < xbufcur) {
-@@ -5664,6 +7347,11 @@ static int agent_headless_pack(int browse, char *arg, char *what)
+@@ -5664,6 +7391,11 @@ static int agent_headless_pack(int browse, char *arg, char *what)
  	unsigned long rounds = agent_rounds;
  	int logbuf = agent_logbuf;
  	char msg[160];
@@ -6634,7 +6722,7 @@ index 9e7c81cb..e09622c7 100644
  	/* Store indices rather than pointers: a tool can grow the buffer array. */
  	int savedtemp = istempbuf(ex_buf);
  	int savedbuf = savedtemp ? ex_buf - tempbufs : ex_buf - bufs;
-@@ -5785,6 +7473,7 @@ done:
+@@ -5785,6 +7517,7 @@ done:
  	}
  	agent_rounds = rounds;
  	agent_logbuf = logbuf;
