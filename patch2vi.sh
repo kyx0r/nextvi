@@ -31,9 +31,9 @@ commit_chain script.sh...
 commit_drop [N]
 reanchor target.sh [commit...]
 
-Workflow for a script whose compat misses hunks:
+Workflow for adding a compat patch:
 commit_chain origin.sh... target.sh; edit sources; compat_fix
-Workflow for editing a script's own patch:
+Workflow for editing a script's base patch:
 commit_chain origin.sh... target.sh; edit sources; base_fix
 
 Environment:
