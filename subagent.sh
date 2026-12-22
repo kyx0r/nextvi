@@ -2662,7 +2662,7 @@ static void agent_fork_run(char *instr)
 	int acl_count[2] = {agent_acl_count[0], agent_acl_count[1]};
 	double fork_mark = agent_fork_mark, fork_budget = agent_fork_budget;
 	int fork_sum = agent_fork_sum;
-	char msg[320], *last, *task;
+	char *last, *task;
 	/* Store indices rather than pointers: a tool can grow the array. */
 	int savedtemp = istempbuf(ex_buf);
 	int savedbuf = savedtemp ? ex_buf - tempbufs : ex_buf - bufs;
@@ -2697,9 +2697,6 @@ static void agent_fork_run(char *instr)
 	/* The fork measures its own context: the parent'\''s anchor would
 	 * start it at the tokens the conversation had already used. */
 	agent_usage.anchored = 0;
-	snprintf(msg, sizeof(msg), "fork start: a fresh context, the "
-		"conversation log left behind; %s", task);
-	agent_log("NOTICE", msg);
 	/* The fork works in b-9 as a pack works in b-4. */
 	temp_switch(8, 0);
 	/* The fork runs inside this tool call: its own calls must not
@@ -4751,7 +4748,7 @@ exit 0
 === END COMPAT 231 ===
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 9e7c81cb..b925d86f 100644
+index 9e7c81cb..b831bb4d 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -4,14 +4,14 @@ static unsigned long agent_epoch, agent_serial;
@@ -5420,7 +5417,7 @@ index 9e7c81cb..b925d86f 100644
  				/* Only agent_pack_ended ends it; ESC leaves agent_cancel 2,
  				 * so the pack stays live and the next message steers it.
  				 * A refused summary is asked for again, up to
-@@ -5800,6 +6050,197 @@ static int agent_autocompact(void)
+@@ -5800,6 +6050,194 @@ static int agent_autocompact(void)
  	return ok;
  }
  
@@ -5476,7 +5473,7 @@ index 9e7c81cb..b925d86f 100644
 +	int acl_count[2] = {agent_acl_count[0], agent_acl_count[1]};
 +	double fork_mark = agent_fork_mark, fork_budget = agent_fork_budget;
 +	int fork_sum = agent_fork_sum;
-+	char msg[320], *last, *task;
++	char *last, *task;
 +	/* Store indices rather than pointers: a tool can grow the array. */
 +	int savedtemp = istempbuf(ex_buf);
 +	int savedbuf = savedtemp ? ex_buf - tempbufs : ex_buf - bufs;
@@ -5511,9 +5508,6 @@ index 9e7c81cb..b925d86f 100644
 +	/* The fork measures its own context: the parent's anchor would
 +	 * start it at the tokens the conversation had already used. */
 +	agent_usage.anchored = 0;
-+	snprintf(msg, sizeof(msg), "fork start: a fresh context, the "
-+		"conversation log left behind; %s", task);
-+	agent_log("NOTICE", msg);
 +	/* The fork works in b-9 as a pack works in b-4. */
 +	temp_switch(8, 0);
 +	/* The fork runs inside this tool call: its own calls must not
