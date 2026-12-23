@@ -2036,24 +2036,24 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,1??0?
 %f+ 	int key, savedvis = xvis, term_owned = !term_sbuf, spec = 0;
 	cJSON \*config;
 	unsigned long epoch;4??0?
-4??+2m 54220reg p OK agent.c:5258:a42sc %? %@2152sc!1q0?
+4??+2m 54220reg p OK agent.c:5280:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	int key, savedvis = xvis, term_owned = !term_sbuf, spec = 0;.*?
 	cJSON \*config;.*?
 (	unsigned long epoch;)7??0?
-grp 07??m 54220reg p OK agent.c:5258:a72sc %? %@2152sc!1q0?
+grp 07??m 54220reg p OK agent.c:5280:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> static void \*agent_session\(char \*loc, char \*cmd, char \*arg, int compact\)
 \{
 	char \*scope = NULL, \*original = NULL;.*(	 \* :a left without sending anything leaves no empty session behind\. \*/)
 	if \(!agent_ready\) \{
 		char \*dir = agent_logs\(\);8??0?
-grp 08??-4m 54220reg p OK agent.c:5258:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 54220reg p OK agent.c:5280:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		"summary again with asum\.", why\);
 	agent_run\(ask\);
 }.*(		if \(!dir\))
 			return "agent log directory is not configured";
 		free\(dir\);9??0?
-grp 09??-7m 54220reg p OK agent.c:5258:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:52582sc %? %@2132sc!0?
+grp 09??-7m 54220reg p OK agent.c:5280:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:52802sc %? %@2132sc!0?
 ?0?
 %f+ 		 \* commit opens one in agent_epoch_commit\. \*/
 		if \(!compact\)
@@ -2065,24 +2065,24 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,1??0?
 %f+ 		 \* commit opens one in agent_epoch_commit\. \*/
 		if \(!compact\)
 			agent_acl_count\[0] = agent_acl_count\[1] = 0;4??0?
-4??+2m 55220reg p OK agent.c:5289:a42sc %? %@2152sc!1q0?
+4??+2m 55220reg p OK agent.c:5311:a42sc %? %@2152sc!1q0?
 grp 1%f+ 		 \* commit opens one in agent_epoch_commit\. \*/.*?
 		if \(!compact\).*?
 (			agent_acl_count\[0] = agent_acl_count\[1] = 0;)7??0?
-grp 07??m 55220reg p OK agent.c:5289:a72sc %? %@2152sc!1q0?
+grp 07??m 55220reg p OK agent.c:5311:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		agent_epoch\+\+;
 		agent_serial\+\+;
 		/\* A new conversation opens a new acl/aclr window; a pack'\''s.*(			lbuf_edit\(lb, NULL, 0, lbuf_len\(lb\), 0, 0\);)
 			lbuf_saved\(lb, 1\);
 			agent_entries\[1] = agent_turn\[1] = 0;8??0?
-grp 08??-4m 55220reg p OK agent.c:5289:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 55220reg p OK agent.c:5311:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			agent_text\(tempbufs\[3]\.lb\);
 	}
 	if \(cmd\[1]\) \{.*(			agent_syncing = 0;)
 			int fd = agent_ready \?
 				open\(tempbufs\[3]\.path, O_WRONLY \| O_TRUNC\) : -2;9??0?
-grp 09??-7m 55220reg p OK agent.c:5289:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:52892sc %? %@2132sc!0?
+grp 09??-7m 55220reg p OK agent.c:5311:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:53112sc %? %@2132sc!0?
 ?0?
 %f+ 		agent_history\(cmd\[1] == '\''~'\''\);
 	}
@@ -2096,17 +2096,17 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,1??0?
 	if \(compact == 1\)
 		agent_entries\[0] = agent_turn\[0] = 0;
 	if \(term_owned\)2??0?
-2??m 56220reg p OK agent.c:5312:a22sc %? %@2152sc!1q0?
+2??m 56220reg p OK agent.c:5334:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	preserve\(int, agent_logbuf, agent_logbuf = compact \? 7 : 3;\)$3??0?
-3??m 56220reg p OK agent.c:5312:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 56220reg p OK agent.c:5334:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 		agent_history\(cmd\[1] == '\''~'\''\);
 	}
 	epoch = agent_epoch;4??0?
-4??+3m 56220reg p OK agent.c:5312:a42sc %? %@2152sc!1q0?
+4??+3m 56220reg p OK agent.c:5334:a42sc %? %@2152sc!1q0?
 %f+ 	if \(compact == 1\)
 		agent_entries\[0] = agent_turn\[0] = 0;
 	if \(term_owned\)5??0?
-5??-1m 56220reg p OK agent.c:5312:a52sc %? %@2152sc!1q0?
+5??-1m 56220reg p OK agent.c:5334:a52sc %? %@2152sc!1q0?
 %f+ .	....._h....r.\(..d.1.....'\''~.\).
 .}
 	.........ge...ep....
@@ -2114,25 +2114,25 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,1??0?
 ..............=...
 	.a.e...e...ie...... ....t...r..0......
 .if.\(.e....w....6??0?
-6??+3m 56220reg p OK agent.c:5312:a62sc %? %@2152sc!1q0?
+6??+3m 56220reg p OK agent.c:5334:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		agent_history\(cmd\[1] == '\''~'\''\);.*?
 	}.*?
 	epoch = agent_epoch;.*?
 (	preserve\(int, agent_logbuf, agent_logbuf = compact \? 7 : 3;\))7??0?
-grp 07??m 56220reg p OK agent.c:5312:a72sc %? %@2152sc!1q0?
+grp 07??m 56220reg p OK agent.c:5334:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			agent_temp_clear\(5\);
 			agent_temp_clear\(6\);
 		}.*(		term_init\(\);)
 	if \(!\(savedvis & 2\)\)
 		agent_output\("\\n"\);8??0?
-grp 08??-4m 56220reg p OK agent.c:5312:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 56220reg p OK agent.c:5334:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			if \(ex_buf == tempbufs\+3\) \{
 				exbuf_load\(ex_buf\)
 			}.*(	xvis = 3 \| \(savedvis & 8\);)
 	preserve\(int, xesc, xesc = 0;\)
 	preserve\(int, xsep, xsep = 0;\)9??0?
-grp 09??-7m 56220reg p OK agent.c:5312:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:53122sc %? %@2132sc!0?
+grp 09??-7m 56220reg p OK agent.c:5334:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:53342sc %? %@2132sc!0?
 ?0?
 %f+ 		key = led_prompt\(line, NULL, &xkmap, &is, 0, 2\|LED_AGENT\);
 		restore\(xvis\)
@@ -2142,39 +2142,39 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,1??0?
 1??+3m 571q0?
 %f+ 		if \(key == TK_CTL\('\''c'\''\) \|\| !key\)
 			break;2??0?
-2??m 57220reg p OK agent.c:5340:a22sc %? %@2152sc!1q0?
+2??m 57220reg p OK agent.c:5362:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		if \(key == TK_CTL\('\''c'\''\) \|\| !key\)$3??0?
-3??m 57220reg p OK agent.c:5340:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 57220reg p OK agent.c:5362:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 		key = led_prompt\(line, NULL, &xkmap, &is, 0, 2\|LED_AGENT\);
 		restore\(xvis\)
 		restore\(ftidx\)4??0?
-4??+3m 57220reg p OK agent.c:5340:a42sc %? %@2152sc!1q0?
+4??+3m 57220reg p OK agent.c:5362:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^			break;$5??0?
-5??-1m 57220reg p OK agent.c:5340:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 57220reg p OK agent.c:5362:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ .	... ..led_.r.......n.,.N...,.....a.....s..0,...L.._.......
 ...e...........
 .	r..tore...i.x.
 .... ........TK...........\|...ey.
 ..	.re...6??0?
-6??+3m 57220reg p OK agent.c:5340:a62sc %? %@2152sc!1q0?
+6??+3m 57220reg p OK agent.c:5362:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		key = led_prompt\(line, NULL, &xkmap, &is, 0, 2\|LED_AGENT\);.*?
 		restore\(xvis\).*?
 		restore\(ftidx\).*?
 (		if \(key == TK_CTL\('\''c'\''\) \|\| !key\))7??0?
-grp 07??m 57220reg p OK agent.c:5340:a72sc %? %@2152sc!1q0?
+grp 07??m 57220reg p OK agent.c:5362:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		preserve\(int, ftidx,\)
 		preserve\(int, xvis, xvis = \(xvis \| 2\) & ~1;\)
 		syn_setft\(_ft\);.*(		} else if \(key == TK_CTL\('\''b'\''\)\) \{)
 			if \(epoch != agent_epoch\)
 				break;8??0?
-grp 08??-8m 57220reg p OK agent.c:5340:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-8m 57220reg p OK agent.c:5362:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		term_push\(arg, strlen\(arg\)\);
 	int reasks = 0;
 	while \(!xquit && epoch == agent_epoch\) \{.*(		} else if \(key == TK_CTL\('\''l'\''\)\) \{)
 			agent_resize\(\);
 			agent_redraw\(draft->s_n \? draft->s : NULL\);9??0?
-grp 09??-12m 57220reg p OK agent.c:5340:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:53402sc %? %@2132sc!0?
+grp 09??-12m 57220reg p OK agent.c:5362:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:53622sc %? %@2132sc!0?
 ?0?
 %f+ 			break;
 		if \(key == TK_CTL\('\''o'\''\)\) \{
@@ -2182,20 +2182,20 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,1??0?
 			if \(epoch != agent_epoch\)1??0?
 1??m 581q0?
 ;0fr.,$f+ ^			break;$4??0?
-4??m 58220reg p OK agent.c:5341:a42sc %? %@2152sc!fr 981qfr 980?
+4??m 58220reg p OK agent.c:5363:a42sc %? %@2152sc!fr 981qfr 980?
 m 01;0grp 1%f> 		preserve\(int, ftidx,\)
 		preserve\(int, xvis, xvis = \(xvis \| 2\) & ~1;\)
 		syn_setft\(_ft\);.*(		} else if \(key == TK_CTL\('\''b'\''\)\) \{)
 			if \(epoch != agent_epoch\)
 				break;8??0?
-grp 08??-7m 58220reg p OK agent.c:5341:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 58220reg p OK agent.c:5363:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		term_push\(arg, strlen\(arg\)\);
 	int reasks = 0;
 	while \(!xquit && epoch == agent_epoch\) \{.*(		} else if \(key == TK_CTL\('\''l'\''\)\) \{)
 			agent_resize\(\);
 			agent_redraw\(draft->s_n \? draft->s : NULL\);9??0?
-grp 09??-11m 58220reg p OK agent.c:5341:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:53412sc %? %@2132sc!0?
+grp 09??-11m 58220reg p OK agent.c:5363:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:53632sc %? %@2132sc!0?
 ?0?
 %f+ 					ex_print\(agent_init_error, msg_ft\)
 				else \{
@@ -2207,24 +2207,24 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,1??0?
 %f+ 					ex_print\(agent_init_error, msg_ft\)
 				else \{
 					agent_status\(1\);4??0?
-4??+2m 59220reg p OK agent.c:5372:a42sc %? %@2152sc!1q0?
+4??+2m 59220reg p OK agent.c:5394:a42sc %? %@2152sc!1q0?
 grp 1%f+ 					ex_print\(agent_init_error, msg_ft\).*?
 				else \{.*?
 (					agent_status\(1\);)7??0?
-grp 07??m 59220reg p OK agent.c:5372:a72sc %? %@2152sc!1q0?
+grp 07??m 59220reg p OK agent.c:5394:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 				sbuf_nul\(draft\)
 				agent_output\("\\n"\);
 				if \(agent_start\(\)\).*(				 \* AGENT_PACK_ASKS times; with none recorded, agent_run)
 				 \* has already done the asking\. \*/
 				char why\[128];8??0?
-grp 08??-10m 59220reg p OK agent.c:5372:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-10m 59220reg p OK agent.c:5394:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 					free\(scope\);
 					scope = NULL;
 				}.*(				int packok = 0;)
 				while \(compact && !agent_cancel && !xquit &&
 						epoch == agent_epoch && agent_pack_ended\(\)\) \{9??0?
-grp 09??-13m 59220reg p OK agent.c:5372:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:53722sc %? %@2132sc!0?
+grp 09??-13m 59220reg p OK agent.c:5394:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:53942sc %? %@2132sc!0?
 ?0?
 %f+ 				sbufn_cut\(draft, 0\)
 				if \(agent_cancel == 1\)
@@ -2236,24 +2236,24 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,1??0?
 %f+ 				sbufn_cut\(draft, 0\)
 				if \(agent_cancel == 1\)
 					break;4??0?
-4??+2m 60220reg p OK agent.c:5378:a42sc %? %@2152sc!1q0?
+4??+2m 60220reg p OK agent.c:5400:a42sc %? %@2152sc!1q0?
 grp 1%f+ 				sbufn_cut\(draft, 0\).*?
 				if \(agent_cancel == 1\).*?
 (					break;)7??0?
-grp 07??m 60220reg p OK agent.c:5378:a72sc %? %@2152sc!1q0?
+grp 07??m 60220reg p OK agent.c:5400:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 				sbuf_nul\(draft\)
 				agent_output\("\\n"\);
 				if \(agent_start\(\)\).*(				 \* AGENT_PACK_ASKS times; with none recorded, agent_run)
 				 \* has already done the asking\. \*/
 				char why\[128];8??0?
-grp 08??-4m 60220reg p OK agent.c:5378:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 60220reg p OK agent.c:5400:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 					free\(scope\);
 					scope = NULL;
 				}.*(				int packok = 0;)
 				while \(compact && !agent_cancel && !xquit &&
 						epoch == agent_epoch && agent_pack_ended\(\)\) \{9??0?
-grp 09??-7m 60220reg p OK agent.c:5378:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:53782sc %? %@2132sc!0?
+grp 09??-7m 60220reg p OK agent.c:5400:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:54002sc %? %@2132sc!0?
 ?0?
 %f+ 	return ok;
 }
@@ -2266,20 +2266,20 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,1??0?
 }
 
 4??0?
-4??+2m 61220reg p OK agent.c:5802:a42sc %? %@2152sc!1q0?
+4??+2m 61220reg p OK agent.c:5824:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	int ok = agent_headless_pack\(xaco_browse, "", "autocompact"\);
 	if \(ok\)
 		agent_epoch_merge\(\);.*( \* them all, to b-7 where aget still reads them, and never starts another)
  \* merge\. A failed merge leaves them stacked\. \*/
 static void agent_epoch_merge\(void\)8??0?
-grp 08??-4m 61220reg p OK agent.c:5802:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 61220reg p OK agent.c:5824:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f>  \* push the stacked EPOCH entries over aepo, which starts a merge\. \*/
 static int agent_autocompact\(void\)
 \{.*(	struct agent_span \*spans;)
 	int cnt, n = 0;
 	double tokens = 0;9??0?
-grp 09??-8m 61220reg p OK agent.c:5802:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:58022sc %? %@2132sc!0?
+grp 09??-8m 61220reg p OK agent.c:5824:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:58242sc %? %@2132sc!0?
 ?'\''1s/ or 7 \(b-8/, 7 (b-8) or 8 (b-9/1??1??1q'\''1s/ or( 7.*8\) )/,\1or 8 (b-9) /2??2??'\''1220reg p OK agent.c:7:s22sc %? %@2162sc!0?
 1;2??!219reg agent.c:7:m12sc %? %@2142sc!0?
 '\''2,#+2c static int agent_log_stale[3] = {1, 1, 1};
@@ -2591,25 +2591,25 @@ static void *ec_afork(char *loc, char *cmd, char *arg)
 	int fork = compact == 3;
 	if (fork)
 		compact = 0;
-??!219reg agent.c:5258:m542sc %? %@2142sc!0?
+??!219reg agent.c:5280:m542sc %? %@2142sc!0?
 '\''55i 		agent_fork_mark = agent_fork_budget = agent_fork_sum = 0;
-??!219reg agent.c:5289:m552sc %? %@2142sc!0?
-'\''56s/ c/ fork ? 8 : c/??!219reg agent.c:5312:m562sc %? %@2142sc!0?
+??!219reg agent.c:5311:m552sc %? %@2142sc!0?
+'\''56s/ c/ fork ? 8 : c/??!219reg agent.c:5334:m562sc %? %@2142sc!0?
 '\''57c 		if (key == TK_CTL('\''c'\'') || !key) {
 			/* ^C at a fork'\''s prompt gives up the fork. */
 			if (fork)
 				agent_cancel = 1;
-??!219reg agent.c:5340:m572sc %? %@2142sc!0?
+??!219reg agent.c:5362:m572sc %? %@2142sc!0?
 '\''58i 		}
-??!219reg agent.c:5341:m582sc %? %@2142sc!0?
+??!219reg agent.c:5363:m582sc %? %@2142sc!0?
 '\''59i 					if (fork)
 						agent_fork_from = lbuf_len(tempbufs[8].lb);
-??!219reg agent.c:5372:m592sc %? %@2142sc!0?
+??!219reg agent.c:5394:m592sc %? %@2142sc!0?
 '\''60i 				/* A fork'\''s run that ended on its own is done: back to
 				 * the parent with its last message. */
 				if (fork && !agent_cancel && !agent_pause)
 					break;
-??!219reg agent.c:5378:m602sc %? %@2142sc!0?
+??!219reg agent.c:5400:m602sc %? %@2142sc!0?
 '\''61i /* The last ASSISTANT text of lb from line from on, or NULL: how a
  * conversation ended. Reasoning and tool calls are left out, so a fork
  * joins its answer. */
@@ -2798,7 +2798,7 @@ static void agent_fork_run(char *instr)
 	}
 }
 
-??!219reg agent.c:5802:m612sc %? %@2142sc!b1m!%ya 98?0?
+??!219reg agent.c:5824:m612sc %? %@2142sc!b1m!%ya 98?0?
 %f>  \* those run since the compaction window opened: a compaction commit or a
  \* new conversation; index 0 is acl, 1 is aclr \*/
 static int agent_acl_limit\[2], agent_acl_count\[2];
@@ -2930,34 +2930,34 @@ static int agent_forking;
 '\''3i static void *ec_apass(char *loc, char *cmd, char *arg);
 static void *ec_afork(char *loc, char *cmd, char *arg);
 ??!219reg agent.h:47:m32sc %? %@2142sc!b2m!%ya 98?0?
-%f>                 "Example: limit replies to 8192 tokens\\n:arq \{\\"max_tokens\\"\\\\:8192}\\n" \\
-                "Example: remove the limit again\\n:arq \{\\"max_tokens\\"\\\\:null}\\n" \\
-                "Example: restore the default fields\\n:arq"\)
+%f>                 "shows them too\. Agents cannot run it\. Write each\\n" \\
+                "colon of the JSON as \\\\:, since : separates ex commands\.\\n\\n" \\
+                "Example: limit replies to 8192 tokens\\n:arq \{\\"max_tokens\\"\\\\:8192}"\)
             done = 1
         }
         /\^     ai\\\[1\\]/ && !aspec_done \{1??0?
 1??+2m 11q0?
-%f>                 "Example: limit replies to 8192 tokens\\n:arq \{\\"max_tokens\\"\\\\:8192}\\n" \\
-                "Example: remove the limit again\\n:arq \{\\"max_tokens\\"\\\\:null}\\n" \\
-                "Example: restore the default fields\\n:arq"\)4??0?
-4??+2m 1220reg p OK cbuild.sh:319:a42sc %? %@2152sc!1q0?
-grp 1%f>                 "Example: limit replies to 8192 tokens\\n:arq \{\\"max_tokens\\"\\\\:8192}\\n" \\.*?
-                "Example: remove the limit again\\n:arq \{\\"max_tokens\\"\\\\:null}\\n" \\.*?
-(                "Example: restore the default fields\\n:arq"\))7??0?
-grp 07??m 1220reg p OK cbuild.sh:319:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f>                 "restores the default from conf\.c\. Every arq prints the fields; ast\\n" \\
-                "shows them too\. Takes no range\. Agents cannot run it\. Write each\\n" \\
-                "colon of the JSON as \\\\:, since : separates ex commands\.\\n\\n" \\.*(                "-acl\. No argument enables at 5000 or toggles off\. With 0 no\\n" \\)
+%f>                 "shows them too\. Agents cannot run it\. Write each\\n" \\
+                "colon of the JSON as \\\\:, since : separates ex commands\.\\n\\n" \\
+                "Example: limit replies to 8192 tokens\\n:arq \{\\"max_tokens\\"\\\\:8192}"\)4??0?
+4??+2m 1220reg p OK cbuild.sh:276:a42sc %? %@2152sc!1q0?
+grp 1%f>                 "shows them too\. Agents cannot run it\. Write each\\n" \\.*?
+                "colon of the JSON as \\\\:, since : separates ex commands\.\\n\\n" \\.*?
+(                "Example: limit replies to 8192 tokens\\n:arq \{\\"max_tokens\\"\\\\:8192}"\))7??0?
+grp 07??m 1220reg p OK cbuild.sh:276:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f>                 "a null member removes it\. messages, tools and stream are never\\n" \\
+                "sent from it; ath fields replace its reasoning fields\. arq alone\\n" \\
+                "restores the default from conf\.c\. Every arq prints the fields; ast\\n" \\.*(                "-acl\. No argument enables at 5000 or toggles off\. With 0 no\\n" \\)
                 "checkpoint runs and log edits do not reach the agent\.",
-                "The agent keeps its request context between turns: replies stay as\\n" \\8??0?
-grp 08??-7m 1220reg p OK cbuild.sh:319:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f>                 "with every agent request: a member replaces the field of its name,\\n" \\
-                "a null member removes it\. messages, tools and stream are never\\n" \\
-                "sent from it; ath fields replace its reasoning fields\. arq alone\\n" \\.*(                "returned, reasoning included, so the server cache continues from\\n" \\)
-                "them\. It is rebuilt from the session log \(b-4\) after an edit of it\\n" \\
-                "and when a checkpoint ends\. A rebuild skips NOTICE entries, which\\n" \\9??0?
-grp 09??-10m 1220reg p OK cbuild.sh:319:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg cbuild.sh:3192sc %? %@2132sc!0?
+                "The agent keeps its request context between turns, so the server\\n" \\8??0?
+grp 08??-7m 1220reg p OK cbuild.sh:276:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f>             spec\("arq\[json]", "Set the agent request fields",
+                "Merges a JSON object into request_extra \(conf\.c\), the fields sent\\n" \\
+                "with every agent request: a member replaces the field of its name,\\n" \\.*(                "cache continues from it\. The context is rebuilt from the session log\\n" \\)
+                "\(b-4\) after an edit of it and when a checkpoint ends; a rebuild\\n" \\
+                "skips NOTICE entries and has only the reasoning the log holds\\n" \\9??0?
+grp 09??-10m 1220reg p OK cbuild.sh:276:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg cbuild.sh:2762sc %? %@2132sc!0?
 ?0?
 %f+             done = 1
         }
@@ -2969,36 +2969,35 @@ static void *ec_afork(char *loc, char *cmd, char *arg);
 %f+             done = 1
         }
         /\^     ai\\\[1\\]/ && !aspec_done \{4??0?
-4??+2m 2220reg p OK cbuild.sh:322:a42sc %? %@2152sc!1q0?
+4??+2m 2220reg p OK cbuild.sh:279:a42sc %? %@2152sc!1q0?
 grp 1%f+             done = 1.*?
         }.*?
 (        /\^     ai\\\[1\\]/ && !aspec_done \{)7??0?
-grp 07??m 2220reg p OK cbuild.sh:322:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f>                 "restores the default from conf\.c\. Every arq prints the fields; ast\\n" \\
-                "shows them too\. Takes no range\. Agents cannot run it\. Write each\\n" \\
-                "colon of the JSON as \\\\:, since : separates ex commands\.\\n\\n" \\.*(                "-acl\. No argument enables at 5000 or toggles off\. With 0 no\\n" \\)
+grp 07??m 2220reg p OK cbuild.sh:279:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f>                 "a null member removes it\. messages, tools and stream are never\\n" \\
+                "sent from it; ath fields replace its reasoning fields\. arq alone\\n" \\
+                "restores the default from conf\.c\. Every arq prints the fields; ast\\n" \\.*(                "-acl\. No argument enables at 5000 or toggles off\. With 0 no\\n" \\)
                 "checkpoint runs and log edits do not reach the agent\.",
-                "The agent keeps its request context between turns: replies stay as\\n" \\8??0?
-grp 08??-4m 2220reg p OK cbuild.sh:322:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f>                 "with every agent request: a member replaces the field of its name,\\n" \\
-                "a null member removes it\. messages, tools and stream are never\\n" \\
-                "sent from it; ath fields replace its reasoning fields\. arq alone\\n" \\.*(                "returned, reasoning included, so the server cache continues from\\n" \\)
-                "them\. It is rebuilt from the session log \(b-4\) after an edit of it\\n" \\
-                "and when a checkpoint ends\. A rebuild skips NOTICE entries, which\\n" \\9??0?
-grp 09??-7m 2220reg p OK cbuild.sh:322:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg cbuild.sh:3222sc %? %@2132sc!0?
+                "The agent keeps its request context between turns, so the server\\n" \\8??0?
+grp 08??-4m 2220reg p OK cbuild.sh:279:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f>             spec\("arq\[json]", "Set the agent request fields",
+                "Merges a JSON object into request_extra \(conf\.c\), the fields sent\\n" \\
+                "with every agent request: a member replaces the field of its name,\\n" \\.*(                "cache continues from it\. The context is rebuilt from the session log\\n" \\)
+                "\(b-4\) after an edit of it and when a checkpoint ends; a rebuild\\n" \\
+                "skips NOTICE entries and has only the reasoning the log holds\\n" \\9??0?
+grp 09??-7m 2220reg p OK cbuild.sh:279:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg cbuild.sh:2792sc %? %@2132sc!0?
 '\''1i             spec("afork[instructions]  Run a subagent fork of the conversation",
                 "Text is the task; afork alone runs the goal or a default one.\n" \
                 "As the answer of an afa question it keeps that exchange, and the\n" \
                 "last message of the fork joins the conversation. Refused inside a fork.",
-                "The same model and endpoint drops the current context and starts\n" \
-                "fresh as a subagent, logging that conversation to b-9. Autocompaction\n" \
-                "and checkpoints do not apply inside it, and afco caps its context. It\n" \
-                "ends when the agent inside stops; its last message is joined to b-4 and\n" \
-                "to the context, so the conversation goes on with what the fork found\n" \
-                "out. A fork cannot fork. Escape stops a running fork at a prompt\n" \
-                "that steers it in b-9; a message there continues the fork, which\n" \
-                "joins when a run ends on its own. Ctrl-C cancels the fork alone, and\n" \
+                "The same model and endpoint drops this context and runs the task\n" \
+                "as a subagent in b-9, which autocompaction and checkpoints leave\n" \
+                "alone and afco caps. It ends when the agent inside stops; its last\n" \
+                "message joins b-4 and the context, so the conversation goes on with\n" \
+                "what the fork found out. A fork cannot fork. Escape stops a running\n" \
+                "fork at a prompt that steers it in b-9, a message there going on in\n" \
+                "its context until a run ends on its own; Ctrl-C gives it up alone,\n" \
                 "Ctrl-O suspends to the editor.\n\n" \
                 "Example: hand the rest of the work to a subagent\n:afork finish test.sh")
             spec("apass N", "Postpone the afa fork question",
@@ -3006,24 +3005,22 @@ static void *ec_afork(char *loc, char *cmd, char *arg);
                 "of the afa step. As the answer of an afa question it drops the\n" \
                 "exchange that asked it. Refused inside a fork.\n\n" \
                 "Example: no fork for about 5000 more tokens\n:apass 5000")
-??!219reg cbuild.sh:319:m12sc %? %@2142sc!0?
+??!219reg cbuild.sh:276:m12sc %? %@2142sc!0?
 '\''2i             spec("afa[0]  Ask the agent whether it wants to fork",
                 "A positive argument is the estimated token growth between questions;\n" \
                 "0 disables. No argument enables at 5000 or toggles off.",
-                "Works like a positive acl: the first request sets the mark, and the\n" \
-                "question is due once the estimated context grows by afa tokens from\n" \
-                "it. It is asked as a checkpoint in b-8, where afork or apass answers.\n" \
-                "afork keeps that exchange and runs the fork; apass N postpones the\n" \
-                "question for N tokens instead of afa, moving the mark to the current\n" \
-                "context and dropping the exchange. A compaction commit or a new\n" \
-                "conversation re-arms it. ast shows it.")
+                "Works like a positive acl: the first request only sets the mark,\n" \
+                "and the question is due once the estimated context grows by afa\n" \
+                "tokens from it. It is asked as a checkpoint in b-8, where afork or\n" \
+                "apass answers; a compaction commit or a new conversation re-arms\n" \
+                "it. ast shows it.")
             spec("afco[0]  Cap the context of a fork",
                 "A positive argument is the estimated input-token limit; 0 disables.\n" \
                 "No argument enables at 20000 or toggles off.",
                 "A fork that reaches the limit is asked for its summary in one reply:\n" \
                 "no commands, no tool calls. That reply is logged in b-9, joins the\n" \
                 "conversation and ends the fork. It does not apply to the parent.")
-??!219reg cbuild.sh:322:m22sc %? %@2142sc!b3m!%ya 98?0?
+??!219reg cbuild.sh:279:m22sc %? %@2142sc!b3m!%ya 98?0?
 %f> int xaco;	/\* autocompact input-token threshold; 0 disables \*/
 int xacl;	/\* agent context checkpoints \(:acl\); 0 off, positive growth tokens, negative budget check \*/
 int xaclr;	/\* rate-only checkpoints \(:aclr\), no trims; 0 off, positive growth tokens, negative budget check \*/
@@ -4804,7 +4801,7 @@ exit 0
 === END COMPAT 231 ===
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 9e7c81cb..b831bb4d 100644
+index 310debfa..8e4d8deb 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -4,14 +4,14 @@ static unsigned long agent_epoch, agent_serial;
@@ -5411,7 +5408,7 @@ index 9e7c81cb..b831bb4d 100644
  /* Split url u into scheme with "://", host, ":port" (or empty) and path
   * (or empty); each output holds 256 bytes. */
  static void agent_ep_split(const char *u, char *sch, char *host,
-@@ -5256,6 +5490,11 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5278,6 +5512,11 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  	int key, savedvis = xvis, term_owned = !term_sbuf, spec = 0;
  	cJSON *config;
  	unsigned long epoch;
@@ -5423,7 +5420,7 @@ index 9e7c81cb..b831bb4d 100644
  	if (strchr(cmd, '!'))
  		exspec_reset();
  	/* The session files are created on the first message, not here, so a
-@@ -5287,6 +5526,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5309,6 +5548,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  		 * commit opens one in agent_epoch_commit. */
  		if (!compact)
  			agent_acl_count[0] = agent_acl_count[1] = 0;
@@ -5431,7 +5428,7 @@ index 9e7c81cb..b831bb4d 100644
  		if (cmd[1] == '!') {
  			struct lbuf *lb = tempbufs[3].lb;
  			agent_syncing = 1;
-@@ -5309,7 +5549,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5331,7 +5571,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  		agent_history(cmd[1] == '~');
  	}
  	epoch = agent_epoch;
@@ -5440,7 +5437,7 @@ index 9e7c81cb..b831bb4d 100644
  	if (compact == 1)
  		agent_entries[0] = agent_turn[0] = 0;
  	if (term_owned)
-@@ -5337,8 +5577,12 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5359,8 +5599,12 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  		key = led_prompt(line, NULL, &xkmap, &is, 0, 2|LED_AGENT);
  		restore(xvis)
  		restore(ftidx)
@@ -5454,7 +5451,7 @@ index 9e7c81cb..b831bb4d 100644
  		if (key == TK_CTL('o')) {
  			agent_editor();
  			if (epoch != agent_epoch)
-@@ -5370,12 +5614,18 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5392,12 +5636,18 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  					ex_print(agent_init_error, msg_ft)
  				else {
  					agent_status(1);
@@ -5473,7 +5470,7 @@ index 9e7c81cb..b831bb4d 100644
  				/* Only agent_pack_ended ends it; ESC leaves agent_cancel 2,
  				 * so the pack stays live and the next message steers it.
  				 * A refused summary is asked for again, up to
-@@ -5800,6 +6050,194 @@ static int agent_autocompact(void)
+@@ -5822,6 +6072,194 @@ static int agent_autocompact(void)
  	return ok;
  }
  
@@ -5715,25 +5712,24 @@ index 82cc47d0..50d5c30c 100644
  static void *ec_arq(char *loc, char *cmd, char *arg);
  static void *ec_ath(char *loc, char *cmd, char *arg);
 diff --git a/cbuild.sh b/cbuild.sh
-index bd9a6fb5..f653a99d 100755
+index 4fcb1f14..3a906088 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
-@@ -317,9 +317,44 @@ spec() {
-                 "Example: limit replies to 8192 tokens\n:arq {\"max_tokens\"\\:8192}\n" \
-                 "Example: remove the limit again\n:arq {\"max_tokens\"\\:null}\n" \
-                 "Example: restore the default fields\n:arq")
+@@ -274,9 +274,41 @@ spec() {
+                 "shows them too. Agents cannot run it. Write each\n" \
+                 "colon of the JSON as \\:, since : separates ex commands.\n\n" \
+                 "Example: limit replies to 8192 tokens\n:arq {\"max_tokens\"\\:8192}")
 +            spec("afork[instructions]  Run a subagent fork of the conversation",
 +                "Text is the task; afork alone runs the goal or a default one.\n" \
 +                "As the answer of an afa question it keeps that exchange, and the\n" \
 +                "last message of the fork joins the conversation. Refused inside a fork.",
-+                "The same model and endpoint drops the current context and starts\n" \
-+                "fresh as a subagent, logging that conversation to b-9. Autocompaction\n" \
-+                "and checkpoints do not apply inside it, and afco caps its context. It\n" \
-+                "ends when the agent inside stops; its last message is joined to b-4 and\n" \
-+                "to the context, so the conversation goes on with what the fork found\n" \
-+                "out. A fork cannot fork. Escape stops a running fork at a prompt\n" \
-+                "that steers it in b-9; a message there continues the fork, which\n" \
-+                "joins when a run ends on its own. Ctrl-C cancels the fork alone, and\n" \
++                "The same model and endpoint drops this context and runs the task\n" \
++                "as a subagent in b-9, which autocompaction and checkpoints leave\n" \
++                "alone and afco caps. It ends when the agent inside stops; its last\n" \
++                "message joins b-4 and the context, so the conversation goes on with\n" \
++                "what the fork found out. A fork cannot fork. Escape stops a running\n" \
++                "fork at a prompt that steers it in b-9, a message there going on in\n" \
++                "its context until a run ends on its own; Ctrl-C gives it up alone,\n" \
 +                "Ctrl-O suspends to the editor.\n\n" \
 +                "Example: hand the rest of the work to a subagent\n:afork finish test.sh")
 +            spec("apass N", "Postpone the afa fork question",
@@ -5747,13 +5743,11 @@ index bd9a6fb5..f653a99d 100755
 +            spec("afa[0]  Ask the agent whether it wants to fork",
 +                "A positive argument is the estimated token growth between questions;\n" \
 +                "0 disables. No argument enables at 5000 or toggles off.",
-+                "Works like a positive acl: the first request sets the mark, and the\n" \
-+                "question is due once the estimated context grows by afa tokens from\n" \
-+                "it. It is asked as a checkpoint in b-8, where afork or apass answers.\n" \
-+                "afork keeps that exchange and runs the fork; apass N postpones the\n" \
-+                "question for N tokens instead of afa, moving the mark to the current\n" \
-+                "context and dropping the exchange. A compaction commit or a new\n" \
-+                "conversation re-arms it. ast shows it.")
++                "Works like a positive acl: the first request only sets the mark,\n" \
++                "and the question is due once the estimated context grows by afa\n" \
++                "tokens from it. It is asked as a checkpoint in b-8, where afork or\n" \
++                "apass answers; a compaction commit or a new conversation re-arms\n" \
++                "it. ast shows it.")
 +            spec("afco[0]  Cap the context of a fork",
 +                "A positive argument is the estimated input-token limit; 0 disables.\n" \
 +                "No argument enables at 20000 or toggles off.",
