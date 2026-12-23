@@ -2987,10 +2987,10 @@ static void *ec_afork(char *loc, char *cmd, char *arg);
                 "skips NOTICE entries and has only the reasoning the log holds\\n" \\9??0?
 grp 09??-7m 2220reg p OK cbuild.sh:279:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg cbuild.sh:2792sc %? %@2132sc!0?
-'\''1i             spec("afork[instructions]  Run a subagent fork of the conversation",
+'\''1i             spec("afork[instructions]", "Run a subagent fork of the conversation",
                 "Text is the task; afork alone runs the goal or a default one.\n" \
                 "As the answer of an afa question it keeps that exchange, and the\n" \
-                "last message of the fork joins the conversation. Refused inside a fork.",
+                "last message of the fork joins the conversation.\n" \
                 "The same model and endpoint drops this context and runs the task\n" \
                 "as a subagent in b-9, which autocompaction and checkpoints leave\n" \
                 "alone and afco caps. It ends when the agent inside stops; its last\n" \
@@ -5711,17 +5711,17 @@ index 82cc47d0..50d5c30c 100644
  static void *ec_arq(char *loc, char *cmd, char *arg);
  static void *ec_ath(char *loc, char *cmd, char *arg);
 diff --git a/cbuild.sh b/cbuild.sh
-index 4fcb1f14..3a906088 100755
+index a1942723..ac1a7844 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
 @@ -274,9 +274,41 @@ spec() {
                  "shows them too. Agents cannot run it. Write each\n" \
                  "colon of the JSON as \\:, since : separates ex commands.\n\n" \
                  "Example: limit replies to 8192 tokens\n:arq {\"max_tokens\"\\:8192}")
-+            spec("afork[instructions]  Run a subagent fork of the conversation",
++            spec("afork[instructions]", "Run a subagent fork of the conversation",
 +                "Text is the task; afork alone runs the goal or a default one.\n" \
 +                "As the answer of an afa question it keeps that exchange, and the\n" \
-+                "last message of the fork joins the conversation. Refused inside a fork.",
++                "last message of the fork joins the conversation.\n" \
 +                "The same model and endpoint drops this context and runs the task\n" \
 +                "as a subagent in b-9, which autocompaction and checkpoints leave\n" \
 +                "alone and afco caps. It ends when the agent inside stops; its last\n" \
