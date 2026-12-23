@@ -683,6 +683,7 @@ context "apass 5000" asks again at about 20000. No argument enables at
 The "afco" option caps how large a fork's context may grow. At the
 limit the fork is asked to summarize in one reply, and that summary is
 what joins the main conversation; tool calls in that reply are skipped.
+A reply without text is asked for again, up to 3 times.
 No argument enables at 20000 or toggles off.
 
 ep_swap.sh
