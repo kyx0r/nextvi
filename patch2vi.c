@@ -3128,14 +3128,14 @@ static void emit_reg_switches(sbuf *out, int applied)
 	sb_str(out, "}");
 }
 
-/* The tail a $VI body ends with: leave raw ex mode, write each of the nbufs
- * real files (b0..bN-1, the order the call opened them in) and quit. skip, when
+/* The tail a $VI body ends with: write each of the nbufs real files (b0..bN-1,
+ * the order the call opened them in), leave raw ex mode and quit. The writes
+ * come first because a message printed outside raw ex mode carries color
+ * escapes, noise to whatever reads the script's output. skip, when
  * given, marks buffers a section body writes itself (a compat-only file, which
  * must not be created when its identity gate misses) - the tail skips them. */
 static void emit_write_tail(sbuf *out, int nbufs, const char *skip)
 {
-	sb_str(out, "vis 2");
-	EMIT_SEP(out);
 	for (int i = 0; i < nbufs; i++) {
 		if (skip && skip[i])
 			continue;
@@ -3144,6 +3144,8 @@ static void emit_write_tail(sbuf *out, int nbufs, const char *skip)
 		sb_str(out, "w");
 		EMIT_SEP(out);
 	}
+	sb_str(out, "vis 2");
+	EMIT_SEP(out);
 	sb_str(out, "2q");
 }
 
@@ -3195,8 +3197,8 @@ static void emit_body_head(sbuf *osb, int regs, int applied)
 	sbuf_cut(osb, 0)
 }
 
-/* One "$VI -e" invocation: the printf body (|sc! prologue, per-file
- * b<k>/%ya 98/groups, vis 2, the writes, the 2q) staged into $P2VIF, then the
+/* One "$VI -em" invocation: the printf body (|sc! prologue, per-file
+ * b<k>/%ya 98/groups, the writes, vis 2, the 2q) staged into $P2VIF, then the
  * EXINIT $VI line naming the files in b<k> order. Buffer indices are the
  * position in active[], which is what vi opens. */
 static void emit_vi_block(file_patch_t **active, int nactive)
@@ -3215,7 +3217,7 @@ static void emit_vi_block(file_patch_t **active, int nactive)
 			       relative_mode && !active[k]->is_new);
 	emit_write_tail(osb, nactive, NULL);
 	sq_write(osb->s, osb->s_n);
-	fputs("' > \"$P2VIF\"\n" P2VI_VICALL " $VI -e", stdout);
+	fputs("' > \"$P2VIF\"\n" P2VI_VICALL " $VI -em", stdout);
 	for (int k = 0; k < nactive; k++) {
 		fputc(' ', stdout);
 		sq_path(active[k]->path);
@@ -3236,7 +3238,7 @@ static int uf_index(file_patch_t **uf, int nuf, file_patch_t *fp)
 }
 
 /* One section's edit body - no prologue, no register defaults, no identity
- * gate, no vis 2/w/2q tail: the per-file buffer select, its register cache and
+ * gate, no w/vis 2/2q tail: the per-file buffer select, its register cache and
  * its groups. Buffer indices are global (uf_index), since one $VI call opens
  * every file. The body is staged as its own buffer and run verbatim through %@,
  * which inserts the yanked bytes without rescanning them, so its top-level
@@ -3270,26 +3272,17 @@ static void emit_section_body(sbuf *out, file_patch_t **files, int nf,
 static void emit_section_writes(sbuf *out, file_patch_t **files, int nf,
 				file_patch_t **uf, int nuf, const char *own)
 {
-	int k, gi, n = 0;
+	int k, gi;
 	for (k = 0; k < nf; k++) {
 		gi = uf_index(uf, nuf, files[k]);
 		if (gi < 0 || !own[gi])
 			continue;
-		/* Leave raw ex mode for the writes, the way the driver's write
-		 * tail does: the '"file" 100L [w]' message is only syntax
-		 * highlighted outside vis 3. Re-entered right after. */
-		if (!n++) {
-			EMIT_SEP(out);
-			sb_str(out, "vis 2");
-		}
+		/* Still in raw ex mode, as the driver's write tail is: the
+		 * '"file" 100L [w]' message prints without color escapes. */
 		EMIT_SEP(out);
 		sb_printf(out, "b%d", gi);
 		EMIT_SEP(out);
 		sb_str(out, "w");
-	}
-	if (n) {
-		EMIT_SEP(out);
-		sb_str(out, "vis 3");
 	}
 }
 
@@ -3774,7 +3767,7 @@ static void emit_one_call(file_patch_t **active, int nactive)
 
 	/* real files, section bodies, driver last - so it is current at EXINIT
 	 * and "%ya 97" yanks it */
-	fputs(P2VI_VICALL " $VI -e", stdout);
+	fputs(P2VI_VICALL " $VI -em", stdout);
 	for (int i = 0; i < nuf; i++) {
 		fputc(' ', stdout);
 		sq_path(uf[i]->path);
@@ -3891,7 +3884,7 @@ static void add_op(int type, int oline, const char *text)
 /*
  * -e: run a generated script through the embedded editor, no shell involved.
  * The grammar is closed and self-generated - header assignments, one printf'd
- * ex body per editor invocation, the "$VI -e <files> $P2VIF" line that runs it -
+ * ex body per editor invocation, the "$VI -em <files> $P2VIF" line that runs it -
  * so it is parsed exactly and anything outside it is an error, not a
  * best-effort guess. Each block gets its own editor lifetime, mirroring the
  * separate $VI process the shell would spawn.
@@ -4127,6 +4120,7 @@ typedef struct {
 	int *secregs;	/* the staged sections' registers, in the same order:
 			 * 0 = host body, REG_SEC_BASE+k = a compat block */
 	int nsecregs;
+	int quiet;	/* the call passed -m: no load messages */
 } p2vi_block_t;
 
 /* One editor lifetime: the real files as b0..bN-1, then one in-RAM buffer per
@@ -4141,7 +4135,7 @@ static int run_body(p2vi_block_t *blk)
 	int st;
 	if (ed_init(0) < 0)
 		return -1;
-	xvis |= 2;
+	xvis |= blk->quiet ? 2 | 4 : 2;
 	xbufsalloc = MAX(blk->npaths + blk->nsects + 1, MAX(64, xbufsalloc));
 	ec_setbufsmax(NULL, NULL, "");
 	for (int i = 0; i < blk->npaths; i++) {
@@ -4196,7 +4190,7 @@ static int body_sepbyte(const char *body)
 	return -1;
 }
 
-/* EXINIT='<init>' $VI -e 'file' ... "$P2VIF": the init is the fixed one the
+/* EXINIT='<init>' $VI -em 'file' ... "$P2VIF": the init is the fixed one the
  * emitter writes and -e supplies its effect itself, so it is only checked */
 static int parse_vi_call(const char *s, p2vi_block_t *blk)
 {
@@ -4211,7 +4205,11 @@ static int parse_vi_call(const char *s, p2vi_block_t *blk)
 		free(w->s);
 		return sh_err("vi call", s);
 	}
-	for (s += 7; *s; ) {
+	s += 7;
+	/* scripts from older versions pass a plain -e */
+	if ((blk->quiet = *s == 'm'))
+		s++;
+	while (*s) {
 		if (*s == ' ') {
 			s++;
 			continue;
@@ -4626,18 +4624,25 @@ static int exec_p2vi_script(FILE *in)
 
 #define BODY_DELIM(c) ((c) == sep || (c) == '\n')
 
-/* Drop the body's trailing writes ("b<N> SEP w" per file, then "2q"), parsed
- * from the end: "vis 2", which stays, also occurs inside the quit and interrupt
- * chains and so anchors nothing. */
+/* Drop the body's trailing writes ("b<N> SEP w" per file) and the "2q", parsed
+ * from the end: "vis 2" also occurs inside the quit and interrupt chains and so
+ * anchors nothing. The tail's own "vis 2" stays, as the body's last command: it
+ * sits after the writes, or ahead of them in scripts from older versions. */
 static int strip_body_tail(char *body, int sep)
 {
-	int n = strlen(body), s;
+	int n = strlen(body), s, vis = 0;
 	while (n && (body[n - 1] == '\n' || body[n - 1] == sep))
 		n--;
 	for (s = n; s && !BODY_DELIM(body[s - 1]); s--);
 	if (n - s != 2 || strncmp(body + s, "2q", 2))
 		return sh_err("body", "no trailing quit");
-	for (n = s ? s - 1 : 0; n > 0; ) {
+	n = s ? s - 1 : 0;
+	for (s = n; s && !BODY_DELIM(body[s - 1]); s--);
+	if (n - s == 5 && !strncmp(body + s, "vis 2", 5)) {
+		vis = 1;
+		n = s ? s - 1 : 0;
+	}
+	while (n > 0) {
 		for (s = n; s && !BODY_DELIM(body[s - 1]); s--);
 		if (n - s != 1 || body[s] != 'w')
 			break;
@@ -4646,6 +4651,13 @@ static int strip_body_tail(char *body, int sep)
 		if (n - s < 2 || body[s] != 'b')
 			return sh_err("body", "write without a buffer");
 		n = s ? s - 1 : 0;
+	}
+	/* back over what was just dropped, so it always fits */
+	if (vis) {
+		if (n)
+			body[n++] = sep;
+		memcpy(body + n, "vis 2", 5);
+		n += 5;
 	}
 	body[n] = '\0';
 	return 0;

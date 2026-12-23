@@ -40,12 +40,12 @@ check() {
 	./patch2vi $flags "$TMPDIR/test.patch" > "$TMPDIR/apply.sh" 2>&1
 	chmod +x "$TMPDIR/apply.sh"
 	cp "$TMPDIR/orig.txt" "$TMPDIR/result.txt"
-	# Redirect $VI -e arg from expected.txt to result.txt
-	sed -i "s|\$VI -e '[^']*'|\$VI -e '$TMPDIR/result.txt'|" "$TMPDIR/apply.sh"
+	# Redirect $VI -em arg from expected.txt to result.txt
+	sed -i "s|\$VI -em '[^']*'|\$VI -em '$TMPDIR/result.txt'|" "$TMPDIR/apply.sh"
 	# same script without a shell (-e), on its own copy: both paths must
 	# produce the same bytes and the same status
 	cp "$TMPDIR/orig.txt" "$TMPDIR/result2.txt"
-	sed "s|\$VI -e '[^']*'|\$VI -e '$TMPDIR/result2.txt'|" \
+	sed "s|\$VI -em '[^']*'|\$VI -em '$TMPDIR/result2.txt'|" \
 		"$TMPDIR/apply.sh" > "$TMPDIR/apply2.sh"
 	local sh_rc=0 e_rc=0
 	VI="$VI" "$TMPDIR/apply.sh" >/dev/null 2>&1 || sh_rc=$?
@@ -107,9 +107,9 @@ check_drift() {
 	chmod +x "$TMPDIR/apply.sh"
 	printf '%s' "$4" > "$TMPDIR/result.txt"
 	printf '%s' "$5" > "$TMPDIR/drifted.txt"
-	sed -i "s|\$VI -e '[^']*'|\$VI -e '$TMPDIR/result.txt'|" "$TMPDIR/apply.sh"
+	sed -i "s|\$VI -em '[^']*'|\$VI -em '$TMPDIR/result.txt'|" "$TMPDIR/apply.sh"
 	printf '%s' "$4" > "$TMPDIR/result2.txt"
-	sed "s|\$VI -e '[^']*'|\$VI -e '$TMPDIR/result2.txt'|" \
+	sed "s|\$VI -em '[^']*'|\$VI -em '$TMPDIR/result2.txt'|" \
 		"$TMPDIR/apply.sh" > "$TMPDIR/apply2.sh"
 	local sh_rc=0 e_rc=0
 	VI="$VI" "$TMPDIR/apply.sh" >/dev/null 2>&1 || sh_rc=$?
@@ -1281,6 +1281,32 @@ else
 fi
 
 echo ""
+
+echo "=== plain output tests ==="
+# The writes run in raw ex mode and the loads under -m, so a run prints the
+# "[w]" lines and nothing else: no color escapes, no read messages.
+mkdir -p "$TMPDIR/po"
+po_p2vi="$PWD/patch2vi"
+printf 'a\nb\nc\n' > "$TMPDIR/po/orig"
+printf 'a\nB\nc\n' > "$TMPDIR/po/want"
+diff -u "$TMPDIR/po/orig" "$TMPDIR/po/want" |
+	sed '1s|.*|--- a/f.txt|;2s|.*|+++ b/f.txt|' > "$TMPDIR/po/d.diff" || true
+"$po_p2vi" -r "$TMPDIR/po/d.diff" > "$TMPDIR/po/p.sh"
+for po_run in shell -e; do
+	cp "$TMPDIR/po/orig" "$TMPDIR/po/f.txt"
+	case $po_run in
+	shell) po_out=$(cd "$TMPDIR/po" && VI="$VI" sh ./p.sh 2>&1 </dev/null) || true ;;
+	-e) po_out=$(cd "$TMPDIR/po" && "$po_p2vi" -e p.sh 2>&1 </dev/null) || true ;;
+	esac
+	po_out=$(printf "%s" "$po_out" | tr -d "\r")
+	if [ "$po_out" = '"f.txt" 3L [w]' ] &&
+	   cmp -s "$TMPDIR/po/f.txt" "$TMPDIR/po/want"; then
+		ok "plain output: $po_run"
+	else
+		fail "plain output: $po_run"
+		printf '%s\n' "$po_out" | cat -v | sed 's/^/    /'
+	fi
+done
 echo "=== -e multi-block tests ==="
 
 # Two blocks in one script: the shell spawns a $VI per block, so block 2
@@ -1429,7 +1455,7 @@ printf 'x\nY\nz\n' > "$R/f2.want"
 	diff -u "$R/f2.orig" "$R/f2.want" | sed '1s|.*|--- a/f2.txt|;2s|.*|+++ b/f2.txt|'
 } > "$R/d.diff" || true
 "$R_P2VI" -r "$R/d.diff" > "$R/real.sh"
-sed -i "s|\$VI -e '[^']*' '[^']*'|\$VI -e 'f1.txt' 'f2.txt'|" "$R/real.sh"
+sed -i "s|\$VI -em '[^']*' '[^']*'|\$VI -em 'f1.txt' 'f2.txt'|" "$R/real.sh"
 rm -f "$R/out0" "$R/out1"
 run_pr real.sh "b0:w! $R/out0:b1:w! $R/out1:q!"
 if diff -q "$R/out0" "$R/f1.want" >/dev/null 2>&1 &&
