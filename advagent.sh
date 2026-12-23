@@ -5627,178 +5627,140 @@ static int agent_interrupted\(void\);8??0?
 b2m!%ya 98?0?
 %f>             spec\("adv\[0]  Rate the session log with the adversary",
                 "No argument toggles between 0 and 1\. 0 disables\.",
-                "With 1 a second model, the adversary, rates the closed USER and\\n" \\
-                "TURN entries of b-4 while the spear is idle: one entry per request,\\n" \\
-                "oldest first, only entries at or above the last EPOCH, so a\\n" \\
-                "compaction drops what it covered\. Skipped are entries the spear\\n" \\
-                "rated itself, ones still queued or staged, ones it gave up on\.\\n" \\1??0?
-1??+3m 11q0?
-%f>                 "TURN entries of b-4 while the spear is idle: one entry per request,\\n" \\
-                "oldest first, only entries at or above the last EPOCH, so a\\n" \\
-                "compaction drops what it covered\. Skipped are entries the spear\\n" \\
-                "rated itself, ones still queued or staged, ones it gave up on\.\\n" \\2??0?
-2??m 1220reg p OK cbuild.sh:406:a22sc %? %@2152sc!1q0?
-;0fr.,$f> ^                "TURN entries of b-4 while the spear is idle: one entry per request,\\n" \\$3??0?
-3??m 1220reg p OK cbuild.sh:406:a32sc %? %@2152sc!fr 981qfr 980?
-%f>             spec\("adv\[0]  Rate the session log with the adversary",
-                "No argument toggles between 0 and 1\. 0 disables\.",
-                "With 1 a second model, the adversary, rates the closed USER and\\n" \\4??0?
-4??+3m 1220reg p OK cbuild.sh:406:a42sc %? %@2152sc!1q0?
-%f>                 "oldest first, only entries at or above the last EPOCH, so a\\n" \\
-                "compaction drops what it covered\. Skipped are entries the spear\\n" \\
-                "rated itself, ones still queued or staged, ones it gave up on\.\\n" \\5??0?
-5??-1m 1220reg p OK cbuild.sh:406:a52sc %? %@2152sc!1q0?
-%f> ..... . ......ec....v.0]. .........s.....n.lo. .i...t.........a....
-. .............."No.a..um.n. ........b..w..n.. ...... . ..sab......
-........ .....................n..m............v.r..r.........................a..\\....
-........  ....  ".........i.......-4...ile.t.. s.... ........ .n..e.t.. p....e....t..n".\\
-.............. .........fir..,.......n...e...............h..l.s..EP.....s.......\\
-...  .......... "........on...o....... ......................e.e..r..s.....s.....n...
-...... ...  . .................o......... .u.u.d..r ..ag.., .n.s.............n..n" .6??0?
-6??+3m 1220reg p OK cbuild.sh:406:a62sc %? %@2152sc!1q0?
-grp 1%f>             spec\("adv\[0]  Rate the session log with the adversary",.*?
-                "No argument toggles between 0 and 1\. 0 disables\.",.*?
-                "With 1 a second model, the adversary, rates the closed USER and\\n" \\.*?
-(                "TURN entries of b-4 while the spear is idle: one entry per request,\\n" \\)7??0?
-grp 07??m 1220reg p OK cbuild.sh:406:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f>                 "the foreground\. After that it runs on in the background: the result\\n" \\
-                "has error 124, its process group and a file receiving later output\.\\n" \\
-                "A later tool result reports its exit status\."\).*(                "The newest 64 ratings of b-6 and the staged ones ride along as\\n" \\)
-                "context\. It rates an entry 0 to 3, as arate does, with one short\\n" \\
-                "sentence; a reply with no rating stages as \? for the spear to\\n" \\8??0?
-grp 08??-4m 1220reg p OK cbuild.sh:406:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f>             spec\("ato\[0]  Detach long agent shell commands",
-                "No argument toggles between 0 and 30\. 0 disables\.",
-                "A positive value is the seconds an agent shell command may run in\\n" \\.*(                "rate\. An entry is never asked twice\. Ratings stage until a kind 1\\n" \\)
-                "checkpoint or a compaction merges them into b-6, where arate\\n" \\
-                "reads and replaces them; ali and checkpoint lists show them\.\\n" \\9??0?
-grp 09??-7m 1220reg p OK cbuild.sh:406:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg cbuild.sh:4062sc %? %@2132sc!0?
-?0?
-%f+                 "rate\. An entry is never asked twice\. Ratings stage until a kind 1\\n" \\
-                "checkpoint or a compaction merges them into b-6, where arate\\n" \\
-                "reads and replaces them; ali and checkpoint lists show them\.\\n" \\
-                "One request is in flight at a time: the worker wakes and stops\\n" \\
-                "within 250 ms of the spear going idle or busy, and an in-flight\\n" \\
-                "request is killed with its entry requeued unrated\. At most 8\\n" \\
-                "prompts, 64 KiB of prompt text and 8 answers may wait\.\\n" \\
-                "endpoint, api_key and request_extra must all be set\. b-9 shows\\n" \\
-                "the review, latest 5000 lines, kept as adversary in the session\\n" \\
-                "directory\. That directory is also named: from the first 2000 log\\n" \\
-                "bytes the worker asks, up to 3 times, for two or three lower case\\n" \\1??0?
-1??+3m 21q0?
-%f+                 "One request is in flight at a time: the worker wakes and stops\\n" \\
-                "within 250 ms of the spear going idle or busy, and an in-flight\\n" \\
-                "request is killed with its entry requeued unrated\. At most 8\\n" \\
-                "prompts, 64 KiB of prompt text and 8 answers may wait\.\\n" \\
-                "endpoint, api_key and request_extra must all be set\. b-9 shows\\n" \\
-                "the review, latest 5000 lines, kept as adversary in the session\\n" \\
-                "directory\. That directory is also named: from the first 2000 log\\n" \\
-                "bytes the worker asks, up to 3 times, for two or three lower case\\n" \\2??0?
-2??m 2220reg p OK cbuild.sh:416:a22sc %? %@2152sc!1q0?
-%f+                 "One request is in flight at a time: the worker wakes and stops\\n" \\
-                "within 250 ms of the spear going idle or busy, and an in-flight\\n" \\
-                "request is killed with its entry requeued unrated\. At most 8\\n" \\
-                "prompts, 64 KiB of prompt text and 8 answers may wait\.\\n" \\
-                "endpoint, api_key and request_extra must all be set\. b-9 shows\\n" \\3??0?
-3??m 2220reg p OK cbuild.sh:416:a32sc %? %@2152sc!1q0?
-%f+                 "rate\. An entry is never asked twice\. Ratings stage until a kind 1\\n" \\
-                "checkpoint or a compaction merges them into b-6, where arate\\n" \\
-                "reads and replaces them; ali and checkpoint lists show them\.\\n" \\4??0?
-4??+3m 2220reg p OK cbuild.sh:416:a42sc %? %@2152sc!1q0?
-%f+                 "the review, latest 5000 lines, kept as adversary in the session\\n" \\
-                "directory\. That directory is also named: from the first 2000 log\\n" \\
-                "bytes the worker asks, up to 3 times, for two or three lower case\\n" \\5??0?
-5??-5m 2220reg p OK cbuild.sh:416:a52sc %? %@2152sc!1q0?
-%f+   ......... ..............e........n.v.......d.....e...a..n.. .......n... ..k......n...
-.. ...... .. . ..........n.... ...............r.....h.m .n.. b... w........t......
-. ....  ........"..ad..........a.....h....... .....h....o.......ts ...w...e......\\
- ..  ....................es.....i.....gh...t ..ti... ... ...... .a..s.....s...s.n...
-... ..  ..........i..i........ .....e................e......sy. .n......n-....h......
-. ... . . .... ..re......i........ ..................ue..........................\\
-  ...   ....... "...m.t......K...........t ......nd....n...........a..\.\\." .
-...... ..... .....n...i... a.i.......d ......t_........s...ll......t\......s..ws\\....
-  . . ........  .t...r.......l..e.t..... ..n......p. .....ve......in......e..i..... .
-   .... ....  .."........y\............t............na......ro....e ....t..............
-.................b...s.........e..a.....u. ........... .........r.....e.l.... ca...n...6??0?
-6??+3m 2220reg p OK cbuild.sh:416:a62sc %? %@2152sc!1q0?
-grp 1%f+                 "rate\. An entry is never asked twice\. Ratings stage until a kind 1\\n" \\.*?
-                "checkpoint or a compaction merges them into b-6, where arate\\n" \\.*?
-                "reads and replaces them; ali and checkpoint lists show them\.\\n" \\.*?
-(                "One request is in flight at a time: the worker wakes and stops\\n" \\)7??0?
-grp 07??m 2220reg p OK cbuild.sh:416:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f>                 "The newest 64 ratings of b-6 and the staged ones ride along as\\n" \\
-                "context\. It rates an entry 0 to 3, as arate does, with one short\\n" \\
-                "sentence; a reply with no rating stages as \? for the spear to\\n" \\.*(                "without printing it during the run\. 2 logs and prints it\."\))
-            spec\("ata\[0]  Cap agent thinking by its recent average",
-                "No argument toggles between 0 and 100\. 0 disables\.",8??0?
-grp 08??-14m 2220reg p OK cbuild.sh:416:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f>                 "oldest first, only entries at or above the last EPOCH, so a\\n" \\
-                "compaction drops what it covered\. Skipped are entries the spear\\n" \\
-                "rated itself, ones still queued or staged, ones it gave up on\.\\n" \\.*(                "A positive value is a percentage: each request is sent that share\\n" \\)
-                "of the average thinking tokens as the ath cap, in place of N\. Each\\n" \\
-                "accepted reply that thought moves the average a quarter of the way\\n" \\9??0?
-grp 09??-17m 2220reg p OK cbuild.sh:416:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg cbuild.sh:4162sc %? %@2132sc!0?
-?0?
-%f+                 "words, at most 48 bytes, so 20261126-232040 becomes\\n" \\
-                "blockchain_question_20261126-232040; a user-named directory keeps\\n" \\
-                "its name\. \^Z stops the worker with the editor\."\)
+                "With 1 the adversary, a second model, rates the closed USER and\\n" \\
+                "TURN entries of b-4 while the spear is idle, one per request,\\n" \\
+                "oldest first, only those at or above the last EPOCH, skipping\\n" \\
+                "ones the spear rated, or queued, staged or given up\. The newest\\n" \\
+                "64 b-6 ratings and the staged ones ride along\. It rates 0 to 3\\n" \\
+                "as arate does with one short sentence; no rating stages as \? for\\n" \\
+                "the spear, and an entry is never asked twice\. Ratings stage until\\n" \\
+                "a kind 1 checkpoint or compaction merges them into b-6, where\\n" \\
+                "arate reads and replaces them; ali and checkpoint lists show\\n" \\
+                "them\. One request is in flight, the worker waking and stopping\\n" \\
+                "within 250 ms of the spear going idle or busy; an in-flight one\\n" \\
+                "is killed with its entry requeued unrated\. At most 8 prompts,\\n" \\
+                "64 KiB of prompt and 8 answers wait\. endpoint, api_key and\\n" \\
+                "request_extra are all required\. b-9 shows the review, latest\\n" \\
+                "5000 lines, kept as adversary in the session directory, which\\n" \\
+                "the worker also names from the first 2000 log bytes: up to 3\\n" \\
+                "asks for two or three lower case words, at most 48 bytes, so\\n" \\
+                "20261126-232040 becomes blockchain_question_20261126-232040; a\\n" \\
+                "user-named one keeps its name\. \^Z stops the worker with the\\n" \\
+                "editor\."\)
             spec\("ar\[1]  Log and display returned agent reasoning",
                 "No argument logically inverts the option\.",
                 "0 does not log returned reasoning\. 1 logs it, as part 0 of a turn,\\n" \\1??0?
-1??+2m 31q0?
-%f+                 "words, at most 48 bytes, so 20261126-232040 becomes\\n" \\
-                "blockchain_question_20261126-232040; a user-named directory keeps\\n" \\
-                "its name\. \^Z stops the worker with the editor\."\)4??0?
-4??+2m 3220reg p OK cbuild.sh:426:a42sc %? %@2152sc!1q0?
-grp 1%f+                 "words, at most 48 bytes, so 20261126-232040 becomes\\n" \\.*?
-                "blockchain_question_20261126-232040; a user-named directory keeps\\n" \\.*?
-(                "its name\. \^Z stops the worker with the editor\."\))7??0?
-grp 07??m 3220reg p OK cbuild.sh:426:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f>                 "The newest 64 ratings of b-6 and the staged ones ride along as\\n" \\
-                "context\. It rates an entry 0 to 3, as arate does, with one short\\n" \\
-                "sentence; a reply with no rating stages as \? for the spear to\\n" \\.*(                "without printing it during the run\. 2 logs and prints it\."\))
+1??+3m 11q0?
+%f>                 "TURN entries of b-4 while the spear is idle, one per request,\\n" \\
+                "oldest first, only those at or above the last EPOCH, skipping\\n" \\
+                "ones the spear rated, or queued, staged or given up\. The newest\\n" \\
+                "64 b-6 ratings and the staged ones ride along\. It rates 0 to 3\\n" \\
+                "as arate does with one short sentence; no rating stages as \? for\\n" \\
+                "the spear, and an entry is never asked twice\. Ratings stage until\\n" \\
+                "a kind 1 checkpoint or compaction merges them into b-6, where\\n" \\
+                "arate reads and replaces them; ali and checkpoint lists show\\n" \\
+                "them\. One request is in flight, the worker waking and stopping\\n" \\
+                "within 250 ms of the spear going idle or busy; an in-flight one\\n" \\
+                "is killed with its entry requeued unrated\. At most 8 prompts,\\n" \\
+                "64 KiB of prompt and 8 answers wait\. endpoint, api_key and\\n" \\
+                "request_extra are all required\. b-9 shows the review, latest\\n" \\
+                "5000 lines, kept as adversary in the session directory, which\\n" \\
+                "the worker also names from the first 2000 log bytes: up to 3\\n" \\
+                "asks for two or three lower case words, at most 48 bytes, so\\n" \\
+                "20261126-232040 becomes blockchain_question_20261126-232040; a\\n" \\
+                "user-named one keeps its name\. \^Z stops the worker with the\\n" \\
+                "editor\."\)
+            spec\("ar\[1]  Log and display returned agent reasoning",
+                "No argument logically inverts the option\.",
+                "0 does not log returned reasoning\. 1 logs it, as part 0 of a turn,\\n" \\2??0?
+2??m 1220reg p OK cbuild.sh:366:a22sc %? %@2152sc!1q0?
+%f>                 "TURN entries of b-4 while the spear is idle, one per request,\\n" \\
+                "oldest first, only those at or above the last EPOCH, skipping\\n" \\
+                "ones the spear rated, or queued, staged or given up\. The newest\\n" \\
+                "64 b-6 ratings and the staged ones ride along\. It rates 0 to 3\\n" \\
+                "as arate does with one short sentence; no rating stages as \? for\\n" \\
+                "the spear, and an entry is never asked twice\. Ratings stage until\\n" \\
+                "a kind 1 checkpoint or compaction merges them into b-6, where\\n" \\
+                "arate reads and replaces them; ali and checkpoint lists show\\n" \\
+                "them\. One request is in flight, the worker waking and stopping\\n" \\
+                "within 250 ms of the spear going idle or busy; an in-flight one\\n" \\
+                "is killed with its entry requeued unrated\. At most 8 prompts,\\n" \\
+                "64 KiB of prompt and 8 answers wait\. endpoint, api_key and\\n" \\
+                "request_extra are all required\. b-9 shows the review, latest\\n" \\
+                "5000 lines, kept as adversary in the session directory, which\\n" \\
+                "the worker also names from the first 2000 log bytes: up to 3\\n" \\
+                "asks for two or three lower case words, at most 48 bytes, so\\n" \\
+                "20261126-232040 becomes blockchain_question_20261126-232040; a\\n" \\
+                "user-named one keeps its name\. \^Z stops the worker with the\\n" \\
+                "editor\."\)3??0?
+3??m 1220reg p OK cbuild.sh:366:a32sc %? %@2152sc!1q0?
+%f>             spec\("adv\[0]  Rate the session log with the adversary",
+                "No argument toggles between 0 and 1\. 0 disables\.",
+                "With 1 the adversary, a second model, rates the closed USER and\\n" \\4??0?
+4??+3m 1220reg p OK cbuild.sh:366:a42sc %? %@2152sc!1q0?
+%f>             spec\("ar\[1]  Log and display returned agent reasoning",
+                "No argument logically inverts the option\.",
+                "0 does not log returned reasoning\. 1 logs it, as part 0 of a turn,\\n" \\5??0?
+5??-19m 1220reg p OK cbuild.sh:366:a52sc %? %@2152sc!1q0?
+%f> .. .........s.ec\(...v...........h....s.....lo...i.........v..s.r...
+...... ..... .....o.....me.t...g.......tw..n.0................es...
+............... ....h...the.a.....a.........o.......l....... ... ...... .....a.d... .
+...... . ..... ..........r..s.o....4..h........s.....i........... .............n. .
+..... ... .... ....d.......... on....ho..... .r ...v..t.e..... E.......ki.....\\....
+ .. ............"..es.th.....a...a..d.... ......, ....e.............. T..............
+ .... ....  ....... ..6...t..g..a.d..h.....g.. on.s .................te... ....... .
+...... .... .. .... ..... ..e....th ....s.... ..n.....;.n.....in. ........... f..... .
+.... ... .. ...."....s..a...a.d.................. ..ke..t.......................i.....\\
+...... .....  ......i.d 1.....k......or..o.p...... .er...........t. ..6.......\\....
+............... ...at.......................em..a.....d.ch....o.n. ......s...\\....
+.....   .... . ....... .....e.u.......i....ig.t..... w......w....g ... .............
+....... ..  ...."w.......50..s of............o.......e.o...u................ ........
+..... ...................d........s ..........e..d.......d........t........t.......
+.. ............."....iB....................w....w..t....d...n.....i.... a..\\....
+........  ..   ....q...........a....ll........d\...-9..........................n. \\
+ ..  . .... ..  .......i............ .dve.s..y ........e......d..e.t.... ...c.\\...\\
+........ .... ....h...o..........na....f... ......r.....0..... .y..s:.....o .\\.. .
+  ... ....... ..".....f.....o ....h.....ow....as..w....,.at ........b.t..,.so... .
+.. .. . ...  .. ....6.........4.......e..b......ai.........n.20.....6.....4.. ......
+  .......  ......u.......e..........s..............st......e.................."..
+ ............ . ..di..r.".
+... ... .. .s.....a......L.g.......s.....r....... a.......a........
+.. . .. ....... ......gu.......g....l..i.v..t. .he..........
+  ... ... ............. ..t...g......ned.r.......g. ...... ........a.....of.....rn.... \\6??0?
+6??+3m 1220reg p OK cbuild.sh:366:a62sc %? %@2152sc!1q0?
+grp 1%f>             spec\("adv\[0]  Rate the session log with the adversary",.*?
+                "No argument toggles between 0 and 1\. 0 disables\.",.*?
+                "With 1 the adversary, a second model, rates the closed USER and\\n" \\.*?
+(                "TURN entries of b-4 while the spear is idle, one per request,\\n" \\)7??0?
+grp 07??m 1220reg p OK cbuild.sh:366:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f>                 "the foreground\. After that it runs on in the background: the result\\n" \\
+                "has error 124, its process group and a file receiving later output\.\\n" \\
+                "A later tool result reports its exit status\."\).*(                "without printing it during the run\. 2 logs and prints it\."\))
             spec\("ata\[0]  Cap agent thinking by its recent average",
                 "No argument toggles between 0 and 100\. 0 disables\.",8??0?
-grp 08??-4m 3220reg p OK cbuild.sh:426:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f>                 "oldest first, only entries at or above the last EPOCH, so a\\n" \\
-                "compaction drops what it covered\. Skipped are entries the spear\\n" \\
-                "rated itself, ones still queued or staged, ones it gave up on\.\\n" \\.*(                "A positive value is a percentage: each request is sent that share\\n" \\)
+grp 08??-22m 1220reg p OK cbuild.sh:366:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f>             spec\("ato\[0]  Detach long agent shell commands",
+                "No argument toggles between 0 and 30\. 0 disables\.",
+                "A positive value is the seconds an agent shell command may run in\\n" \\.*(                "A positive value is a percentage: each request is sent that share\\n" \\)
                 "of the average thinking tokens as the ath cap, in place of N\. Each\\n" \\
                 "accepted reply that thought moves the average a quarter of the way\\n" \\9??0?
-grp 09??-7m 3220reg p OK cbuild.sh:426:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg cbuild.sh:4262sc %? %@2132sc!0?
-?'\''1s/while the spear is idle:/in parallel with the spear,/1??1??1q'\''1s/while(.*) is idle:/in parallel with\1,/2??2??'\''1220reg p OK cbuild.sh:406:s22sc %? %@2162sc!0?
-1;2??!219reg cbuild.sh:406:m12sc %? %@2142sc!0?
-'\''2,#+4c                 "It has an endpoint of its own: adv_endpoint, adv_api_key,\n" \
-                "adv_request_extra and adv_timeout in conf.c, checked at :adv 1.\n" \
-                "One request per model is in flight at a time; the adversary asks\n" \
-                "whenever an entry is queued, while the spear runs or not. With 2\n" \
-                "the model of the spear helps too: once the editor has sat at its\n" \
-                "input wait with no run going for 5 seconds, a helper takes queued\n" \
-                "entries, never the directory name, on endpoint, api_key and\n" \
-                "request_extra, copied at that wait. The next run or spear request\n" \
-                "cuts its request and requeues the entry whole; a failing endpoint\n" \
-                "turns the helper off for the session. With 1 the adversary works\n" \
-                "alone. The main thread\n" \
-                "queues closed entries and collects answers during spear requests\n" \
-                "and the input wait. :adv 0 or a compaction kills an in-flight\n" \
-                "request with its entry requeued unrated. At most 8 prompts,\n" \
-                "64 KiB of prompt text and 8 answers may wait. b-9 shows\n" \
-??!219reg cbuild.sh:416:m22sc %? %@2142sc!0?
-'\''3i             spec("async[0]  Hold autocompaction for the adversary",
+grp 09??-25m 1220reg p OK cbuild.sh:366:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg cbuild.sh:3662sc %? %@2132sc!0?
+'\''1,#+18c                 "TURN entries of b-4 since the last EPOCH, 0 to 3 as arate does,\n" \
+                "with a short sentence. Entries already rated are skipped; one it\n" \
+                "could not rate shows ?. With 2 the model of the agent helps while\n" \
+                "the editor is idle.\n\n" \
+                "Ratings merge into b-6 at a kind 1 checkpoint or compaction; arate\n" \
+                "replaces them. b-9 shows the review. The session directory is named\n" \
+                "after its topic unless the user named it. Its endpoint is set by\n" \
+                "adv_endpoint, adv_api_key, adv_request_extra and adv_timeout in\n" \
+                "conf.c.")
+            spec("async[0]  Hold autocompaction for the adversary",
                 "No argument toggles between 0 and 1. 0 disables.",
-                "With 1 and adv on, an aco compaction first waits until the\n" \
-                "adversary is done: no entry left to rate, nothing queued, asked\n" \
-                "or unread, so the notes a new epoch keeps are complete. With adv 2\n" \
-                "the model of the spear helps as at the input wait. A progress line\n" \
-                "shows the entries left and the requests in flight. ESC compacts at\n" \
-                "once. ^C leaves the compaction due and returns to the editor; a\n" \
-                "later :a shows the progress again until a key is typed and\n" \
-                "compacts when the adversary is done. A message sent while it is\n" \
-                "due compacts at once, without waiting.")
-??!219reg cbuild.sh:426:m32sc %? %@2142sc!b3m!%ya 98?0?
+                "With 1 and adv on, an aco compaction waits until every entry is\n" \
+                "rated. ESC or sending a message compacts at once. ^C returns to the\n" \
+                "editor with the compaction due; a later :a waits again.")
+??!219reg cbuild.sh:366:m12sc %? %@2142sc!b3m!%ya 98?0?
 %f> static char \*endpoint = "http://127\.0\.0\.1:8080/v1/chat/completions";
 static char \*request_extra = "\{}";	/\* extra JSON request fields; arq changes them \*/
 static int request_timeout = 500;
@@ -7189,59 +7151,46 @@ index c9f524ee..381e7148 100644
  static void agent_adv_merge(void);
  static void agent_adv_resync(void);
 diff --git a/cbuild.sh b/cbuild.sh
-index 3325da1a..436e38c4 100755
+index 5a96766c..4543546d 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
-@@ -403,7 +403,7 @@ spec() {
+@@ -363,25 +363,20 @@ spec() {
              spec("adv[0]  Rate the session log with the adversary",
                  "No argument toggles between 0 and 1. 0 disables.",
-                 "With 1 a second model, the adversary, rates the closed USER and\n" \
--                "TURN entries of b-4 while the spear is idle: one entry per request,\n" \
-+                "TURN entries of b-4 in parallel with the spear, one entry per request,\n" \
-                 "oldest first, only entries at or above the last EPOCH, so a\n" \
-                 "compaction drops what it covered. Skipped are entries the spear\n" \
-                 "rated itself, ones still queued or staged, ones it gave up on.\n" \
-@@ -413,17 +413,38 @@ spec() {
-                 "rate. An entry is never asked twice. Ratings stage until a kind 1\n" \
-                 "checkpoint or a compaction merges them into b-6, where arate\n" \
-                 "reads and replaces them; ali and checkpoint lists show them.\n" \
--                "One request is in flight at a time: the worker wakes and stops\n" \
--                "within 250 ms of the spear going idle or busy, and an in-flight\n" \
--                "request is killed with its entry requeued unrated. At most 8\n" \
--                "prompts, 64 KiB of prompt text and 8 answers may wait.\n" \
--                "endpoint, api_key and request_extra must all be set. b-9 shows\n" \
-+                "It has an endpoint of its own: adv_endpoint, adv_api_key,\n" \
-+                "adv_request_extra and adv_timeout in conf.c, checked at :adv 1.\n" \
-+                "One request per model is in flight at a time; the adversary asks\n" \
-+                "whenever an entry is queued, while the spear runs or not. With 2\n" \
-+                "the model of the spear helps too: once the editor has sat at its\n" \
-+                "input wait with no run going for 5 seconds, a helper takes queued\n" \
-+                "entries, never the directory name, on endpoint, api_key and\n" \
-+                "request_extra, copied at that wait. The next run or spear request\n" \
-+                "cuts its request and requeues the entry whole; a failing endpoint\n" \
-+                "turns the helper off for the session. With 1 the adversary works\n" \
-+                "alone. The main thread\n" \
-+                "queues closed entries and collects answers during spear requests\n" \
-+                "and the input wait. :adv 0 or a compaction kills an in-flight\n" \
-+                "request with its entry requeued unrated. At most 8 prompts,\n" \
-+                "64 KiB of prompt text and 8 answers may wait. b-9 shows\n" \
-                 "the review, latest 5000 lines, kept as adversary in the session\n" \
-                 "directory. That directory is also named: from the first 2000 log\n" \
-                 "bytes the worker asks, up to 3 times, for two or three lower case\n" \
-                 "words, at most 48 bytes, so 20261126-232040 becomes\n" \
-                 "blockchain_question_20261126-232040; a user-named directory keeps\n" \
-                 "its name. ^Z stops the worker with the editor.")
+                 "With 1 the adversary, a second model, rates the closed USER and\n" \
+-                "TURN entries of b-4 while the spear is idle, one per request,\n" \
+-                "oldest first, only those at or above the last EPOCH, skipping\n" \
+-                "ones the spear rated, or queued, staged or given up. The newest\n" \
+-                "64 b-6 ratings and the staged ones ride along. It rates 0 to 3\n" \
+-                "as arate does with one short sentence; no rating stages as ? for\n" \
+-                "the spear, and an entry is never asked twice. Ratings stage until\n" \
+-                "a kind 1 checkpoint or compaction merges them into b-6, where\n" \
+-                "arate reads and replaces them; ali and checkpoint lists show\n" \
+-                "them. One request is in flight, the worker waking and stopping\n" \
+-                "within 250 ms of the spear going idle or busy; an in-flight one\n" \
+-                "is killed with its entry requeued unrated. At most 8 prompts,\n" \
+-                "64 KiB of prompt and 8 answers wait. endpoint, api_key and\n" \
+-                "request_extra are all required. b-9 shows the review, latest\n" \
+-                "5000 lines, kept as adversary in the session directory, which\n" \
+-                "the worker also names from the first 2000 log bytes: up to 3\n" \
+-                "asks for two or three lower case words, at most 48 bytes, so\n" \
+-                "20261126-232040 becomes blockchain_question_20261126-232040; a\n" \
+-                "user-named one keeps its name. ^Z stops the worker with the\n" \
+-                "editor.")
++                "TURN entries of b-4 since the last EPOCH, 0 to 3 as arate does,\n" \
++                "with a short sentence. Entries already rated are skipped; one it\n" \
++                "could not rate shows ?. With 2 the model of the agent helps while\n" \
++                "the editor is idle.\n\n" \
++                "Ratings merge into b-6 at a kind 1 checkpoint or compaction; arate\n" \
++                "replaces them. b-9 shows the review. The session directory is named\n" \
++                "after its topic unless the user named it. Its endpoint is set by\n" \
++                "adv_endpoint, adv_api_key, adv_request_extra and adv_timeout in\n" \
++                "conf.c.")
 +            spec("async[0]  Hold autocompaction for the adversary",
 +                "No argument toggles between 0 and 1. 0 disables.",
-+                "With 1 and adv on, an aco compaction first waits until the\n" \
-+                "adversary is done: no entry left to rate, nothing queued, asked\n" \
-+                "or unread, so the notes a new epoch keeps are complete. With adv 2\n" \
-+                "the model of the spear helps as at the input wait. A progress line\n" \
-+                "shows the entries left and the requests in flight. ESC compacts at\n" \
-+                "once. ^C leaves the compaction due and returns to the editor; a\n" \
-+                "later :a shows the progress again until a key is typed and\n" \
-+                "compacts when the adversary is done. A message sent while it is\n" \
-+                "due compacts at once, without waiting.")
++                "With 1 and adv on, an aco compaction waits until every entry is\n" \
++                "rated. ESC or sending a message compacts at once. ^C returns to the\n" \
++                "editor with the compaction due; a later :a waits again.")
              spec("ar[1]  Log and display returned agent reasoning",
                  "No argument logically inverts the option.",
                  "0 does not log returned reasoning. 1 logs it, as part 0 of a turn,\n" \
