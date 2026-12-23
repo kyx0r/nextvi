@@ -9627,18 +9627,16 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
         }
         /^     \[range\]=\[<0-3 Any>\]\[any\]$/ && !eqp_done {
             spec("[range]=p", "Print line(s) with line numbers",
-                "Equivalent to the p command, except each line is prefixed by its\n" \
-                "line number and a tab. Argument is ignored.\n\n" \
-                "Example: print lines 1 to 10 numbered\n:1,10=p")
+                "Like p, except each line is prefixed by its line number and a tab.")
             eqp_done = 1
         }
         /^     ac\[regex\]$/ && !done {
             spec("exspec[command range topic]", "Print ex command catalog or specification",
-                "No argument lists the commands useful to agents, or the full catalog\n" \
-                "for humans. catalog lists all commands and options; a command name\n" \
-                "prints its specification, hidden commands included; other text\n" \
-                "with range characters prints ranges. Topics: parsing, escapes,\n" \
-                "expansion, ranges, regex, commands, options.\n\n" \
+                "No argument lists the commands useful to agents, else the full\n" \
+                "catalog. catalog lists all commands and options; a command name\n" \
+                "prints its specification; other text with range characters prints\n" \
+                "ranges. Topics: parsing, escapes, expansion, ranges, regex,\n" \
+                "commands, options.\n\n" \
                 "Example: list all commands\n:exspec catalog")
             spec("[range]a[text]", "Open or resume the agent conversation",
                 "Keeps the conversation. Text prefills the prompt; range attaches\n" \
@@ -9654,21 +9652,16 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
             spec("[range]apack[text]", "Compact the agent session from its log",
                 "Loads b-4 as context and asks the agent to summarize it, recording\n" \
                 "the summary with asum. Text replaces the default instructions; range\n" \
-                "attaches buffer text. With arate notes (b-6), the task lists the log\n" \
-                "entries with estimated tokens and notes, those of trimmed turns\n" \
-                "included. It offers aget for the entries, trimmed included. b-4 stays\n" \
-                "untouched during the pack. The prompt stays open; on exit a recorded\n" \
-                "summary shorter than the log is written back as an EPOCH entry, else\n" \
-                "the old session is restored. On success the notes are archived beside\n" \
-                "the log, b-6 restarts with an EPOCH marker and the replaced entries\n" \
-                "move to b-7; aepo keeps and budgets earlier EPOCH entries. The exchange\n" \
-                "is logged to b-8, saved as asides in the session directory.\n" \
-                "Unavailable as an agent tool.")
+                "attaches buffer text. With arate notes (b-6) the task lists the log\n" \
+                "entries with estimated tokens and notes, and offers aget for them.\n" \
+                "b-4 stays untouched during the pack. The prompt stays open; on exit a\n" \
+                "recorded summary shorter than the log is written back as an EPOCH\n" \
+                "entry, else the old session is restored. The notes are archived\n" \
+                "beside the log and the exchange to b-8. Unavailable as an agent tool.")
             spec("asum text", "Record the compaction summary",
                 "Only valid during apack or automatic compaction. Stores text as the\n" \
                 "summary; a later asum replaces it. When the compaction ends the\n" \
-                "harness writes it to b-4 as an EPOCH entry, replacing the log (or\n" \
-                "stacking after earlier summaries with aepo). No range.")
+                "harness writes it to b-4 as an EPOCH entry.")
             spec("[range]apack![text]", "Compact the agent session by browsing its log",
                 "As apack, but the agent starts without b-4 in its context and reads\n" \
                 "bounded ranges of it. The task always lists the entries, with line\n" \
@@ -9679,177 +9672,139 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
             spec("aretry", "Execute the last agent command",
                 "Runs the last top-level command the agent ran or aspec deferred,\n" \
                 "with its range and expanded argument. A run aout is not saved. The\n" \
-                "command stays saved until a new session. Side effects rerun. Output\n" \
-                "is subject to agr. Takes no range or argument. Errors if none is\n" \
-                "saved.\n\n" \
-                "Example: execute a deferred command\n:aretry")
+                "command stays saved until a new session and its side effects rerun.\n" \
+                "Output is subject to agr. Errors if none\n" \
+                "is saved.")
             spec("[brange]aout", "Print the last agent tool output the guardrail withheld",
                 "brange is first,last in 0-based byte offsets, inclusive; $ is the\n" \
                 "last byte and $-N the byte N before it; one offset selects one\n" \
                 "byte; none prints everything.\n\n" \
-                "Example: print everything\n:aout\n" \
-                "Example: bytes 50 till the end\n:50,$aout\n" \
-                "Example: the same range as an argument\n:aout 50,$\n" \
                 "Example: the last 100 bytes\n:aout $-100,$", "aout[brange]")
             spec("[entries]anote[text]", "Replace or remove agent session log entries",
                 "entries is N or N,M, the numbers in the USER N, TURN N and NOTICE N\n" \
                 "headers of b-4; $ is the last entry, 0 the text before the first\n" \
-                "header. A TURN is one agent reply: parts headed ROLE N.I holding\n" \
-                "its reasoning, text, commands and results. USER and NOTICE text and\n" \
-                "each part end at an END line; lines before it are text even if they\n" \
-                "read as headers. Text holding a line END has an id on its header,\n" \
-                "as in RESULT N.I id, and ends at END id. In the agent context the\n" \
-                "last tool result of a turn ends with a line [turn N end], which the\n" \
-                "log does not hold.\n\n" \
+                "header. A TURN is one agent reply, its parts headed ROLE N.I. Each\n" \
+                "part and each USER or NOTICE entry ends at an END line; text holding\n" \
+                "a line END gives its header an id, as in RESULT N.I id.\n\n" \
                 "Text replaces N through M with one entry under the role and number\n" \
-                "of N, a turn holding only the text; no text removes them. Three or\n" \
-                "more numbers, as in 2,4,7, are a list of turns, noted in place of\n" \
-                "the first; a number that is not a TURN rejects the list. The agent\n" \
-                "cannot change the turn still running nor, outside an acl\n" \
-                "checkpoint, USER entries or entry 0: those stay and its note goes\n" \
-                "after the last one spanned. An agent note takes the role and number\n" \
-                "of the first turn, else of the first USER or EPOCH entry or entry 0;\n" \
-                "EPOCH summaries can be noted like turns. Prints\n" \
-                "the estimated tokens before and after and the USER entries kept.\n" \
-                "Changes the agent context when acl is set. Replaced entries move to\n" \
-                "b-7, saved as discarded in the session directory; a number already\n" \
-                "there keeps its entry.\n\n" \
+                "of N; no text removes them. Three or more numbers, as in 2,4,7, are\n" \
+                "a list of turns, noted in place of the first; a number that is not a\n" \
+                "TURN rejects the list. The agent cannot change the turn still\n" \
+                "running nor, outside an acl checkpoint, USER entries or entry 0.\n" \
+                "Prints the estimated tokens before and after and the USER entries\n" \
+                "kept, and changes the agent context when acl is set. Replaced\n" \
+                "entries move to b-7, saved as discarded in the session directory.\n\n" \
                 "Example: replace a turn with a note\n:14anote ls listed 40 files, none relevant")
             spec("[entries]aget[parts]", "Print agent session log entries, trimmed ones included",
                 "Prints entries N through M of b-4 and b-7 in number order, with\n" \
                 "their headers. Entries from b-7, those removed or replaced by anote,\n" \
-                "a 0 rating or compaction, have trimmed after each header, as in\n" \
-                "TURN N trimmed, and precede a current entry of the same number.\n" \
-                "entries is as for anote, with $ the last number in either buffer.\n" \
-                "parts is part indexes or role names, separated by spaces, not both.\n" \
-                "Indexes select parts of each turn: 0 reasoning, 1 text, 2+2k and\n" \
-                "3+2k the command and result of call k. EPOCH, USER, TURN and NOTICE select\n" \
-                "entries; REASONING, ASSISTANT, EX and RESULT select parts of turns.\n" \
-                "Output is subject to agr. Unavailable during an acl checkpoint.\n\n" \
+                "a 0 rating or compaction, have trimmed after each header and precede\n" \
+                "a current entry of the same number. entries is as for anote, with $ " \
+                "the last number in either buffer. parts is part indexes or role\n" \
+                "names, separated by spaces, not both: 0 reasoning, 1 text, 2+2k and\n" \
+                "3+2k the command and result of call k; EPOCH, USER, TURN and NOTICE\n" \
+                "select entries, REASONING, ASSISTANT, EX and RESULT select parts of\n" \
+                "turns. Output is subject to agr. Unavailable during an acl checkpoint.\n\n" \
                 "Example: print the commands of entries 20 through 80\n:20,80aget EX")
             spec("[entries]arate rating sentence", "Rate agent turns in the notes buffer",
-                "Writes one line per TURN or EPOCH entry from N through M of b-4 to b-6:\n" \
-                "number, rating and sentence, replacing an older one. The first turn\n" \
-                "gets the sentence, the rest \"same as entry N\"; a replaced sentence\n" \
-                "that others name moves to the first of them. entries is as for\n" \
-                "anote: other roles in a range are skipped, and three or more\n" \
-                "numbers, as in 2,4,7, are a list of turns.\n" \
-                "Ratings: 0 dead weight, no value for the remaining work; 1 low,\n" \
-                "minor, superseded or only mechanics; 2 useful, informs the remaining\n" \
-                "work; 3 essential, a decision, finding or state the task depends on.\n" \
-                "During an acl checkpoint, rating 0 also moves the turns to b-7,\n" \
-                "reported as by anote, except in an aclr one. With acl or aclr set, the harness\n" \
+                "Writes one line per TURN or EPOCH entry from N through M of b-4 to\n" \
+                "b-6: number, rating and sentence, replacing an older one. The first\n" \
+                "turn gets the sentence, the rest \"same as entry N\"; a replaced\n" \
+                "sentence that others name moves to the first of them. entries is as\n" \
+                "for anote. Ratings: 0 dead weight, no value for the remaining work;\n" \
+                "1 low, minor, superseded or only mechanics; 2 useful, informs the\n" \
+                "remaining work; 3 essential, a decision, finding or state the task\n" \
+                "depends on. During an acl checkpoint rating 0 also moves the turns\n" \
+                "to b-7, except in an aclr one. With acl or aclr set the harness\n" \
                 "rates 1 an unrated turn whose every command aspec deferred. Ratings\n" \
-                "show in ali and checkpoint lists and are given to apack. b-6 is\n" \
-                "saved as notes in the session directory.\n\n" \
+                "show in ali and checkpoint lists and are given to apack.\n\n" \
                 "Example: rate the turn of entry 52\n:52arate 1 read vi.c lines 1-260, nothing relevant")
             spec("adone", "End an agent checkpoint",
                 "Ends the acl or aclr checkpoint; the interrupted request resumes,\n" \
                 "the context rebuilt from the log only if trims edited it. While\n" \
                 "turns with commands are unrated it is refused, up to twice in a row\n" \
-                "without new ratings. Takes no range or argument. Errors outside a\n" \
+                "without new ratings. Errors outside a\n" \
                 "checkpoint.")
             spec("acheck", "Start an agent checkpoint or set its budget",
                 "With acl set (else aclr), starts a checkpoint before the next\n" \
                 "request, once the current tool batch completes. With a token count N\n" \
                 "and that option negative, the next budget check comes after N tokens\n" \
                 "of growth from now instead. Either ends a budget check, where only\n" \
-                "acheck runs, and then acts for the option of that check. Takes no range.\n" \
-                "Errors with acl and aclr off or during a checkpoint.\n\n" \
+                "acheck runs, and then acts for the option of that check. Errors\n" \
+                "with acl and aclr off or during a checkpoint.\n\n" \
                 "Example: continue for about 20000 more tokens\n:acheck 20000")
             spec("acp", "Print the agent checkpoint instructions",
                 "Prints the commands, rating scale and trimming instructions sent at\n" \
-                "the start of an acl checkpoint; in an aclr one, rating instructions only.\n" \
-                "Takes no range or argument. Exempt from agr. As an agent tool,\n" \
+                "the start of an acl checkpoint; in an aclr one, rating instructions\n" \
+                "only. Exempt from agr. As an agent tool,\n" \
                 "errors outside a checkpoint.")
             spec("ali", "Print the agent session log entry list",
                 "Prints one line per USER and TURN entry of the session log (b-4):\n" \
                 "role, number and estimated tokens. A turn with several parts shows\n" \
-                "them instead, as reasoning+text+commands+results=tokens, reasoning\n" \
-                "only if the log holds any, then its arate rating and, for a turn\n" \
-                "with commands, the note. Then a line naming the largest entries and\n" \
-                "one the unrated turns. During an acl checkpoint this is the status\n" \
-                "sent at its start, updated. Takes no range or argument. Exempt from\n" \
-                "agr. Errors on an empty log.")
+                "them instead, as reasoning+text+commands+results=tokens, then its\n" \
+                "arate rating and, for a turn with commands, the note. Then a line\n" \
+                "naming the largest entries and one the unrated turns. During an acl\n" \
+                "checkpoint this is the status sent at its start, updated. Exempt from agr.\n" \
+                "Errors on an empty log.")
             spec("auli", "Print the unrated agent session log turns",
                 "Prints the ali lines of the unrated turns alone; only turns with\n" \
-                "commands count. Takes no range or argument. Exempt from agr. Errors\n" \
+                "commands count. Exempt from agr. Errors\n" \
                 "on an empty log.")
             spec("ast", "Print agent status and token usage",
                 "Prints the endpoint, the autocompact, thinking and acl settings,\n" \
                 "notes, activity, token usage, context sizes per role, log sizes,\n" \
                 "limits and the message bytes shared with the previous request.\n" \
-                "Usage is that of the last accepted response. Next input is its\n" \
-                "input count plus new JSON bytes / 3, or all JSON bytes / 3 without\n" \
-                "a count, tools and framing included: an estimate, not a tokenizer.")
+                "Usage is that of the last accepted response: an estimate, not a\n" \
+                "tokenizer.")
             spec("[budget]ath[effort]", "Set the agent thinking cap and effort",
-                "budget is a token count N or N,M. N caps thinking tokens, sent as\n" \
-                "reasoning_budget_tokens (llama.cpp --reasoning-budget); 0 ends\n" \
+                "budget is a token count N or N,M. N caps thinking tokens; 0 ends\n" \
                 "thinking at once on llama.cpp and means no cap on Strata. effort is\n" \
                 "one word sent as reasoning_effort, such as none, low, medium, high\n" \
                 "or xhigh. An omitted part is not sent; ath alone sends neither. Sent\n" \
                 "fields replace those of request_extra. ast shows the setting.\n\n" \
                 "With N,M the agent may raise the cap up to M for one reply with\n" \
                 "acap, and a reply whose thinking the server cut at a cap below M is\n" \
-                "withheld: not logged, its commands not run. A reply counts as cut\n" \
-                "if its thinking used think_cut percent of the cap (conf.c, 90) or\n" \
-                "more: the reported reasoning tokens, else an estimate. The agent is\n" \
-                "shown the reply and its commands, in an exchange kept in b-8 only,\n" \
-                "and answers with acap. Replies of an acl checkpoint, a budget check\n" \
-                "and a pack agent are asked about too; what was interrupted then\n" \
-                "goes on, and a new checkpoint, budget check or compaction waits for\n" \
-                "the new reply. Unavailable as an agent tool.\n\n" \
-                "Example: cap thinking at 1024 tokens with high effort\n:1024ath high\n\n" \
-                "Example: start at 4096 tokens; the agent may raise the cap to 32768\n" \
-                ":4096,32768ath medium")
+                "withheld: not logged, its commands not run. A reply counts as cut if\n" \
+                "its thinking used think_cut percent of the cap (90) or more. The\n" \
+                "agent is shown the reply and its commands, in an exchange kept in\n" \
+                "b-8 only, and answers with acap. Replies of an acl checkpoint, a\n" \
+                "budget check and a pack agent are asked about too; what was\n" \
+                "interrupted then goes on. Unavailable as an agent tool.\n\n" \
+                "Example: cap thinking at 1024 tokens with high effort\n:1024ath high")
             spec("acap[count note]", "Raise the agent thinking cap for one reply",
                 "count is a token count N: the thinking cap of the next reply, at\n" \
-                "most the ceiling M of ath N,M. Takes no range. Errors without a\n" \
+                "most the ceiling M of ath N,M. Errors without a\n" \
                 "ceiling. What that reply leaves of N is added to the caps of later\n" \
                 "replies, up to M, until their thinking spends it.\n\n" \
                 "In the question about a reply whose thinking was cut, acap N, a\n" \
                 "count above the cap, discards the reply and requests it again under\n" \
                 "cap N. Text after N is a note sent with the requests of the new\n" \
-                "reply only, unlogged; that reply sees nothing else of the exchange\n" \
-                "and is not asked about. acap alone runs the reply as it is. Nothing\n" \
+                "reply only, unlogged. acap alone runs the reply as it is. Nothing\n" \
                 "else runs meanwhile; after five retries the answer is taken as acap.\n" \
                 "A cut reply without text and commands is requested again either\n" \
-                "way.\n\n" \
-                "Example: think up to 8192 tokens in the next reply\n:acap 8192")
+                "way.")
             spec("[N]agoal[text]", "Set or clear the agent goal",
                 "Text sets the goal; agoal alone clears it. While a goal is set,\n" \
-                "every agent request opens with it: joined to the front of the first\n" \
-                "message after the system prompt if a user message, else as a user\n" \
-                "message before it. The session log does not hold it, so trimming\n" \
-                "and compaction leave it. An agent reply without commands does not\n" \
-                "end the run: the agent is shown the goal and asked whether it is\n" \
-                "finished, and the run ends only with a reply without commands after\n" \
-                "the goal is cleared. Ctrl-C and the tool round limit still end it.\n" \
-                "A count N gives the goal N minutes: until they pass, the agent can\n" \
-                "neither clear nor replace it, and a reply without commands is told\n" \
-                "the time left and asked to keep reviewing the work, verify it,\n" \
-                "consider new approaches and try what it has not. The user can clear\n" \
-                "or replace it any time; a goal set without N has no time.\n" \
-                "A cleared goal stays at the front while the first message only\n" \
-                "extends the one last sent, so the server cache is kept; once that\n" \
-                "message changes, as by compaction or a new conversation, it goes.\n" \
-                "ast shows the goal and its time left.\n\n" \
-                "Example: keep the agent working until the tests pass\n" \
-                ":agoal all tests in test.sh pass\n" \
+                "every agent request opens with it. The session log does not hold it,\n" \
+                "so trimming and compaction leave it. An agent reply without commands\n" \
+                "does not end the run: the agent is shown the goal and asked whether\n" \
+                "it is finished, and the run ends only with a reply without commands\n" \
+                "after the goal is cleared. Ctrl-C and the tool round limit still end\n" \
+                "it. A count N gives the goal N minutes: until they pass the agent\n" \
+                "can neither clear nor replace it, and a reply without commands is\n" \
+                "told the time left and asked to keep working. The user can clear or\n" \
+                "replace it any time. ast shows the goal and its time left.\n\n" \
                 "Example: keep the agent working on it for at least 15 minutes\n" \
                 ":15agoal optimize the regex engine")
             spec("aep[endpoint]", "Set the agent endpoint",
                 "Changes the parts of the endpoint url the argument names and keeps\n" \
                 "the rest. A number or :number sets the port; /path sets the path;\n" \
                 "host or host:port sets the host, and the port if given; a url with\n" \
-                "a scheme (http:// or https://) sets scheme, host and port, a\n" \
-                "missing port being the scheme default, and the path if it has one.\n" \
-                "aep alone restores the default endpoint from conf.c. Every aep\n" \
-                "prints the endpoint; ast shows it too. Takes no range. Agents\n" \
-                "cannot run it.\n\n" \
+                "a scheme sets scheme, host and port, a missing port being the scheme\n" \
+                "default, and the path if it has one. aep alone restores the default\n" \
+                "endpoint from conf.c. Every aep prints the endpoint; ast shows it\n" \
+                "too. Agents cannot run it.\n\n" \
                 "Example: restore the default endpoint\n:aep\n" \
-                "Example: change only the port\n:aep 8081\n" \
-                "Example: change the host, keeping the port\n:aep 192.168.1.5\n" \
                 "Example: set the whole endpoint\n" \
                 ":aep http\\://127.0.0.1\\:8080/v1/chat/completions")
             spec("arq[json]", "Set the agent request fields",
@@ -9858,11 +9813,9 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "a null member removes it. messages, tools and stream are never\n" \
                 "sent from it; ath fields replace its reasoning fields. arq alone\n" \
                 "restores the default from conf.c. Every arq prints the fields; ast\n" \
-                "shows them too. Takes no range. Agents cannot run it. Write each\n" \
+                "shows them too. Agents cannot run it. Write each\n" \
                 "colon of the JSON as \\:, since : separates ex commands.\n\n" \
-                "Example: limit replies to 8192 tokens\n:arq {\"max_tokens\"\\:8192}\n" \
-                "Example: remove the limit again\n:arq {\"max_tokens\"\\:null}\n" \
-                "Example: restore the default fields\n:arq")
+                "Example: limit replies to 8192 tokens\n:arq {\"max_tokens\"\\:8192}")
             done = 1
         }
         /^     ai\[1\]/ && !aspec_done {
@@ -9871,12 +9824,11 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "checkpoints; a negative one leaves them to the agent, counting from\n" \
                 "-acl. No argument enables at 5000 or toggles off. With 0 no\n" \
                 "checkpoint runs and log edits do not reach the agent.",
-                "The agent keeps its request context between turns: replies stay as\n" \
-                "returned, reasoning included, so the server cache continues from\n" \
-                "them. It is rebuilt from the session log (b-4) after an edit of it\n" \
-                "and when a checkpoint ends. A rebuild skips NOTICE entries, which\n" \
-                "report harness events such as HTTP errors, and has only the\n" \
-                "reasoning the log holds (ar).\n\n" \
+                "The agent keeps its request context between turns, so the server\n" \
+                "cache continues from it. The context is rebuilt from the session log\n" \
+                "(b-4) after an edit of it and when a checkpoint ends; a rebuild\n" \
+                "skips NOTICE entries and has only the reasoning the log holds\n" \
+                "(ar).\n\n" \
                 "A positive value runs a checkpoint once the estimated context grows\n" \
                 "by that many tokens from the last checkpoint, or from its smallest\n" \
                 "size since, before the next request. It opens with the ali list\n" \
@@ -9885,10 +9837,7 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "recursive editing; the first two are refused while turns are\n" \
                 "unrated, up to twice in a row without new ratings. The interrupted\n" \
                 "request then resumes; aco is checked after it. The exchange is\n" \
-                "logged to b-8 with headers prefixed CP. Its requests keep the\n" \
-                "context the checkpoint started with, so the prompt cache holds:\n" \
-                "anote edits b-4 at once but reaches the context when the\n" \
-                "checkpoint ends.\n\n" \
+                "logged to b-8 with headers prefixed CP.\n\n" \
                 "Negative values leave the checkpoint to the agent through budget\n" \
                 "checks. The first comes once the estimated context grows by -acl\n" \
                 "tokens from the session start, the last checkpoint or a compaction,\n" \
@@ -9896,18 +9845,14 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "acheck N. After that growth the next asks to checkpoint now with\n" \
                 "acheck or defer N more tokens with acheck N. Only acheck runs during\n" \
                 "a check; after two more requests without an answer a checkpoint\n" \
-                "starts. After a checkpoint -acl applies again. A check is logged to\n" \
-                "b-8 with CP headers, leaves the context unchanged and, if\n" \
-                "interrupted, runs again at the next request. N may pass aco, which\n" \
+                "starts. After a checkpoint -acl applies again. N may pass aco, which\n" \
                 "stays the limit; a compaction drops the budget.\n\n" \
                 "A count prefix allows that many checkpoints in a compaction window,\n" \
                 "the span between commits of aco or apack summaries, or from a new\n" \
                 "conversation; then no checkpoint or budget check runs, and acheck\n" \
                 "is refused, until the next compaction. Without one, or with 0, the\n" \
                 "count is unlimited. Setting acl resets the count. ast shows it.\n\n" \
-                "Example: checkpoint every 5000 tokens of growth\n:acl 5000\n" \
-                "Example: up to 3 checkpoints, then grow until aco compacts\n" \
-                ":3acl 5000")
+                "Example: checkpoint every 5000 tokens of growth\n:acl 5000")
             spec("[count]aclr[0]  Run rate-only agent checkpoints as the context grows",
                 "A positive value is the tokens of estimated context growth between\n" \
                 "rate-only checkpoints; a negative one leaves them to the agent\n" \
@@ -9919,9 +9864,8 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "the prompt cache holds. acl is checked first; an acl checkpoint also\n" \
                 "restarts the aclr growth. acheck answers the running budget check,\n" \
                 "else acts for acl, or for aclr when acl is off. Ratings show in\n" \
-                "later checkpoints and compaction.\n\n" \
-                "A count prefix limits the checkpoints per compaction window as\n" \
-                "acl does.\n\n" \
+                "later checkpoints and compaction. A count prefix limits the\n" \
+                "checkpoints per compaction window as acl does.\n\n" \
                 "Example: rate at 10000 tokens of growth, rate and trim at 20000\n" \
                 ":aclr 10000:acl 20000")
             spec("aco[0]  Automatically compact using the loaded session log",
@@ -9973,13 +9917,9 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "The average starts at N of ath, else at the first reply; ath\n" \
                 "restarts it, and N is sent until a reply is counted. The cap stays\n" \
                 "from 1 to M of ath N,M, else to N. Replies are counted with ata off\n" \
-                "too: by the reported reasoning_tokens, else the output tokens by the\n" \
-                "share of the thinking in the bytes of the reply. A cap the agent\n" \
-                "raised with acap N lasts for its reply; what that reply leaves of N\n" \
-                "is added to later caps until their thinking spends it. ast shows\n" \
-                "the average.\n\n" \
-                "Example: start at 2048 tokens and follow the average, up to 16384\n" \
-                ":2048,16384ath:ata\n\n" \
+                "too. A cap the agent raised with acap N lasts for its reply; what\n" \
+                "that reply leaves of N is added to later caps until their thinking\n" \
+                "spends it. ast shows the average.\n\n" \
                 "Example: cap at twice the average\n:ata 200")
             spec("aspec[1]  Print ex specifications for agents",
                 "No argument logically inverts the option. 0 disables.",
@@ -23345,10 +23285,10 @@ index 00000000..cab5feb4
 +
 +#endif
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c..1dee044c 100755
+index c836c94c..4fcb1f14 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
-@@ -65,6 +65,397 @@ build() {
+@@ -65,6 +65,337 @@ build() {
      }
  }
  
@@ -23372,18 +23312,16 @@ index c836c94c..1dee044c 100755
 +        }
 +        /^     \[range\]=\[<0-3 Any>\]\[any\]$/ && !eqp_done {
 +            spec("[range]=p", "Print line(s) with line numbers",
-+                "Equivalent to the p command, except each line is prefixed by its\n" \
-+                "line number and a tab. Argument is ignored.\n\n" \
-+                "Example: print lines 1 to 10 numbered\n:1,10=p")
++                "Like p, except each line is prefixed by its line number and a tab.")
 +            eqp_done = 1
 +        }
 +        /^     ac\[regex\]$/ && !done {
 +            spec("exspec[command range topic]", "Print ex command catalog or specification",
-+                "No argument lists the commands useful to agents, or the full catalog\n" \
-+                "for humans. catalog lists all commands and options; a command name\n" \
-+                "prints its specification, hidden commands included; other text\n" \
-+                "with range characters prints ranges. Topics: parsing, escapes,\n" \
-+                "expansion, ranges, regex, commands, options.\n\n" \
++                "No argument lists the commands useful to agents, else the full\n" \
++                "catalog. catalog lists all commands and options; a command name\n" \
++                "prints its specification; other text with range characters prints\n" \
++                "ranges. Topics: parsing, escapes, expansion, ranges, regex,\n" \
++                "commands, options.\n\n" \
 +                "Example: list all commands\n:exspec catalog")
 +            spec("[range]a[text]", "Open or resume the agent conversation",
 +                "Keeps the conversation. Text prefills the prompt; range attaches\n" \
@@ -23399,21 +23337,16 @@ index c836c94c..1dee044c 100755
 +            spec("[range]apack[text]", "Compact the agent session from its log",
 +                "Loads b-4 as context and asks the agent to summarize it, recording\n" \
 +                "the summary with asum. Text replaces the default instructions; range\n" \
-+                "attaches buffer text. With arate notes (b-6), the task lists the log\n" \
-+                "entries with estimated tokens and notes, those of trimmed turns\n" \
-+                "included. It offers aget for the entries, trimmed included. b-4 stays\n" \
-+                "untouched during the pack. The prompt stays open; on exit a recorded\n" \
-+                "summary shorter than the log is written back as an EPOCH entry, else\n" \
-+                "the old session is restored. On success the notes are archived beside\n" \
-+                "the log, b-6 restarts with an EPOCH marker and the replaced entries\n" \
-+                "move to b-7; aepo keeps and budgets earlier EPOCH entries. The exchange\n" \
-+                "is logged to b-8, saved as asides in the session directory.\n" \
-+                "Unavailable as an agent tool.")
++                "attaches buffer text. With arate notes (b-6) the task lists the log\n" \
++                "entries with estimated tokens and notes, and offers aget for them.\n" \
++                "b-4 stays untouched during the pack. The prompt stays open; on exit a\n" \
++                "recorded summary shorter than the log is written back as an EPOCH\n" \
++                "entry, else the old session is restored. The notes are archived\n" \
++                "beside the log and the exchange to b-8. Unavailable as an agent tool.")
 +            spec("asum text", "Record the compaction summary",
 +                "Only valid during apack or automatic compaction. Stores text as the\n" \
 +                "summary; a later asum replaces it. When the compaction ends the\n" \
-+                "harness writes it to b-4 as an EPOCH entry, replacing the log (or\n" \
-+                "stacking after earlier summaries with aepo). No range.")
++                "harness writes it to b-4 as an EPOCH entry.")
 +            spec("[range]apack![text]", "Compact the agent session by browsing its log",
 +                "As apack, but the agent starts without b-4 in its context and reads\n" \
 +                "bounded ranges of it. The task always lists the entries, with line\n" \
@@ -23424,177 +23357,139 @@ index c836c94c..1dee044c 100755
 +            spec("aretry", "Execute the last agent command",
 +                "Runs the last top-level command the agent ran or aspec deferred,\n" \
 +                "with its range and expanded argument. A run aout is not saved. The\n" \
-+                "command stays saved until a new session. Side effects rerun. Output\n" \
-+                "is subject to agr. Takes no range or argument. Errors if none is\n" \
-+                "saved.\n\n" \
-+                "Example: execute a deferred command\n:aretry")
++                "command stays saved until a new session and its side effects rerun.\n" \
++                "Output is subject to agr. Errors if none\n" \
++                "is saved.")
 +            spec("[brange]aout", "Print the last agent tool output the guardrail withheld",
 +                "brange is first,last in 0-based byte offsets, inclusive; $ is the\n" \
 +                "last byte and $-N the byte N before it; one offset selects one\n" \
 +                "byte; none prints everything.\n\n" \
-+                "Example: print everything\n:aout\n" \
-+                "Example: bytes 50 till the end\n:50,$aout\n" \
-+                "Example: the same range as an argument\n:aout 50,$\n" \
 +                "Example: the last 100 bytes\n:aout $-100,$", "aout[brange]")
 +            spec("[entries]anote[text]", "Replace or remove agent session log entries",
 +                "entries is N or N,M, the numbers in the USER N, TURN N and NOTICE N\n" \
 +                "headers of b-4; $ is the last entry, 0 the text before the first\n" \
-+                "header. A TURN is one agent reply: parts headed ROLE N.I holding\n" \
-+                "its reasoning, text, commands and results. USER and NOTICE text and\n" \
-+                "each part end at an END line; lines before it are text even if they\n" \
-+                "read as headers. Text holding a line END has an id on its header,\n" \
-+                "as in RESULT N.I id, and ends at END id. In the agent context the\n" \
-+                "last tool result of a turn ends with a line [turn N end], which the\n" \
-+                "log does not hold.\n\n" \
++                "header. A TURN is one agent reply, its parts headed ROLE N.I. Each\n" \
++                "part and each USER or NOTICE entry ends at an END line; text holding\n" \
++                "a line END gives its header an id, as in RESULT N.I id.\n\n" \
 +                "Text replaces N through M with one entry under the role and number\n" \
-+                "of N, a turn holding only the text; no text removes them. Three or\n" \
-+                "more numbers, as in 2,4,7, are a list of turns, noted in place of\n" \
-+                "the first; a number that is not a TURN rejects the list. The agent\n" \
-+                "cannot change the turn still running nor, outside an acl\n" \
-+                "checkpoint, USER entries or entry 0: those stay and its note goes\n" \
-+                "after the last one spanned. An agent note takes the role and number\n" \
-+                "of the first turn, else of the first USER or EPOCH entry or entry 0;\n" \
-+                "EPOCH summaries can be noted like turns. Prints\n" \
-+                "the estimated tokens before and after and the USER entries kept.\n" \
-+                "Changes the agent context when acl is set. Replaced entries move to\n" \
-+                "b-7, saved as discarded in the session directory; a number already\n" \
-+                "there keeps its entry.\n\n" \
++                "of N; no text removes them. Three or more numbers, as in 2,4,7, are\n" \
++                "a list of turns, noted in place of the first; a number that is not a\n" \
++                "TURN rejects the list. The agent cannot change the turn still\n" \
++                "running nor, outside an acl checkpoint, USER entries or entry 0.\n" \
++                "Prints the estimated tokens before and after and the USER entries\n" \
++                "kept, and changes the agent context when acl is set. Replaced\n" \
++                "entries move to b-7, saved as discarded in the session directory.\n\n" \
 +                "Example: replace a turn with a note\n:14anote ls listed 40 files, none relevant")
 +            spec("[entries]aget[parts]", "Print agent session log entries, trimmed ones included",
 +                "Prints entries N through M of b-4 and b-7 in number order, with\n" \
 +                "their headers. Entries from b-7, those removed or replaced by anote,\n" \
-+                "a 0 rating or compaction, have trimmed after each header, as in\n" \
-+                "TURN N trimmed, and precede a current entry of the same number.\n" \
-+                "entries is as for anote, with $ the last number in either buffer.\n" \
-+                "parts is part indexes or role names, separated by spaces, not both.\n" \
-+                "Indexes select parts of each turn: 0 reasoning, 1 text, 2+2k and\n" \
-+                "3+2k the command and result of call k. EPOCH, USER, TURN and NOTICE select\n" \
-+                "entries; REASONING, ASSISTANT, EX and RESULT select parts of turns.\n" \
-+                "Output is subject to agr. Unavailable during an acl checkpoint.\n\n" \
++                "a 0 rating or compaction, have trimmed after each header and precede\n" \
++                "a current entry of the same number. entries is as for anote, with $ " \
++                "the last number in either buffer. parts is part indexes or role\n" \
++                "names, separated by spaces, not both: 0 reasoning, 1 text, 2+2k and\n" \
++                "3+2k the command and result of call k; EPOCH, USER, TURN and NOTICE\n" \
++                "select entries, REASONING, ASSISTANT, EX and RESULT select parts of\n" \
++                "turns. Output is subject to agr. Unavailable during an acl checkpoint.\n\n" \
 +                "Example: print the commands of entries 20 through 80\n:20,80aget EX")
 +            spec("[entries]arate rating sentence", "Rate agent turns in the notes buffer",
-+                "Writes one line per TURN or EPOCH entry from N through M of b-4 to b-6:\n" \
-+                "number, rating and sentence, replacing an older one. The first turn\n" \
-+                "gets the sentence, the rest \"same as entry N\"; a replaced sentence\n" \
-+                "that others name moves to the first of them. entries is as for\n" \
-+                "anote: other roles in a range are skipped, and three or more\n" \
-+                "numbers, as in 2,4,7, are a list of turns.\n" \
-+                "Ratings: 0 dead weight, no value for the remaining work; 1 low,\n" \
-+                "minor, superseded or only mechanics; 2 useful, informs the remaining\n" \
-+                "work; 3 essential, a decision, finding or state the task depends on.\n" \
-+                "During an acl checkpoint, rating 0 also moves the turns to b-7,\n" \
-+                "reported as by anote, except in an aclr one. With acl or aclr set, the harness\n" \
++                "Writes one line per TURN or EPOCH entry from N through M of b-4 to\n" \
++                "b-6: number, rating and sentence, replacing an older one. The first\n" \
++                "turn gets the sentence, the rest \"same as entry N\"; a replaced\n" \
++                "sentence that others name moves to the first of them. entries is as\n" \
++                "for anote. Ratings: 0 dead weight, no value for the remaining work;\n" \
++                "1 low, minor, superseded or only mechanics; 2 useful, informs the\n" \
++                "remaining work; 3 essential, a decision, finding or state the task\n" \
++                "depends on. During an acl checkpoint rating 0 also moves the turns\n" \
++                "to b-7, except in an aclr one. With acl or aclr set the harness\n" \
 +                "rates 1 an unrated turn whose every command aspec deferred. Ratings\n" \
-+                "show in ali and checkpoint lists and are given to apack. b-6 is\n" \
-+                "saved as notes in the session directory.\n\n" \
++                "show in ali and checkpoint lists and are given to apack.\n\n" \
 +                "Example: rate the turn of entry 52\n:52arate 1 read vi.c lines 1-260, nothing relevant")
 +            spec("adone", "End an agent checkpoint",
 +                "Ends the acl or aclr checkpoint; the interrupted request resumes,\n" \
 +                "the context rebuilt from the log only if trims edited it. While\n" \
 +                "turns with commands are unrated it is refused, up to twice in a row\n" \
-+                "without new ratings. Takes no range or argument. Errors outside a\n" \
++                "without new ratings. Errors outside a\n" \
 +                "checkpoint.")
 +            spec("acheck", "Start an agent checkpoint or set its budget",
 +                "With acl set (else aclr), starts a checkpoint before the next\n" \
 +                "request, once the current tool batch completes. With a token count N\n" \
 +                "and that option negative, the next budget check comes after N tokens\n" \
 +                "of growth from now instead. Either ends a budget check, where only\n" \
-+                "acheck runs, and then acts for the option of that check. Takes no range.\n" \
-+                "Errors with acl and aclr off or during a checkpoint.\n\n" \
++                "acheck runs, and then acts for the option of that check. Errors\n" \
++                "with acl and aclr off or during a checkpoint.\n\n" \
 +                "Example: continue for about 20000 more tokens\n:acheck 20000")
 +            spec("acp", "Print the agent checkpoint instructions",
 +                "Prints the commands, rating scale and trimming instructions sent at\n" \
-+                "the start of an acl checkpoint; in an aclr one, rating instructions only.\n" \
-+                "Takes no range or argument. Exempt from agr. As an agent tool,\n" \
++                "the start of an acl checkpoint; in an aclr one, rating instructions\n" \
++                "only. Exempt from agr. As an agent tool,\n" \
 +                "errors outside a checkpoint.")
 +            spec("ali", "Print the agent session log entry list",
 +                "Prints one line per USER and TURN entry of the session log (b-4):\n" \
 +                "role, number and estimated tokens. A turn with several parts shows\n" \
-+                "them instead, as reasoning+text+commands+results=tokens, reasoning\n" \
-+                "only if the log holds any, then its arate rating and, for a turn\n" \
-+                "with commands, the note. Then a line naming the largest entries and\n" \
-+                "one the unrated turns. During an acl checkpoint this is the status\n" \
-+                "sent at its start, updated. Takes no range or argument. Exempt from\n" \
-+                "agr. Errors on an empty log.")
++                "them instead, as reasoning+text+commands+results=tokens, then its\n" \
++                "arate rating and, for a turn with commands, the note. Then a line\n" \
++                "naming the largest entries and one the unrated turns. During an acl\n" \
++                "checkpoint this is the status sent at its start, updated. Exempt from agr.\n" \
++                "Errors on an empty log.")
 +            spec("auli", "Print the unrated agent session log turns",
 +                "Prints the ali lines of the unrated turns alone; only turns with\n" \
-+                "commands count. Takes no range or argument. Exempt from agr. Errors\n" \
++                "commands count. Exempt from agr. Errors\n" \
 +                "on an empty log.")
 +            spec("ast", "Print agent status and token usage",
 +                "Prints the endpoint, the autocompact, thinking and acl settings,\n" \
 +                "notes, activity, token usage, context sizes per role, log sizes,\n" \
 +                "limits and the message bytes shared with the previous request.\n" \
-+                "Usage is that of the last accepted response. Next input is its\n" \
-+                "input count plus new JSON bytes / 3, or all JSON bytes / 3 without\n" \
-+                "a count, tools and framing included: an estimate, not a tokenizer.")
++                "Usage is that of the last accepted response: an estimate, not a\n" \
++                "tokenizer.")
 +            spec("[budget]ath[effort]", "Set the agent thinking cap and effort",
-+                "budget is a token count N or N,M. N caps thinking tokens, sent as\n" \
-+                "reasoning_budget_tokens (llama.cpp --reasoning-budget); 0 ends\n" \
++                "budget is a token count N or N,M. N caps thinking tokens; 0 ends\n" \
 +                "thinking at once on llama.cpp and means no cap on Strata. effort is\n" \
 +                "one word sent as reasoning_effort, such as none, low, medium, high\n" \
 +                "or xhigh. An omitted part is not sent; ath alone sends neither. Sent\n" \
 +                "fields replace those of request_extra. ast shows the setting.\n\n" \
 +                "With N,M the agent may raise the cap up to M for one reply with\n" \
 +                "acap, and a reply whose thinking the server cut at a cap below M is\n" \
-+                "withheld: not logged, its commands not run. A reply counts as cut\n" \
-+                "if its thinking used think_cut percent of the cap (conf.c, 90) or\n" \
-+                "more: the reported reasoning tokens, else an estimate. The agent is\n" \
-+                "shown the reply and its commands, in an exchange kept in b-8 only,\n" \
-+                "and answers with acap. Replies of an acl checkpoint, a budget check\n" \
-+                "and a pack agent are asked about too; what was interrupted then\n" \
-+                "goes on, and a new checkpoint, budget check or compaction waits for\n" \
-+                "the new reply. Unavailable as an agent tool.\n\n" \
-+                "Example: cap thinking at 1024 tokens with high effort\n:1024ath high\n\n" \
-+                "Example: start at 4096 tokens; the agent may raise the cap to 32768\n" \
-+                ":4096,32768ath medium")
++                "withheld: not logged, its commands not run. A reply counts as cut if\n" \
++                "its thinking used think_cut percent of the cap (90) or more. The\n" \
++                "agent is shown the reply and its commands, in an exchange kept in\n" \
++                "b-8 only, and answers with acap. Replies of an acl checkpoint, a\n" \
++                "budget check and a pack agent are asked about too; what was\n" \
++                "interrupted then goes on. Unavailable as an agent tool.\n\n" \
++                "Example: cap thinking at 1024 tokens with high effort\n:1024ath high")
 +            spec("acap[count note]", "Raise the agent thinking cap for one reply",
 +                "count is a token count N: the thinking cap of the next reply, at\n" \
-+                "most the ceiling M of ath N,M. Takes no range. Errors without a\n" \
++                "most the ceiling M of ath N,M. Errors without a\n" \
 +                "ceiling. What that reply leaves of N is added to the caps of later\n" \
 +                "replies, up to M, until their thinking spends it.\n\n" \
 +                "In the question about a reply whose thinking was cut, acap N, a\n" \
 +                "count above the cap, discards the reply and requests it again under\n" \
 +                "cap N. Text after N is a note sent with the requests of the new\n" \
-+                "reply only, unlogged; that reply sees nothing else of the exchange\n" \
-+                "and is not asked about. acap alone runs the reply as it is. Nothing\n" \
++                "reply only, unlogged. acap alone runs the reply as it is. Nothing\n" \
 +                "else runs meanwhile; after five retries the answer is taken as acap.\n" \
 +                "A cut reply without text and commands is requested again either\n" \
-+                "way.\n\n" \
-+                "Example: think up to 8192 tokens in the next reply\n:acap 8192")
++                "way.")
 +            spec("[N]agoal[text]", "Set or clear the agent goal",
 +                "Text sets the goal; agoal alone clears it. While a goal is set,\n" \
-+                "every agent request opens with it: joined to the front of the first\n" \
-+                "message after the system prompt if a user message, else as a user\n" \
-+                "message before it. The session log does not hold it, so trimming\n" \
-+                "and compaction leave it. An agent reply without commands does not\n" \
-+                "end the run: the agent is shown the goal and asked whether it is\n" \
-+                "finished, and the run ends only with a reply without commands after\n" \
-+                "the goal is cleared. Ctrl-C and the tool round limit still end it.\n" \
-+                "A count N gives the goal N minutes: until they pass, the agent can\n" \
-+                "neither clear nor replace it, and a reply without commands is told\n" \
-+                "the time left and asked to keep reviewing the work, verify it,\n" \
-+                "consider new approaches and try what it has not. The user can clear\n" \
-+                "or replace it any time; a goal set without N has no time.\n" \
-+                "A cleared goal stays at the front while the first message only\n" \
-+                "extends the one last sent, so the server cache is kept; once that\n" \
-+                "message changes, as by compaction or a new conversation, it goes.\n" \
-+                "ast shows the goal and its time left.\n\n" \
-+                "Example: keep the agent working until the tests pass\n" \
-+                ":agoal all tests in test.sh pass\n" \
++                "every agent request opens with it. The session log does not hold it,\n" \
++                "so trimming and compaction leave it. An agent reply without commands\n" \
++                "does not end the run: the agent is shown the goal and asked whether\n" \
++                "it is finished, and the run ends only with a reply without commands\n" \
++                "after the goal is cleared. Ctrl-C and the tool round limit still end\n" \
++                "it. A count N gives the goal N minutes: until they pass the agent\n" \
++                "can neither clear nor replace it, and a reply without commands is\n" \
++                "told the time left and asked to keep working. The user can clear or\n" \
++                "replace it any time. ast shows the goal and its time left.\n\n" \
 +                "Example: keep the agent working on it for at least 15 minutes\n" \
 +                ":15agoal optimize the regex engine")
 +            spec("aep[endpoint]", "Set the agent endpoint",
 +                "Changes the parts of the endpoint url the argument names and keeps\n" \
 +                "the rest. A number or :number sets the port; /path sets the path;\n" \
 +                "host or host:port sets the host, and the port if given; a url with\n" \
-+                "a scheme (http:// or https://) sets scheme, host and port, a\n" \
-+                "missing port being the scheme default, and the path if it has one.\n" \
-+                "aep alone restores the default endpoint from conf.c. Every aep\n" \
-+                "prints the endpoint; ast shows it too. Takes no range. Agents\n" \
-+                "cannot run it.\n\n" \
++                "a scheme sets scheme, host and port, a missing port being the scheme\n" \
++                "default, and the path if it has one. aep alone restores the default\n" \
++                "endpoint from conf.c. Every aep prints the endpoint; ast shows it\n" \
++                "too. Agents cannot run it.\n\n" \
 +                "Example: restore the default endpoint\n:aep\n" \
-+                "Example: change only the port\n:aep 8081\n" \
-+                "Example: change the host, keeping the port\n:aep 192.168.1.5\n" \
 +                "Example: set the whole endpoint\n" \
 +                ":aep http\\://127.0.0.1\\:8080/v1/chat/completions")
 +            spec("arq[json]", "Set the agent request fields",
@@ -23603,11 +23498,9 @@ index c836c94c..1dee044c 100755
 +                "a null member removes it. messages, tools and stream are never\n" \
 +                "sent from it; ath fields replace its reasoning fields. arq alone\n" \
 +                "restores the default from conf.c. Every arq prints the fields; ast\n" \
-+                "shows them too. Takes no range. Agents cannot run it. Write each\n" \
++                "shows them too. Agents cannot run it. Write each\n" \
 +                "colon of the JSON as \\:, since : separates ex commands.\n\n" \
-+                "Example: limit replies to 8192 tokens\n:arq {\"max_tokens\"\\:8192}\n" \
-+                "Example: remove the limit again\n:arq {\"max_tokens\"\\:null}\n" \
-+                "Example: restore the default fields\n:arq")
++                "Example: limit replies to 8192 tokens\n:arq {\"max_tokens\"\\:8192}")
 +            done = 1
 +        }
 +        /^     ai\[1\]/ && !aspec_done {
@@ -23616,12 +23509,11 @@ index c836c94c..1dee044c 100755
 +                "checkpoints; a negative one leaves them to the agent, counting from\n" \
 +                "-acl. No argument enables at 5000 or toggles off. With 0 no\n" \
 +                "checkpoint runs and log edits do not reach the agent.",
-+                "The agent keeps its request context between turns: replies stay as\n" \
-+                "returned, reasoning included, so the server cache continues from\n" \
-+                "them. It is rebuilt from the session log (b-4) after an edit of it\n" \
-+                "and when a checkpoint ends. A rebuild skips NOTICE entries, which\n" \
-+                "report harness events such as HTTP errors, and has only the\n" \
-+                "reasoning the log holds (ar).\n\n" \
++                "The agent keeps its request context between turns, so the server\n" \
++                "cache continues from it. The context is rebuilt from the session log\n" \
++                "(b-4) after an edit of it and when a checkpoint ends; a rebuild\n" \
++                "skips NOTICE entries and has only the reasoning the log holds\n" \
++                "(ar).\n\n" \
 +                "A positive value runs a checkpoint once the estimated context grows\n" \
 +                "by that many tokens from the last checkpoint, or from its smallest\n" \
 +                "size since, before the next request. It opens with the ali list\n" \
@@ -23630,10 +23522,7 @@ index c836c94c..1dee044c 100755
 +                "recursive editing; the first two are refused while turns are\n" \
 +                "unrated, up to twice in a row without new ratings. The interrupted\n" \
 +                "request then resumes; aco is checked after it. The exchange is\n" \
-+                "logged to b-8 with headers prefixed CP. Its requests keep the\n" \
-+                "context the checkpoint started with, so the prompt cache holds:\n" \
-+                "anote edits b-4 at once but reaches the context when the\n" \
-+                "checkpoint ends.\n\n" \
++                "logged to b-8 with headers prefixed CP.\n\n" \
 +                "Negative values leave the checkpoint to the agent through budget\n" \
 +                "checks. The first comes once the estimated context grows by -acl\n" \
 +                "tokens from the session start, the last checkpoint or a compaction,\n" \
@@ -23641,18 +23530,14 @@ index c836c94c..1dee044c 100755
 +                "acheck N. After that growth the next asks to checkpoint now with\n" \
 +                "acheck or defer N more tokens with acheck N. Only acheck runs during\n" \
 +                "a check; after two more requests without an answer a checkpoint\n" \
-+                "starts. After a checkpoint -acl applies again. A check is logged to\n" \
-+                "b-8 with CP headers, leaves the context unchanged and, if\n" \
-+                "interrupted, runs again at the next request. N may pass aco, which\n" \
++                "starts. After a checkpoint -acl applies again. N may pass aco, which\n" \
 +                "stays the limit; a compaction drops the budget.\n\n" \
 +                "A count prefix allows that many checkpoints in a compaction window,\n" \
 +                "the span between commits of aco or apack summaries, or from a new\n" \
 +                "conversation; then no checkpoint or budget check runs, and acheck\n" \
 +                "is refused, until the next compaction. Without one, or with 0, the\n" \
 +                "count is unlimited. Setting acl resets the count. ast shows it.\n\n" \
-+                "Example: checkpoint every 5000 tokens of growth\n:acl 5000\n" \
-+                "Example: up to 3 checkpoints, then grow until aco compacts\n" \
-+                ":3acl 5000")
++                "Example: checkpoint every 5000 tokens of growth\n:acl 5000")
 +            spec("[count]aclr[0]  Run rate-only agent checkpoints as the context grows",
 +                "A positive value is the tokens of estimated context growth between\n" \
 +                "rate-only checkpoints; a negative one leaves them to the agent\n" \
@@ -23664,9 +23549,8 @@ index c836c94c..1dee044c 100755
 +                "the prompt cache holds. acl is checked first; an acl checkpoint also\n" \
 +                "restarts the aclr growth. acheck answers the running budget check,\n" \
 +                "else acts for acl, or for aclr when acl is off. Ratings show in\n" \
-+                "later checkpoints and compaction.\n\n" \
-+                "A count prefix limits the checkpoints per compaction window as\n" \
-+                "acl does.\n\n" \
++                "later checkpoints and compaction. A count prefix limits the\n" \
++                "checkpoints per compaction window as acl does.\n\n" \
 +                "Example: rate at 10000 tokens of growth, rate and trim at 20000\n" \
 +                ":aclr 10000:acl 20000")
 +            spec("aco[0]  Automatically compact using the loaded session log",
@@ -23718,13 +23602,9 @@ index c836c94c..1dee044c 100755
 +                "The average starts at N of ath, else at the first reply; ath\n" \
 +                "restarts it, and N is sent until a reply is counted. The cap stays\n" \
 +                "from 1 to M of ath N,M, else to N. Replies are counted with ata off\n" \
-+                "too: by the reported reasoning_tokens, else the output tokens by the\n" \
-+                "share of the thinking in the bytes of the reply. A cap the agent\n" \
-+                "raised with acap N lasts for its reply; what that reply leaves of N\n" \
-+                "is added to later caps until their thinking spends it. ast shows\n" \
-+                "the average.\n\n" \
-+                "Example: start at 2048 tokens and follow the average, up to 16384\n" \
-+                ":2048,16384ath:ata\n\n" \
++                "too. A cap the agent raised with acap N lasts for its reply; what\n" \
++                "that reply leaves of N is added to later caps until their thinking\n" \
++                "spends it. ast shows the average.\n\n" \
 +                "Example: cap at twice the average\n:ata 200")
 +            spec("aspec[1]  Print ex specifications for agents",
 +                "No argument logically inverts the option. 0 disables.",
@@ -23746,7 +23626,7 @@ index c836c94c..1dee044c 100755
  install() {
      run rm -f "$DESTDIR$PREFIX/bin/vi" 2> /dev/null
      command -v "$STRIP" >/dev/null 2>&1 && run "$STRIP" vi
-@@ -74,7 +465,7 @@ install() {
+@@ -74,7 +405,7 @@ install() {
  }
  
  print_usage() {
@@ -23755,7 +23635,7 @@ index c836c94c..1dee044c 100755
      echo "Options may be shortened to a prefix"
      exit "$1"
  }
-@@ -82,6 +473,9 @@ print_usage() {
+@@ -82,6 +413,9 @@ print_usage() {
  # Argument processing
  while [ $# -gt 0 ] || [ "$1" = "" ]; do
      case "$1" in
@@ -23765,7 +23645,7 @@ index c836c94c..1dee044c 100755
      i*)
          shift
          [ -x ./vi ] && install && exit 0 || build && install && exit 0
-@@ -105,7 +499,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
+@@ -105,7 +439,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
              fi
          fi
          # Start build process
