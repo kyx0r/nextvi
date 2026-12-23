@@ -21,7 +21,7 @@ by compat_order in patch2vi.sh.
 ./lsp.sh threaded_redraw.sh visual.sh splits.sh linewrap_v2.sh mouse_normal.sh
 ./lsp.sh visual.sh nvi_status.sh
 ./lsp.sh visual.sh splits.sh
-./agent.sh bgagent.sh ./advagent.sh ./bgagent_epoch.sh subagent.sh
+./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh subagent.sh
 ./lsp.sh rstr.sh visual.sh splits.sh arrowkeys_insert.sh incsearch.sh detect_indent.sh tab_complete.sh
 ./rstr.sh threaded_search.sh
 ./lsp.sh visual.sh
@@ -363,267 +363,261 @@ from within the modal script.
 
 agent.sh
 --------------
-Turns Nextvi into an AI agent harness that uses ex commands to inspect
-and edit buffers and run shell commands. Requires curl and a model with
-tool calling support. Configure api_key, endpoint and request_extra in
-conf.c, then rebuild. The default is a local Chat Completions server on
-port 8080 with api_key "local". request_timeout limits requests, 500
-seconds by default; max_tool_rounds limits tool rounds, 0 (default) is
-unlimited.
+Turns Nextvi into an AI agent harness: the model inspects and edits
+buffers and runs shell commands through ex commands. Requires curl and a
+model with tool calling. Configure these in conf.c, then rebuild:
 
-The new ex command "aep [endpoint]" changes the endpoint at runtime,
-keeping the parts the argument omits: a number sets the port, /path the
-path, host or host:port the host, and a url with a scheme the scheme,
-host and port. "aep" alone restores the conf.c endpoint.
-The new ex command "arq [json]" merges a JSON object into request_extra,
-the fields sent with every request: a member replaces the field of its
-name and a null member removes it. "arq" alone restores the conf.c
-fields. Both print the new setting and "ast" shows it; agents cannot
-run them. Write each colon of their argument, in a url or JSON, as \:
-since : separates ex commands.
+  endpoint         http://127.0.0.1:8080/v1/chat/completions
+  api_key          "local"
+  request_extra    "{}"
+  request_timeout  500 seconds
+  max_tool_rounds  0, unlimited
 
-Example: cap every reply at 8192 tokens
-:arq {"max_tokens"\:8192}
-Example: use OpenRouter, with api_key in conf.c set to the API key
-:aep https\://openrouter.ai/api/v1/chat/completions
-:arq {"model"\:"PROVIDER/MODEL_ID"}
-Example: back to the local server
-:aep:arq
+"aep [endpoint]" changes the endpoint at runtime: a number sets
+the port, /path the path, host or host:port the host, and a URL with
+a scheme sets scheme, host and port; omitted parts are kept. "aep"
+alone restores the conf.c endpoint. "arq [json]" merges a JSON object
+into request_extra: a member replaces the field of its name, a null
+member removes it, and "arq" alone restores the conf.c fields. Both
+print the new setting, "ast" shows it, and agents cannot run either.
+Write each colon in their argument, in a URL or JSON, as \: since :
+separates ex commands:
+  :aep https\://openrouter.ai/api/v1/chat/completions
+  :arq {"model"\:"PROVIDER/MODEL_ID"}
+  :aep:arq
 
-The new ex command "a" opens or resumes the conversation; a range includes
-that buffer text in the prompt. ESC submits a prompt or, while the agent is
-working, stops it and returns to the agent prompt. Enter adds a newline.
-^C cancels and exits the conversation; ^O enters the editor, suspending
-the agent. "a!" clears the conversation; "a~" restarts from the edited
+"a" opens or resumes the conversation; a range includes that buffer text
+in the prompt. ESC submits a prompt, or while the agent works, stops it
+and returns to the agent prompt. Enter inserts a newline. ^C cancels and
+exits the conversation; ^O enters the editor, suspending the agent.
+"a!" clears the conversation; "a~" restarts from the edited
 conversation.
 
-The new ex command "exspec" prints ex command specifications.
-The new ex option "aspec" forces agent to read specifications before
-executing new commands. The first unknown agent command of a session also
-printing the exspec command list, unless exspec has printed it.
+"exspec" prints ex command specifications. The "aspec" option forces the
+agent to read specifications before executing new commands. The first
+unknown agent command of a session also prints the exspec command list,
+unless exspec has printed it.
 
-New "ar" ex option controls logging and display of returned reasoning. It
-defaults to 1 (xar in conf.c); no argument logically inverts it,
-turning 0 into 1 and any other value into 0.
-0 drops reasoning, 1 logs it as the first part of a turn without
-printing it during the run; 2 logs and prints it. Reasoning shows
-before the answer after a response completes, if the server supplies
-reasoning_content or reasoning text.
+The "ar" option controls logging and display of returned reasoning; it
+defaults to 1 (xar in conf.c). No argument toggles 0 to 1 and any other
+value to 0. 0 drops reasoning, 1 logs it as the first part of a turn
+without printing it during the run, and 2 logs and prints it. Reasoning
+shows before the answer after a response completes, if the server
+supplies reasoning_content or reasoning text. "ast" shows model settings
+and statistics.
 
-The new ex command "ast" shows model settings and statistics.
+"[N[,M]]ath [effort]" sets an N-token cap on thinking and the reasoning
+effort, one word such as none or high. An omitted part is not sent, and
+"ath" alone sends neither, leaving request_extra in charge; fields it
+does send replace those of request_extra. With N,M the agent may raise
+the cap to M for one reply. A reply counts as cut when its thinking used
+think_cut (90 by default) percent of the cap or more. One cut below M is
+withheld: its commands do not run and the conversation does not
+continue from it, though its reasoning and text are logged as the
+lead of a question the agent answers with "acap".
+Nothing else runs during that question, and after 5 retries its answer
+is taken as acap. The question interrupts and later resumes a
+checkpoint, a budget check or a compaction; its exchange is kept in
+/asides/, not in the session log.
 
-The new ex command "[N[,M]]ath [effort]" sets an N token cap on thinking
-and the reasoning effort, one word such as none or high. An omitted part
-is not sent and "ath" alone sends neither, leaving request_extra in
-charge; fields it does send replace those of request_extra. With N,M the
-agent may raise the cap up to M for one reply. A reply counts as cut when
-the server ends its thinking with think_cut of conf.c after at least half
-the cap; think_cut is stripped from all thinking so models cannot copy it.
-A reply cut at the cap is withheld: its commands do not run and the
-conversation does not continue from it, though its reasoning and text
-are logged as the lead of the question, which the agent answers with
-"acap"; nothing else runs during it and after 5 retries its answer is
-taken as acap. The question interrupts and later resumes a checkpoint,
-a budget check or a compaction; its exchange is kept in /asides/, not
-in the session log.
+"acap [N] [note]" raises the next reply's thinking cap to N, at most the
+ceiling M of "ath N,M"; it errors without a ceiling. What the reply
+leaves of N is banked onto later caps, up to M, until their thinking
+spends it, so one raise smooths out across turns. In a cut-reply
+question, "acap" alone runs the reply as it is, "acap N" with N above
+the cap discards it and asks again under N, and text after N adds a note
+to the new reply, which sees nothing of the discarded one.
 
-The new ex command "acap [N] [note]" raises the thinking cap of the next
-reply to N, at most the ceiling M of "ath N,M", letting the agent ask for
-more thinking itself; it errors without a ceiling. What that reply leaves
-of N is banked onto the caps of later replies, up to M, until their
-thinking spends it, so one raise smoothens out across many turns. In the
-question about a cut reply acap alone runs it as it is, acap N with N
-above the cap discards it and asks for it again under N, and text after N
-adds a note to the new reply, which sees nothing of the discarded one.
+The "ata" option caps thinking by its recent average: a percentage sends
+that share of the average thinking tokens in place of N, and bare "ata"
+toggles between 0 and 100. A reply that thought moves the average a
+quarter of the way to its tokens; one cut at the cap counts double, so
+cuts raise it. Replies count with "ata" off too. The cap stays between 1
+and M of "ath N,M", else at N; "ath" restarts the average.
 
-The new ex option "ata" caps thinking by its recent average: a percentage
-sends that share of the average thinking tokens in place of N, and a bare
-"ata" toggles it between 0 and 100. A reply that thought moves the average
-a quarter of the way to its tokens; one cut at the cap counts double, so
-cuts raise it. Replies are counted with "ata" off too. The cap stays
-between 1 and M of "ath N,M", else at N; "ath" restarts the average.
+"[N]agoal [text]" sets the agent goal; "agoal" alone clears it. A count
+N, which needs goal text, gives the goal N minutes: until they pass the
+agent can neither clear nor replace it, though the user can. A reply
+without commands before then is told the time left and asked to keep
+reviewing the work critically, verifying and testing it, looking for
+bugs, edge cases and omissions, considering new approaches and trying
+things it has not tried yet. Once the time is up, such a reply is told
+its N minutes are up and asked whether the goal is finished. While a
+goal is set, a reply without commands does not end the run: the agent is
+shown the goal and asked whether it is finished. A goal set without N
+has no time. The run ends with a reply without commands once the goal is
+cleared, or by ^C or the tool round limit.
 
-The new ex command "[N]agoal [text]" sets the agent goal; "agoal" alone
-clears it. A count N, which needs goal text, gives the goal N
-minutes: until they pass, the agent can neither clear nor replace
-it, though the user can do either at any time. A reply without
-commands before then is told the time left and asked to keep
-reviewing the work critically, verifying and testing it, looking
-for bugs, edge cases and omissions, considering new approaches
-and trying things it has not tried yet. Once the time is up, such
-a reply is told its N minutes are up and asked whether the goal
-is finished. While a goal is set, a reply without commands does
-not end the run: the agent is shown the goal and asked whether it
-is finished. A goal set without N has no time. The run ends with
-a reply without commands once the goal is cleared, or by ^C or
-the tool round limit.
+"apack" compacts the conversation using the current agent context;
+"apack!" starts a fresh agent. "asum text" records the compaction
+summary while a pack or automatic compaction runs; when it ends the
+harness writes it to b-4 as an EPOCH entry replacing the log, or
+stacking after earlier ones with aepo, and a later "asum" replaces it.
+Its specification is not deferred, so one call records it.
 
-The new ex command "apack" to compact the conversation using current agent
-context.
-The new ex command "apack!" to compact the conversation by starting a
-fresh agent.
-The new ex command "asum text" records the compaction summary while apack
-or an automatic compaction runs; when it ends the harness writes it to
-b-4 as an EPOCH entry replacing the log, or stacking after the earlier
-ones with aepo, and a later asum replaces it. Its specification is not
-deferred, so one call records it.
-The new ex option "aepo" budgets stacked compaction summaries in tokens,
+The "aepo" option budgets stacked compaction summaries in tokens,
 counted as bytes / 3. With a positive value each compaction appends its
 summary to b-4 as a new EPOCH entry after the earlier ones, which are
-kept, and only other entries are replaced. Once a compaction commits and
-those entries pass the budget, an automatic apack of the log, which then
-holds only EPOCH entries, merges them into one, moving the merged ones to
-b-7, where aget still reads them; that merge starts no other and a failed
-one leaves them stacked. No argument toggles between 0 and 4000. With 0,
-the default, a compaction replaces all of b-4, earlier EPOCH entries included.
-A browsing pack ("apack!", "aco!") does not end until every live entry
-rated 3 has been read: those entries are pinned, an arate "same as entry
-N" rating counts as its main entry N, and each is read with "aget". A
-withheld tool output reads no pins, but an "aout" of it does. Until then
-the pack refuses to end and lists the unread entries; read them and
-record the summary again with asum.
+kept, and only other entries are replaced. Once a compaction commits
+and those entries pass the budget, an automatic "apack" of the log,
+which then holds only EPOCH entries, merges them into one, moving the
+merged ones to b-7, where "aget" still reads them; that merge starts no
+other and a failed one leaves them stacked. No argument toggles between
+0 and 4000. With 0, the default, a compaction replaces all of b-4,
+earlier EPOCH entries included. A browsing pack ("apack!", "aco!")
+does not end until every live entry rated 3 has been read: those
+entries are pinned, an "arate same as entry N" rating counts as its main
+entry N, and each is read with "aget". A withheld tool output reads no
+pins, but an "aout" of it does. Until then the pack refuses to end and
+lists the unread entries; read them and record the summary again with
+"asum".
 
-The new ex command "acm" toggles the caveman response style skill.
-The new ex command "=p" prints lines with line numbers.
+"acm" toggles the caveman response style skill. "=p" prints lines with
+line numbers.
 
-The new ex option "acl" checkpoints the agent context as it grows, so
-log edits reach the agent. It defaults to 0 (xacl in conf.c): with 0
-no checkpoint runs and log edits do not reach the agent; no argument
-enables at 5000 or toggles off. Between checkpoints the agent keeps
-its context as returned, reasoning included, so the prompt cache
-holds; it is rebuilt from the session log after an edit of it and
-when a checkpoint ends. A positive value is the tokens of estimated
-growth between checkpoints, where the agent rates turns and trims the
-log and only the checkpoint commands run. A negative value leaves the
-checkpoint to the agent through budget checks: once the context has
-grown by -N tokens it asks for the tokens the rest of the task needs,
-"acheck" checkpoints and "acheck N" defers N more tokens. "aco" may
-compact first and stays the backstop.
-The new ex option "aclr" runs rate-only checkpoints as the context
-grows, as acl does but with its own mark and budget: its checkpoint asks
-only for ratings, anote does not run, arate 0 keeps the turn, the
-instructions leave out trimming, and the context stays as sent, so the
-prompt cache holds. acl is checked first, and an acl checkpoint also
-restarts the aclr growth. No argument enables at 5000 or toggles off;
-0 disables. "acheck" answers the budget check running, else acts for
-acl, or for aclr when acl is off. Its ratings reach later checkpoints
-and compactions.
-A count prefix caps the checkpoints between compactions ("3acl 5000").
-Each budget counts from where the last checkpoint left the context: with
-"2acl 40000" a trim to 20k puts the second near 60k; aclr, which does
-not trim, lands near 40k, 80k and on.
+The "acl" option checkpoints the agent context as it grows, so log edits
+reach the agent. It defaults to 0 (xacl in conf.c). With 0 no checkpoint
+runs and log edits do not reach the agent; no argument enables at 5000
+or toggles off. Between checkpoints the agent keeps its context as
+returned, reasoning included, so the prompt cache holds; it is rebuilt
+from the session log after an edit of it and when a checkpoint ends. A
+positive value is the estimated tokens of growth between checkpoints,
+where the agent rates turns and trims the log and only the checkpoint
+commands run. A negative value leaves the checkpoint to the agent
+through budget checks: once the context has grown by -N tokens it asks
+for the tokens the rest of the task needs, "acheck" checkpoints and
+"acheck N" defers N more tokens. "aco" may compact first and stays the
+backstop. The "aclr" option runs rate-only checkpoints as the context
+grows, as "acl" does but with its own mark and budget: its checkpoint
+asks only for ratings, "anote" does not run, "arate 0" keeps the turn,
+the instructions leave out trimming, and the context stays as sent, so
+the prompt cache holds. "acl" is checked first, and an "acl" checkpoint
+also restarts the "aclr" growth. No argument enables at 5000 or toggles
+off; 0 disables. "acheck" answers the budget check running, else acts
+for "acl", or for "aclr" when "acl" is off. Its ratings reach later
+checkpoints and compactions. A count prefix caps the checkpoints between
+compactions ("3acl 5000"). Each budget counts from where the last
+checkpoint left the context: with "2acl 40000" a trim to 20k puts the
+second near 60k; "aclr", which does not trim, lands near 40k, 80k and
+on.
 
-The new ex command "acheck [N]" starts a checkpoint or sets the budget of
-the next check.
-
+"acheck [N]" starts a checkpoint or sets the budget of the next check.
 Checkpoint commands:
-"N[,M]arate R text" rates turns and EPOCH summaries 0-3; 0 moves them to
-the discarded buffer at an acl checkpoint and keeps them in an aclr one.
-"N[,M]anote [text]" replaces entries with a note or removes them.
-"ali" prints the session log entry list with sizes and ratings; "auli"
-prints only the unrated turns; "acp" prints the checkpoint
-instructions.
-"adone" ends the checkpoint once all turns with commands are rated,
-refusing up to twice without new ratings.
-The new ex command "N[,M]aget [ROLE...]" prints log entries, trimmed ones
-included, optionally filtered by role.
 
-The new ex option "aco" automatically uses "apack" command once specified
-token threshold has been reached. Default is 85k.
-The new ex option "aco!" automatically uses "apack!" command once specified
-token threshold has been reached. Default is 85k.
-aco and aco! share the threshold; the last one set selects the mode, so
-the automatic compaction browses the log with "apack!" or loads it with
-"apack". "ast" shows the selected mode.
+  "N[,M]arate R text" rates turns and EPOCH summaries 0-3; 0 moves them
+    to the discarded buffer at an "acl" checkpoint and keeps them in an
+    "aclr" one.
+  "N[,M]anote [text]" replaces entries with a note or removes them.
+  "ali" prints the session log entry list with sizes and ratings;
+    "auli" prints only the unrated turns; "acp" prints the checkpoint
+    instructions.
+  "adone" ends the checkpoint once all turns with commands are rated,
+    refusing up to twice without new ratings.
+  "N[,M]aget [ROLE...]" prints log entries, trimmed ones included,
+    optionally filtered by role.
 
-Tool output is protected by an output guardrail. The new ex option "agr"
-sets the tool output limit in bytes shown to the agent, default 4096;
-output over the limit is withheld. No argument toggles between 0, which
-disables it, and 4096.
-The new ex command "aout" prints the last agent tool output the
-guardrail withheld; output the agent received is not saved. A byte range
-selects part of it and its output is exempt from agr.
-The new ex command "aretry" executes the last command the agent ran or
-deferred by aspec, still under agr.
-The new ex option "ato" detaches a long-running agent shell command
-after N seconds; it is disabled by default (0) and a bare "ato"
-toggles between 0 and 30. The command keeps running in the background
-and its later output goes to a file.
+The "aco" and "aco!" options automatically use "apack" and "apack!"
+once their shared token threshold is reached. The threshold starts at
+0 (off); a bare "aco" or "aco!" selects its mode at 85000, or turns the
+threshold off if that mode is already on. "ast" shows the selected mode.
 
-Adds temporary buffers /conversation/, /skills/ (system prompt), /notes/
-(ratings), /discarded/ (trimmed entries) and /asides/ (side exchanges:
-compactions, checkpoints, budget checks and acap questions). Both
-restart commands reload skills; "a!" clears notes and discarded.
+Tool output is protected by an output guardrail. The "agr" option sets
+the limit in bytes shown to the agent, default 4096; output over the
+limit is withheld. No argument toggles between 0, which disables it,
+and 4096. "aout" prints the last agent tool output the guardrail
+withheld; output the agent received is not saved. A byte range selects
+part of it and its output is exempt from "agr". "aretry" executes the
+last command the agent ran or deferred by "aspec", still under "agr".
+The "ato" option detaches a long-running agent shell command after N
+seconds; it is disabled by default (0) and bare "ato" toggles between 0
+and 30. The command keeps running in the background and its later
+output goes to a file.
+
+It adds temporary buffers /conversation/, /skills/ (system prompt),
+/notes/ (ratings), /discarded/ (trimmed entries) and /asides/ (side
+exchanges: compactions, checkpoints, budget checks and acap questions).
+Both restart commands reload skills; "a!" clears notes and discarded.
 These buffers are saved automatically under a directory named after the
-session start time, $HOME/.nextvi/logs/YYYYmmdd-HHMMSS, or log_dir if set.
-The new command line flag "-r [k|dir]" resumes the session saved in dir:
-its files fill these buffers, the log becomes the context as with "a~",
-and the session goes on being saved there. A number k resumes the session
-k before the latest, 0 being the latest; "-r" alone is "-r 0". -r always
-takes the next argument, so files go after it.
+session start time, $HOME/.nextvi/logs/YYYYmmdd-HHMMSS, or log_dir if
+set. The command line flag "-r [k|dir]" resumes the session saved in
+dir: its files fill these buffers, the log becomes the context as with
+"a~", and the session goes on being saved there. A number k resumes
+the session k before the latest, 0 being the latest; "-r" alone is
+"-r 0". -r always takes the next argument, so files go after it.
 
 Example: ask about the whole buffer
 :%a Explain this code
 
 bgagent.sh
 --------------
-A background adversary: a second model that rates the session log while the
-main agent works, run from its own worker thread. It applies on top of
-agent.sh, so run the two as a chain: ./agent.sh bgagent.sh
-Requires curl, and endpoint, api_key and request_extra must all be set.
-advagent.sh builds on it.
+A background adversary: a worker thread that has the agent's own model
+rate the session log while the agent is idle. It applies on top of
+agent.sh: ./agent.sh bgagent.sh. It uses agent.sh's endpoint, api_key
+and request_extra, all of which must be set; advagent.sh builds on it.
 
-The new option "adv", the ex command ":adv", turns it on; no argument
-toggles 0 and 1 and it is off by default. With 1 the worker rates the
-closed USER and TURN entries of b-4 at or above the last EPOCH, oldest
-first, one entry per request, so a compaction drops what it covered.
-It also rates the EPOCH summaries: the newest one, and with aepo set the
-older ones kept below it.
-Skipped are the entries the agent rated itself, ones still queued or
-staged and ones it gave up on. The newest 64 ratings of b-6 for live
-entries and the staged ones ride along as context. A rating is 0 to 3, as
-arate gives it, with one short sentence; a reply that carries no rating
-stages as "?" for the agent to rate. An entry is never asked twice, except
-a kept summary each time a compaction unrates it. A rating goes into b-6
-as soon as it comes in, where arate reads and replaces it and ali and the
-checkpoint lists show it; it waits in memory only while b-6 is held, by a
-checkpoint or compaction under way, a tool call, a save or a session not
-yet ready, and goes in when the hold ends.
+The "adv" option, ":adv", turns it on; no argument toggles 0 and 1 and
+it is off by default. With 1 the worker rates, oldest first and one per
+request, the closed USER and TURN entries of b-4 at or above the last
+EPOCH, so a compaction drops what it covered. It also rates EPOCH
+summaries: the newest one, and with aepo set, the older ones kept below
+it. Skipped are entries the agent rated itself, ones still queued or
+staged, and ones it gave up on. The newest 64 ratings of b-6 for live
+entries and the staged ones ride along as context. A rating is 0 to 3,
+as "arate" gives it, with one short sentence; a reply carrying no rating
+stages as "?" for the agent to rate. An entry is never asked twice,
+except a kept summary each time a compaction unrates it.
 
-There is no second endpoint: the worker shares the agent endpoint and the
-agent owns it, so one request is in flight at a time. The worker wakes and
-stops within 250 ms of the agent going idle or busy, and a request in
-flight then is cut short and its entry requeued unrated, unless the answer
-had already come in whole: that is staged all the same, so an entry is not
-paid for twice. An endpoint that cannot be reached is reported once and
-:adv stays off for the rest of the session. At most 8 prompts,
-64 KiB of prompt text and 8 answers may wait. The review goes to b-9, the
-latest 5000 lines, kept as adversary in the session directory.
+A rating goes into b-6 as soon as it arrives, where "arate" reads and
+replaces it and "ali" and the checkpoint lists show it. It waits in
+memory only while b-6 is held, by a checkpoint or compaction under way,
+a tool call, a save, or a session not yet ready, and goes in when the
+hold ends; entries no longer live are dropped. There is no second
+endpoint: the worker shares the agent endpoint and the agent owns it,
+so one request is in flight at a time. The worker wakes and stops
+within 250 ms of the agent going idle or busy, and a request in flight
+then is cut short and its entry requeued unrated, unless the answer had
+already come in whole: that is staged all the same, so an entry is not
+paid for twice. An unreachable endpoint is reported once and :adv stays
+off for the rest of the session. At most 8 prompts, 64 KiB of prompt
+text and 8 answers may wait. The review goes to b-9, the latest 5000
+lines, kept as adversary in the session directory.
 
 The worker also names that directory: from the first 2000 log bytes it
-asks, up to 3 times, for two or three lower case words of at most 48
-bytes, so 20261126-232040 becomes blockchain_question_20261126-232040. A
-user named directory keeps its name. ^Z stops the worker with the editor.
+asks, up to 3 times, for two to four words of two or more lower-case
+letters and digits, the first of each a letter, joined by single
+underscores and at most 48 bytes in total, so 20261126-232040 becomes
+blockchain_question_20261126-232040. A user-named directory keeps its
+name. ^Z stops the worker with the editor.
 
 advagent.sh
 --------------
 Gives the bgagent.sh adversary an endpoint of its own and runs it in
-parallel with the main agent. It applies on top of bgagent.sh, so run the
-three as a chain: ./agent.sh bgagent.sh advagent.sh
-Requires a second chat completions endpoint: configure adv_endpoint
-(default 127.0.0.1:8081), adv_api_key and adv_request_extra in conf.c,
-then rebuild. adv_timeout limits requests, 120 seconds by default. :adv 1
-checks the four and reports an invalid one instead of turning on.
+parallel with the main agent. It applies on top of bgagent.sh:
+./agent.sh bgagent.sh advagent.sh. Configure these in conf.c, then
+rebuild:
 
-The "adv" option, ratings, staging, b-9 review and session naming are
-those of bgagent.sh; what changes is when the worker asks. It no longer
-waits for the agent to go idle: it asks whenever an entry is queued, the
-agent working or not, with one request in flight at a time. The main
-thread hands it closed entries and collects its answers while the agent's
-requests run and during the input wait. :adv 0 or a compaction cuts a
-request in flight short and requeues its entry unrated, unless the answer
-had already come in whole: that is staged all the same, so an entry is not
-paid for twice.
+  adv_endpoint        http://127.0.0.1:8081/v1/chat/completions
+  adv_api_key         "local"
+  adv_request_extra   "{}"
+  adv_timeout         120 seconds per request
+
+":adv 1" checks all four and reports an invalid one instead of turning
+on. The "adv" option, ratings, staging, b-9 review and session naming
+are those of bgagent.sh; what changes is when the worker asks. It no
+longer waits for the agent to go idle: it asks whenever an entry is
+queued, the agent working or not, one request at a time. The main
+thread hands it closed entries and collects its answers while the
+agent's requests run and during the input wait. ":adv 2" adds a helper:
+once the agent has been idle for 5 seconds, its own model takes queued
+entries too, as a second request in parallel, until the agent needs it
+back.
+
+":adv 0" or an "acl" or "aclr" checkpoint cuts the requests in flight
+short and leaves their entries to be asked again, unless the answer had
+already come in whole: that is staged all the same, so an entry is not
+paid for twice. A compaction cuts nothing; rating goes on while it runs.
+With ":async 1" an autocompaction first waits for the adversary to
+finish; no argument toggles 0, the default, and 1.
 
 bgagent_epoch.sh
 --------------
@@ -631,23 +625,26 @@ A second pass over the bgagent.sh ratings that rates epochs instead of
 entries. Chain it after bgagent.sh, and after advagent.sh where that is
 in the chain:
 ./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh
+
 An epoch is a compaction, marked "EPOCH N" in b-6, with its window: the
 notes between the marker before it and its own, of the entries it moved
 to b-7. Once the first pass has nothing to ask, the adversary is asked
-about one epoch at a time, oldest first. Its prompt is the whole timeline,
-frozen as a prefix the server can cache and repeated byte for byte, then
-the notes changed since, the summary under "Epoch:" and the window notes.
-The prefix is rebuilt only on a new compaction, past 16 KiB of changes or
-at :adv 0. The reply is one line, a rating and a sentence: the sentence
-replaces the epoch's note and the rating goes on the marker, "EPOCH N R",
-so an epoch is asked once. A compaction that stacks on kept summaries
-(aepo) clears their ratings, and they are asked again.
-The rating filters only the list apack! and aco! are shown: 0 drops the
-epoch, its summary and its window; 1 keeps only the summary; 2 keeps the
-window notes rated 2 or 3; 3 keeps everything. Nothing is removed from
-b-4, b-6 or b-7, and a note is lost to the pack only with a 0.
-With :async 2 an autocompaction also waits for the epochs still to rate;
-:async 1 waits for the first pass alone, as before.
+about one epoch at a time, oldest first. Its prompt is the whole
+timeline, frozen as a prefix the server can cache and repeated byte for
+byte, then the notes changed since, the summary under "Epoch:" and the
+window notes. The prefix is rebuilt only on a new compaction, past
+16 KiB of changes, or at :adv 0. The reply is one line, a rating and a
+sentence: the sentence replaces the epoch's note and the rating goes on
+the marker, "EPOCH N R", so an epoch is asked once. A compaction that
+stacks on kept summaries (aepo) clears their ratings, and they are
+asked again.
+
+The rating filters only the list "apack!" and "aco!" are shown: 0 drops
+the epoch, its summary and its window; 1 keeps only the summary; 2
+drops the window notes rated 0 or 1; 3 keeps everything. The pack is not
+shown what the filter drops, but nothing is removed from b-4, b-6 or
+b-7. With :async 2 an autocompaction also waits for the epochs still to
+rate; :async 1 waits for the first pass alone, as before.
 
 An autocompaction that leaves the notes over half of the aco threshold
 degrades the oldest epochs to 1, one at a time, until they fit and stay
@@ -655,41 +652,60 @@ under that half.
 
 subagent.sh
 --------------
-Hands part of a session to a subagent: the same model and endpoint, started
-with a fresh context, so long work does not crowd the main conversation.
-Apply it on top of agent.sh: ./agent.sh subagent.sh
-It is compatible with bgagent.sh, advagent.sh and bgagent_epoch.sh; with
-those the fork log moves from b-9 to b-10.
+Hands part of a session to a subagent: the same model and endpoint with
+a fresh context, so long work does not crowd the main conversation.
+Apply it on top of agent.sh alone, ./agent.sh subagent.sh, or after all
+of agent.sh, bgagent.sh, advagent.sh and bgagent_epoch.sh; a partial
+chain does not apply. The full chain moves the fork log from b-9 to
+b-10.
 
-The new ex command "afork [instructions]" starts a fork. The text is its
-task; without one it works on the agent goal, or a default task. The fork
-logs its own conversation to the /forks/ buffer (b-9, or b-10 in the
-full chain). When it stops, its last message joins the main conversation,
-which carries on with what the fork found out. Checkpoints and
-autocompaction do not apply inside a fork, and a fork cannot fork.
+"afork [instructions]" starts a fork. The text is its task; without one
+it works on the agent goal, or a default task. The fork logs its own
+conversation to the /forks/ buffer, b-9, or b-10 with the full chain.
+When it stops, its last message joins the main conversation, which
+carries on with what the fork found out. Checkpoints and autocompaction
+do not apply inside a fork, and a fork cannot fork.
 
 While a fork runs, the status prompt carries the word "fork". Escape
 stops it and opens a prompt on its log, where a message steers the fork
 and continues it in its own context; the fork joins once a run ends on
 its own, and only the last message of that final run joins the main
-conversation. Ctrl-C cancels the fork alone: nothing of it joins, and the
-main conversation goes on with a note that it was cancelled. The fork
-done/cancelled notice goes to the log the fork was started from. Ctrl-O
-suspends to the editor as usual.
+conversation. Ctrl-C cancels the fork alone: nothing of it joins, and
+the main conversation goes on with a note that it was cancelled. The
+fork done/cancelled notice goes to the log the fork was started from.
+Ctrl-O suspends to the editor as usual.
 
-The new option "afa" lets the agent decide when to fork. Like acl, once
-the context has grown by afa tokens it stops and is asked the fork
-question as a checkpoint in b-8. It answers with afork to fork now, which
-keeps that exchange, or with "apass N" to ask again once the context has
-grown by N more tokens, which drops the exchange. N replaces the afa step
-for that one wait, so with a 15000 token context "apass 5000" asks again
-at about 20000. No argument enables at 5000 or toggles off. afork and
-apass are refused inside a fork.
+The "afa" option lets the agent decide when to fork. Like "acl", once
+the context has grown by "afa" tokens it stops and is asked the fork
+question as a checkpoint in b-8. It answers with "afork" to fork now,
+which keeps that exchange, or with "apass N" to ask again once the
+context has grown by N more tokens, which drops the exchange. N
+replaces the "afa" step for that one wait, so with a 15000-token
+context "apass 5000" asks again at about 20000. No argument enables at
+5000 or toggles off. "afork" and "apass" are refused inside a fork.
 
-The new option "afco" caps how large a fork's context may grow. At the
-limit the fork is asked to summarise in one reply, and that summary is
+The "afco" option caps how large a fork's context may grow. At the
+limit the fork is asked to summarize in one reply, and that summary is
 what joins the main conversation; tool calls in that reply are skipped.
 No argument enables at 20000 or toggles off.
+
+ep_swap.sh
+--------------
+Swaps the two endpoints for a fork, so the fork and the adversary do not
+fight over one server. It needs advagent.sh, for adv_endpoint, and
+subagent.sh, for the fork, so apply it last in the full chain. It has no
+compat block, so the generated chain list leaves it out:
+./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh subagent.sh ep_swap.sh
+
+Every fork asks on adv_endpoint (8081 by default), with ":adv" on or
+off, while new adversary prompts go to endpoint (8080); those already
+queued keep adv_endpoint. Only the URLs are swapped, not the keys,
+request extras or timeouts, so each server must accept the other's. The
+swap holds while ESC stops the fork for steering. If fewer than a fifth
+of the ratable entries are still unrated, the adversary also takes no
+new prompts until the fork ends: that spares the main model's prompt
+cache at the cost of a few late ratings. The end of the fork always
+restores both URLs, discarding any "aep" change made inside it.
 
 lsp.sh
 --------------
