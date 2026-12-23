@@ -1,4 +1,108 @@
 ------------------
+7.10 Basilisk
+------------------
+
+Bug fixes:
+1. An empty EXINIT no longer runs an empty ex command. ex_init now tests
+   that the value is non-empty, so "EXINIT= vi file" starts in the editor
+   instead of entering the print function and showing the first line.
+2. Yank and delete into the default register now rotate on the previous
+   contents of that register instead of on line mode. A single line with
+   no trailing newline goes to "0; multiline contents shift "1-"8 to
+   "2-"9 and land in "1. A named register no longer feeds the rotation,
+   and an uppercase named register appends to itself rather than
+   replacing it.
+3. The markdown horizontal-rule syntax rule captured its match, so the
+   syntax engine took the matched text as an attribute and read past the
+   end of the att array. The group is now non-capturing
+   (^(?:---+|\*\*\*+|___+)\n$), so such lines highlight without the
+   over-read.
+
+Patch2vi 2.0 changes:
+1. Generated scripts are plain output now: one "$VI -em" invocation runs
+   the whole body, and the file writes come before vis 2
+2. The compat terminator is register-numbered: the header names the
+   block's register and === END COMPAT <name> === closes the region.
+   -er and -ew are gone.
+3. nold and nnew are initialized in compat_apply_file.
+4. Runtime leaks are fixed.
+5. deltas.sh is retired and the redundant COMPAT PATCH sub-section
+   dropped: a compat region is now its header, the raw diff and the
+   terminator. Old scripts still read, but scripts written by 2.0 do not
+   read in 1.x, hence the major bump. pgobuild now trains on
+   test_patch2vi.sh, and P2VI_NOBUILD=1 keeps it from rebuilding.
+
+Patch changes:
+1. [agent.sh](https://github.com/kyx0r/nextvi/blob/release/agent.sh):
+   added :aep to set the agent endpoint at runtime (a number or :number
+   the port, /path the path, host[:port] the host; :aep alone restores
+   the conf.c endpoint) and :arq to merge a JSON object into
+   request_extra (:arq alone restores it); both print the new setting
+   and ast shows it.
+   :asum records the compaction summary while a pack runs, and the
+   harness writes it to b-4 as an EPOCH entry. :aepo budgets the stacked
+   summaries in tokens; once they pass the budget an automatic apack
+   merges them into one and moves the merged ones to b-7.
+   :aclr runs rate-only checkpoints as the context grows: it asks only
+   for ratings, runs no anote and leaves the context as sent, so the
+   prompt cache holds. A count prefix caps the checkpoints between
+   compactions, as for acl.
+   :agoal takes a count prefix: [N]agoal text holds the goal for N
+   minutes, which the agent can neither clear nor replace, and a reply
+   without commands after that is asked whether the work is finished.
+   -r [k|dir] resumes the session saved in dir, or the session k before
+   the latest; -r alone is -r 0.
+   apack! now turns agr off for the browsing pack.
+2. [bgagent.sh](https://github.com/kyx0r/nextvi/blob/release/bgagent.sh):
+   a background adversary, a worker thread that rates the session log
+   with the agent's own model while the agent is idle. :adv turns it on;
+   the worker rates the closed USER and TURN entries of b-4 at or above
+   the last EPOCH, oldest first, one per request, and writes the ratings
+   to b-6. It also names the session directory from two to four words
+   asked of the log, so 20261126-232040 becomes
+   blockchain_question_20261126-232040.
+3. [advagent.sh](https://github.com/kyx0r/nextvi/blob/release/advagent.sh):
+   gives that adversary an endpoint of its own (adv_endpoint,
+   adv_api_key, adv_request_extra and adv_timeout in conf.c) and runs it
+   in parallel with the main agent, asking whenever an entry is queued
+   instead of waiting for the agent to go idle. :adv 2 adds a helper:
+   once the agent has been idle for 5 seconds its own model takes
+   queued entries too, as a second request in parallel, until the agent
+   needs it back. :async 1 holds an autocompaction until the adversary
+   has finished.
+4. [bgagent_epoch.sh](https://github.com/kyx0r/nextvi/blob/release/bgagent_epoch.sh):
+   a second pass that rates epochs instead of entries, one at a time and
+   oldest first, from a frozen timeline prefix the server can cache. Its
+   rating filters only the list apack! and aco! show: 0 drops the
+   epoch, 1 keeps only the summary, 2 drops the window notes rated 0
+   or 1 and 3 keeps everything. An autocompaction that leaves the notes
+   over half of the aco threshold degrades the oldest epochs to 1 until
+   they fit.
+5. [subagent.sh](https://github.com/kyx0r/nextvi/blob/release/subagent.sh):
+   hands part of a session to a subagent on the same model and endpoint
+   with a fresh context. :afork [instructions] starts a fork, which logs
+   to /forks/ and joins the main conversation with its last message;
+   ESC stops it and steers it from its log, ^C cancels it alone. :afa
+   lets the agent decide when to fork, :apass N asks again once the
+   context has grown by N more tokens and :afco caps how large a fork's
+   context may grow, summarizing at the limit.
+6. [ep_swap.sh](https://github.com/kyx0r/nextvi/blob/release/ep_swap.sh):
+   swaps the two endpoints for a fork, so the fork and the adversary do
+   not fight over one server: every fork asks on adv_endpoint, with :adv
+   on or off, while new adversary prompts go to endpoint; those already
+   queued keep adv_endpoint. Only the URLs are swapped, not the keys,
+   request extras or timeouts, so each server must accept the other's.
+   It needs advagent.sh and subagent.sh, so it goes last in the full
+   chain.
+7. [cbas.sh](https://github.com/kyx0r/nextvi/blob/release/cbas.sh): removed.
+8. [patch2vi.sh](https://github.com/kyx0r/nextvi/blob/release/patch2vi.sh):
+   gains help and usage docs, commit_chain, commit_drop, base_fix,
+   compat_fix and reanchor, dump_commit and view_commit in place of
+   dump_head and view_head, a NO PREIMAGE message naming anchors a6-a9,
+   and p2v_git_src, which now excludes only the generated scripts and
+   not every *.sh.
+
+------------------
 7.9 Basilisk
 ------------------
 
