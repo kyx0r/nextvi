@@ -1576,8 +1576,8 @@ extern int xlwauto;
 extern int xhllw;
 ??!219reg vi.h:501:m52sc %? %@2142sc!0?
 '\''6i int ex_lwsync(void);
-??!219reg vi.h:561:m62sc %? %@2142sc!vis 2b0wb1wb2wb3wb4wb5w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'conf.c' 'ex.c' 'lbuf.c' 'ren.c' 'vi.c' 'vi.h' "$P2VIF"
+??!219reg vi.h:561:m62sc %? %@2142sc!b0wb1wb2wb3wb4wb5wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'conf.c' 'ex.c' 'lbuf.c' 'ren.c' 'vi.c' 'vi.h' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

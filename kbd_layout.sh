@@ -82,8 +82,8 @@ char \*term_att\(int att\)
 1;4;7;8;9??!219reg term.c:1742sc %? %@2132sc!0?
 '\''1i 		if (*tibuf > 0 && conf_kmap(0)[*tibuf])
 			*tibuf = *conf_kmap(0)[*tibuf];
-??!219reg term.c:174:m12sc %? %@2142sc!vis 2b0wb1w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'kmap.h' 'term.c' "$P2VIF"
+??!219reg term.c:174:m12sc %? %@2142sc!b0wb1wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'kmap.h' 'term.c' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

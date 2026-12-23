@@ -637,8 +637,8 @@ static void *ec_hi(char *loc, char *cmd, char *arg)
 
 ??!219reg ex.c:1322:m12sc %? %@2142sc!0?
 '\''2i 	{"hi", ec_hi},
-??!219reg ex.c:1828:m22sc %? %@2142sc!vis 2b0wb1w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'conf.c' 'ex.c' "$P2VIF"
+??!219reg ex.c:1828:m22sc %? %@2142sc!b0wb1wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'conf.c' 'ex.c' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

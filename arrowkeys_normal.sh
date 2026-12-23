@@ -98,8 +98,8 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 		} else	/* Not a 033[X command so we abort */
 			return 0;
 		break;
-??!219reg vi.c:493:m12sc %? %@2142sc!vis 2b0w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'vi.c' "$P2VIF"
+??!219reg vi.c:493:m12sc %? %@2142sc!b0wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'vi.c' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

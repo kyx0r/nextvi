@@ -37,7 +37,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 b3%ya 972sc %? %@972sc!b01b11b21232;233??211reg232;233??!211reg ? %@2210?
 2sc %? %@2312sc!b11233??211reg233??!211reg ? %@2210?
 2sc %? %@2322sc!b11211reg ? %@2210?
-2sc %? %@2332sc!vis 2b0wb1wb2w2q' > "$P2VIF".d
+2sc %? %@2332sc!b0wb1wb2wvis 22q' > "$P2VIF".d
 printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 %f> int xregs_n;			/\* allocated register count \*/
 int xdefreg;			/\* ex default register \*/
@@ -1096,7 +1096,7 @@ printf '%s\n' '2sc!fr 98b1m!%ya 98?0?
 ?'\''1s/et \*rs = rset_s/tr *rs = rstr_/1??1??1q'\''1s/et( \*.* rs)et_s/tr\1tr_/2??2??'\''1220reg p OK vi.c:687:s22sc %? %@2162sc!0?
 1;2??!219reg vi.c:687:r233:m12sc %? %@2142sc!0?
 '\''2s/et/tr/??!219reg vi.c:728:r233:m22sc %? %@2142sc!p compat 233 applied: src=rstr.sh' > "$P2VIF".233
-EXINIT='%ya 97:? %@97' $VI -e 'ex.c' 'vi.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".233 "$P2VIF".d
+EXINIT='%ya 97:? %@97' $VI -em 'ex.c' 'vi.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".233 "$P2VIF".d
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

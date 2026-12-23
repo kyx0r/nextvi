@@ -569,8 +569,8 @@ static pthread_mutex_t term_mtx = PTHREAD_MUTEX_INITIALIZER;
 grp 09??-7m 1220reg p OK vi.c:10:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg vi.c:102sc %? %@2132sc!0?
 '\''1i #include <pthread.h>
-??!219reg vi.c:10:m12sc %? %@2142sc!vis 2b0wb1wb2wb3wb4w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'cbuild.sh' 'conf.c' 'ex.c' 'term.c' 'vi.c' "$P2VIF"
+??!219reg vi.c:10:m12sc %? %@2142sc!b0wb1wb2wb3wb4wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'cbuild.sh' 'conf.c' 'ex.c' 'term.c' 'vi.c' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

@@ -1684,8 +1684,8 @@ static void agent_adv_collect2(struct agent_adv_job *j)
 ??!219reg cbuild.sh:374:m12sc %? %@2142sc!0?
 '\''2c                 "editor with the compaction due; a later :a waits again.\n" \
                 "With 2 it also waits for every epoch to be rated.")
-??!219reg cbuild.sh:379:m22sc %? %@2142sc!vis 2b0wb1w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'agent.c' 'cbuild.sh' "$P2VIF"
+??!219reg cbuild.sh:379:m22sc %? %@2142sc!b0wb1wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'agent.c' 'cbuild.sh' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

@@ -2197,8 +2197,8 @@ void rstr_free(rstr *rs);
 ??!219reg vi.h:223:m42sc %? %@2142sc!0?
 '\''5s/et/tr/??!219reg vi.h:518:m52sc %? %@2142sc!0?
 '\''6s/et/tr/??!219reg vi.h:558:m62sc %? %@2142sc!0?
-'\''7s/et/tr/??!219reg vi.h:621:m72sc %? %@2142sc!vis 2b0wb1wb2wb3wb4w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'ex.c' 'lbuf.c' 'regex.c' 'vi.c' 'vi.h' "$P2VIF"
+'\''7s/et/tr/??!219reg vi.h:621:m72sc %? %@2142sc!b0wb1wb2wb3wb4wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'ex.c' 'lbuf.c' 'regex.c' 'vi.c' 'vi.h' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

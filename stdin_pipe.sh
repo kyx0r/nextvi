@@ -438,8 +438,8 @@ int main\(int argc, char \*argv\[]\)1??0?
 ??!219reg vi.c:1824:m12sc %? %@2142sc!0?
 '\''2c 		} else if (!argv[i][1])
 			term_ufd.fd = MAX(0, open(ctermid(NULL), O_RDONLY));
-??!219reg vi.c:1840:m22sc %? %@2142sc!vis 2b0wb1wb2w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'ex.c' 'term.c' 'vi.c' "$P2VIF"
+??!219reg vi.c:1840:m22sc %? %@2142sc!b0wb1wb2wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'ex.c' 'term.c' 'vi.c' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

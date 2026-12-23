@@ -33,7 +33,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 f> [ /]visual[.]sh 20??b220?? %ya 231230reg 1231??0?
 fr 98211reg fr 230f> 1??!? %@221fr 980?
 b1%ya 972sc %? %@972sc!b01211reg ? %@2210?
-2sc %? %@2312sc!vis 2b0w2q' > "$P2VIF".d
+2sc %? %@2312sc!b0wvis 22q' > "$P2VIF".d
 printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 %f> 			xoff, col\);
 	} else \{
@@ -155,7 +155,7 @@ printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 5??-1m 1220reg p OK vi.c:616:a52sc %? %@2152sc!0?
 1;2;3;4;5??!219reg vi.c:616:r2312sc %? %@2132sc!0?
 '\''1s/]"/] %s"/??!219reg vi.c:616:r231:m12sc %? %@2142sc!p compat 231 applied: src=visual.sh' > "$P2VIF".231
-EXINIT='%ya 97:? %@97' $VI -e 'vi.c' "$P2VIF".0 "$P2VIF".231 "$P2VIF".d
+EXINIT='%ya 97:? %@97' $VI -em 'vi.c' "$P2VIF".0 "$P2VIF".231 "$P2VIF".d
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

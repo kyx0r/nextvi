@@ -41,7 +41,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 2sc %? %@2322sc!b31b81b61234??211reg234??!211reg ? %@2210?
 2sc %? %@2332sc!b41b71b81235??211reg235??!211reg ? %@2210?
 2sc %? %@2342sc!b71211reg ? %@2210?
-2sc %? %@2352sc!vis 2b0wb1wb2wb3wb4wb5wb6wb7wb8w2q' > "$P2VIF".d
+2sc %? %@2352sc!b0wb1wb2wb3wb4wb5wb6wb7wb8wvis 22q' > "$P2VIF".d
 printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 %f> \*\) CFLAGS="\$CFLAGS -D_DEFAULT_SOURCE" ;;
 esac
@@ -3635,7 +3635,7 @@ printf '%s\n' '2sc!fr 98b7m!%ya 98?0?
 '\''1i 		vi_visual_attrib(s, row);
 ??!219reg vi.c:530:r235:m12sc %? %@2142sc!0?
 '\''2d??!219reg vi.c:532:r235:m22sc %? %@2142sc!p compat 235 applied: src=visual.sh src=linewrap_v2.sh' > "$P2VIF".235
-EXINIT='%ya 97:? %@97' $VI -e 'cbuild.sh' 'conf.c' 'ex.c' 'lbuf.c' 'led.c' 'ren.c' 'treesitter.c' 'vi.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".233 "$P2VIF".234 "$P2VIF".235 "$P2VIF".d
+EXINIT='%ya 97:? %@97' $VI -em 'cbuild.sh' 'conf.c' 'ex.c' 'lbuf.c' 'led.c' 'ren.c' 'treesitter.c' 'vi.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".233 "$P2VIF".234 "$P2VIF".235 "$P2VIF".d
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

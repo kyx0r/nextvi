@@ -35,7 +35,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 fr 98211reg fr 230f> 1??!? %@221fr 980?
 b7%ya 972sc %? %@972sc!err 0b61b41err 1232??211reg232??!211reg ? %@2210?
 2sc %? %@2312sc!b41211reg ? %@2210?
-2sc %? %@2322sc!vis 2b0wb1wb2wb3wb4wb5w2q' > "$P2VIF".d
+2sc %? %@2322sc!b0wb1wb2wb3wb4wb5wvis 22q' > "$P2VIF".d
 printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 %f> \(\?:\(\[,;]#\?\)\[ \\t]\*\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\
 \(\?:'\''\[0-9]\+\)\|\(\[\.\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\(\[0-9]\+\)\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\)\*\[ \\t]\*\)\*\)\\
@@ -4071,7 +4071,7 @@ static void vi_drawdiag\(const char \*diag, int sev, int r, int col\)
 ?'\''3s/col, 0, x/wx + col, 0, w/1??1??1q'\''3s/(col,.*0, )x/wx + \1w/2??2??'\''3220reg p OK vi.c:119:s22sc %? %@2162sc!0?
 1;2??!219reg vi.c:119:r231:m32sc %? %@2142sc!0?
 '\''4s/row - xtop/scrrow/??!219reg vi.c:218:r231:m42sc %? %@2142sc!0?
-'\''5s/row - xtop/scrrow/??!219reg vi.c:225:r231:m52sc %? %@2142sc!vis 2b6wvis 3p compat 231 applied: src=lsp.sh' > "$P2VIF".231
+'\''5s/row - xtop/scrrow/??!219reg vi.c:225:r231:m52sc %? %@2142sc!b6wp compat 231 applied: src=lsp.sh' > "$P2VIF".231
 # Compat 232 src=visual.sh
 printf '%s\n' '2sc!fr 98b4m!%ya 98?0?
 %f> static int vi_visual;			/\* visual mode: 0=off, '\''v'\''=char, '\''V'\''=line '\''b'\''=block \*/
@@ -4146,7 +4146,7 @@ static int vi_voff;			/\* selection anchor column \*/4??0?
 ??!219reg vi.c:364:r232:m32sc %? %@2142sc!0?
 '\''4i 	vi_vfocused = 1;
 ??!219reg vi.c:381:r232:m42sc %? %@2142sc!p compat 232 applied: src=visual.sh' > "$P2VIF".232
-EXINIT='%ya 97:? %@97' $VI -e 'conf.c' 'ex.c' 'led.c' 'term.c' 'vi.c' 'vi.h' 'lsp.c' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".d
+EXINIT='%ya 97:? %@97' $VI -em 'conf.c' 'ex.c' 'led.c' 'term.c' 'vi.c' 'vi.h' 'lsp.c' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".d
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

@@ -372,8 +372,8 @@ extern rset \*fsincl;.*?
 '\''1i 	char readonly;			/* read only */
 ??!219reg vi.h:477:m12sc %? %@2142sc!0?
 '\''2i extern char readonly;
-??!219reg vi.h:622:m22sc %? %@2142sc!vis 2b0wb1wb2wb3w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'conf.c' 'ex.c' 'vi.c' 'vi.h' "$P2VIF"
+??!219reg vi.h:622:m22sc %? %@2142sc!b0wb1wb2wb3wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'conf.c' 'ex.c' 'vi.c' 'vi.h' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

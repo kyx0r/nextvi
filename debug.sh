@@ -201,8 +201,8 @@ void syn_done(void)
 	ren_done();
 	led_alldone();
 	free(tibuf);
-??!219reg vi.c:1869:m12sc %? %@2142sc!vis 2b0wb1wb2wb3wb4w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'ex.c' 'led.c' 'regex.c' 'ren.c' 'vi.c' "$P2VIF"
+??!219reg vi.c:1869:m12sc %? %@2142sc!b0wb1wb2wb3wb4wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'ex.c' 'led.c' 'regex.c' 'ren.c' 'vi.c' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

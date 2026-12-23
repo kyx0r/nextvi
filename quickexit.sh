@@ -364,8 +364,8 @@ extern int xfr;9??0?
 '\''2i is.quickexit = 0; \
 ??!219reg vi.h:446:m22sc %? %@2142sc!0?
 '\''3i extern int xqe;
-??!219reg vi.h:493:m32sc %? %@2142sc!vis 2b0wb1wb2wb3wb4w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'conf.c' 'ex.c' 'led.c' 'vi.c' 'vi.h' "$P2VIF"
+??!219reg vi.h:493:m32sc %? %@2142sc!b0wb1wb2wb3wb4wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'conf.c' 'ex.c' 'led.c' 'vi.c' 'vi.h' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

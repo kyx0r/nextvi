@@ -777,8 +777,8 @@ extern int xexec_dep;.*(#define exbuf_load\(buf\) \\)
 	xoff = buf->off; \\9??0?
 grp 09??-7m 1220reg p OK vi.h:523:a92sc %? %@2152sc!'\''00?
 1;2;3;4;5;6;7;8;9??!219reg vi.h:5232sc %? %@2132sc!0?
-'\''1s/3/4/??!219reg vi.h:523:m12sc %? %@2142sc!vis 2b0wb1wb2wb3w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'conf.c' 'ex.c' 'vi.c' 'vi.h' "$P2VIF"
+'\''1s/3/4/??!219reg vi.h:523:m12sc %? %@2142sc!b0wb1wb2wb3wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'conf.c' 'ex.c' 'vi.c' 'vi.h' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

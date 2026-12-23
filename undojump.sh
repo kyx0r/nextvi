@@ -190,8 +190,8 @@ int lbuf_findchar\(struct lbuf \*lb, char \*cs, int cmd, int n, int \*r, int \*o
 '\''1i 	int hist_j;			/* undo jump head in hist[] */
 ??!219reg vi.h:194:m12sc %? %@2142sc!0?
 '\''2i int lbuf_undojump(struct lbuf *lb, int *pos, int *off);
-??!219reg vi.h:212:m22sc %? %@2142sc!vis 2b0wb1wb2w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'lbuf.c' 'vi.c' 'vi.h' "$P2VIF"
+??!219reg vi.h:212:m22sc %? %@2142sc!b0wb1wb2wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'lbuf.c' 'vi.c' 'vi.h' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

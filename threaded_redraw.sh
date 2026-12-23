@@ -737,8 +737,8 @@ void vi\(int init\);4??0?
 1;4;7??!219reg vi.h:6172sc %? %@2132sc!0?
 '\''1s/ r/ __thread r/??!219reg vi.h:253:m12sc %? %@2142sc!0?
 '\''2i void vi_rendwait(void);
-??!219reg vi.h:617:m22sc %? %@2142sc!vis 2b0wb1wb2wb3wb4w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'cbuild.sh' 'ren.c' 'term.c' 'vi.c' 'vi.h' "$P2VIF"
+??!219reg vi.h:617:m22sc %? %@2142sc!b0wb1wb2wb3wb4wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'cbuild.sh' 'ren.c' 'term.c' 'vi.c' 'vi.h' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

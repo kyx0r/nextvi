@@ -13829,8 +13829,8 @@ extern int xexec_dep;.*(#define exbuf_load\(buf\) \\)
 ??!219reg vi.h:449:m22sc %? %@2142sc!0?
 '\''3i extern int xaspec;
 ??!219reg vi.h:495:m32sc %? %@2142sc!0?
-'\''4s/3/8/??!219reg vi.h:523:m42sc %? %@2142sc!vis 2b0wb1wb2wb3wb4wb5wb6wb7wb8wb9wb10wb11wb12wb13w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'agent.c' 'agent.h' 'cJSON.c' 'cJSON.h' 'cbuild.sh' 'conf.c' 'ex.c' 'exspec.awk' 'lbuf.c' 'led.c' 'regex.c' 'term.c' 'vi.c' 'vi.h' "$P2VIF"
+'\''4s/3/8/??!219reg vi.h:523:m42sc %? %@2142sc!b0wb1wb2wb3wb4wb5wb6wb7wb8wb9wb10wb11wb12wb13wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'agent.c' 'agent.h' 'cJSON.c' 'cJSON.h' 'cbuild.sh' 'conf.c' 'ex.c' 'exspec.awk' 'lbuf.c' 'led.c' 'regex.c' 'term.c' 'vi.c' 'vi.h' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

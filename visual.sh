@@ -33,7 +33,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 f> [ /]lsp[.]sh 20??b320?? %ya 231230reg 1231??0?
 fr 98211reg fr 230f> 1??!? %@221fr 980?
 b2%ya 972sc %? %@972sc!b11211reg ? %@2210?
-2sc %? %@2312sc!vis 2b0wb1w2q' > "$P2VIF".d
+2sc %? %@2312sc!b0wb1wvis 22q' > "$P2VIF".d
 printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 %f> 		A\(GR1 \| SYN_BD \| SYN_ATT, 1, GR1, AY1, YE, WH1, AY1, YE, WH1, AY1, YE, WH1, AY1, YE, WH1\), 2},
 
@@ -1404,7 +1404,7 @@ printf '%s\n' '2sc!fr 98b1m!%ya 98?0?
 '\''2d??!219reg vi.c:344:r231:m22sc %? %@2142sc!0?
 '\''3s/\{ \{/{/??!219reg vi.c:2020:r231:m32sc %? %@2142sc!0?
 '\''4d??!219reg vi.c:2029:r231:m42sc %? %@2142sc!p compat 231 applied: src=lsp.sh' > "$P2VIF".231
-EXINIT='%ya 97:? %@97' $VI -e 'conf.c' 'vi.c' "$P2VIF".0 "$P2VIF".231 "$P2VIF".d
+EXINIT='%ya 97:? %@97' $VI -em 'conf.c' 'vi.c' "$P2VIF".0 "$P2VIF".231 "$P2VIF".d
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

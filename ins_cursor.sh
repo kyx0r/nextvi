@@ -290,8 +290,8 @@ extern rset \*fsincl;9??0?
 1;4;7;8;9??!219reg vi.h:6112sc %? %@2132sc!0?
 '\''1i extern char conf_curins[];
 extern char conf_curnorm[];
-??!219reg vi.h:611:m12sc %? %@2142sc!vis 2b0wb1wb2w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'conf.c' 'led.c' 'vi.h' "$P2VIF"
+??!219reg vi.h:611:m12sc %? %@2142sc!b0wb1wb2wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'conf.c' 'led.c' 'vi.h' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

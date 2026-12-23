@@ -892,8 +892,8 @@ static int vi_change\(int r1, int o1, int r2, int o2, int lnmode\)
 '\''10i 				_break:
 				vi_mod = 0;
 				break;
-??!219reg vi.c:1521:m102sc %? %@2142sc!vis 2b0wb1w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'led.c' 'vi.c' "$P2VIF"
+??!219reg vi.c:1521:m102sc %? %@2142sc!b0wb1wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'led.c' 'vi.c' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"

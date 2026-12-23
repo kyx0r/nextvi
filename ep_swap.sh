@@ -564,8 +564,8 @@ static void agent_adv_pause(int on)
 	 * this discards any aep change made inside the fork. */
 	endpoint = ep_saved;
 	adv_endpoint = aep_saved;
-??!219reg agent.c:8643:m122sc %? %@2142sc!vis 2b0w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'agent.c' "$P2VIF"
+??!219reg agent.c:8643:m122sc %? %@2142sc!b0wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'agent.c' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
