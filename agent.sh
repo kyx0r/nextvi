@@ -9699,7 +9699,7 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "Prints entries N through M of b-4 and b-7 in number order, with\n" \
                 "their headers. Entries from b-7, those removed or replaced by anote,\n" \
                 "a 0 rating or compaction, have trimmed after each header and precede\n" \
-                "a current entry of the same number. entries is as for anote, with $ " \
+                "a current entry of the same number. entries is as for anote, with $\n" \
                 "the last number in either buffer. parts is part indexes or role\n" \
                 "names, separated by spaces, not both: 0 reasoning, 1 text, 2+2k and\n" \
                 "3+2k the command and result of call k; EPOCH, USER, TURN and NOTICE\n" \
@@ -23285,7 +23285,7 @@ index 00000000..cab5feb4
 +
 +#endif
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c..4fcb1f14 100755
+index c836c94c..a1942723 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
 @@ -65,6 +65,337 @@ build() {
@@ -23384,7 +23384,7 @@ index c836c94c..4fcb1f14 100755
 +                "Prints entries N through M of b-4 and b-7 in number order, with\n" \
 +                "their headers. Entries from b-7, those removed or replaced by anote,\n" \
 +                "a 0 rating or compaction, have trimmed after each header and precede\n" \
-+                "a current entry of the same number. entries is as for anote, with $ " \
++                "a current entry of the same number. entries is as for anote, with $\n" \
 +                "the last number in either buffer. parts is part indexes or role\n" \
 +                "names, separated by spaces, not both: 0 reasoning, 1 text, 2+2k and\n" \
 +                "3+2k the command and result of call k; EPOCH, USER, TURN and NOTICE\n" \
