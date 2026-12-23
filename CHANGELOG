@@ -45,14 +45,26 @@ Patch changes:
    merges them into one and moves the merged ones to b-7.
    :aclr runs rate-only checkpoints as the context grows: it asks only
    for ratings, runs no anote and leaves the context as sent, so the
-   prompt cache holds. A count prefix caps the checkpoints between
-   compactions, as for acl.
+   prompt cache holds.
    :agoal takes a count prefix: [N]agoal text holds the goal for N
    minutes, which the agent can neither clear nor replace, and a reply
    without commands after that is asked whether the work is finished.
    -r [k|dir] resumes the session saved in dir, or the session k before
    the latest; -r alone is -r 0.
    apack! now turns agr off for the browsing pack.
+   Terminal output now goes through agent_put/term_put, which erase the
+   cursor-line status before output and redraw it after; while the agent
+   runs, that line shows ~tokens/aco (or ~tokens without aco), and the
+   status stays up through interactive tool runs.
+   :aout takes an optional [brange] argument.
+   The acl 1 mode is removed: the context is rebuilt from b-4 after a log
+   edit and when a checkpoint ends, not before every request. [count]acl
+   (and [count]aclr) allows that many automatic checkpoints in a
+   compaction window, the span between compactions or from a new
+   conversation; once spent, no automatic checkpoint or budget check runs
+   until the next compaction, though a manual acheck still runs. Setting
+   acl resets the count, ast shows it as K of N run, and 0 or no count is
+   unlimited.
 2. [bgagent.sh](https://github.com/kyx0r/nextvi/blob/release/bgagent.sh):
    a background adversary, a worker thread that rates the session log
    with the agent's own model while the agent is idle. :adv turns it on;
