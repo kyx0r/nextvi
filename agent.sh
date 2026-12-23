@@ -257,14 +257,15 @@ static int agent_acl_spent(int r)
 }
 
 /* Where acl (r 0) or aclr (r 1) is due: budget tokens past the mark.
- * A compaction ends the window a budget lives in, so a due point past
- * aco is pulled back to it: checkpoints and budget checks come before
- * the compaction, never leak past it. A mark already at aco is past
- * the window'\''s end; the compaction resets it. */
+ * A positive aclr due past aco is pulled back to it, so the turns are
+ * rated once more before the compaction. acl and budget checks are not,
+ * the compaction runs first. A mark already at aco is past the window,
+ * the compaction resets it. */
 static double agent_acl_due(int r, int budget)
 {
 	double due = agent_acl_mark[r] + budget;
-	if (xaco > 0 && agent_acl_mark[r] < xaco && due > xaco)
+	if (r == 1 && xaclr > 0 && xaco > 0 &&
+			agent_acl_mark[r] < xaco && due > xaco)
 		due = xaco;
 	return due;
 }
@@ -13843,10 +13844,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..310debfa
+index 00000000..ff92757f
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5858 @@
+@@ -0,0 +1,5859 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -14074,14 +14075,15 @@ index 00000000..310debfa
 +}
 +
 +/* Where acl (r 0) or aclr (r 1) is due: budget tokens past the mark.
-+ * A compaction ends the window a budget lives in, so a due point past
-+ * aco is pulled back to it: checkpoints and budget checks come before
-+ * the compaction, never leak past it. A mark already at aco is past
-+ * the window's end; the compaction resets it. */
++ * A positive aclr due past aco is pulled back to it, so the turns are
++ * rated once more before the compaction. acl and budget checks are not,
++ * the compaction runs first. A mark already at aco is past the window,
++ * the compaction resets it. */
 +static double agent_acl_due(int r, int budget)
 +{
 +	double due = agent_acl_mark[r] + budget;
-+	if (xaco > 0 && agent_acl_mark[r] < xaco && due > xaco)
++	if (r == 1 && xaclr > 0 && xaco > 0 &&
++			agent_acl_mark[r] < xaco && due > xaco)
 +		due = xaco;
 +	return due;
 +}
