@@ -1996,24 +1996,24 @@ static char \*agent_snapshot\(char \*loc\)
 %f+ 					if \(nogr\)
 						restore\(xagr\)
 					nogr = 0;4??0?
-4??+2m 50220reg p OK agent.c:5413:a42sc %? %@2152sc!1q0?
+4??+2m 50220reg p OK agent.c:5435:a42sc %? %@2152sc!1q0?
 grp 1%f+ 					if \(nogr\).*?
 						restore\(xagr\).*?
 (					nogr = 0;)7??0?
-grp 07??m 50220reg p OK agent.c:5413:a72sc %? %@2152sc!1q0?
+grp 07??m 50220reg p OK agent.c:5435:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 					 \* the session log it belongs to\. \*/
 					agent_log\("NOTICE", "compaction complete"\);
 					/\* The pack is over: the guardrail is back\. \*/.*(				})
 				agent_cancel = 0;
 			}8??0?
-grp 08??-4m 50220reg p OK agent.c:5413:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 50220reg p OK agent.c:5435:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 					agent_logbuf = 3;
 					/\* b-8 is b-4 again: this is where the compaction is
 					 \* over, not where asum stopped the run\. Logged to.*(			sbufn_cut\(line, 0\))
 			ins_init\(is\)
 		}9??0?
-grp 09??-7m 50220reg p OK agent.c:5413:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:54132sc %? %@2132sc!0?
+grp 09??-7m 50220reg p OK agent.c:5435:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:54352sc %? %@2132sc!0?
 ?0?
 %f+ 			"2 - useful, informs the remaining work: a summary\\n",
 			"3 - essential, a decision, finding or state the task depends on\\n"};
@@ -2024,24 +2024,24 @@ static char \*agent_snapshot\(char \*loc\)
 %f+ 			"2 - useful, informs the remaining work: a summary\\n",
 			"3 - essential, a decision, finding or state the task depends on\\n"};
 		int seen = 0, r, row, unrated = 0;4??0?
-4??+2m 51220reg p OK agent.c:5507:a42sc %? %@2152sc!1q0?
+4??+2m 51220reg p OK agent.c:5529:a42sc %? %@2152sc!1q0?
 grp 1%f+ 			"2 - useful, informs the remaining work: a summary\\n",.*?
 			"3 - essential, a decision, finding or state the task depends on\\n"};.*?
 (		int seen = 0, r, row, unrated = 0;)7??0?
-grp 07??m 51220reg p OK agent.c:5507:a72sc %? %@2152sc!1q0?
+grp 07??m 51220reg p OK agent.c:5529:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		static char \*legend\[] = \{
 			"0 - dead weight: omit\\n",
 			"1 - low, minor, superseded or only mechanics: a phrase at most\\n",.*(		/\* Without a rating to explain, as after a compaction resets)
 		 \* them all, the legend is left out\. \*/
 		if \(seen\) \{8??0?
-grp 08??-8m 51220reg p OK agent.c:5507:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-8m 51220reg p OK agent.c:5529:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	if \(rated\) \{
 		/\* The legend covers only the ratings listed, each with its
 		 \* weighting; every note is listed, current or trimmed\. \*/.*(			sbuf_str\(task, "Ratings:\\n"\))
 			if \(unrated\)
 				sbuf_str\(task, "\? - judge by content\\n"\)9??0?
-grp 09??-11m 51220reg p OK agent.c:5507:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:55072sc %? %@2132sc!0?
+grp 09??-11m 51220reg p OK agent.c:5529:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:55292sc %? %@2132sc!0?
 ?0?
 %f+ 		for \(int i = 0; i < lbuf_len\(notes\); i\+\+\)
 			if \(agent_note_line\(notes->ln\[i], &n, &r\) && \(n >= from \|\|
@@ -2056,17 +2056,17 @@ static char \*agent_snapshot\(char \*loc\)
 		for \(int k = 0; k < cnt && !unrated; k\+\+\)
 			unrated = agent_ratable\(spans \+ k\) &&
 				!agent_note\(spans\[k]\.n, &r, &row\);2??0?
-2??m 52220reg p OK agent.c:5510:a22sc %? %@2152sc!1q0?
+2??m 52220reg p OK agent.c:5532:a22sc %? %@2152sc!1q0?
 %f+ 					agent_span_numbered\(spans, cnt, n\)\)\)
 				seen \|= 1 << r;3??0?
-3??m 52220reg p OK agent.c:5510:a32sc %? %@2152sc!1q0?
+3??m 52220reg p OK agent.c:5532:a32sc %? %@2152sc!1q0?
 %f+ 		for \(int i = 0; i < lbuf_len\(notes\); i\+\+\)
 			if \(agent_note_line\(notes->ln\[i], &n, &r\) && \(n >= from \|\|4??0?
-4??+2m 52220reg p OK agent.c:5510:a42sc %? %@2152sc!1q0?
+4??+2m 52220reg p OK agent.c:5532:a42sc %? %@2152sc!1q0?
 %f+ 		for \(int k = 0; k < cnt && !unrated; k\+\+\)
 			unrated = agent_ratable\(spans \+ k\) &&
 				!agent_note\(spans\[k]\.n, &r, &row\);5??0?
-5??-2m 52220reg p OK agent.c:5510:a52sc %? %@2152sc!1q0?
+5??-2m 52220reg p OK agent.c:5532:a52sc %? %@2152sc!1q0?
 %f+ 		f............0. i.....u._.........\)...\+..
 ....f........no.._.....not.s-................&. ............\|
 .	.	...e....pa......e........s...........
@@ -2074,24 +2074,24 @@ static char \*agent_snapshot\(char \*loc\)
 ..f.............. ... c.. .. .u.r..e.. .\+..
 .	...rat.. =..g..t........\(....... k\) ..
 .			!a.......t..s..n...]\..,..r,....w\).6??0?
-6??+2m 52220reg p OK agent.c:5510:a62sc %? %@2152sc!1q0?
+6??+2m 52220reg p OK agent.c:5532:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		for \(int i = 0; i < lbuf_len\(notes\); i\+\+\).*?
 			if \(agent_note_line\(notes->ln\[i], &n, &r\) && \(n >= from \|\|.*?
 (					agent_span_numbered\(spans, cnt, n\)\)\))7??0?
-grp 07??m 52220reg p OK agent.c:5510:a72sc %? %@2152sc!1q0?
+grp 07??m 52220reg p OK agent.c:5532:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		static char \*legend\[] = \{
 			"0 - dead weight: omit\\n",
 			"1 - low, minor, superseded or only mechanics: a phrase at most\\n",.*(		/\* Without a rating to explain, as after a compaction resets)
 		 \* them all, the legend is left out\. \*/
 		if \(seen\) \{8??0?
-grp 08??-5m 52220reg p OK agent.c:5510:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 52220reg p OK agent.c:5532:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	if \(rated\) \{
 		/\* The legend covers only the ratings listed, each with its
 		 \* weighting; every note is listed, current or trimmed\. \*/.*(			sbuf_str\(task, "Ratings:\\n"\))
 			if \(unrated\)
 				sbuf_str\(task, "\? - judge by content\\n"\)9??0?
-grp 09??-8m 52220reg p OK agent.c:5510:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:55102sc %? %@2132sc!0?
+grp 09??-8m 52220reg p OK agent.c:5532:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:55322sc %? %@2132sc!0?
 ?0?
 %f+ 	int merge = 0;
 	if \(agent_start\(\)\)
@@ -2103,24 +2103,24 @@ static char \*agent_snapshot\(char \*loc\)
 %f+ 	int merge = 0;
 	if \(agent_start\(\)\)
 		return agent_init_error;4??0?
-4??+2m 53220reg p OK agent.c:5555:a42sc %? %@2152sc!1q0?
+4??+2m 53220reg p OK agent.c:5577:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	int merge = 0;.*?
 	if \(agent_start\(\)\).*?
 (		return agent_init_error;)7??0?
-grp 07??m 53220reg p OK agent.c:5555:a72sc %? %@2152sc!1q0?
+grp 07??m 53220reg p OK agent.c:5577:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	void \*ret;
 	int browse = !strcmp\(cmd, "apack!"\);
 	unsigned long epoch = agent_epoch;.*(	char \*original = agent_text\(tempbufs\[3]\.lb\);)
 	char \*archive = agent_rotate_log\(\);
 	if \(!archive\) \{8??0?
-grp 08??-5m 53220reg p OK agent.c:5555:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 53220reg p OK agent.c:5577:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		sbuf_str\(task, "Return control to the user once complete\.\\n\\033"\)
 	sbufn_ret\(task, task->s\)
 }.*(		return "cannot archive session log";)
 	}
 	/\* Detach the prior conversation so a failed pack can restore it\. \*/9??0?
-grp 09??-10m 53220reg p OK agent.c:5555:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:55552sc %? %@2132sc!0?
+grp 09??-10m 53220reg p OK agent.c:5577:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:55772sc %? %@2132sc!0?
 ?0?
 %f+ 			agent_save\(3\);
 		cJSON_Delete\(history\);
@@ -2132,24 +2132,24 @@ static char \*agent_snapshot\(char \*loc\)
 %f+ 			agent_save\(3\);
 		cJSON_Delete\(history\);
 	}4??0?
-4??+2m 54220reg p OK agent.c:5641:a42sc %? %@2152sc!1q0?
+4??+2m 54220reg p OK agent.c:5663:a42sc %? %@2152sc!1q0?
 grp 1%f+ 			agent_save\(3\);.*?
 		cJSON_Delete\(history\);.*?
 (	})7??0?
-grp 07??m 54220reg p OK agent.c:5641:a72sc %? %@2152sc!1q0?
+grp 07??m 54220reg p OK agent.c:5663:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	} else \{
 		/\* Recursive editing deliberately started a new session\. \*/
 		if \(access\(tempbufs\[3]\.path, F_OK\)\).*(	if \(merge\))
 		agent_epoch_merge\(\);
 	free\(summary\);8??0?
-grp 08??-6m 54220reg p OK agent.c:5641:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 54220reg p OK agent.c:5663:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		agent_restore_log\(archive\);
 		cJSON_Delete\(agent_messages\);
 		agent_messages = history;.*(/\* Run the apack task without a prompt\. The live conversation stays detached)
  \* until the pack agent has replaced the log; the exchange is logged to b-8\. \*/
 static int agent_headless_pack\(int browse, char \*arg, char \*what\)9??0?
-grp 09??-15m 54220reg p OK agent.c:5641:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:56412sc %? %@2132sc!0?
+grp 09??-15m 54220reg p OK agent.c:5663:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:56632sc %? %@2132sc!0?
 ?0?
 %f+ 	unsigned long rounds = agent_rounds;
 	int logbuf = agent_logbuf;
@@ -2161,24 +2161,24 @@ static int agent_headless_pack\(int browse, char \*arg, char \*what\)9??0?
 %f+ 	unsigned long rounds = agent_rounds;
 	int logbuf = agent_logbuf;
 	char msg\[160];4??0?
-4??+2m 55220reg p OK agent.c:5666:a42sc %? %@2152sc!1q0?
+4??+2m 55220reg p OK agent.c:5688:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	unsigned long rounds = agent_rounds;.*?
 	int logbuf = agent_logbuf;.*?
 (	char msg\[160];)7??0?
-grp 07??m 55220reg p OK agent.c:5666:a72sc %? %@2152sc!1q0?
+grp 07??m 55220reg p OK agent.c:5688:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	cJSON \*history = agent_messages;
 	struct agent_usage usage = agent_usage;
 	unsigned long epoch = agent_epoch, serial = agent_serial;.*(	exbuf_save\(ex_buf\))
 	char \*original = agent_text\(lb\);
 	char \*task = agent_compact_task\(browse, arg, 1\);8??0?
-grp 08??-4m 55220reg p OK agent.c:5666:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 55220reg p OK agent.c:5688:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> static int agent_headless_pack\(int browse, char \*arg, char \*what\)
 \{
 	struct lbuf \*lb = tempbufs\[3]\.lb;.*(	char \*archive = agent_rotate_log\(\);)
 	int ok = 0;
 	if \(!archive\) \{9??0?
-grp 09??-7m 55220reg p OK agent.c:5666:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:56662sc %? %@2132sc!0?
+grp 09??-7m 55220reg p OK agent.c:5688:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:56882sc %? %@2132sc!0?
 ?0?
 %f+ 	}
 	agent_rounds = rounds;
@@ -2190,24 +2190,24 @@ static int agent_headless_pack\(int browse, char \*arg, char \*what\)9??0?
 %f+ 	}
 	agent_rounds = rounds;
 	agent_logbuf = logbuf;4??0?
-4??+2m 56220reg p OK agent.c:5787:a42sc %? %@2152sc!1q0?
+4??+2m 56220reg p OK agent.c:5809:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	}.*?
 	agent_rounds = rounds;.*?
 (	agent_logbuf = logbuf;)7??0?
-grp 07??m 56220reg p OK agent.c:5787:a72sc %? %@2152sc!1q0?
+grp 07??m 56220reg p OK agent.c:5809:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		agent_save\(3\);
 	if \(savedtemp\)
 		temp_switch\(savedbuf, 0\);.*(/\* Run the apack task without a prompt for aco\. A summary it commits may)
  \* push the stacked EPOCH entries over aepo, which starts a merge\. \*/
 static int agent_autocompact\(void\)8??0?
-grp 08??-6m 56220reg p OK agent.c:5787:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 56220reg p OK agent.c:5809:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> done:
 	/\* A recursive session may have replaced the conversation while packing\. \*/
 	if \(epoch != agent_epoch && access\(tempbufs\[3]\.path, F_OK\)\).*(	int ok = agent_headless_pack\(xaco_browse, "", "autocompact"\);)
 	if \(ok\)
 		agent_epoch_merge\(\);9??0?
-grp 09??-10m 56220reg p OK agent.c:5787:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:57872sc %? %@2132sc!0?
+grp 09??-10m 56220reg p OK agent.c:5809:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:58092sc %? %@2132sc!0?
 '\''1i /* The directory holding the session files b-4 to b-9. The sleeper renames it
  * to lead with the topic the session is about; see agent_adv_name_apply. */
 static char *agent_sessdir;
@@ -4017,34 +4017,34 @@ static void agent_adv_forget(void)
 '\''49i 				agent_adv_flush();
 ??!219reg agent.c:3952:m492sc %? %@2142sc!0?
 '\''50i 					agent_adv_flush();
-??!219reg agent.c:5413:m502sc %? %@2142sc!0?
+??!219reg agent.c:5435:m502sc %? %@2142sc!0?
 '\''51i 		/* ? stands for no note and a note without a rating, among the
 		 * entries and the trimmed notes listed; kept summaries (aepo)
 		 * predate the floor but are listed, with their notes. */
-??!219reg agent.c:5507:m512sc %? %@2142sc!0?
+??!219reg agent.c:5529:m512sc %? %@2142sc!0?
 '\''52,#+1c 					agent_span_numbered(spans, cnt, n))) {
 				if (r >= 0)
 					seen |= 1 << r;
 				else
 					unrated = 1;
 			}
-??!219reg agent.c:5510:m522sc %? %@2142sc!0?
+??!219reg agent.c:5532:m522sc %? %@2142sc!0?
 '\''53i 	/* The adversary'\''s staged ratings belong in b-6 before the log is
 	 * summarized: with acl 0 no checkpoint merges them. */
 	agent_adv_preempt();
 	agent_adv_collect();
 	agent_adv_merge();
-??!219reg agent.c:5555:m532sc %? %@2142sc!0?
+??!219reg agent.c:5577:m532sc %? %@2142sc!0?
 '\''54i 	agent_adv_resync();	/* the pack held b-6 */
-??!219reg agent.c:5641:m542sc %? %@2142sc!0?
+??!219reg agent.c:5663:m542sc %? %@2142sc!0?
 '\''55i 	/* The adversary'\''s staged ratings belong in b-6 before the log is
 	 * summarized: with acl 0 no checkpoint merges them. */
 	agent_adv_preempt();
 	agent_adv_collect();
 	agent_adv_merge();
-??!219reg agent.c:5666:m552sc %? %@2142sc!0?
+??!219reg agent.c:5688:m552sc %? %@2142sc!0?
 '\''56i 	agent_adv_resync();	/* the pack held b-6 */
-??!219reg agent.c:5787:m562sc %? %@2142sc!b1m!%ya 98?0?
+??!219reg agent.c:5809:m562sc %? %@2142sc!b1m!%ya 98?0?
 %f> static int agent_resume\(const char \*dir\);
 static char \*agent_init_error;
 static void agent_sync\(struct lbuf \*lb\);
@@ -4134,50 +4134,48 @@ case "\$OS" in5??0?
 %f+                 "the foreground\. After that it runs on in the background: the result\\n" \\
                 "has error 124, its process group and a file receiving later output\.\\n" \\
                 "A later tool result reports its exit status\."\)4??0?
-4??+2m 2220reg p OK cbuild.sh:414:a42sc %? %@2152sc!1q0?
+4??+2m 2220reg p OK cbuild.sh:362:a42sc %? %@2152sc!1q0?
 grp 1%f+                 "the foreground\. After that it runs on in the background: the result\\n" \\.*?
                 "has error 124, its process group and a file receiving later output\.\\n" \\.*?
 (                "A later tool result reports its exit status\."\))7??0?
-grp 07??m 2220reg p OK cbuild.sh:414:a72sc %? %@2152sc!1q0?
+grp 07??m 2220reg p OK cbuild.sh:362:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>             spec\("ato\[0]  Detach long agent shell commands",
                 "No argument toggles between 0 and 30\. 0 disables\.",
                 "A positive value is the seconds an agent shell command may run in\\n" \\.*(                "without printing it during the run\. 2 logs and prints it\."\))
             spec\("ata\[0]  Cap agent thinking by its recent average",
                 "No argument toggles between 0 and 100\. 0 disables\.",8??0?
-grp 08??-4m 2220reg p OK cbuild.sh:414:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 2220reg p OK cbuild.sh:362:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f>                 "No argument toggles between 0 and 4096\. 0 or negative disables\.",
                 "A positive value is the limit in bytes of a tool call output; a\\n" \\
                 "larger output is withheld and aout views it\."\).*(                "A positive value is a percentage: each request is sent that share\\n" \\)
                 "of the average thinking tokens as the ath cap, in place of N\. Each\\n" \\
                 "accepted reply that thought moves the average a quarter of the way\\n" \\9??0?
-grp 09??-7m 2220reg p OK cbuild.sh:414:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg cbuild.sh:4142sc %? %@2132sc!0?
+grp 09??-7m 2220reg p OK cbuild.sh:362:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg cbuild.sh:3622sc %? %@2132sc!0?
 '\''1s/ \\\\/ -pthread \\\\/??!219reg cbuild.sh:49:m12sc %? %@2142sc!0?
 '\''2i             spec("adv[0]  Rate the session log with the adversary",
                 "No argument toggles between 0 and 1. 0 disables.",
-                "With 1 a second model, the adversary, rates the closed USER and\n" \
-                "TURN entries of b-4 while the spear is idle: one entry per request,\n" \
-                "oldest first, only entries at or above the last EPOCH, so a\n" \
-                "compaction drops what it covered. Skipped are entries the spear\n" \
-                "rated itself, ones still queued or staged, ones it gave up on.\n" \
-                "The newest 64 ratings of b-6 and the staged ones ride along as\n" \
-                "context. It rates an entry 0 to 3, as arate does, with one short\n" \
-                "sentence; a reply with no rating stages as ? for the spear to\n" \
-                "rate. An entry is never asked twice. Ratings stage until a kind 1\n" \
-                "checkpoint or a compaction merges them into b-6, where arate\n" \
-                "reads and replaces them; ali and checkpoint lists show them.\n" \
-                "One request is in flight at a time: the worker wakes and stops\n" \
-                "within 250 ms of the spear going idle or busy, and an in-flight\n" \
-                "request is killed with its entry requeued unrated. At most 8\n" \
-                "prompts, 64 KiB of prompt text and 8 answers may wait.\n" \
-                "endpoint, api_key and request_extra must all be set. b-9 shows\n" \
-                "the review, latest 5000 lines, kept as adversary in the session\n" \
-                "directory. That directory is also named: from the first 2000 log\n" \
-                "bytes the worker asks, up to 3 times, for two or three lower case\n" \
-                "words, at most 48 bytes, so 20261126-232040 becomes\n" \
-                "blockchain_question_20261126-232040; a user-named directory keeps\n" \
-                "its name. ^Z stops the worker with the editor.")
-??!219reg cbuild.sh:414:m22sc %? %@2142sc!b3m!%ya 98?0?
+                "With 1 the adversary, a second model, rates the closed USER and\n" \
+                "TURN entries of b-4 while the spear is idle, one per request,\n" \
+                "oldest first, only those at or above the last EPOCH, skipping\n" \
+                "ones the spear rated, or queued, staged or given up. The newest\n" \
+                "64 b-6 ratings and the staged ones ride along. It rates 0 to 3\n" \
+                "as arate does with one short sentence; no rating stages as ? for\n" \
+                "the spear, and an entry is never asked twice. Ratings stage until\n" \
+                "a kind 1 checkpoint or compaction merges them into b-6, where\n" \
+                "arate reads and replaces them; ali and checkpoint lists show\n" \
+                "them. One request is in flight, the worker waking and stopping\n" \
+                "within 250 ms of the spear going idle or busy; an in-flight one\n" \
+                "is killed with its entry requeued unrated. At most 8 prompts,\n" \
+                "64 KiB of prompt and 8 answers wait. endpoint, api_key and\n" \
+                "request_extra are all required. b-9 shows the review, latest\n" \
+                "5000 lines, kept as adversary in the session directory, which\n" \
+                "the worker also names from the first 2000 log bytes: up to 3\n" \
+                "asks for two or three lower case words, at most 48 bytes, so\n" \
+                "20261126-232040 becomes blockchain_question_20261126-232040; a\n" \
+                "user-named one keeps its name. ^Z stops the worker with the\n" \
+                "editor.")
+??!219reg cbuild.sh:362:m22sc %? %@2142sc!b3m!%ya 98?0?
 %f> static char \*endpoint = "http://127\.0\.0\.1:8080/v1/chat/completions";
 static char \*request_extra = "\{}";	/\* extra JSON request fields; arq changes them \*/
 static int request_timeout = 500;
@@ -4572,7 +4570,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 9e7c81cb..1b2795bb 100644
+index 310debfa..5ada17ae 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -17,6 +17,16 @@ static unsigned long agent_tool_calls;	/* ex tool calls executed, cumulative */
@@ -6662,7 +6660,7 @@ index 9e7c81cb..1b2795bb 100644
  				if (agent_input_blocked) {
  					xquit = savedquit;
  					xqprop = savedqprop;
-@@ -5411,6 +7124,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5433,6 +7146,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  					if (nogr)
  						restore(xagr)
  					nogr = 0;
@@ -6670,7 +6668,7 @@ index 9e7c81cb..1b2795bb 100644
  					/* Inside the pack's ex_buf state; the merge
  					 * restores the buffer it found. */
  					agent_epoch_merge();
-@@ -5505,10 +7219,17 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
+@@ -5527,10 +7241,17 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
  			"2 - useful, informs the remaining work: a summary\n",
  			"3 - essential, a decision, finding or state the task depends on\n"};
  		int seen = 0, r, row, unrated = 0;
@@ -6690,7 +6688,7 @@ index 9e7c81cb..1b2795bb 100644
  		for (int k = 0; k < cnt && !unrated; k++)
  			unrated = agent_ratable(spans + k) &&
  				!agent_note(spans[k].n, &r, &row);
-@@ -5553,6 +7274,11 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
+@@ -5575,6 +7296,11 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
  	int merge = 0;
  	if (agent_start())
  		return agent_init_error;
@@ -6702,7 +6700,7 @@ index 9e7c81cb..1b2795bb 100644
  	char *task = agent_compact_task(browse, arg, 0);
  	/* Indices survive buffer-array growth during tool calls. */
  	int savedtemp = istempbuf(ex_buf);
-@@ -5639,6 +7365,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
+@@ -5661,6 +7387,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
  			agent_save(3);
  		cJSON_Delete(history);
  	}
@@ -6710,7 +6708,7 @@ index 9e7c81cb..1b2795bb 100644
  	if (savedtemp)
  		temp_switch(savedbuf, 0);
  	else if (savedbuf < xbufcur) {
-@@ -5664,6 +7391,11 @@ static int agent_headless_pack(int browse, char *arg, char *what)
+@@ -5686,6 +7413,11 @@ static int agent_headless_pack(int browse, char *arg, char *what)
  	unsigned long rounds = agent_rounds;
  	int logbuf = agent_logbuf;
  	char msg[160];
@@ -6722,7 +6720,7 @@ index 9e7c81cb..1b2795bb 100644
  	/* Store indices rather than pointers: a tool can grow the buffer array. */
  	int savedtemp = istempbuf(ex_buf);
  	int savedbuf = savedtemp ? ex_buf - tempbufs : ex_buf - bufs;
-@@ -5785,6 +7517,7 @@ done:
+@@ -5807,6 +7539,7 @@ done:
  	}
  	agent_rounds = rounds;
  	agent_logbuf = logbuf;
@@ -6754,7 +6752,7 @@ index 82cc47d0..ee2f7eba 100644
  static void agent_capture_add(const char *s, int n);
  static int agent_interrupted(void);
 diff --git a/cbuild.sh b/cbuild.sh
-index bd9a6fb5..0068d566 100755
+index 4fcb1f14..5a96766c 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
 @@ -46,7 +46,7 @@ CFLAGS="\
@@ -6766,34 +6764,32 @@ index bd9a6fb5..0068d566 100755
  $CFLAGS"
  
  case "$OS" in
-@@ -412,6 +412,30 @@ spec() {
+@@ -360,6 +360,28 @@ spec() {
                  "the foreground. After that it runs on in the background: the result\n" \
                  "has error 124, its process group and a file receiving later output.\n" \
                  "A later tool result reports its exit status.")
 +            spec("adv[0]  Rate the session log with the adversary",
 +                "No argument toggles between 0 and 1. 0 disables.",
-+                "With 1 a second model, the adversary, rates the closed USER and\n" \
-+                "TURN entries of b-4 while the spear is idle: one entry per request,\n" \
-+                "oldest first, only entries at or above the last EPOCH, so a\n" \
-+                "compaction drops what it covered. Skipped are entries the spear\n" \
-+                "rated itself, ones still queued or staged, ones it gave up on.\n" \
-+                "The newest 64 ratings of b-6 and the staged ones ride along as\n" \
-+                "context. It rates an entry 0 to 3, as arate does, with one short\n" \
-+                "sentence; a reply with no rating stages as ? for the spear to\n" \
-+                "rate. An entry is never asked twice. Ratings stage until a kind 1\n" \
-+                "checkpoint or a compaction merges them into b-6, where arate\n" \
-+                "reads and replaces them; ali and checkpoint lists show them.\n" \
-+                "One request is in flight at a time: the worker wakes and stops\n" \
-+                "within 250 ms of the spear going idle or busy, and an in-flight\n" \
-+                "request is killed with its entry requeued unrated. At most 8\n" \
-+                "prompts, 64 KiB of prompt text and 8 answers may wait.\n" \
-+                "endpoint, api_key and request_extra must all be set. b-9 shows\n" \
-+                "the review, latest 5000 lines, kept as adversary in the session\n" \
-+                "directory. That directory is also named: from the first 2000 log\n" \
-+                "bytes the worker asks, up to 3 times, for two or three lower case\n" \
-+                "words, at most 48 bytes, so 20261126-232040 becomes\n" \
-+                "blockchain_question_20261126-232040; a user-named directory keeps\n" \
-+                "its name. ^Z stops the worker with the editor.")
++                "With 1 the adversary, a second model, rates the closed USER and\n" \
++                "TURN entries of b-4 while the spear is idle, one per request,\n" \
++                "oldest first, only those at or above the last EPOCH, skipping\n" \
++                "ones the spear rated, or queued, staged or given up. The newest\n" \
++                "64 b-6 ratings and the staged ones ride along. It rates 0 to 3\n" \
++                "as arate does with one short sentence; no rating stages as ? for\n" \
++                "the spear, and an entry is never asked twice. Ratings stage until\n" \
++                "a kind 1 checkpoint or compaction merges them into b-6, where\n" \
++                "arate reads and replaces them; ali and checkpoint lists show\n" \
++                "them. One request is in flight, the worker waking and stopping\n" \
++                "within 250 ms of the spear going idle or busy; an in-flight one\n" \
++                "is killed with its entry requeued unrated. At most 8 prompts,\n" \
++                "64 KiB of prompt and 8 answers wait. endpoint, api_key and\n" \
++                "request_extra are all required. b-9 shows the review, latest\n" \
++                "5000 lines, kept as adversary in the session directory, which\n" \
++                "the worker also names from the first 2000 log bytes: up to 3\n" \
++                "asks for two or three lower case words, at most 48 bytes, so\n" \
++                "20261126-232040 becomes blockchain_question_20261126-232040; a\n" \
++                "user-named one keeps its name. ^Z stops the worker with the\n" \
++                "editor.")
              spec("ar[1]  Log and display returned agent reasoning",
                  "No argument logically inverts the option.",
                  "0 does not log returned reasoning. 1 logs it, as part 0 of a turn,\n" \
