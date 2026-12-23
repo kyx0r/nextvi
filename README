@@ -454,6 +454,15 @@ summary while a pack or automatic compaction runs; when it ends the
 harness writes it to b-4 as an EPOCH entry replacing the log, or
 stacking after earlier ones with aepo, and a later "asum" replaces it.
 Its specification is not deferred, so one call records it.
+A browsing pack ("apack!", "aco!") pins every live entry rated 3, or the
+main entry N for an "arate same as entry N" rating. Each pin must be
+read with "aget" before "asum"; otherwise the pack lists the unread
+ones and needs a new "asum" once they are read.
+
+The "aco" and "aco!" options automatically use "apack" and "apack!"
+once their shared token threshold is reached. The threshold starts at
+0 (off); a bare "aco" or "aco!" selects its mode at 85000, or turns the
+threshold off if that mode is already on. "ast" shows the selected mode.
 
 The "aepo" option budgets stacked compaction summaries in tokens,
 counted as bytes / 3. With a positive value each compaction appends its
@@ -464,42 +473,34 @@ which then holds only EPOCH entries, merges them into one, moving the
 merged ones to b-7, where "aget" still reads them; that merge starts no
 other and a failed one leaves them stacked. No argument toggles between
 0 and 4000. With 0, the default, a compaction replaces all of b-4,
-earlier EPOCH entries included. A browsing pack ("apack!", "aco!")
-does not end until every live entry rated 3 has been read: those
-entries are pinned, an "arate same as entry N" rating counts as its main
-entry N, and each is read with "aget". A withheld tool output reads no
-pins, but an "aout" of it does. Until then the pack refuses to end and
-lists the unread entries; read them and record the summary again with
-"asum".
+earlier EPOCH entries included.
 
-"acm" toggles the caveman response style skill. "=p" prints lines with
-line numbers.
+"acm" toggles the caveman response style skill.
+"=p" prints lines with line numbers.
 
-The "acl" option checkpoints the agent context as it grows, so log edits
-reach the agent. It defaults to 0 (xacl in conf.c). With 0 no checkpoint
-runs and log edits do not reach the agent; no argument enables at 5000
-or toggles off. Between checkpoints the agent keeps its context as
-returned, reasoning included, so the prompt cache holds; it is rebuilt
-from the session log after an edit of it and when a checkpoint ends. A
-positive value is the estimated tokens of growth between checkpoints,
-where the agent rates turns and trims the log and only the checkpoint
-commands run. A negative value leaves the checkpoint to the agent
-through budget checks: once the context has grown by -N tokens it asks
-for the tokens the rest of the task needs, "acheck" checkpoints and
-"acheck N" defers N more tokens. "aco" may compact first and stays the
-backstop. The "aclr" option runs rate-only checkpoints as the context
-grows, as "acl" does but with its own mark and budget: its checkpoint
-asks only for ratings, "anote" does not run, "arate 0" keeps the turn,
-the instructions leave out trimming, and the context stays as sent, so
-the prompt cache holds. "acl" is checked first, and an "acl" checkpoint
-also restarts the "aclr" growth. No argument enables at 5000 or toggles
-off; 0 disables. "acheck" answers the budget check running, else acts
-for "acl", or for "aclr" when "acl" is off. Its ratings reach later
-checkpoints and compactions. A count prefix caps the checkpoints between
-compactions ("3acl 5000"). Each budget counts from where the last
-checkpoint left the context: with "2acl 40000" a trim to 20k puts the
-second near 60k; "aclr", which does not trim, lands near 40k, 80k and
-on.
+The "acl" option checkpoints the agent context as it grows, allowing
+the agent to edit its own log. It defaults to off (xacl=0 in conf.c).
+No argument enables at 5000 or toggles off. Between checkpoints the
+agent keeps its context as returned, reasoning included, so the prompt
+cache holds; it is rebuilt from the session log after an edit of it
+and when a checkpoint ends. A positive value is the estimated tokens
+of growth between checkpoints. A negative value leaves the checkpoint
+to the agent through budget checks: once the context has grown by
+-N tokens it asks for the tokens the rest of the task needs, "acheck"
+checkpoints and "acheck N" defers N more tokens. "aco" may compact
+first and stays the backstop. The "aclr" option runs rate-only checkpoints
+as the context grows, as "acl" does but with its own mark and budget:
+its checkpoint asks only for ratings, "anote" does not run, "arate
+0" keeps the turn, the instructions leave out trimming, and the context
+stays as sent, so the prompt cache holds. "acl" is checked first,
+and an "acl" checkpoint also restarts the "aclr" growth. No argument
+enables at 5000 or toggles off; 0 disables. "acheck" answers the budget
+check running, else acts for "acl", or for "aclr" when "acl" is off.
+Its ratings reach later checkpoints and compactions. A count prefix
+caps the checkpoints between compactions ("3acl 5000"). Each budget
+counts from where the last checkpoint left the context: with "2acl
+40000" a trim to 20k puts the second near 60k; "aclr", which does
+not trim, lands near 40k, 80k and on.
 
 "acheck [N]" starts a checkpoint or sets the budget of the next check.
 Checkpoint commands:
@@ -515,11 +516,6 @@ Checkpoint commands:
     refusing up to twice without new ratings.
   "N[,M]aget [ROLE...]" prints log entries, trimmed ones included,
     optionally filtered by role.
-
-The "aco" and "aco!" options automatically use "apack" and "apack!"
-once their shared token threshold is reached. The threshold starts at
-0 (off); a bare "aco" or "aco!" selects its mode at 85000, or turns the
-threshold off if that mode is already on. "ast" shows the selected mode.
 
 Tool output is protected by an output guardrail. The "agr" option sets
 the limit in bytes shown to the agent, default 4096; output over the
