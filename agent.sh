@@ -1774,7 +1774,14 @@ static int agent_cp_base = -1, agent_cp_logbuf, agent_cp_done;
 static int agent_cp_refused, agent_cp_left;	/* refusals, unrated then */
 static int agent_cp_asked;	/* acheck: checkpoint at the next boundary */
 static int agent_cp_auto;
-static char agent_continue[] = "Continue the task.";
+/* Nudges to go on, by agent_checkpointing; the last is for a pack. */
+static char *agent_nudges[] = {
+	"Continue the task.",
+	"Continue the context checkpoint.",
+	"Answer the budget check.",
+	"Answer the thinking budget check.",
+	"Continue the compaction.",
+};
 /* Context bytes at the start; in bytes so reports use the current anchor. */
 static double agent_cp_bytes;
 static char *agent_cp_open;	/* the opening status and instructions */
@@ -3547,6 +3554,13 @@ static int agent_response_error(cJSON *root, char *err, size_t size)
 	return 0;
 }
 
+/* The nudge for what is in progress; a phase interrupts a pack. */
+static char *agent_nudge(void)
+{
+	return agent_nudges[agent_packing && !agent_checkpointing ?
+		LEN(agent_nudges) - 1 : agent_checkpointing];
+}
+
 /* Log a user message sent within a run and add it to the context: as its
  * own message in a checkpoint, which collects those after its opening one. */
 static void agent_run_user(const char *text)
@@ -3675,7 +3689,7 @@ static void agent_run_loop(const char *input)
 					"role")), "assistant") &&
 					!cJSON_HasObjectItem(last, "tool_calls"))
 				cJSON_AddItemToArray(agent_messages,
-					agent_msg("user", agent_continue));
+					agent_msg("user", agent_nudge()));
 		}
 		if (agent_checkpointing)
 			agent_cp_build();
@@ -3695,9 +3709,7 @@ static void agent_run_loop(const char *input)
 			cJSON_AddItemToArray(agent_messages,
 				agent_msg("assistant", text));
 			cJSON_AddItemToArray(agent_messages, agent_msg("user",
-				agent_checkpointing == 1 ? "Continue the context checkpoint." :
-				agent_checkpointing == 2 ? "Answer the budget check." :
-				agent_continue));
+				agent_nudge()));
 			free(text);
 		}
 		cJSON_AddItemReferenceToObject(req, "messages", agent_messages);
@@ -3821,7 +3833,7 @@ static void agent_run_loop(const char *input)
 			/* Past the retries one nudge is tried before giving up. */
 			if (retries > AGENT_BAD_TRIES + 1)
 				return;
-			agent_run_user(agent_continue);
+			agent_run_user(agent_nudge());
 			continue;
 		}
 		/* The limit is on consecutive malformed responses. */
@@ -13850,10 +13862,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..4be85b3b
+index 00000000..075d79fc
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5864 @@
+@@ -0,0 +1,5876 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -15598,7 +15610,14 @@ index 00000000..4be85b3b
 +static int agent_cp_refused, agent_cp_left;	/* refusals, unrated then */
 +static int agent_cp_asked;	/* acheck: checkpoint at the next boundary */
 +static int agent_cp_auto;
-+static char agent_continue[] = "Continue the task.";
++/* Nudges to go on, by agent_checkpointing; the last is for a pack. */
++static char *agent_nudges[] = {
++	"Continue the task.",
++	"Continue the context checkpoint.",
++	"Answer the budget check.",
++	"Answer the thinking budget check.",
++	"Continue the compaction.",
++};
 +/* Context bytes at the start; in bytes so reports use the current anchor. */
 +static double agent_cp_bytes;
 +static char *agent_cp_open;	/* the opening status and instructions */
@@ -17371,6 +17390,13 @@ index 00000000..4be85b3b
 +	return 0;
 +}
 +
++/* The nudge for what is in progress; a phase interrupts a pack. */
++static char *agent_nudge(void)
++{
++	return agent_nudges[agent_packing && !agent_checkpointing ?
++		LEN(agent_nudges) - 1 : agent_checkpointing];
++}
++
 +/* Log a user message sent within a run and add it to the context: as its
 + * own message in a checkpoint, which collects those after its opening one. */
 +static void agent_run_user(const char *text)
@@ -17499,7 +17525,7 @@ index 00000000..4be85b3b
 +					"role")), "assistant") &&
 +					!cJSON_HasObjectItem(last, "tool_calls"))
 +				cJSON_AddItemToArray(agent_messages,
-+					agent_msg("user", agent_continue));
++					agent_msg("user", agent_nudge()));
 +		}
 +		if (agent_checkpointing)
 +			agent_cp_build();
@@ -17519,9 +17545,7 @@ index 00000000..4be85b3b
 +			cJSON_AddItemToArray(agent_messages,
 +				agent_msg("assistant", text));
 +			cJSON_AddItemToArray(agent_messages, agent_msg("user",
-+				agent_checkpointing == 1 ? "Continue the context checkpoint." :
-+				agent_checkpointing == 2 ? "Answer the budget check." :
-+				agent_continue));
++				agent_nudge()));
 +			free(text);
 +		}
 +		cJSON_AddItemReferenceToObject(req, "messages", agent_messages);
@@ -17645,7 +17669,7 @@ index 00000000..4be85b3b
 +			/* Past the retries one nudge is tried before giving up. */
 +			if (retries > AGENT_BAD_TRIES + 1)
 +				return;
-+			agent_run_user(agent_continue);
++			agent_run_user(agent_nudge());
 +			continue;
 +		}
 +		/* The limit is on consecutive malformed responses. */
