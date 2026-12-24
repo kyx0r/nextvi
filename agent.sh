@@ -248,9 +248,6 @@ static int agent_pack_over(void)
 		!agent_checkpointing && xaco > 0 && agent_tokens() >= xaco;
 }
 
-/* Whether acl (r 0) or aclr (r 1) has run the checkpoints its count prefix
- * allows in this compaction window: none of its checkpoints or budget
- * checks start until a compaction commits or a new conversation starts. */
 static int agent_acl_spent(int r)
 {
 	return agent_acl_limit[r] && agent_acl_count[r] >= agent_acl_limit[r];
@@ -1776,6 +1773,7 @@ static cJSON *agent_cp;
 static int agent_cp_base = -1, agent_cp_logbuf, agent_cp_done;
 static int agent_cp_refused, agent_cp_left;	/* refusals, unrated then */
 static int agent_cp_asked;	/* acheck: checkpoint at the next boundary */
+static int agent_cp_auto;
 static char agent_continue[] = "Continue the task.";
 /* Context bytes at the start; in bytes so reports use the current anchor. */
 static double agent_cp_bytes;
@@ -2552,6 +2550,8 @@ static void agent_checkpoint_end(void)
 	if (kind == 2) {
 		if (answered && !agent_cp_asked)
 			agent_acl_mark[r] = agent_tokens();
+		if (agent_cp_auto && agent_cp_asked)
+			agent_acl_count[r]++;
 		snprintf(note, sizeof(note), agent_cp_asked ?
 			"[%s budget check done, checkpoint next]\n" : !answered ?
 			"[%s budget check unanswered]\n" :
@@ -2566,7 +2566,8 @@ static void agent_checkpoint_end(void)
 	if (agent_live() && agent_log_edited)
 		agent_reparse();
 	agent_acl_mark[r] = agent_tokens();
-	agent_acl_count[r]++;
+	if (agent_cp_auto)
+		agent_acl_count[r]++;
 	/* A trim checkpoint rates too: the rate-only growth restarts from it. */
 	if (!r) {
 		agent_acl_mark[1] = agent_acl_mark[0];
@@ -2677,9 +2678,6 @@ static void *ec_acheck(char *loc, char *cmd, char *arg)
 	}
 	if (!xa)
 		return "acheck needs acl or aclr set";
-	if (agent_acl_spent(r) && agent_checkpointing != 2)
-		return r ? "aclr has run all its checkpoints until compaction" :
-			"acl has run all its checkpoints until compaction";
 	if (agent_checkpointing == 1)
 		return "checkpoint already in progress";
 	agent_cp_done = agent_checkpointing == 2;
@@ -2694,8 +2692,11 @@ static void *ec_acheck(char *loc, char *cmd, char *arg)
 	agent_acl_budget[r] = n;
 	if (!agent_checkpointing) {
 		agent_acl_mark[r] = agent_tokens();
-		AST("next budget check after ~%ld more tokens, at ~%.0f", n,
-			agent_acl_due(r, n));
+		if (agent_acl_spent(r))
+			AST("no automatic checkpoint until compaction");
+		else
+			AST("next budget check after ~%ld more tokens, at ~%.0f", n,
+				agent_acl_due(r, n));
 	}
 	return NULL;
 }
@@ -3601,8 +3602,10 @@ static void agent_run_loop(const char *input)
 		if (agent_live() && !agent_checkpointing && !asked) {
 			double tokens = agent_tokens();
 			/* acheck: agent_cp_ronly is still the budget check'\''s */
-			if (agent_cp_asked && !agent_acl_spent(agent_cp_ronly))
+			if (agent_cp_asked) {
+				agent_cp_auto = 0;
 				agent_checkpoint_begin(tokens, 1);
+			}
 			for (int r = 0; r < 2 && !agent_checkpointing; r++) {
 				int xa = r ? xaclr : xacl;
 				int budget = agent_acl_budget[r] ? agent_acl_budget[r] : abs(xa);
@@ -3612,6 +3615,7 @@ static void agent_run_loop(const char *input)
 					agent_acl_mark[r] = tokens;
 				else if (tokens >= agent_acl_due(r, budget)) {
 					agent_cp_ronly = r;
+					agent_cp_auto = 1;
 					agent_checkpoint_begin(tokens, xa > 0 ? 1 : 2);
 				}
 			}
@@ -4286,7 +4290,8 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
 				k += snprintf(msg + k, sizeof(msg) - k, ", %d of %d run",
 					agent_acl_count[r], agent_acl_limit[r]);
 			if (agent_acl_spent(r))
-				snprintf(msg + k, sizeof(msg) - k, ", none until compaction");
+				snprintf(msg + k, sizeof(msg) - k,
+					", no automatic checkpoint until compaction");
 			else if (agent_acl_mark[r])
 				snprintf(msg + k, sizeof(msg) - k, ", next at ~%.0f",
 					agent_acl_due(r, budget));
@@ -5911,9 +5916,10 @@ static double agent_acl_mark[2];
 /* acl/aclr < 0: growth to the next budget check, set by acheck N; 0 is
  * -acl or -aclr */
 static int agent_acl_budget[2];
-/* checkpoints allowed (the count prefix of acl/aclr), 0 unlimited, and
- * those run since the compaction window opened: a compaction commit or a
- * new conversation; index 0 is acl, 1 is aclr */
+/* Count prefix of acl/aclr: automatic checkpoints allowed since the
+ * last compaction or new conversation; 0 unlimited. A budget check
+ * counts only if it leads to a checkpoint; a direct acheck neither
+ * counts nor is held back. Index 0 is acl, 1 is aclr. */
 static int agent_acl_limit[2], agent_acl_count[2];
 /* the running checkpoint or budget check is for aclr (1, rate-only, no
  * trimming) or acl (0); also the agent_acl_mark/budget index */
@@ -13844,10 +13850,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..ff92757f
+index 00000000..4be85b3b
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5859 @@
+@@ -0,0 +1,5864 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -14066,9 +14072,6 @@ index 00000000..ff92757f
 +		!agent_checkpointing && xaco > 0 && agent_tokens() >= xaco;
 +}
 +
-+/* Whether acl (r 0) or aclr (r 1) has run the checkpoints its count prefix
-+ * allows in this compaction window: none of its checkpoints or budget
-+ * checks start until a compaction commits or a new conversation starts. */
 +static int agent_acl_spent(int r)
 +{
 +	return agent_acl_limit[r] && agent_acl_count[r] >= agent_acl_limit[r];
@@ -15594,6 +15597,7 @@ index 00000000..ff92757f
 +static int agent_cp_base = -1, agent_cp_logbuf, agent_cp_done;
 +static int agent_cp_refused, agent_cp_left;	/* refusals, unrated then */
 +static int agent_cp_asked;	/* acheck: checkpoint at the next boundary */
++static int agent_cp_auto;
 +static char agent_continue[] = "Continue the task.";
 +/* Context bytes at the start; in bytes so reports use the current anchor. */
 +static double agent_cp_bytes;
@@ -16370,6 +16374,8 @@ index 00000000..ff92757f
 +	if (kind == 2) {
 +		if (answered && !agent_cp_asked)
 +			agent_acl_mark[r] = agent_tokens();
++		if (agent_cp_auto && agent_cp_asked)
++			agent_acl_count[r]++;
 +		snprintf(note, sizeof(note), agent_cp_asked ?
 +			"[%s budget check done, checkpoint next]\n" : !answered ?
 +			"[%s budget check unanswered]\n" :
@@ -16384,7 +16390,8 @@ index 00000000..ff92757f
 +	if (agent_live() && agent_log_edited)
 +		agent_reparse();
 +	agent_acl_mark[r] = agent_tokens();
-+	agent_acl_count[r]++;
++	if (agent_cp_auto)
++		agent_acl_count[r]++;
 +	/* A trim checkpoint rates too: the rate-only growth restarts from it. */
 +	if (!r) {
 +		agent_acl_mark[1] = agent_acl_mark[0];
@@ -16495,9 +16502,6 @@ index 00000000..ff92757f
 +	}
 +	if (!xa)
 +		return "acheck needs acl or aclr set";
-+	if (agent_acl_spent(r) && agent_checkpointing != 2)
-+		return r ? "aclr has run all its checkpoints until compaction" :
-+			"acl has run all its checkpoints until compaction";
 +	if (agent_checkpointing == 1)
 +		return "checkpoint already in progress";
 +	agent_cp_done = agent_checkpointing == 2;
@@ -16512,8 +16516,11 @@ index 00000000..ff92757f
 +	agent_acl_budget[r] = n;
 +	if (!agent_checkpointing) {
 +		agent_acl_mark[r] = agent_tokens();
-+		AST("next budget check after ~%ld more tokens, at ~%.0f", n,
-+			agent_acl_due(r, n));
++		if (agent_acl_spent(r))
++			AST("no automatic checkpoint until compaction");
++		else
++			AST("next budget check after ~%ld more tokens, at ~%.0f", n,
++				agent_acl_due(r, n));
 +	}
 +	return NULL;
 +}
@@ -17419,8 +17426,10 @@ index 00000000..ff92757f
 +		if (agent_live() && !agent_checkpointing && !asked) {
 +			double tokens = agent_tokens();
 +			/* acheck: agent_cp_ronly is still the budget check's */
-+			if (agent_cp_asked && !agent_acl_spent(agent_cp_ronly))
++			if (agent_cp_asked) {
++				agent_cp_auto = 0;
 +				agent_checkpoint_begin(tokens, 1);
++			}
 +			for (int r = 0; r < 2 && !agent_checkpointing; r++) {
 +				int xa = r ? xaclr : xacl;
 +				int budget = agent_acl_budget[r] ? agent_acl_budget[r] : abs(xa);
@@ -17430,6 +17439,7 @@ index 00000000..ff92757f
 +					agent_acl_mark[r] = tokens;
 +				else if (tokens >= agent_acl_due(r, budget)) {
 +					agent_cp_ronly = r;
++					agent_cp_auto = 1;
 +					agent_checkpoint_begin(tokens, xa > 0 ? 1 : 2);
 +				}
 +			}
@@ -18104,7 +18114,8 @@ index 00000000..ff92757f
 +				k += snprintf(msg + k, sizeof(msg) - k, ", %d of %d run",
 +					agent_acl_count[r], agent_acl_limit[r]);
 +			if (agent_acl_spent(r))
-+				snprintf(msg + k, sizeof(msg) - k, ", none until compaction");
++				snprintf(msg + k, sizeof(msg) - k,
++					", no automatic checkpoint until compaction");
 +			else if (agent_acl_mark[r])
 +				snprintf(msg + k, sizeof(msg) - k, ", next at ~%.0f",
 +					agent_acl_due(r, budget));
@@ -19709,10 +19720,10 @@ index 00000000..ff92757f
 +}
 diff --git a/agent.h b/agent.h
 new file mode 100644
-index 00000000..82cc47d0
+index 00000000..424c2844
 --- /dev/null
 +++ b/agent.h
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,65 @@
 +/* agent.c: embedded request loop and editor integration */
 +static int agent_tool;		/* an agent tool call is executing */
 +/* agent_cancel: 1 exits the session, 2 interrupts the current run. */
@@ -19734,9 +19745,10 @@ index 00000000..82cc47d0
 +/* acl/aclr < 0: growth to the next budget check, set by acheck N; 0 is
 + * -acl or -aclr */
 +static int agent_acl_budget[2];
-+/* checkpoints allowed (the count prefix of acl/aclr), 0 unlimited, and
-+ * those run since the compaction window opened: a compaction commit or a
-+ * new conversation; index 0 is acl, 1 is aclr */
++/* Count prefix of acl/aclr: automatic checkpoints allowed since the
++ * last compaction or new conversation; 0 unlimited. A budget check
++ * counts only if it leads to a checkpoint; a direct acheck neither
++ * counts nor is held back. Index 0 is acl, 1 is aclr. */
 +static int agent_acl_limit[2], agent_acl_count[2];
 +/* the running checkpoint or budget check is for aclr (1, rate-only, no
 + * trimming) or acl (0); also the agent_acl_mark/budget index */
