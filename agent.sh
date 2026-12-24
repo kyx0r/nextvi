@@ -62,26 +62,26 @@ static struct agent_usage {
 	double input, output, bytes;
 	int reported, anchored;
 } agent_usage;
-static int agent_packing, agent_pack_done;
-/* A browsing pack (apack!, or aco with browsing) is running. Past aco it
- * may only finish: agent_pack_over() gates every command but asum, aget
- * and aout, and the run loop steers it to record the summary. */
-static int agent_pack_browse;
+/* The running pack; a nested one saves and restores it whole. */
+static struct agent_pack {
+	int on, done;
+	/* A browsing pack (apack!, or aco with browsing). Past aco it may only
+	 * finish: agent_pack_over() gates every command but asum, aget and
+	 * aout, and the run loop steers it to record the summary. */
+	int browse;
+	int accepted;	/* the prompt accepted it and became a normal session */
+	int stop;	/* set by asum; the run loop clears it and stops there */
+	char *log;	/* session log text when it started; NULL outside packs */
+	/* What asum recorded, NULL until then; the harness writes it to b-4
+	 * once the pack is accepted. */
+	char *summary;
+} agent_pack;
 /* An aepo merge pack is running: its summary replaces the stacked EPOCH
  * entries rather than stacking after them, and it starts no merge itself. */
 static int agent_merging;
 #define AGENT_EPOCH_KEEP (xaepo > 0 && !agent_merging)
-/* The pack prompt accepted its summary and became a normal session. */
-static int agent_pack_accepted;
-/* Session log text when the current pack started; NULL outside packs. */
-static char *agent_pack_log;
-/* The summary asum recorded during the pack; the harness writes it to b-4
- * once the pack is accepted. NULL until asum runs. */
-static char *agent_summary;
 /* asum recorded a summary in the turn being run. */
 static int agent_summed;
-/* Set by asum, cleared by the run loop, which stops the model there. */
-static int agent_pack_stop;
 static char agent_pack_retry[] =
 	"You returned control, but no summary was recorded.\n"
 	"Record it with asum in one ex call. Text after \"asum \" is\n"
@@ -172,8 +172,10 @@ static char *agent_goal_lefts(char *buf, long s)
 	return buf;
 }
 #define AGENT_THINK_TRIES	5	/* retries a thinking question allows */
-#define AGENT_PACK_ASKS	3	/* times a refused summary is asked for again */
-#define AGENT_BAD_TRIES	5	/* malformed-response retries before one nudge */
+#define AGENT_CP_TRIES		2	/* reminders to go on with a checkpoint or budget check */
+#define AGENT_PACK_TRIES	3	/* times a pack without a summary is sent on */
+#define AGENT_PACK_ASKS		3	/* times a refused summary is asked for again */
+#define AGENT_BAD_TRIES		5	/* malformed-response retries before one nudge */
 static void agent_run(const char *input);
 static int agent_autocompact(void);
 static void agent_epoch_merge(void);
@@ -244,8 +246,8 @@ static double agent_tokens(void)
 /* A browsing pack has grown past aco: it may only finish. */
 static int agent_pack_over(void)
 {
-	return agent_packing && agent_pack_browse && agent_pack_log &&
-		!agent_checkpointing && xaco > 0 && agent_tokens() >= xaco;
+	return agent_pack.on && agent_pack.browse && agent_pack.log &&
+		!agent_cp.kind && xaco > 0 && agent_tokens() >= xaco;
 }
 
 static int agent_acl_spent(int r)
@@ -253,14 +255,27 @@ static int agent_acl_spent(int r)
 	return agent_acl_limit[r] && agent_acl_count[r] >= agent_acl_limit[r];
 }
 
-/* Where acl (r 0) or aclr (r 1) is due: budget tokens past the mark.
+/* The option of acl (r 0) or aclr (r 1). */
+static int agent_acl_opt(int r)
+{
+	return r ? xaclr : xacl;
+}
+
+/* The growth in tokens to its next run: as chosen with acheck N, else the
+ * option'\''s. */
+static int agent_acl_step(int r)
+{
+	return agent_acl_budget[r] ? agent_acl_budget[r] : abs(agent_acl_opt(r));
+}
+
+/* Where it is due: that many tokens past the mark.
  * A positive aclr due past aco is pulled back to it, so the turns are
  * rated once more before the compaction. acl and budget checks are not,
  * the compaction runs first. A mark already at aco is past the window,
  * the compaction resets it. */
-static double agent_acl_due(int r, int budget)
+static double agent_acl_due(int r)
 {
-	double due = agent_acl_mark[r] + budget;
+	double due = agent_acl_mark[r] + agent_acl_step(r);
 	if (r == 1 && xaclr > 0 && xaco > 0 &&
 			agent_acl_mark[r] < xaco && due > xaco)
 		due = xaco;
@@ -335,6 +350,25 @@ static char caveman_skill[] =
 "'\''Drop articles'\'' = article languages only. Where small markers carry case/role (particles,\n"
 "postpositions), keep them grammar, not filler; compress politeness/filler instead.\n";
 
+static cJSON *agent_choice(cJSON *root)
+{
+	return cJSON_GetArrayItem(cJSON_GetObjectItem(root, "choices"), 0);
+}
+
+static cJSON *agent_last(cJSON *msgs)
+{
+	return cJSON_GetArrayItem(msgs, cJSON_GetArraySize(msgs) - 1);
+}
+
+/* The last message if it is assistant text without calls, or NULL. */
+static cJSON *agent_last_text(cJSON *msgs)
+{
+	cJSON *m = agent_last(msgs);
+	char *role = cJSON_GetStringValue(cJSON_GetObjectItem(m, "role"));
+	return role && !strcmp(role, "assistant") &&
+		!cJSON_HasObjectItem(m, "tool_calls") ? m : NULL;
+}
+
 static cJSON *agent_msg(const char *role, const char *content)
 {
 	cJSON *m = cJSON_CreateObject();
@@ -365,9 +399,8 @@ static void agent_banner(int on)
 	if (!goal)
 		return;
 	if (goal != agent_banner_was) {
-		size_t n = strlen(goal) + 1;
 		free(agent_banner_was);
-		agent_banner_was = memcpy(emalloc(n), goal, n);
+		agent_banner_was = sdup(goal, strlen(goal));
 	}
 	free(agent_banner_was_key);
 	agent_banner_was_key = agent_banner_key();
@@ -377,7 +410,7 @@ static void agent_banner(int on)
 	if (s && role && !strcmp(role, "user")) {
 		sbuf_str(sb, "\n\n")
 		sbufn_str(sb, s)
-		prev = memcpy(emalloc(strlen(s) + 1), s, strlen(s) + 1);
+		prev = sdup(s, strlen(s));
 		cJSON_ReplaceItemInObject(m, "content", cJSON_CreateString(sb->s));
 		agent_banner_on = 1;
 	} else {
@@ -651,12 +684,17 @@ static void agent_edit_report(sbuf *sb)
 /* Bit i-3 marks tempbufs[i] edited during a tool call and not yet saved. */
 static int agent_unsaved;
 
+static void agent_save_warn(int i)
+{
+	if (agent_save(i))
+		ex_print("agent write failed; buffer text retained", msg_ft)
+}
+
 static void agent_sync_buf(int i)
 {
 	agent_unsaved &= ~(1 << (i - 3));
 	agent_syncing = 1;
-	if (agent_save(i))
-		ex_print("agent write failed; buffer text retained", msg_ft)
+	agent_save_warn(i);
 	agent_syncing = 0;
 }
 
@@ -679,8 +717,8 @@ static void agent_sync(struct lbuf *lb)
 	for (int i = 3; i < 8; i++) {
 		if (tempbufs[i].lb != lb)
 			continue;
-		if (i == 3 && agent_packing)
-			agent_pack_done = 0;
+		if (i == 3 && agent_pack.on)
+			agent_pack.done = 0;
 		if (agent_tool)
 			agent_unsaved |= 1 << (i - 3);
 		else
@@ -986,7 +1024,7 @@ static int agent_part_header(char *ln, unsigned long turn, int lastidx, int *idx
 
 static int agent_live(void)
 {
-	return (xacl || xaclr) && agent_logbuf == 3 && !agent_packing && agent_messages;
+	return (xacl || xaclr) && agent_logbuf == 3 && !agent_pack.on && agent_messages;
 }
 
 /* A log entry; role 0, number 0 is the text before the first header. */
@@ -1181,7 +1219,7 @@ static void agent_log_write(const char *open, const char *head, const char *text
 /* Checkpoint entries in b-8 have their own numbers; mark them apart. */
 static const char *agent_log_mark(void)
 {
-	return agent_checkpointing && agent_logbuf == 7 ? "CP " : "";
+	return agent_cp.kind && agent_logbuf == 7 ? "CP " : "";
 }
 
 static void agent_turn_close(void)
@@ -1327,8 +1365,7 @@ static void agent_log_restore(const char *original)
 		lbuf_edit(lb, (char *)original, 0, lbuf_len(lb), 0, 0);
 		restore(agent_syncing)
 		restore(agent_tool)
-		if (agent_save(3))
-			ex_print("agent write failed; buffer text retained", msg_ft)
+		agent_save_warn(3);
 	}
 	free(now);
 }
@@ -1394,8 +1431,8 @@ static char *agent_epoch_commit(const char *original, const char *summary)
 	restore(agent_tool)
 	free(sb->s);
 	agent_turn[1] = 0;
-	if (agent_save(3) | agent_save(5))
-		ex_print("agent write failed; buffer text retained", msg_ft)
+	agent_save_warn(3);
+	agent_save_warn(5);
 	agent_history(0);
 	/* The summary opens a new acl/aclr window. */
 	agent_acl_count[0] = agent_acl_count[1] = 0;
@@ -1592,14 +1629,6 @@ static int agent_ratable(struct agent_span *s)
 	return s->role == AE_TURN || s->role == AE_USER || s->role == AE_EPOCH;
 }
 
-/* Whether a listing shows the note of rated entry s: every entry that
- * takes a rating, text replies included, since the reply itself is not
- * in the listing. */
-static int agent_noted(struct agent_span *s)
-{
-	return agent_ratable(s);
-}
-
 /* Entry n among spans if it takes a rating, or NULL. */
 static struct agent_span *agent_span_rated(struct agent_span *spans, int cnt,
 		unsigned long n)
@@ -1625,8 +1654,7 @@ static void agent_note_rehome(unsigned long n, struct agent_span *spans,
 	if (!note)
 		return;
 	len = strcspn(note, "\n");
-	old = memcpy(emalloc(len + 1), note, len);
-	old[len] = '\''\0'\'';
+	old = sdup(note, len);
 	for (int i = 0; i < lbuf_len(lb); i++) {
 		if (!(s = agent_note_line(lb->ln[i], &m, &rate)) ||
 				agent_note_ref(s) != n ||
@@ -1750,7 +1778,7 @@ static void agent_pin_read(unsigned long n)
 			agent_pins.unread[i] = agent_pins.unread[--agent_pins.cnt];
 }
 
-/* Empty b-6 (notes) or b-7 (discarded entries). */
+/* Empty b-4 (session log), b-6 (notes) or b-7 (discarded entries). */
 static void agent_temp_clear(int i)
 {
 	struct lbuf *lb = tempbufs[i].lb;
@@ -1763,50 +1791,44 @@ static void agent_temp_clear(int i)
 		exbuf_load(ex_buf)
 	}
 	if (agent_ready && agent_save(i))
-		ex_print("agent write failed; buffer text retained", msg_ft)
+		ex_print("agent write failed; buffer cleared", msg_ft)
 }
 
-/* The phase in progress (agent_checkpointing): its exchange after the
- * opening message, that message'\''s index in agent_messages (-1 before it is
- * built), and the log buffer to return to. */
-static cJSON *agent_cp;
-static int agent_cp_base = -1, agent_cp_logbuf, agent_cp_done;
-static int agent_cp_refused, agent_cp_left;	/* refusals, unrated then */
 static int agent_cp_asked;	/* acheck: checkpoint at the next boundary */
 static int agent_cp_auto;
-/* Nudges to go on, by agent_checkpointing; the last is for a pack. */
-static char *agent_nudges[] = {
-	"Continue the task.",
-	"Continue the context checkpoint.",
-	"Answer the budget check.",
-	"Answer the thinking budget check.",
-	"Continue the compaction.",
+/* The phase a thinking question interrupted, idle if none; its messages stay
+ * in the context, with the question after them. */
+static struct agent_cp agent_cp_outer = AGENT_CP_IDLE;
+
+/* By phase: the nudge to go on with it, and its name while a thinking
+ * question interrupts it and once it resumes. */
+static struct agent_phase {
+	char *nudge, *stop, *resume;
+} agent_phases[] = {
+	[PH_TASK] = {"Continue the task.", "the current task", "The task"},
+	[PH_CHECKPOINT] = {"Continue the context checkpoint.",
+		"the context checkpoint", "Context checkpoint"},
+	[PH_BUDGET] = {"Answer the budget check.",
+		"the previous budget check", "Previous budget check"},
+	[PH_THINK] = {"Answer the thinking budget check.", NULL, NULL},
+	[PH_PACK] = {"Continue the compaction.", "compaction", "Compaction"},
 };
-/* Context bytes at the start; in bytes so reports use the current anchor. */
-static double agent_cp_bytes;
-static char *agent_cp_open;	/* the opening status and instructions */
-static cJSON *agent_cp_lead;	/* a message sent before it, if any */
-/* The checkpoint or budget check a thinking question interrupted; its
- * messages stay in the context, with the question after them. */
-static struct {
-	cJSON *cp;
-	char *open;
-	double bytes;
-	int kind, base, logbuf, refused, left;
-} agent_cp_outer;
+
+/* The row of phase kind; without one a pack or the task goes on. */
+static struct agent_phase *agent_phase(int kind)
+{
+	return agent_phases + (!kind && agent_pack.on ? PH_PACK : kind);
+}
 
 /* Whether to refuse ending the checkpoint for unrated turns: up to twice in
  * a row; new ratings restart the count. */
 static int agent_cp_hold(char *unrated, int size)
 {
-	struct agent_span *spans;
-	int cnt = agent_spans(&spans);
-	int n = agent_unrated(spans, cnt, unrated, size);
-	free(spans);
-	if (n < agent_cp_left)
-		agent_cp_refused = 0;
-	agent_cp_left = n;
-	return n && agent_cp_refused++ < 2;
+	int n = agent_unrated_now(unrated, size);
+	if (n < agent_cp.left)
+		agent_cp.refused = 0;
+	agent_cp.left = n;
+	return n && agent_cp.refused++ < AGENT_CP_TRIES;
 }
 
 /* A literal rating example; a fixed turn so it is not copied as is. */
@@ -1913,7 +1935,6 @@ static void agent_entry_list(sbuf *sb, struct agent_span *spans, int cnt,
 {
 	int top[5], ntop = 0, listed = 0, r, row, nmoved = 0, trow = 0;
 	unsigned long *moved = NULL, ref;	/* removed target, entry shown */
-	struct agent_span *t;
 	char ln[256], same[32], *note;
 	for (int k = 0; k < cnt; k++) {
 		if (trimmed)
@@ -1940,9 +1961,9 @@ static void agent_entry_list(sbuf *sb, struct agent_span *spans, int cnt,
 			/* A sentence whose own entry is removed, or listed without
 			 * its note, shows on the first entry that names it, unless
 			 * listed among trimmed notes; the rest name that entry. */
-			if (agent_noted(spans + k) && (ref = agent_note_ref(note)) &&
-					((t = agent_span_rated(spans, cnt, ref)) ? !agent_noted(t) :
-				!(trimmed && ref >= from && agent_note(ref, &r, &row)))) {
+			if ((ref = agent_note_ref(note)) &&
+					!agent_span_rated(spans, cnt, ref) &&
+					!(trimmed && ref >= from && agent_note(ref, &r, &row))) {
 				int j = 0;
 				while (j < nmoved && moved[2*j] != ref)
 					j++;
@@ -1959,16 +1980,14 @@ static void agent_entry_list(sbuf *sb, struct agent_span *spans, int cnt,
 				}
 			}
 			/* The sentence follows the rating. */
-			if (agent_noted(spans + k)) {
-				sbuf_chr(sb, '\'' '\'')
-				sbuf_mem(sb, note, (int)strcspn(note, "\n"))
-			}
+			sbuf_chr(sb, '\'' '\'')
+			sbuf_mem(sb, note, (int)strcspn(note, "\n"))
 		} else if (agent_ratable(spans + k) && unrated)
 			sbuf_str(sb, " ?")
 		sbuf_chr(sb, '\''\n'\'')
 		/* Insert into the five largest, kept in descending order. */
 		if (agent_span_tokens(spans + k) < 50 || (!all &&
-				spans[k].role == AE_USER && (agent_checkpointing != 1 || agent_cp_ronly)))
+				spans[k].role == AE_USER && (agent_cp.kind != PH_CHECKPOINT || agent_cp_ronly)))
 			continue;
 		int j = ntop < 5 ? ntop++ : 5;
 		for (; j > 0 && spans[top[j-1]].bytes < spans[k].bytes; j--)
@@ -2059,7 +2078,9 @@ static const char agent_cp_turns[] =
 	"context. Each command is its own ex tool call; a reply can hold several\n"
 	"calls. Commands written as text do not run. N,M is a range from N\n"
 	"through M; three or more numbers, N,M,K, are a list of turns.\n"
-	"N[,M]arate R sentence\n"
+	"N[,M]arate R sentence\n";
+
+static const char agent_cp_trim_cmds[] =
 	"  rate the TURN entries; the sentence says what the turn did and\n"
 	"  found; 0 also removes the turn for good\n"
 	"N[,M]anote [text]\n"
@@ -2087,33 +2108,12 @@ static const char agent_cp_trim[] =
 	"checkpoints and compaction. A removed entry'\''s rating is dropped; to\n"
 	"keep findings, note them with text.\n";
 
-/* The checkpoint guide: the commands, then the steps in order. */
-static void agent_cp_trim_instructions(sbuf *sb)
-{
-	char unrated[112];
-	sbuf_str(sb, agent_cp_turns)
-	if (agent_unrated_now(unrated, sizeof(unrated))) {
-		sbuf_str(sb, "Rate the unrated turns first, e.g.\n")
-		sbuf_str(sb, agent_cp_example)
-		sbuf_str(sb, "\nThen t")
-		sbuf_str(sb, agent_cp_trim + 1)
-	} else
-		sbuf_str(sb, agent_cp_trim)
-}
-
-static const char agent_cp_rate_turns[] =
-	"Only these ex commands run during the checkpoint, so decide from your\n"
-	"context. Each command is its own ex tool call; a reply can hold several\n"
-	"calls. Commands written as text do not run. N,M is a range from N\n"
-	"through M; three or more numbers, N,M,K, are a list of turns.\n"
-	"N[,M]arate R sentence\n"
+static const char agent_cp_rate[] =
 	"  rate the TURN entries; the sentence says what the turn did and\n"
 	"  found; no entry is removed\n"
 	"adone\n"
 	"  keep the ratings and resume the task\n"
-	"\n";
-
-static const char agent_cp_rate[] =
+	"\n"
 	"Rate the unrated turns, e.g.\n"
 	"53arate 2 justification: ...\n"
 	"\n"
@@ -2123,20 +2123,24 @@ static const char agent_cp_rate[] =
 	"This exchange is not kept; ratings show in later checkpoints and\n"
 	"compaction.\n";
 
-/* The rate-only checkpoint guide (aclr): no trims. */
-static void agent_cp_rate_instructions(sbuf *sb)
-{
-	sbuf_str(sb, agent_cp_rate_turns)
-	sbuf_str(sb, agent_cp_rate)
-}
-
-/* The checkpoint guide for the acl mode: rate and trim, or aclr rate only. */
+/* The checkpoint guide: the commands, then the steps in order; for acl rate
+ * and trim, for aclr rate only. */
 static void agent_cp_instructions(sbuf *sb)
 {
-	if (agent_cp_ronly)
-		agent_cp_rate_instructions(sb);
-	else
-		agent_cp_trim_instructions(sb);
+	char unrated[112];
+	sbuf_str(sb, agent_cp_turns)
+	if (agent_cp_ronly) {
+		sbuf_str(sb, agent_cp_rate)
+		return;
+	}
+	sbuf_str(sb, agent_cp_trim_cmds)
+	if (agent_unrated_now(unrated, sizeof(unrated))) {
+		sbuf_str(sb, "Rate the unrated turns first, e.g.\n")
+		sbuf_str(sb, agent_cp_example)
+		sbuf_str(sb, "\nThen t")
+		sbuf_str(sb, agent_cp_trim + 1)
+	} else
+		sbuf_str(sb, agent_cp_trim)
 }
 
 /* The budget check message: a checkpoint now or more tokens first. */
@@ -2144,7 +2148,7 @@ static char *agent_budget_open(void)
 {
 	char *s = emalloc(512), *act = agent_cp_ronly ? "rate" : "trim";
 	int k = sprintf(s, "Stop working on the current task and complete this "
-		"budget check.\n~%.0f", agent_tokens_at(agent_cp_bytes));
+		"budget check.\n~%.0f", agent_tokens_at(agent_cp.bytes));
 	if (xaco)
 		k += sprintf(s + k, "/%d", xaco);
 	k += sprintf(s + k, " tokens. Call the ex tool: command acheck to "
@@ -2159,53 +2163,43 @@ static char *agent_budget_open(void)
 	return s;
 }
 
-/* kind 1 starts a checkpoint, 2 a budget check, 3 a thinking budget
- * question, which can interrupt the other two and a pack. */
+/* Start phase kind; PH_THINK can interrupt the other two and a pack. */
 static void agent_checkpoint_begin(double tokens, int kind)
 {
 	static char *cmds[] = {"arate", "anote", "adone", "acp", "ali", "auli",
 		"acheck", "acap"};
 	char note[64];
-	if (agent_checkpointing) {
-		agent_cp_outer.kind = agent_checkpointing;
-		agent_cp_outer.cp = agent_cp;
-		agent_cp_outer.open = agent_cp_open;
-		agent_cp_outer.bytes = agent_cp_bytes;
-		agent_cp_outer.base = agent_cp_base;
-		agent_cp_outer.logbuf = agent_cp_logbuf;
-		agent_cp_outer.refused = agent_cp_refused;
-		agent_cp_outer.left = agent_cp_left;
-		agent_cp_open = NULL;
-	}
-	agent_checkpointing = kind;
-	agent_cp_done = agent_cp_refused = 0;
-	agent_cp = cJSON_CreateArray();
-	agent_cp_base = -1;
-	agent_cp_bytes = agent_context_bytes();
-	agent_cp_left = INT_MAX;
-	agent_cp_logbuf = agent_logbuf;
+	agent_cp_outer = agent_cp;
+	agent_cp = (struct agent_cp){.kind = kind, .base = -1, .left = INT_MAX,
+		.logbuf = agent_logbuf, .msgs = cJSON_CreateArray()};
+	agent_cp.bytes = agent_context_bytes();
 	agent_logbuf = 7;
 	/* A question in b-8 continues the numbering of what it interrupted. */
-	if (agent_cp_logbuf == 3)
+	if (agent_cp.logbuf == 3)
 		agent_entries[0] = agent_turn[0] = 0;
 	/* The opening message explains these; do not defer them for specs. */
 	for (int i = 0; i < LEN(cmds); i++)
 		exspec_mark(cmds[i]);
-	if (kind == 3)
+	if (kind == PH_THINK)
 		snprintf(note, sizeof(note), "[ath thinking cut at ~%.0f of "
 			"%d tokens]\n", tokens, agent_think_was);
 	else
 		snprintf(note, sizeof(note), "[%s %s ~%.0f tokens]\n",
 			agent_cp_ronly ? "aclr" : "acl",
-			kind == 1 ? "checkpoint" : "budget check", tokens);
+			kind == PH_CHECKPOINT ? "checkpoint" : "budget check", tokens);
 	agent_output(note);
 }
 
 /* The message of response root. */
 static cJSON *agent_reply(cJSON *root)
 {
-	return cJSON_GetObjectItem(cJSON_GetArrayItem(
-		cJSON_GetObjectItem(root, "choices"), 0), "message");
+	return cJSON_GetObjectItem(agent_choice(root), "message");
+}
+
+static char *agent_finish(cJSON *root)
+{
+	return cJSON_GetStringValue(cJSON_GetObjectItem(agent_choice(root),
+		"finish_reason"));
 }
 
 /* The reply'\''s reasoning text, NULL if none; key gets its field name. */
@@ -2303,8 +2297,8 @@ static char *agent_think_retry(void)
 {
 	static char s[32];
 	*s = '\''\0'\'';
-	if (agent_checkpointing == 3 && agent_cp_refused < AGENT_THINK_TRIES)
-		snprintf(s, sizeof(s), "; retry: %d/%d", agent_cp_refused + 1,
+	if (agent_cp.kind == PH_THINK && agent_cp.refused < AGENT_THINK_TRIES)
+		snprintf(s, sizeof(s), "; retry: %d/%d", agent_cp.refused + 1,
 			AGENT_THINK_TRIES);
 	return s;
 }
@@ -2326,7 +2320,7 @@ static void agent_think_unnote(void)
  * neither answers a question nor replaces a reply one discarded (asked). */
 static int agent_think_cutoff(double tokens, int asked)
 {
-	return !asked && agent_checkpointing != 3 &&
+	return !asked && agent_cp.kind != PH_THINK &&
 		agent_think_cap < agent_think_max && agent_think_hit(tokens);
 }
 
@@ -2383,12 +2377,13 @@ static void agent_think_ask(cJSON *root, double tokens)
 	/* the example cap: twice the cut one, within the ceiling */
 	int more = cap > 0 && cap < agent_think_max / 2 ? cap * 2 : agent_think_max;
 	sbuf_smake(sb, 1024)
+	struct agent_phase *outer = agent_phase(agent_cp.kind);
 	agent_think_held = root;
 	agent_think_more = 0;
 	agent_think_empty = !cnt && !cJSON_IsString(content);
-	agent_checkpoint_begin(tokens, 3);
+	agent_checkpoint_begin(tokens, PH_THINK);
 	if (cnt)
-		agent_cp_lead = cJSON_Duplicate(message, 1);
+		agent_cp.lead = cJSON_Duplicate(message, 1);
 	if (xar && reasoning)
 		agent_turn_part(0, reasoning);
 	if (cJSON_IsString(content) && *content->valuestring)
@@ -2396,9 +2391,7 @@ static void agent_think_ask(cJSON *root, double tokens)
 	snprintf(line, sizeof(line), "Stop working on %s and "
 		"complete this budget check.\nThe thinking of your last "
 		"reply was cut off after ~%.0f tokens at the cap of %d tokens.\n"
-		"%s\n", agent_cp_outer.kind == 1 ? "the context checkpoint" :
-		agent_cp_outer.kind == 2 ? "the previous budget check" :
-		agent_packing ? "compaction" : "the current task", tokens, cap,
+		"%s\n", outer->stop, tokens, cap,
 		cnt ? "Its ex tool calls were withheld and did not run:" :
 		agent_think_empty ? "The reply is discarded; it had no text and "
 		"made no ex tool calls." :
@@ -2443,22 +2436,19 @@ static void agent_think_ask(cJSON *root, double tokens)
 	snprintf(line, sizeof(line), "\nExample ex command to %s:\nacap\n"
 		"Example ex command to reply again under a cap of %d tokens, "
 		"with a note:\nacap %d focus on ...\n%s will resume after acap "
-		"ex tool call.", keep, more, more,
-		agent_cp_outer.kind == 1 ? "Context checkpoint" :
-		agent_cp_outer.kind == 2 ? "Previous budget check" :
-		agent_packing ? "Compaction" : "The task");
+		"ex tool call.", keep, more, more, outer->resume);
 	sbuf_str(sb, line)
 	sbuf_nul(sb)
-	agent_cp_open = sb->s;
-	agent_log("USER", agent_cp_open);
+	agent_cp.open = sb->s;
+	agent_log("USER", agent_cp.open);
 }
 
 /* Messages that open the phase: the lead, its calls'\'' results, else the
  * opening user message. */
 static int agent_cp_opens(void)
 {
-	return agent_cp_lead ? 1 + cJSON_GetArraySize(
-		cJSON_GetObjectItem(agent_cp_lead, "tool_calls")) : 1;
+	return agent_cp.lead ? 1 + cJSON_GetArraySize(
+		cJSON_GetObjectItem(agent_cp.lead, "tool_calls")) : 1;
 }
 
 /* Detach the exchange that followed the opening message in the last request. */
@@ -2466,15 +2456,15 @@ static void agent_cp_collect(void)
 {
 	cJSON *m;
 	int open = agent_cp_opens();
-	if (agent_cp_base < 0)
+	if (agent_cp.base < 0)
 		return;
-	cJSON_Delete(agent_cp);
-	agent_cp = cJSON_CreateArray();
-	while ((m = cJSON_DetachItemFromArray(agent_messages, agent_cp_base + open)))
-		cJSON_AddItemToArray(agent_cp, m);
+	cJSON_Delete(agent_cp.msgs);
+	agent_cp.msgs = cJSON_CreateArray();
+	while ((m = cJSON_DetachItemFromArray(agent_messages, agent_cp.base + open)))
+		cJSON_AddItemToArray(agent_cp.msgs, m);
 	while (open--)
-		cJSON_DeleteItemFromArray(agent_messages, agent_cp_base);
-	agent_cp_base = -1;
+		cJSON_DeleteItemFromArray(agent_messages, agent_cp.base);
+	agent_cp.base = -1;
 	agent_usage.bytes = agent_context_bytes();
 }
 
@@ -2483,33 +2473,33 @@ static void agent_cp_build(void)
 {
 	cJSON *m;
 	/* The opening message is written once; ali and acp print it again. */
-	if (!agent_cp_open && agent_checkpointing == 2) {
-		agent_cp_open = agent_budget_open();
-		agent_log("USER", agent_cp_open);
-	} else if (!agent_cp_open) {
+	if (!agent_cp.open && agent_cp.kind == PH_BUDGET) {
+		agent_cp.open = agent_budget_open();
+		agent_log("USER", agent_cp.open);
+	} else if (!agent_cp.open) {
 		sbuf_smake(sb, 1024)
 		agent_cp_status(sb, 1);
 		sbuf_chr(sb, '\''\n'\'')
 		agent_cp_instructions(sb);
 		sbuf_nul(sb)
-		agent_cp_open = sb->s;
-		agent_log("USER", agent_cp_open);
+		agent_cp.open = sb->s;
+		agent_log("USER", agent_cp.open);
 	}
-	agent_cp_base = cJSON_GetArraySize(agent_messages);
-	if (agent_cp_lead) {
-		cJSON *calls = cJSON_GetObjectItem(agent_cp_lead, "tool_calls");
+	agent_cp.base = cJSON_GetArraySize(agent_messages);
+	if (agent_cp.lead) {
+		cJSON *calls = cJSON_GetObjectItem(agent_cp.lead, "tool_calls");
 		cJSON_AddItemToArray(agent_messages,
-			cJSON_Duplicate(agent_cp_lead, 1));
+			cJSON_Duplicate(agent_cp.lead, 1));
 		cJSON_ArrayForEach(m, calls) {
 			cJSON *result = agent_msg("tool", m->next ? "not run: "
-				"budget check, see the last result" : agent_cp_open);
+				"budget check, see the last result" : agent_cp.open);
 			cJSON_AddStringToObject(result, "tool_call_id",
 				cJSON_GetStringValue(cJSON_GetObjectItem(m, "id")));
 			cJSON_AddItemToArray(agent_messages, result);
 		}
 	} else
-		cJSON_AddItemToArray(agent_messages, agent_msg("user", agent_cp_open));
-	cJSON_ArrayForEach(m, agent_cp)
+		cJSON_AddItemToArray(agent_messages, agent_msg("user", agent_cp.open));
+	cJSON_ArrayForEach(m, agent_cp.msgs)
 		cJSON_AddItemToArray(agent_messages, cJSON_Duplicate(m, 1));
 }
 
@@ -2517,53 +2507,39 @@ static void agent_checkpoint_end(void)
 {
 	char note[128], unrated[112];
 	int k, n;
-	int r = agent_cp_ronly, xa = r ? xaclr : xacl;
-	int budget = agent_acl_budget[r] ? agent_acl_budget[r] : abs(xa);
-	int kind = agent_checkpointing, answered = agent_cp_done;
-	if (!kind)
+	int r = agent_cp_ronly;
+	if (!agent_cp.kind)
 		return;
 	agent_cp_collect();
-	cJSON_Delete(agent_cp);
-	agent_cp = NULL;
-	cJSON_Delete(agent_cp_lead);
-	agent_cp_lead = NULL;
-	free(agent_cp_open);
-	agent_cp_open = NULL;
-	agent_logbuf = agent_cp_logbuf;
-	agent_checkpointing = agent_cp_done = 0;
+	struct agent_cp was = agent_cp;
+	agent_cp = agent_cp_outer;
+	agent_cp_outer = (struct agent_cp)AGENT_CP_IDLE;
+	cJSON_Delete(was.msgs);
+	cJSON_Delete(was.lead);
+	free(was.open);
+	agent_logbuf = was.logbuf;
 	/* A question and a budget check leave b-4 and the context as they were. */
-	if (kind == 3) {
+	if (was.kind == PH_THINK) {
 		snprintf(note, sizeof(note), agent_think_more ?
 			"[ath reply discarded, thinking cap %d tokens%s for the next]\n" :
 			agent_think_empty ? "[ath reply requested again]\n" :
 			"[ath reply kept as it is]\n", agent_think_cap,
 			agent_think_note ? " and a note" : "");
-		if (answered)
+		if (was.done)
 			agent_output(note);
-		if (agent_cp_outer.kind) {
-			agent_checkpointing = agent_cp_outer.kind;
-			agent_cp = agent_cp_outer.cp;
-			agent_cp_open = agent_cp_outer.open;
-			agent_cp_bytes = agent_cp_outer.bytes;
-			agent_cp_base = agent_cp_outer.base;
-			agent_cp_logbuf = agent_cp_outer.logbuf;
-			agent_cp_refused = agent_cp_outer.refused;
-			agent_cp_left = agent_cp_outer.left;
-			agent_cp_outer.kind = 0;
-		}
 		return;
 	}
 	/* Unanswered, a budget check runs again at the next request. */
-	if (kind == 2) {
-		if (answered && !agent_cp_asked)
+	if (was.kind == PH_BUDGET) {
+		if (was.done && !agent_cp_asked)
 			agent_acl_mark[r] = agent_tokens();
 		if (agent_cp_auto && agent_cp_asked)
 			agent_acl_count[r]++;
 		snprintf(note, sizeof(note), agent_cp_asked ?
-			"[%s budget check done, checkpoint next]\n" : !answered ?
+			"[%s budget check done, checkpoint next]\n" : !was.done ?
 			"[%s budget check unanswered]\n" :
 			"[%s budget check done, next after ~%d more tokens, at ~%.0f]\n",
-			r ? "aclr" : "acl", budget, agent_acl_due(r, budget));
+			r ? "aclr" : "acl", agent_acl_step(r), agent_acl_due(r));
 		agent_output(note);
 		return;
 	}
@@ -2581,7 +2557,7 @@ static void agent_checkpoint_end(void)
 		agent_acl_budget[1] = 0;
 	}
 	k = snprintf(note, sizeof(note), "[%s checkpoint done ~%.0f -> ~%.0f tokens",
-		r ? "aclr" : "acl", agent_tokens_at(agent_cp_bytes), agent_acl_mark[r]);
+		r ? "aclr" : "acl", agent_tokens_at(was.bytes), agent_acl_mark[r]);
 	if ((n = agent_unrated_now(unrated, sizeof(unrated))))
 		snprintf(note + k, sizeof(note) - k, ", %d unrated", n);
 	strcat(note, "]\n");
@@ -2591,7 +2567,7 @@ static void agent_checkpoint_end(void)
 /* End a question together with what it interrupted. */
 static void agent_checkpoint_stop(void)
 {
-	while (agent_checkpointing)
+	while (agent_cp.kind)
 		agent_checkpoint_end();
 }
 
@@ -2624,7 +2600,7 @@ static void *ec_acp(char *loc, char *cmd, char *arg)
 		snprintf(err, sizeof(err), "%s takes no range or argument", cmd);
 		return err;
 	}
-	if (cmd[1] == '\''c'\'' && agent_tool && !agent_checkpointing)
+	if (cmd[1] == '\''c'\'' && agent_tool && !agent_cp.kind)
 		return "no checkpoint in progress";
 	if (cmd[1] != '\''c'\'' && !lbuf_len(tempbufs[3].lb))
 		return "session log is empty";
@@ -2632,7 +2608,7 @@ static void *ec_acp(char *loc, char *cmd, char *arg)
 	if (cmd[1] == '\''c'\'')
 		agent_cp_instructions(sb);
 	else if (cmd[1] == '\''l'\'')
-		agent_cp_status(sb, agent_checkpointing == 1);
+		agent_cp_status(sb, agent_cp.kind == PH_CHECKPOINT);
 	else
 		agent_cp_unrated(sb);
 	if (agent_capture)	/* exempt from agr, as aout */
@@ -2649,16 +2625,16 @@ static void *ec_adone(char *loc, char *cmd, char *arg)
 		return "adone takes no range or argument";
 	static char err[320];
 	char unrated[112];
-	if (!agent_checkpointing)
+	if (!agent_cp.kind)
 		return "no checkpoint in progress";
 	if (agent_cp_hold(unrated, sizeof(unrated))) {
 		snprintf(err, sizeof(err), "%d entries unrated; rate with "
 			"N[,M]arate R sentence:\n%s\nali command prints the whole "
 			"list, auli command prints the unrated list only",
-			agent_cp_left, unrated);
+			agent_cp.left, unrated);
 		return err;
 	}
-	agent_cp_done = 1;
+	agent_cp.done = 1;
 	return NULL;
 }
 
@@ -2671,8 +2647,8 @@ static void *ec_acheck(char *loc, char *cmd, char *arg)
 	char *end;
 	long n = 0;
 	/* a budget check answers for its option; else acl, or aclr alone */
-	int r = agent_checkpointing == 2 ? agent_cp_ronly : !xacl;
-	int xa = r ? xaclr : xacl;
+	int r = agent_cp.kind == PH_BUDGET ? agent_cp_ronly : !xacl;
+	int xa = agent_acl_opt(r);
 	if (*loc)
 		return "acheck takes no range";
 	if (*arg) {
@@ -2685,25 +2661,25 @@ static void *ec_acheck(char *loc, char *cmd, char *arg)
 	}
 	if (!xa)
 		return "acheck needs acl or aclr set";
-	if (agent_checkpointing == 1)
+	if (agent_cp.kind == PH_CHECKPOINT)
 		return "checkpoint already in progress";
-	agent_cp_done = agent_checkpointing == 2;
+	agent_cp.done = agent_cp.kind == PH_BUDGET;
 	if (!n) {
 		agent_cp_asked = 1;
 		agent_cp_ronly = r;
-		if (!agent_cp_done)
+		if (!agent_cp.done)
 			ex_print("checkpoint starts before the next request", msg_ft)
 		return NULL;
 	}
 	/* A budget check sets the mark when it ends. */
 	agent_acl_budget[r] = n;
-	if (!agent_checkpointing) {
+	if (!agent_cp.kind) {
 		agent_acl_mark[r] = agent_tokens();
 		if (agent_acl_spent(r))
 			AST("no automatic checkpoint until compaction");
 		else
 			AST("next budget check after ~%ld more tokens, at ~%.0f", n,
-				agent_acl_due(r, n));
+				agent_acl_due(r));
 	}
 	return NULL;
 }
@@ -2738,7 +2714,7 @@ static void agent_stamp(sbuf *sb, unsigned long n)
 static void agent_add_turn(cJSON *msgs, struct lbuf *lb, struct agent_span *s)
 {
 	struct agent_part *parts;
-	int cnt = agent_parts(lb, s, &parts), n;
+	int cnt = agent_parts(lb, s, &parts);
 	cJSON *asst, *calls = cJSON_CreateArray(), *tools = cJSON_CreateArray();
 	cJSON *tc, *fn, *args, *tool, *last, *t;
 	char id[48], *json, *prev;
@@ -2792,13 +2768,9 @@ static void agent_add_turn(cJSON *msgs, struct lbuf *lb, struct agent_span *s)
 		asst = agent_msg("assistant", text->s);
 		if (reason->s_n)
 			cJSON_AddStringToObject(asst, agent_rkey, reason->s);
-		n = cJSON_GetArraySize(msgs);
-		last = cJSON_GetArrayItem(msgs, n - 1);
 		/* Notes can leave assistant text after assistant text; some
 		 * servers reject consecutive assistant messages, so join them. */
-		if (last && !strcmp(cJSON_GetStringValue(cJSON_GetObjectItem(last,
-				"role")), "assistant") &&
-				!cJSON_HasObjectItem(last, "tool_calls")) {
+		if ((last = agent_last_text(msgs))) {
 			prev = cJSON_GetStringValue(cJSON_GetObjectItem(last, "content"));
 			sbuf_cut(body, 0)
 			sbuf_str(body, prev)
@@ -2810,7 +2782,7 @@ static void agent_add_turn(cJSON *msgs, struct lbuf *lb, struct agent_span *s)
 			len = body->s_n;
 			if (!reason->s_n && (t = cJSON_DetachItemFromObject(last, agent_rkey)))
 				cJSON_AddItemToObject(asst, agent_rkey, t);
-			cJSON_DeleteItemFromArray(msgs, n - 1);
+			cJSON_DeleteItemFromArray(msgs, cJSON_GetArraySize(msgs) - 1);
 		}
 		if (cJSON_GetArraySize(calls)) {
 			if (!len)
@@ -2834,7 +2806,7 @@ static void agent_add_turn(cJSON *msgs, struct lbuf *lb, struct agent_span *s)
  * need alternating roles. */
 static void agent_add_user(cJSON *msgs, const char *text)
 {
-	cJSON *last = cJSON_GetArrayItem(msgs, cJSON_GetArraySize(msgs) - 1);
+	cJSON *last = agent_last(msgs);
 	char *prev = cJSON_GetStringValue(cJSON_GetObjectItem(last, "content"));
 	if (!prev || strcmp(cJSON_GetStringValue(cJSON_GetObjectItem(last, "role")),
 			"user")) {
@@ -2887,7 +2859,7 @@ static void agent_key(int c)
 		agent_cancel = 1;
 	if (c == 27 && !agent_cancel) {
 		agent_cancel = 2;
-		if (agent_packing)
+		if (agent_pack.on)
 			ex_print("compaction stopped: steer it or cancel with ^C", msg_ft)
 	}
 	if (c == TK_CTL('\''o'\''))
@@ -3557,31 +3529,292 @@ static int agent_response_error(cJSON *root, char *err, size_t size)
 /* The nudge for what is in progress; a phase interrupts a pack. */
 static char *agent_nudge(void)
 {
-	return agent_nudges[agent_packing && !agent_checkpointing ?
-		LEN(agent_nudges) - 1 : agent_checkpointing];
+	return agent_phase(agent_cp.kind)->nudge;
 }
 
-/* Log a user message sent within a run and add it to the context: as its
- * own message in a checkpoint, which collects those after its opening one. */
+/* Add a user message sent within a run to the context and log it: as its
+ * own message in a checkpoint, which collects those after its opening one.
+ * Added first, so the estimate printed with the log entry counts it. */
 static void agent_run_user(const char *text)
 {
-	agent_log("USER", text);
-	if (agent_checkpointing)
+	if (agent_cp.kind)
 		cJSON_AddItemToArray(agent_messages, agent_msg("user", text));
 	else
 		agent_add_user(agent_messages, text);
+	agent_log("USER", text);
+}
+
+/* acl checkpoints once the context grows by acl tokens from
+ * the mark: the last checkpoint or the smallest context since;
+ * aclr does the same with its own mark and budget, but its
+ * checkpoint only rates (agent_cp_ronly). acl goes first and
+ * its checkpoint moves the aclr mark too. A negative value
+ * runs a budget check instead, after -acl/-aclr tokens or
+ * those the agent chose with acheck N. */
+static void agent_acl_run(void)
+{
+	double tokens = agent_tokens();
+	/* acheck: agent_cp_ronly is still the budget check'\''s */
+	if (agent_cp_asked) {
+		agent_cp_auto = 0;
+		agent_checkpoint_begin(tokens, PH_CHECKPOINT);
+	}
+	for (int r = 0; r < 2 && !agent_cp.kind; r++) {
+		int xa = agent_acl_opt(r);
+		if (!xa || agent_acl_spent(r))
+			continue;
+		if (!agent_acl_mark[r] || tokens < agent_acl_mark[r])
+			agent_acl_mark[r] = tokens;
+		else if (tokens >= agent_acl_due(r)) {
+			agent_cp_ronly = r;
+			agent_cp_auto = 1;
+			agent_checkpoint_begin(tokens,
+				xa > 0 ? PH_CHECKPOINT : PH_BUDGET);
+		}
+	}
+}
+
+/* Answer a reply that ends the run while a goal is set. */
+static void agent_goal_question(void)
+{
+	long left = agent_goal_left();
+	char lefts[64], *msg = emalloc(sizeof(agent_goal_early) +
+		sizeof(agent_goal_ask) + strlen(agent_goal) + 128);
+	if (left)
+		sprintf(msg, agent_goal_early, agent_goal,
+			agent_goal_min, agent_goal_min == 1 ? "" : "s",
+			agent_goal_lefts(lefts, left));
+	else {
+		if (agent_goal_end)
+			snprintf(lefts, sizeof(lefts), "Its %d minute%s "
+				"%s up. ", agent_goal_min,
+				agent_goal_min == 1 ? "" : "s",
+				agent_goal_min == 1 ? "is" : "are");
+		sprintf(msg, agent_goal_ask, agent_goal,
+			agent_goal_end ? lefts : "");
+	}
+	agent_run_user(msg);
+	free(msg);
+}
+
+/* Report a response rejected for reason, after retries earlier ones. */
+static void agent_bad_response(cJSON *root, const char *body,
+		const char *reason, int invalid, int retries)
+{
+	char diagnostic[2048], excerpt[513], *finish = agent_finish(root);
+	snprintf(excerpt, sizeof(excerpt), "%.512s", body);
+	cJSON *quoted = cJSON_CreateString(excerpt);
+	char *encoded = cJSON_PrintUnformatted(quoted);
+	snprintf(diagnostic, sizeof(diagnostic),
+		"malformed assistant response: %s\n"
+		"finish_reason: %.80s; rejected response (first 512 bytes): %.1100s\n"
+		"%s",
+		reason, finish ? finish : "unavailable",
+		encoded ? encoded : "(unavailable)",
+		retries < AGENT_BAD_TRIES ? "retrying automatically" :
+		retries == AGENT_BAD_TRIES ?
+		"retry limit reached; nudging to continue" :
+		"nudge failed; history retained, submit to retry");
+	agent_log("NOTICE", diagnostic);
+	free(encoded);
+	cJSON_Delete(quoted);
+	/* Invalid calls never enter history or execute, even in a mixed batch. */
+	if (invalid == 2) {
+		snprintf(diagnostic, sizeof(diagnostic),
+			"Your previous response was rejected: %s.\n"
+			"No commands from that response were executed. Correct and\n"
+			"resubmit the intended calls. Use tool type function, name ex,\n"
+			"and unique nonempty call IDs. Pass one nonempty ex command\n"
+			"in the command argument, for example 1,20p", reason);
+		agent_run_user(diagnostic);
+	}
+}
+
+/* Run one ex command of the agent, its output to out. An output past agr is
+ * withheld: out tells its size instead. Returns the error, or NULL. */
+static char *agent_exec(const char *command, sbuf *out)
+{
+	int savedquit = xquit, savedqprop = xqprop;
+	agent_input_blocked = 0;
+	agent_tool = 1;
+	agent_capture = out;
+	agent_capture_total = 0;
+	agent_child_status = 0;
+	agent_shown = 0;
+	agent_tool_dep = xexec_dep + 1;
+	agent_sequence();
+	/* withheld output reads no pins: restore them */
+	int npins = agent_pins.cnt;
+	unsigned long *pins = emalloc((npins + 1) * sizeof(*pins));
+	memcpy(pins, agent_pins.unread, npins * sizeof(*pins));
+	char *err = ex_exec(command);
+	agent_tool_calls++;
+	agent_sequence();
+	int withheld = agent_gr_cap() &&
+		agent_capture_total > (size_t)xagr;
+	if (withheld) {
+		/* the pins it read go with the output to
+		 * aout: any aout of it reads them; an aout
+		 * that ran here was withheld too, so
+		 * agent_show and its pins stay */
+		if (!agent_shown) {
+			agent_show_pins_free();
+			agent_show_pins = emalloc((npins + 1) *
+				sizeof(*agent_show_pins));
+			for (int i = 0, j; i < npins; i++) {
+				for (j = 0; j < agent_pins.cnt &&
+					agent_pins.unread[j] != pins[i]; j++);
+				if (j == agent_pins.cnt)
+					agent_show_pins[agent_show_npins++] = pins[i];
+			}
+		}
+		memcpy(agent_pins.unread, pins, npins * sizeof(*pins));
+		agent_pins.cnt = npins;
+	} else if (agent_aout_ran)
+		/* an aout reached the agent: its pins are read */
+		agent_show_pins_free();
+	agent_aout_ran = 0;
+	free(pins);
+	if (withheld) {
+		char msg[128];
+		/* only withheld output is saved for aout: the
+		 * agent already has the rest */
+		if (!agent_shown) {
+			free(agent_show);
+			agent_show = emalloc(out->s_n + 1);
+			memcpy(agent_show, out->s, out->s_n);
+			agent_show_n = out->s_n;
+		}
+		snprintf(msg, sizeof(msg),
+			"agr guardrail: %zu > %d bytes%s", agent_capture_total, xagr,
+			(xaco > 0 ? agent_context_bytes() + agent_capture_total < xaco * 3
+			: agent_capture_total < (unsigned int)xagr * 5)
+			? " (consider aout command to print withheld output)" : "");
+		sbuf_cut(out, 0)
+		sbufn_str(out, msg)
+	}
+	agent_capture = NULL;
+	agent_tool = 0;
+	agent_sync_pending();
+	if (agent_input_blocked) {
+		xquit = savedquit;
+		xqprop = savedqprop;
+		agent_input_blocked = 0;
+		err = "interactive input unavailable during agent execution";
+	}
+	return err;
+}
+
+/* Run the calls of a reply in order, each result in place of a pending one,
+ * so the pairs are complete should a command edit or submit. */
+static void agent_run_calls(cJSON *calls)
+{
+	cJSON *tc;
+	int base = cJSON_GetArraySize(agent_messages), index = 0;
+	int deferred = 0, r, row;
+	unsigned long turn = 0;
+	char defname[sizeof(agent_deferred)] = "";
+	cJSON_ArrayForEach(tc, calls) {
+		cJSON *result = agent_msg("tool",
+			"skipped: pending execution");
+		cJSON_AddStringToObject(result, "tool_call_id",
+			cJSON_GetObjectItem(tc, "id")->valuestring);
+		cJSON_AddItemToArray(agent_messages, result);
+	}
+	cJSON_ArrayForEach(tc, calls) {
+		cJSON *fn = cJSON_GetObjectItem(tc, "function");
+		cJSON *name = cJSON_GetObjectItem(fn, "name"),
+		      *args = cJSON_GetObjectItem(fn, "arguments");
+		cJSON *parsed = cJSON_IsString(args) ?
+			cJSON_ParseWithOpts(args->valuestring,
+				NULL, 1) : NULL;
+		cJSON *command = cJSON_GetObjectItem(parsed, "command");
+		char *err = NULL;
+		agent_child_status = 0;
+		agent_edited = 0;
+		agent_edits_n = 0;
+		sbuf_smake(out, 256)
+		sbuf_smake(result, 256)
+		agent_boundary();
+		agent_turn_part(2 + 2 * index, cJSON_IsString(command) ?
+			command->valuestring : "invalid tool call");
+		if (!index)
+			turn = agent_turn[agent_logbuf == 3];
+		*agent_deferred = '\''\0'\'';
+		if (agent_cancel || agent_pause)
+			err = "skipped: execution cancelled or suspended";
+		else if (agent_pack.stop && agent_pack.on)
+			err = "skipped: asum ended the pack";
+		else if (!cJSON_IsString(name) ||
+				strcmp(name->valuestring, "ex"))
+			err = "unknown tool (expected ex)";
+		else if (!cJSON_IsString(command) ||
+				!*command->valuestring)
+			err = "ex requires a nonempty command string";
+		else
+			err = agent_exec(command->valuestring, out);
+		/* The output comes first, as printed; these lines follow it. */
+		if (agent_edited)
+			agent_edit_report(result);
+		if (err && err != xuerr) {
+			sbuf_str(result, err)
+			sbuf_chr(result, '\''\n'\'')
+		}
+		sbuf_str(result, agent_jobmsg)
+		*agent_jobmsg = '\''\0'\'';
+		if (agent_cancel)
+			sbuf_str(result, "cancelled\n")
+		else if (agent_pause)
+			sbuf_str(result,
+				"suspended; remaining commands "
+				"skipped\n")
+		else if (agent_child_status || err) {
+			char status[64];
+			snprintf(status, sizeof(status), "[error %d]\n",
+				agent_child_status ? agent_child_status : 1);
+			sbuf_str(result, status)
+		}
+		if (result->s_n && out->s_n && out->s[out->s_n-1] != '\''\n'\'')
+			sbuf_chr(out, '\''\n'\'')
+		sbuf_mem(out, result->s, result->s_n)
+		char *safe = agent_safe_text(out->s, out->s_n);
+		/* Stamp session turns only: other exchanges are discarded. */
+		sbuf_cut(out, 0)
+		sbufn_str(out, safe)
+		if (index + 1 == cJSON_GetArraySize(calls) && agent_logbuf == 3)
+			agent_stamp(out, turn);
+		cJSON_ReplaceItemInObject(cJSON_GetArrayItem(
+			agent_messages, base + index),
+			"content", cJSON_CreateString(out->s));
+		agent_turn_part(3 + 2 * index, safe);
+		if (*agent_deferred && !deferred++)
+			strcpy(defname, agent_deferred);
+		index++;
+		free(safe);
+		cJSON_Delete(parsed);
+		free(out->s);
+		free(result->s);
+	}
+	/* A turn of deferrals only shows specs; rate it for the checkpoint. */
+	if (index && deferred == index && (xacl || xaclr) &&
+			agent_logbuf == 3 && !agent_note(turn, &r, &row)) {
+		char note[96];
+		snprintf(note, sizeof(note), "deferred; printed the %s spec "
+			"instead of running it", defname);
+		agent_note_set(turn, 1, note);
+	}
 }
 
 static void agent_run_loop(const char *input)
 {
 	unsigned long serial = ++agent_serial, epoch = agent_epoch;
-	cJSON *req, *root, *message, *calls, *tc;
+	cJSON *req, *root, *message, *calls;
 	char *body, *stderr_text;
 	int st, retries = 0, compacted = 0, unpacked = 0, asked = 0;
 	int overpack = 0;	/* the past-aco steer was sent to this pack */
 	int goal_due = 0;	/* agent_goal_ask waits for the request after it */
-	if (agent_packing)
-		agent_pack_done = 0;
+	if (agent_pack.on)
+		agent_pack.done = 0;
 	agent_cancel = agent_pause = 0;
 	agent_rounds = 0;
 	agent_add_user(agent_messages, input);
@@ -3596,7 +3829,7 @@ static void agent_run_loop(const char *input)
 		agent_cp_collect();
 		/* A question that ended unanswered, as by a pause: the reply it
 		 * withheld is requested again. */
-		if (agent_checkpointing != 3)
+		if (agent_cp.kind != PH_THINK)
 			agent_think_drop();
 		/* Replies stay as returned, reasoning included, so the server
 		 * cache continues from them, and only an edit of b-4 rebuilds
@@ -3604,44 +3837,18 @@ static void agent_run_loop(const char *input)
 		 * (agent_live is false), so its edits wait for its end. */
 		if (agent_live() && agent_log_edited)
 			agent_reparse();
-		/* acl checkpoints once the context grows by acl tokens from
-		 * the mark: the last checkpoint or the smallest context since;
-		 * aclr does the same with its own mark and budget, but its
-		 * checkpoint only rates (agent_cp_ronly). acl goes first and
-		 * its checkpoint moves the aclr mark too. A negative value
-		 * runs a budget check instead, after -acl/-aclr tokens or
-		 * those the agent chose with acheck N. All come before aco,
-		 * and wait for the reply that replaces a withheld one: its cap
-		 * and note are not for them. */
-		if (agent_live() && !agent_checkpointing && !asked) {
-			double tokens = agent_tokens();
-			/* acheck: agent_cp_ronly is still the budget check'\''s */
-			if (agent_cp_asked) {
-				agent_cp_auto = 0;
-				agent_checkpoint_begin(tokens, 1);
-			}
-			for (int r = 0; r < 2 && !agent_checkpointing; r++) {
-				int xa = r ? xaclr : xacl;
-				int budget = agent_acl_budget[r] ? agent_acl_budget[r] : abs(xa);
-				if (!xa || agent_acl_spent(r))
-					continue;
-				if (!agent_acl_mark[r] || tokens < agent_acl_mark[r])
-					agent_acl_mark[r] = tokens;
-				else if (tokens >= agent_acl_due(r, budget)) {
-					agent_cp_ronly = r;
-					agent_cp_auto = 1;
-					agent_checkpoint_begin(tokens, xa > 0 ? 1 : 2);
-				}
-			}
-		}
+		/* All of these come before aco, and wait for the reply that
+		 * replaces a withheld one: its cap and note are not for them. */
+		if (agent_live() && !agent_cp.kind && !asked)
+			agent_acl_run();
 		agent_cp_asked = 0;
 		/* aco: only complete tool batches get here. Pack agents never
 		 * compact, and a summary still over the threshold does not
 		 * trigger another. */
 		if (compacted && agent_tokens() < xaco)
 			compacted = 0;
-		if (xaco && !compacted && !agent_packing && agent_logbuf == 3 &&
-				!agent_checkpointing && !asked && agent_tokens() >= xaco) {
+		if (xaco && !compacted && !agent_pack.on && agent_logbuf == 3 &&
+				!agent_cp.kind && !asked && agent_tokens() >= xaco) {
 			if (!agent_autocompact() || epoch != agent_epoch || xquit)
 				return;
 			/* The pack conversation is gone; the resumed request gets a
@@ -3655,43 +3862,19 @@ static void agent_run_loop(const char *input)
 		}
 		/* The goal question waits out a checkpoint or budget check:
 		 * their opening would follow it as a second user message. */
-		if (goal_due && !agent_checkpointing) {
+		if (goal_due && !agent_cp.kind) {
 			if (!agent_goal)
 				return;
-			long left = agent_goal_left();
-			char lefts[64], *msg = emalloc(sizeof(agent_goal_early) +
-				sizeof(agent_goal_ask) + strlen(agent_goal) + 128);
-			if (left)
-				sprintf(msg, agent_goal_early, agent_goal,
-					agent_goal_min, agent_goal_min == 1 ? "" : "s",
-					agent_goal_lefts(lefts, left));
-			else {
-				if (agent_goal_end)
-					snprintf(lefts, sizeof(lefts), "Its %d minute%s "
-						"%s up. ", agent_goal_min,
-						agent_goal_min == 1 ? "" : "s",
-						agent_goal_min == 1 ? "is" : "are");
-				sprintf(msg, agent_goal_ask, agent_goal,
-					agent_goal_end ? lefts : "");
-			}
-			cJSON_AddItemToArray(agent_messages, agent_msg("user", msg));
-			agent_log("USER", msg);
-			free(msg);
+			agent_goal_question();
 			goal_due = 0;
 		}
 		/* Notes over the last turns can end the context on assistant
 		 * text, which some servers take as a prefill or reject. The
 		 * message added is unlogged: the next rebuild drops it. */
-		if (agent_live() && !agent_checkpointing) {
-			cJSON *last = cJSON_GetArrayItem(agent_messages,
-				cJSON_GetArraySize(agent_messages) - 1);
-			if (!strcmp(cJSON_GetStringValue(cJSON_GetObjectItem(last,
-					"role")), "assistant") &&
-					!cJSON_HasObjectItem(last, "tool_calls"))
-				cJSON_AddItemToArray(agent_messages,
-					agent_msg("user", agent_nudge()));
-		}
-		if (agent_checkpointing)
+		if (agent_live() && !agent_cp.kind && agent_last_text(agent_messages))
+			cJSON_AddItemToArray(agent_messages,
+				agent_msg("user", agent_nudge()));
+		if (agent_cp.kind)
 			agent_cp_build();
 		req = agent_config();
 		if (!req) {
@@ -3700,7 +3883,7 @@ static void agent_run_loop(const char *input)
 		}
 		/* The note is in the context for this request alone, as assistant
 		 * text; a user message keeps it from ending the context. */
-		int noted = agent_think_note && agent_checkpointing != 3;
+		int noted = agent_think_note && agent_cp.kind != PH_THINK;
 		if (noted) {
 			char *text = emalloc(sizeof(agent_think_lead) +
 				strlen(agent_think_note) + 32);
@@ -3718,7 +3901,7 @@ static void agent_run_loop(const char *input)
 		/* ata moves the cap with every reply counted; the request of a
 		 * thinking budget check always runs at the cap ath set. */
 		if (!agent_think_up) {
-			if (agent_checkpointing == 3 && agent_think_base >= 0)
+			if (agent_cp.kind == PH_THINK && agent_think_base >= 0)
 				agent_think_cap = agent_think_base;
 			else
 				agent_think_rebase();
@@ -3748,12 +3931,9 @@ static void agent_run_loop(const char *input)
 		body = agent_http(req, &st, &stderr_text);
 		cJSON_Delete(req);
 		agent_banner(0);
-		if (noted) {
+		for (int i = 0; noted && i < 2; i++)
 			cJSON_DeleteItemFromArray(agent_messages,
 				cJSON_GetArraySize(agent_messages) - 1);
-			cJSON_DeleteItemFromArray(agent_messages,
-				cJSON_GetArraySize(agent_messages) - 1);
-		}
 		if (agent_cancel) {
 			free(body);
 			free(stderr_text);
@@ -3790,7 +3970,7 @@ static void agent_run_loop(const char *input)
 			cJSON_Delete(root);
 			return;
 		}
-		char reason[256], diagnostic[2048], excerpt[513];
+		char reason[256];
 		int invalid = agent_response_error(root, reason, sizeof(reason));
 		/* ath N,M: withhold a reply whose thinking was cut, also one
 		 * the cut left without text and calls. */
@@ -3798,34 +3978,7 @@ static void agent_run_loop(const char *input)
 		int cut = (!invalid || invalid == 3) &&
 			agent_think_cutoff(used, asked);
 		if (invalid && !cut) {
-			cJSON *finish = cJSON_GetObjectItem(cJSON_GetArrayItem(
-				cJSON_GetObjectItem(root, "choices"), 0), "finish_reason");
-			snprintf(excerpt, sizeof(excerpt), "%.512s", body);
-			cJSON *quoted = cJSON_CreateString(excerpt);
-			char *encoded = cJSON_PrintUnformatted(quoted);
-			snprintf(diagnostic, sizeof(diagnostic),
-				"malformed assistant response: %s\n"
-				"finish_reason: %.80s; rejected response (first 512 bytes): %.1100s\n"
-				"%s",
-				reason, cJSON_IsString(finish) ? finish->valuestring : "unavailable",
-				encoded ? encoded : "(unavailable)",
-				retries < AGENT_BAD_TRIES ? "retrying automatically" :
-				retries == AGENT_BAD_TRIES ?
-				"retry limit reached; nudging to continue" :
-				"nudge failed; history retained, submit to retry");
-			agent_log("NOTICE", diagnostic);
-			free(encoded);
-			cJSON_Delete(quoted);
-			/* Invalid calls never enter history or execute, even in a mixed batch. */
-			if (invalid == 2) {
-				snprintf(diagnostic, sizeof(diagnostic),
-					"Your previous response was rejected: %s.\n"
-					"No commands from that response were executed. Correct and\n"
-					"resubmit the intended calls. Use tool type function, name ex,\n"
-					"and unique nonempty call IDs. Pass one nonempty ex command\n"
-					"in the command argument, for example 1,20p", reason);
-				agent_run_user(diagnostic);
-			}
+			agent_bad_response(root, body, reason, invalid, retries);
 			free(body);
 			cJSON_Delete(root);
 			if (retries++ < AGENT_BAD_TRIES)
@@ -3846,7 +3999,7 @@ static void agent_run_loop(const char *input)
 		if (noted)
 			agent_think_unnote();
 		/* A raised cap lasts for one reply. */
-		if (agent_checkpointing != 3 && agent_think_max) {
+		if (agent_cp.kind != PH_THINK && agent_think_max) {
 			agent_think_was = agent_think_cap;
 			agent_think_rebase();
 			asked = 0;
@@ -3857,10 +4010,10 @@ static void agent_run_loop(const char *input)
 		}
 		/* Repeating the withheld calls keeps that reply, as acap does;
 		 * the repeat itself does not run. */
-		if (agent_checkpointing == 3 && agent_think_held &&
+		if (agent_cp.kind == PH_THINK && agent_think_held &&
 				agent_think_same(root)) {
 			cJSON_Delete(root);
-			agent_cp_done = 1;
+			agent_cp.done = 1;
 			agent_checkpoint_end();
 			root = agent_think_held;
 			agent_think_held = NULL;
@@ -3881,10 +4034,9 @@ reply:
 		/* Complete pairs before recursive editing or submissions. */
 		cJSON_AddItemToArray(agent_messages,
 			cJSON_Duplicate(message, 1));
-		if (textcall && agent_checkpointing)
-			cJSON_ReplaceItemInObject(cJSON_GetArrayItem(agent_messages,
-				cJSON_GetArraySize(agent_messages) - 1), "content",
-				cJSON_CreateString(""));
+		if (textcall && agent_cp.kind)
+			cJSON_ReplaceItemInObject(agent_last(agent_messages),
+				"content", cJSON_CreateString(""));
 		/* The TURN header is written with the first part, so an empty
 		 * reply logs nothing. */
 		agent_turn_close();
@@ -3895,191 +4047,30 @@ reply:
 		if (cJSON_IsString(content) && *content->valuestring)
 			agent_turn_part(1, content->valuestring);
 		agent_summed = 0;
-		int base = cJSON_GetArraySize(agent_messages), index = 0;
-		int deferred = 0, r, row;
-		unsigned long turn = 0;
-		char defname[sizeof(agent_deferred)] = "";
-		cJSON_ArrayForEach(tc, calls) {
-			cJSON *result = agent_msg("tool",
-				"skipped: pending execution");
-			cJSON_AddStringToObject(result, "tool_call_id",
-				cJSON_GetObjectItem(tc, "id")->valuestring);
-			cJSON_AddItemToArray(agent_messages, result);
-		}
-		cJSON_ArrayForEach(tc, calls) {
-			cJSON *fn = cJSON_GetObjectItem(tc, "function");
-			cJSON *name = cJSON_GetObjectItem(fn, "name"),
-			      *args = cJSON_GetObjectItem(fn, "arguments");
-			cJSON *parsed = cJSON_IsString(args) ?
-				cJSON_ParseWithOpts(args->valuestring,
-					NULL, 1) : NULL;
-			cJSON *command = cJSON_GetObjectItem(parsed, "command");
-			char *err = NULL;
-			agent_child_status = 0;
-			agent_edited = 0;
-			agent_edits_n = 0;
-			sbuf_smake(out, 256)
-			sbuf_smake(result, 256)
-			agent_boundary();
-			agent_turn_part(2 + 2 * index, cJSON_IsString(command) ?
-				command->valuestring : "invalid tool call");
-			if (!index)
-				turn = agent_turn[agent_logbuf == 3];
-			*agent_deferred = '\''\0'\'';
-			if (agent_cancel || agent_pause)
-				err = "skipped: execution cancelled or suspended";
-			else if (agent_pack_stop && agent_packing)
-				err = "skipped: asum ended the pack";
-			else if (!cJSON_IsString(name) ||
-					strcmp(name->valuestring, "ex"))
-				err = "unknown tool (expected ex)";
-			else if (!cJSON_IsString(command) ||
-					!*command->valuestring)
-				err = "ex requires a nonempty command string";
-			else {
-				int savedquit = xquit, savedqprop = xqprop;
-				agent_input_blocked = 0;
-				agent_tool = 1;
-				agent_capture = out;
-				agent_capture_total = 0;
-				agent_child_status = 0;
-				agent_shown = 0;
-				agent_tool_dep = xexec_dep + 1;
-				agent_sequence();
-				/* withheld output reads no pins: restore them */
-				int npins = agent_pins.cnt;
-				unsigned long *pins = emalloc((npins + 1) * sizeof(*pins));
-				memcpy(pins, agent_pins.unread, npins * sizeof(*pins));
-				err = ex_exec(command->valuestring);
-				agent_tool_calls++;
-				agent_sequence();
-				int withheld = agent_gr_cap() &&
-					agent_capture_total > (size_t)xagr;
-				if (withheld) {
-					/* the pins it read go with the output to
-					 * aout: any aout of it reads them; an aout
-					 * that ran here was withheld too, so
-					 * agent_show and its pins stay */
-					if (!agent_shown) {
-						agent_show_pins_free();
-						agent_show_pins = emalloc((npins + 1) *
-							sizeof(*agent_show_pins));
-						for (int i = 0, j; i < npins; i++) {
-							for (j = 0; j < agent_pins.cnt &&
-								agent_pins.unread[j] != pins[i]; j++);
-							if (j == agent_pins.cnt)
-								agent_show_pins[agent_show_npins++] = pins[i];
-						}
-					}
-					memcpy(agent_pins.unread, pins, npins * sizeof(*pins));
-					agent_pins.cnt = npins;
-				} else if (agent_aout_ran)
-					/* an aout reached the agent: its pins are read */
-					agent_show_pins_free();
-				agent_aout_ran = 0;
-				free(pins);
-				if (withheld) {
-					char msg[128];
-					/* only withheld output is saved for aout: the
-					 * agent already has the rest */
-					if (!agent_shown) {
-						free(agent_show);
-						agent_show = emalloc(out->s_n + 1);
-						memcpy(agent_show, out->s, out->s_n);
-						agent_show_n = out->s_n;
-					}
-					snprintf(msg, sizeof(msg),
-						"agr guardrail: %zu > %d bytes%s", agent_capture_total, xagr,
-						(xaco > 0 ? agent_context_bytes() + agent_capture_total < xaco * 3
-						: agent_capture_total < (unsigned int)xagr * 5)
-						? " (consider aout command to print withheld output)" : "");
-					sbuf_cut(out, 0)
-					sbufn_str(out, msg)
-				}
-				agent_capture = NULL;
-				agent_tool = 0;
-				agent_sync_pending();
-				if (agent_input_blocked) {
-					xquit = savedquit;
-					xqprop = savedqprop;
-					agent_input_blocked = 0;
-					err = "interactive input unavailable during agent execution";
-				}
-			}
-			/* The output comes first, as printed; these lines follow it. */
-			if (agent_edited)
-				agent_edit_report(result);
-			if (err && err != xuerr) {
-				sbuf_str(result, err)
-				sbuf_chr(result, '\''\n'\'')
-			}
-			sbuf_str(result, agent_jobmsg)
-			*agent_jobmsg = '\''\0'\'';
-			if (agent_cancel)
-				sbuf_str(result, "cancelled\n")
-			else if (agent_pause)
-				sbuf_str(result,
-					"suspended; remaining commands "
-					"skipped\n")
-			else if (agent_child_status || err) {
-				char status[64];
-				snprintf(status, sizeof(status), "[error %d]\n",
-					agent_child_status ? agent_child_status : 1);
-				sbuf_str(result, status)
-			}
-			if (result->s_n && out->s_n && out->s[out->s_n-1] != '\''\n'\'')
-				sbuf_chr(out, '\''\n'\'')
-			sbuf_mem(out, result->s, result->s_n)
-			char *safe = agent_safe_text(out->s, out->s_n);
-			/* Stamp session turns only: other exchanges are discarded. */
-			sbuf_cut(out, 0)
-			sbufn_str(out, safe)
-			if (index + 1 == cJSON_GetArraySize(calls) && agent_logbuf == 3)
-				agent_stamp(out, turn);
-			cJSON_ReplaceItemInObject(cJSON_GetArrayItem(
-				agent_messages, base + index),
-				"content", cJSON_CreateString(out->s));
-			agent_turn_part(3 + 2 * index, safe);
-			if (*agent_deferred && !deferred++)
-				strcpy(defname, agent_deferred);
-			index++;
-			free(safe);
-			cJSON_Delete(parsed);
-			free(out->s);
-			free(result->s);
-		}
-		/* A turn of deferrals only shows specs; rate it for the checkpoint. */
-		if (index && deferred == index && (xacl || xaclr) &&
-				agent_logbuf == 3 && !agent_note(turn, &r, &row)) {
-			char note[96];
-			snprintf(note, sizeof(note), "deferred; printed the %s spec "
-				"instead of running it", defname);
-			agent_note_set(turn, 1, note);
-		}
+		agent_run_calls(calls);
 		agent_turn_close();
 		int has_calls = cJSON_GetArraySize(calls);
 		/* Read now: a pause below may run a nested session. */
 		int summed = agent_summed;
-		cJSON *finish = cJSON_GetObjectItem(cJSON_GetArrayItem(
-			cJSON_GetObjectItem(root, "choices"), 0), "finish_reason");
+		char *finish = agent_finish(root);
 		/* The answer to a question does not end the pack it interrupted. */
-		if (agent_packing && !agent_checkpointing && !has_calls &&
-				cJSON_IsString(finish) && !strcmp(finish->valuestring, "stop"))
-			agent_pack_done = 1;
+		if (agent_pack.on && !agent_cp.kind && !has_calls &&
+				finish && !strcmp(finish, "stop"))
+			agent_pack.done = 1;
 		/* asum ends the pack: the run stops here, not on the model.
 		 * ec_asum refuses a checkpoint in progress, so this fires on the
 		 * turn that recorded the summary. */
-		if (agent_pack_stop && agent_packing) {
-			agent_pack_stop = 0;
+		if (agent_pack.stop && agent_pack.on) {
+			agent_pack.stop = 0;
 			has_calls = 0;
-			agent_pack_done = 1;
+			agent_pack.done = 1;
 		}
 		cJSON_Delete(root);
 		if (agent_cancel)
 			return;
 		if (agent_pause) {
 			/* The reply a question withheld is requested again. */
-			if (agent_checkpointing == 3)
+			if (agent_cp.kind == PH_THINK)
 				has_calls = 1;
 			agent_checkpoint_stop();
 			agent_editor();
@@ -4099,25 +4090,22 @@ reply:
 				"limit.\nFinish the compaction now: record the summary with "
 				"asum.\nEvery command but asum and aget is refused.";
 			overpack = 1;
-			cJSON_AddItemToArray(agent_messages, agent_msg("user", steer));
-			agent_log("USER", steer);
+			agent_run_user(steer);
 		}
 		agent_rounds = round;
 		/* A pack that stops without recording a summary gets another try. */
-		if (!has_calls && agent_packing && !agent_checkpointing &&
-				agent_pack_log && !agent_summary && unpacked < 3) {
+		if (!has_calls && agent_pack.on && !agent_cp.kind &&
+				agent_pack.log && !agent_pack.summary && unpacked < AGENT_PACK_TRIES) {
 			unpacked++;
-			agent_pack_done = 0;
+			agent_pack.done = 0;
 			temp_switch(3, 0);
-			cJSON_AddItemToArray(agent_messages,
-				agent_msg("user", agent_pack_retry));
-			agent_log("USER", agent_pack_retry);
+			agent_run_user(agent_pack_retry);
 			continue;
 		}
 		/* A browsing pack stops only after reading every entry rated 3;
 		 * there is no way around it but reading them. */
-		if (!has_calls && agent_packing && !agent_checkpointing &&
-				agent_pack_done && agent_pins.cnt) {
+		if (!has_calls && agent_pack.on && !agent_cp.kind &&
+				agent_pack.done && agent_pins.cnt) {
 			sbuf_smake(msg, 512)
 			sbuf_str(msg, "Not finished: entries rated 3 are pinned and "
 				"must be read before the pack can end.\nRead each with "
@@ -4129,18 +4117,17 @@ reply:
 				sbuf_str(msg, id)
 			}
 			sbuf_nul(msg)
-			agent_pack_done = 0;
-			cJSON_AddItemToArray(agent_messages, agent_msg("user", msg->s));
-			agent_log("USER", msg->s);
+			agent_pack.done = 0;
+			agent_run_user(msg->s);
 			free(msg->s);
 			continue;
 		}
-		/* An unanswered budget check gets two more requests, then becomes
-		 * a checkpoint; a thinking question gets AGENT_THINK_TRIES, then
-		 * counts as answered by acap alone. */
-		if (agent_checkpointing >= 2 && !agent_cp_done) {
-			int think = agent_checkpointing == 3;
-			if (agent_cp_refused < (think ? AGENT_THINK_TRIES : 2)) {
+		/* An unanswered budget check gets AGENT_CP_TRIES more requests,
+		 * then becomes a checkpoint; a thinking question gets
+		 * AGENT_THINK_TRIES, then counts as answered by acap alone. */
+		if (agent_cp.kind >= PH_BUDGET && !agent_cp.done) {
+			int think = agent_cp.kind == PH_THINK;
+			if (agent_cp.refused < (think ? AGENT_THINK_TRIES : AGENT_CP_TRIES)) {
 				if (!has_calls) {
 					char msg[224];
 					snprintf(msg, sizeof(msg), "Nothing ran%s; call the "
@@ -4149,22 +4136,21 @@ reply:
 						"not exist. The only tool is ex" : "",
 						think ? "acap N [note] or acap" : "acheck N or acheck",
 						agent_think_retry());
-					cJSON_AddItemToArray(agent_messages, agent_msg("user", msg));
-					agent_log("USER", msg);
+					agent_run_user(msg);
 				}
-				agent_cp_refused++;
+				agent_cp.refused++;
 				continue;
 			}
-			if (agent_checkpointing == 2) {
+			if (agent_cp.kind == PH_BUDGET) {
 				agent_cp_asked = 1;
 				agent_checkpoint_end();
 				has_calls = 1;
 			} else
-				agent_cp_done = 1;
+				agent_cp.done = 1;
 		}
 		/* A reply without commands also ends the checkpoint, once turns
 		 * are rated or after two reminders without new ratings. */
-		if (agent_checkpointing == 1 && !has_calls) {
+		if (agent_cp.kind == PH_CHECKPOINT && !has_calls) {
 			char unrated[112], msg[384];
 			if (agent_cp_hold(unrated, sizeof(unrated))) {
 				snprintf(msg, sizeof(msg),
@@ -4172,14 +4158,13 @@ reply:
 					"unrated: %s\nSend one ex tool call per command, "
 					"N[,M]arate R sentence, e.g.\n%sThen adone.",
 					unrated, agent_cp_example);
-				cJSON_AddItemToArray(agent_messages, agent_msg("user", msg));
-				agent_log("USER", msg);
+				agent_run_user(msg);
 				continue;
 			}
 		}
 		/* The interrupted request then resumes. */
-		if (agent_checkpointing && (agent_cp_done || !has_calls)) {
-			int think = agent_checkpointing == 3;
+		if (agent_cp.kind && (agent_cp.done || !has_calls)) {
+			int think = agent_cp.kind == PH_THINK;
 			agent_checkpoint_end();
 			has_calls = 1;
 			/* A raised cap, or a withheld reply without text and calls,
@@ -4195,7 +4180,7 @@ reply:
 			}
 		}
 		if (!has_calls) {
-			if (!agent_goal || agent_packing || agent_logbuf != 3)
+			if (!agent_goal || agent_pack.on || agent_logbuf != 3)
 				return;
 			goal_due = 1;
 		}
@@ -4289,14 +4274,13 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
 		ex_print(msg, msg_ft)
 	}
 	for (int r = 0; r < 2; r++) {
-		int xa = r ? xaclr : xacl;
+		int xa = agent_acl_opt(r);
 		char *name = r ? "aclr      " : "acl       ";
 		if (xa) {
-			int budget = agent_acl_budget[r] ? agent_acl_budget[r] : abs(xa);
 			int k = snprintf(msg, sizeof(msg), "%s %d, %s, %s after %d "
 				"tokens%s", name, xa, r ? "ratings only, context kept" :
 				"context rebuilt from b-4 at checkpoints and log edits",
-				xa > 0 ? "checkpoint" : "budget check", budget,
+				xa > 0 ? "checkpoint" : "budget check", agent_acl_step(r),
 				agent_acl_budget[r] ? " (acheck)" : "");
 			if (agent_acl_limit[r])
 				k += snprintf(msg + k, sizeof(msg) - k, ", %d of %d run",
@@ -4306,7 +4290,7 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
 					", no automatic checkpoint until compaction");
 			else if (agent_acl_mark[r])
 				snprintf(msg + k, sizeof(msg) - k, ", next at ~%.0f",
-					agent_acl_due(r, budget));
+					agent_acl_due(r));
 		} else
 			snprintf(msg, sizeof(msg), "%s 0 (off)", name);
 		ex_print(msg, msg_ft)
@@ -4418,22 +4402,21 @@ static char *agent_count(char *s, int *n)
 static void *ec_acap(char *loc, char *cmd, char *arg)
 {
 	static char msg[128];
-	int cap = -1, ask = agent_checkpointing == 3;
+	int cap = -1, ask = agent_cp.kind == PH_THINK;
 	char *s;
 	if (!agent_think_max)
 		return "acap needs a ceiling set by the user with ath N,M";
-	while (*arg && strchr(" \t\n", *arg))
-		arg++;
+	arg += strspn(arg, " \t\n");
 	/* The exchange of a question is discarded unread. */
 	if (ask && !*loc && !*arg) {
-		agent_cp_done = 1;
+		agent_cp.done = 1;
 		return NULL;
 	}
 	s = agent_count(arg, &cap);
 	if (s && *s && !strchr(" \t\n", *s))
 		s = NULL;
-	while (s && *s && strchr(" \t\n", *s))
-		s++;
+	if (s)
+		s += strspn(s, " \t\n");
 	if (*loc || !s || (*s && !ask) || cap < 1) {
 		snprintf(msg, sizeof(msg), "acap takes no range, only a positive "
 			"token count: acap N%s%s", ask ? " [note], or nothing" : "",
@@ -4452,15 +4435,13 @@ static void *ec_acap(char *loc, char *cmd, char *arg)
 		agent_think_unnote();
 		if (*s)
 			agent_think_note = agent_safe_text(s, strlen(s));
-		agent_think_more = agent_cp_done = 1;
+		agent_think_more = agent_cp.done = 1;
 		return NULL;
 	}
 	AST("thinking cap %d tokens for the next reply", agent_think_cap);
 	return NULL;
 }
 
-/* [N[,M]]ath[effort] sets the thinking cap, the ceiling acap may raise it to
- * and the effort. */
 /* [N]agoal text sets the goal, agoal alone clears it. With N the agent
  * cannot clear or replace it until N minutes have passed; the user can. */
 static void *ec_agoal(char *loc, char *cmd, char *arg)
@@ -4474,8 +4455,7 @@ static void *ec_agoal(char *loc, char *cmd, char *arg)
 		if (!s || *s || min < 1)
 			return "agoal range must be a positive count of minutes: N agoal text";
 	}
-	while (*arg && strchr(" \t\n", *arg))
-		arg++;
+	arg += strspn(arg, " \t\n");
 	if (min && !*arg)
 		return "agoal N needs goal text";
 	if (agent_tool && left) {
@@ -4539,8 +4519,7 @@ static void *ec_aep(char *loc, char *cmd, char *arg)
 	int n;
 	if (*loc)
 		return "aep takes no range";
-	while (*a == '\'' '\'' || *a == '\''\t'\'' || *a == '\''\n'\'')
-		a++;
+	a += strspn(a, " \t\n");
 	snprintf(in, sizeof(in), "%s", a);
 	for (t = in + strlen(in); t > in && strchr(" \t\n", t[-1]); t--)
 		;
@@ -4600,8 +4579,7 @@ static void *ec_arq(char *loc, char *cmd, char *arg)
 		return "arq takes no range";
 	if (!def)	/* only arq changes request_extra: the first call sees conf.c'\''s */
 		def = request_extra;
-	while (*arg == '\'' '\'' || *arg == '\''\t'\'' || *arg == '\''\n'\'')
-		arg++;
+	arg += strspn(arg, " \t\n");
 	if (!*arg) {
 		request_extra = def;
 		free(buf);
@@ -4636,6 +4614,8 @@ static void *ec_arq(char *loc, char *cmd, char *arg)
 	return NULL;
 }
 
+/* [N[,M]]ath[effort] sets the thinking cap, the ceiling acap may raise it to
+ * and the effort. */
 static void *ec_ath(char *loc, char *cmd, char *arg)
 {
 	int cap = -1, max = 0;
@@ -4840,7 +4820,7 @@ static void agent_aget_head(sbuf *sb, char *ln, int trimmed)
 	sbuf_str(sb, trimmed ? " trimmed\n" : "\n")
 }
 
-/* Record the pack'\''s summary and set agent_pack_stop, which ends the run.
+/* Record the pack'\''s summary and set agent_pack.stop, which ends the run.
  * A summary the commit would refuse, too long for the log it replaces or
  * for aepo, is refused here, so the pack hears why and keeps going. The
  * harness writes the summary to b-4 once the pack is accepted. */
@@ -4851,20 +4831,19 @@ static void *ec_asum(char *loc, char *cmd, char *arg)
 	int lines = 1;
 	if (*loc)
 		return "asum takes no range";
-	if (!agent_packing || !agent_pack_log)
+	if (!agent_pack.on || !agent_pack.log)
 		return "asum records a compaction summary; no compaction is running";
-	if (agent_checkpointing)
+	if (agent_cp.kind)
 		return "asum ends the pack; end the checkpoint first";
-	while (*arg == '\'' '\'' || *arg == '\''\t'\'' || *arg == '\''\n'\'')
-		arg++;
+	arg += strspn(arg, " \t\n");
 	if (!*arg)
 		return "asum needs the summary text";
 	if ((bad = agent_summary_refused(arg)))
 		return bad;
-	free(agent_summary);
-	agent_summary = sdup(arg, strlen(arg));
+	free(agent_pack.summary);
+	agent_pack.summary = sdup(arg, strlen(arg));
 	agent_summed = 1;
-	agent_pack_stop = 1;	/* asum ends the pack; the run loop stops on it */
+	agent_pack.stop = 1;	/* asum ends the pack; the run loop stops on it */
 	for (char *s = arg; *s; s++)
 		lines += *s == '\''\n'\'' && s[1];
 	AST("summary recorded: %d lines, ~%lu tokens", lines,
@@ -4889,12 +4868,12 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 	/* A pack reads the log it summarizes: b-7 takes its entries only once
 	 * the pack succeeds, so once the summary replaced them in b-4 they
 	 * are still read from the log as the pack found it. */
-	if (agent_packing && agent_pack_log) {
+	if (agent_pack.on && agent_pack.log) {
 		packlb = lbuf_make();
-		if (*agent_pack_log) {
+		if (*agent_pack.log) {
 			/* A scratch copy, not an edit the tool call made. */
 			preserve(int, agent_tool, agent_tool = 0;)
-			lbuf_edit(packlb, agent_pack_log, 0, 0, 0, 0);
+			lbuf_edit(packlb, agent_pack.log, 0, 0, 0, 0);
 			restore(agent_tool)
 		}
 		lbs[1] = packlb;
@@ -5012,7 +4991,7 @@ static void *ec_anote(char *loc, char *cmd, char *arg)
 	struct lbuf *lb = tempbufs[3].lb;
 	struct agent_span *spans;
 	int cnt = agent_spans(&spans), first, last, at = -1, note = -1, changed = 0;
-	int keep = agent_tool && agent_checkpointing != 1, kept = 0, klen = 0;
+	int keep = agent_tool && agent_cp.kind != PH_CHECKPOINT, kept = 0, klen = 0;
 	int lo = -1, split = 1, nlen = 0;
 	int list = agent_islist(loc);
 	double before = 0, after;
@@ -5105,7 +5084,7 @@ static void *ec_anote(char *loc, char *cmd, char *arg)
 		while (k > first && sel[k-1] == 1)
 			k--;
 		/* A pack moves the whole log to b-7 itself, if it succeeds. */
-		if (!agent_packing)
+		if (!agent_pack.on)
 			agent_discard(lb, spans, k, end);
 		/* The ratings described the entries replaced, the note target
 		 * included: they become final records; the note starts unrated. */
@@ -5216,8 +5195,7 @@ static void *ec_arate(char *loc, char *cmd, char *arg)
 		sel[first] = 1;
 	if (ret)
 		goto done;
-	while (*text == '\'' '\'' || *text == '\''\t'\'')
-		text++;
+	text += strspn(text, " \t");
 	if (*arg < '\''0'\'' || *arg > '\''3'\'' || text == arg + 1 || !*text) {
 		ret = "arate takes a rating from 0 to 3 and a sentence";
 		goto done;
@@ -5262,7 +5240,7 @@ static void *ec_arate(char *loc, char *cmd, char *arg)
 			agent_span_role(agent_span_rated(spans, cnt, lo)), lo, *arg);
 	ex_print(msg, msg_ft)
 	/* A checkpoint drops dead weight from the log at once. */
-	if (*arg == '\''0'\'' && agent_checkpointing == 1 && !agent_cp_ronly)
+	if (*arg == '\''0'\'' && agent_cp.kind == PH_CHECKPOINT && !agent_cp_ronly)
 		agent_trim_turns(spans, cnt, sel, list ? nums : NULL);
 done:
 	free(sel);
@@ -5274,7 +5252,7 @@ done:
  * unread rated-3 pin. agent_pack_accept still checks the summary. */
 static int agent_pack_ended(void)
 {
-	return agent_pack_done || (agent_summary && !agent_pins.cnt);
+	return agent_pack.done || (agent_pack.summary && !agent_pins.cnt);
 }
 
 /* Accept a pack'\''s asum summary: commit it to b-4 and rebuild the context
@@ -5287,16 +5265,16 @@ static int agent_pack_accept(char *original, char *why, size_t whylen)
 	char note[256];
 	char *bad;
 	*why = 0;
-	if (!agent_summary)
+	if (!agent_pack.summary)
 		return 0;	/* nothing recorded yet: keep steering */
 	if (agent_pins.cnt) {
 		snprintf(why, whylen, "%d entries rated 3 are unread; read each "
 			"with aget", agent_pins.cnt);
 		return 0;
 	}
-	bad = agent_epoch_commit(original, agent_summary);
-	free(agent_summary);
-	agent_summary = NULL;
+	bad = agent_epoch_commit(original, agent_pack.summary);
+	free(agent_pack.summary);
+	agent_pack.summary = NULL;
 	if (bad) {
 		snprintf(why, whylen, "%s", bad);
 		snprintf(note, sizeof(note), "compaction not accepted: %s; steer "
@@ -5304,7 +5282,7 @@ static int agent_pack_accept(char *original, char *why, size_t whylen)
 		agent_log("NOTICE", note);
 		return 0;
 	}
-	agent_pack_accepted = 1;
+	agent_pack.accepted = 1;
 	return 1;
 }
 
@@ -5313,10 +5291,10 @@ static int agent_pack_accept(char *original, char *why, size_t whylen)
 static void agent_pack_reask(const char *why)
 {
 	char ask[320];
-	free(agent_summary);
-	agent_summary = NULL;
-	agent_pack_done = 0;
-	agent_pack_stop = 0;
+	free(agent_pack.summary);
+	agent_pack.summary = NULL;
+	agent_pack.done = 0;
+	agent_pack.stop = 0;
 	snprintf(ask, sizeof(ask), "Compaction not accepted: %s.\nRecord the "
 		"summary again with asum.", why);
 	agent_run(ask);
@@ -5348,8 +5326,8 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 		temp_switch(3, 0);
 		spec = exspec_pack(1);
 		/* A steered headless pack is held to the log it started from. */
-		original = compact == 2 && agent_pack_log ?
-			sdup(agent_pack_log, strlen(agent_pack_log)) :
+		original = compact == 2 && agent_pack.log ?
+			sdup(agent_pack.log, strlen(agent_pack.log)) :
 			agent_text(tempbufs[3].lb);
 	}
 	if (cmd[1]) {
@@ -5360,21 +5338,8 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 		if (!compact)
 			agent_acl_count[0] = agent_acl_count[1] = 0;
 		if (cmd[1] == '\''!'\'') {
-			struct lbuf *lb = tempbufs[3].lb;
-			agent_syncing = 1;
-			lbuf_edit(lb, NULL, 0, lbuf_len(lb), 0, 0);
-			lbuf_saved(lb, 1);
+			agent_temp_clear(3);
 			agent_entries[1] = agent_turn[1] = 0;
-			agent_syncing = 0;
-			int fd = agent_ready ?
-				open(tempbufs[3].path, O_WRONLY | O_TRUNC) : -2;
-			if (fd != -2 && (fd < 0 || close(fd)))
-				ex_print("agent reset write failed; "
-					"buffer cleared", msg_ft)
-			tempbufs[3].row = tempbufs[3].off = tempbufs[3].top = 0;
-			if (ex_buf == tempbufs+3) {
-				exbuf_load(ex_buf)
-			}
 			agent_temp_clear(5);
 			agent_temp_clear(6);
 		}
@@ -5393,7 +5358,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 	preserve(int, xsep, xsep = 0;)
 	preserve(int, xexp, xexp = 0;)
 	preserve(int, xexe, xexe = 0;)
-	int nogr = compact && agent_pack_browse;
+	int nogr = compact && agent_pack.browse;
 	preserve(int, xagr, if (nogr) xagr = 0;)
 	sbuf_smake(draft, 128)
 	sbuf_smake(line, 128)
@@ -5472,7 +5437,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 					exspec_pack(spec);
 					/* Out of pack mode for good, so the log to append to
 					 * is b-4 again; the preserve above is too late. */
-					agent_packing = agent_pack_browse = 0;
+					agent_pack.on = agent_pack.browse = 0;
 					compact = 0;
 					agent_logbuf = 3;
 					/* b-8 is b-4 again: this is where the compaction is
@@ -5617,6 +5582,32 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
 	sbufn_ret(task, task->s)
 }
 
+/* The current buffer as an index, which survives buffer-array growth during
+ * tool calls; negative for a temporary one. */
+static int agent_buf_mark(void)
+{
+	return istempbuf(ex_buf) ? tempbufs - ex_buf - 1 : ex_buf - bufs;
+}
+
+static void agent_buf_return(int mark)
+{
+	if (mark < 0)
+		temp_switch(-mark - 1, 0);
+	else if (mark < xbufcur) {
+		bufs_switchwft(mark)
+	}
+}
+
+/* Give up a pack: the log file and the conversation as they were. */
+static void agent_pack_undo(char *archive, cJSON *history,
+		struct agent_usage usage)
+{
+	agent_restore_log(archive);
+	cJSON_Delete(agent_messages);
+	agent_messages = history;
+	agent_usage = usage;
+}
+
 static void *ec_compact(char *loc, char *cmd, char *arg)
 {
 	void *ret;
@@ -5626,9 +5617,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 	if (agent_start())
 		return agent_init_error;
 	char *task = agent_compact_task(browse, arg, 0);
-	/* Indices survive buffer-array growth during tool calls. */
-	int savedtemp = istempbuf(ex_buf);
-	int savedbuf = savedtemp ? ex_buf - tempbufs : ex_buf - bufs;
+	int savedbuf = agent_buf_mark();
 	char *original = agent_text(tempbufs[3].lb);
 	char *archive = agent_rotate_log();
 	if (!archive) {
@@ -5639,31 +5628,16 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 	/* Detach the prior conversation so a failed pack can restore it. */
 	cJSON *history = agent_messages;
 	struct agent_usage usage = agent_usage;
-	int was_packing = agent_packing, was_done = agent_pack_done;
-	int was_browse = agent_pack_browse;
-	int was_accepted = agent_pack_accepted;
-	char *was_log = agent_pack_log, *was_summary = agent_summary;
-	int was_stop = agent_pack_stop;
+	struct agent_pack was = agent_pack;
 	agent_messages = NULL;
-	agent_packing = 1;
-	agent_pack_browse = browse;
-	agent_pack_done = 0;
-	agent_pack_log = original;
-	agent_summary = NULL;
-	agent_pack_stop = 0;
+	agent_pack = (struct agent_pack){.on = 1, .browse = browse, .log = original};
 	/* apack! resets history without clearing or importing the log. */
 	ret = agent_session(loc, browse ? cmd : "a~", task, 1);
-	int complete = agent_pack_ended(), accepted = agent_pack_accepted;
-	char *summary = agent_summary;
+	int complete = agent_pack_ended(), accepted = agent_pack.accepted;
+	char *summary = agent_pack.summary;
 	int pins = agent_pins.cnt;
 	agent_pins.cnt = 0;
-	agent_pack_accepted = was_accepted;
-	agent_pack_log = was_log;
-	agent_summary = was_summary;
-	agent_pack_stop = was_stop;
-	agent_packing = was_packing;
-	agent_pack_browse = was_browse;
-	agent_pack_done = was_done;
+	agent_pack = was;
 	/* Accepted: the session already resumed from the summary, so the
 	 * rollback copy and the detached prior context go. */
 	if (accepted) {
@@ -5675,14 +5649,13 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 		 * pack ran inside agent_session above, so cannot clobber it. */
 		static char why[128];
 		agent_pins.cnt = pins;	/* unread pins still hold the pack */
-		agent_summary = summary;
+		agent_pack.summary = summary;
 		int ok = !ret && complete && agent_pack_accept(original, why, sizeof why);
 		if (ret || !complete)
 			*why = 0;	/* accept did not run */
 		agent_pins.cnt = 0;
-		agent_pack_accepted = was_accepted;
-		summary = agent_summary;	/* NULL once committed or refused */
-		agent_summary = was_summary;
+		summary = agent_pack.summary;	/* NULL once committed or refused */
+		agent_pack = was;
 		if (ok) {
 			cJSON_Delete(history);
 			agent_drop_log(archive);
@@ -5694,28 +5667,18 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
 					"session restored" : "compaction incomplete; original "
 					"session restored";
 			agent_log_restore(original);
-			agent_restore_log(archive);
-			cJSON_Delete(agent_messages);
-			agent_messages = history;
-			agent_usage = usage;
+			agent_pack_undo(archive, history, usage);
 		}
 	} else if (agent_epoch == epoch) {
 		/* Configuration or range validation failed before the prompt. */
-		agent_restore_log(archive);
-		cJSON_Delete(agent_messages);
-		agent_messages = history;
-		agent_usage = usage;
+		agent_pack_undo(archive, history, usage);
 	} else {
 		/* Recursive editing deliberately started a new session. */
 		if (access(tempbufs[3].path, F_OK))
 			agent_save(3);
 		cJSON_Delete(history);
 	}
-	if (savedtemp)
-		temp_switch(savedbuf, 0);
-	else if (savedbuf < xbufcur) {
-		bufs_switchwft(savedbuf)
-	}
+	agent_buf_return(savedbuf);
 	if (merge)
 		agent_epoch_merge();
 	free(summary);
@@ -5736,9 +5699,7 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 	unsigned long rounds = agent_rounds;
 	int logbuf = agent_logbuf;
 	char msg[160];
-	/* Store indices rather than pointers: a tool can grow the buffer array. */
-	int savedtemp = istempbuf(ex_buf);
-	int savedbuf = savedtemp ? ex_buf - tempbufs : ex_buf - bufs;
+	int savedbuf = agent_buf_mark();
 	exbuf_save(ex_buf)
 	char *original = agent_text(lb);
 	char *task = agent_compact_task(browse, arg, 1);
@@ -5762,12 +5723,9 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 	int spec = exspec_pack(1);
 	agent_messages = NULL;
 	agent_history(!browse);
-	agent_pack_browse = browse;
-	agent_packing = 1;
-	agent_pack_done = 0;
-	agent_pack_log = original;
-	agent_summary = NULL;
-	agent_pack_stop = 0;
+	/* An accepted apack session still running keeps its mark. */
+	agent_pack = (struct agent_pack){.on = 1, .browse = browse,
+		.log = original, .accepted = agent_pack.accepted};
 	temp_switch(3, 0);
 
 	preserve(int, xagr, if (browse) xagr = 0;)
@@ -5778,26 +5736,26 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 	 * changed since, ask again for one that fits, without a prompt. */
 	int asks = 0;
 	char *reason;
-	for (; agent_packing && agent_summary && asks < AGENT_PACK_ASKS &&
-			(reason = agent_summary_refused(agent_summary)); asks++)
+	for (; agent_pack.on && agent_pack.summary && asks < AGENT_PACK_ASKS &&
+			(reason = agent_summary_refused(agent_pack.summary)); asks++)
 		agent_pack_reask(reason);
 	if (epoch == agent_epoch)
 		serial = agent_serial - 1;
 	/* An ESC that came after the pack'\''s own clean stop is too late to
 	 * stop anything: its summary stands. */
-	if (agent_cancel == 2 && agent_pack_done && agent_summary)
+	if (agent_cancel == 2 && agent_pack.done && agent_pack.summary)
 		agent_cancel = 0;
 	/* ESC stops the pack as it stops a manual one: the prompt steers it
 	 * in b-8 until its summary is accepted, or ^C gives it up. */
 	int steered = 0, accepted = 0;
 	if (agent_cancel == 2 && !xquit && epoch == agent_epoch &&
 			agent_serial == serial + 1) {
-		int was_accepted = agent_pack_accepted;
+		int was_accepted = agent_pack.accepted;
 		steered = 1;
-		agent_pack_accepted = 0;
+		agent_pack.accepted = 0;
 		agent_session("", "a", "", 2);
-		accepted = agent_pack_accepted;
-		agent_pack_accepted = was_accepted;
+		accepted = agent_pack.accepted;
+		agent_pack.accepted = was_accepted;
 		/* Each steering message is a run of the same pack. */
 		if (epoch == agent_epoch)
 			serial = agent_serial - 1;
@@ -5810,11 +5768,11 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 	exspec_pack(spec);
 	int ended = agent_pack_ended();
 	agent_pins.cnt = 0;
-	agent_pack_log = NULL;
-	agent_pack_browse = 0;
-	agent_packing = 0;
-	char *summary = agent_summary, *why = NULL;
-	agent_summary = NULL;
+	agent_pack.log = NULL;
+	agent_pack.browse = 0;
+	agent_pack.on = 0;
+	char *summary = agent_pack.summary, *why = NULL;
+	agent_pack.summary = NULL;
 	free(task);
 
 	/* Recursive editing may have started a new session; leave it alone. */
@@ -5836,11 +5794,8 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 		snprintf(msg, sizeof(msg), "%s complete", what);
 		agent_log("NOTICE", msg);
 	} else {
-		cJSON_Delete(agent_messages);
-		agent_messages = history;
-		agent_usage = usage;
 		agent_log_restore(original);
-		agent_restore_log(archive);
+		agent_pack_undo(archive, history, usage);
 		snprintf(msg, sizeof(msg), "%s %s%s%s; original history retained",
 			what, steered ? "given up" : agent_cancel == 1 ? "cancelled" :
 			"failed", why ? ": " : "", why ? why : "");
@@ -5850,11 +5805,7 @@ done:
 	/* A recursive session may have replaced the conversation while packing. */
 	if (epoch != agent_epoch && access(tempbufs[3].path, F_OK))
 		agent_save(3);
-	if (savedtemp)
-		temp_switch(savedbuf, 0);
-	else if (savedbuf < xbufcur) {
-		bufs_switchwft(savedbuf)
-	}
+	agent_buf_return(savedbuf);
 	agent_rounds = rounds;
 	agent_logbuf = logbuf;
 	free(original);
@@ -5936,11 +5887,28 @@ static int agent_acl_limit[2], agent_acl_count[2];
 /* the running checkpoint or budget check is for aclr (1, rate-only, no
  * trimming) or acl (0); also the agent_acl_mark/budget index */
 static int agent_cp_ronly;
-/* 1: checkpoint, only log trimming runs until adone;
- * 2: acl < 0 budget check, only acheck runs;
- * 3: ath N,M thinking question, only acap runs; it interrupts the task, a
- * pack, 1 or 2, which goes on once it ends */
-static int agent_checkpointing;
+/* Phases that interrupt the task or a pack, which goes on once they end */
+enum {
+	PH_TASK,	/* none */
+	PH_CHECKPOINT,	/* only log trimming runs until adone */
+	PH_BUDGET,	/* acl < 0 budget check, only acheck runs */
+	PH_THINK,	/* ath N,M thinking question, only acap runs; it can
+			 * interrupt the two above as well */
+	PH_PACK,	/* never a kind: the row of a pack in agent_phases */
+};
+/* The phase in progress */
+struct agent_cp {
+	int kind, done;
+	int base;	/* index of its opening in agent_messages, -1 until built */
+	int logbuf;	/* the log buffer to return to */
+	int refused, left;	/* refusals, unrated then */
+	double bytes;	/* context at the start; reports use the current anchor */
+	char *open;	/* the opening status and instructions */
+	cJSON *lead;	/* a message sent before it, if any */
+	cJSON *msgs;	/* its exchange after the opening */
+};
+#define AGENT_CP_IDLE {.base = -1}
+static struct agent_cp agent_cp = AGENT_CP_IDLE;
 static char agent_deferred[32];	/* first command aspec deferred in the tool call */
 static void *ec_agent(char *loc, char *cmd, char *arg);
 static void exspec_reset(void);
@@ -12352,14 +12320,14 @@ For forward or backward search+print try:\n\
 			tail = "\na is not append; use i: Ni inserts after line N (exspec i)";
 	} else if (c->ec == ec_aout)		/* guardrail recovery is always allowed */
 		return NULL;
-	else if (agent_checkpointing == 1 && agent_cp_ronly && c->ec == ec_anote)
+	else if (agent_cp.kind == PH_CHECKPOINT && agent_cp_ronly && c->ec == ec_anote)
 		why = "the rate-only checkpoint; rate with arate, then adone";
-	else if (agent_checkpointing == 1 && c->ec != ec_anote &&
+	else if (agent_cp.kind == PH_CHECKPOINT && c->ec != ec_anote &&
 			c->ec != ec_arate && c->ec != ec_adone && c->ec != ec_acp)
 		why = "the checkpoint; acp command prints the instructions";
-	else if (agent_checkpointing == 2 && c->ec != ec_acheck)
+	else if (agent_cp.kind == PH_BUDGET && c->ec != ec_acheck)
 		why = "the budget check; only acheck N or acheck runs";
-	else if (agent_checkpointing == 3 && c->ec != ec_acap) {
+	else if (agent_cp.kind == PH_THINK && c->ec != ec_acap) {
 		why = "the budget check; only acap N [note] or acap runs";
 		tail = agent_think_retry();
 	} else if (c->ec != ec_asum && c->ec != ec_aget && agent_pack_over())
@@ -13862,10 +13830,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..075d79fc
+index 00000000..90308a7b
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5876 @@
+@@ -0,0 +1,5827 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -13898,26 +13866,26 @@ index 00000000..075d79fc
 +	double input, output, bytes;
 +	int reported, anchored;
 +} agent_usage;
-+static int agent_packing, agent_pack_done;
-+/* A browsing pack (apack!, or aco with browsing) is running. Past aco it
-+ * may only finish: agent_pack_over() gates every command but asum, aget
-+ * and aout, and the run loop steers it to record the summary. */
-+static int agent_pack_browse;
++/* The running pack; a nested one saves and restores it whole. */
++static struct agent_pack {
++	int on, done;
++	/* A browsing pack (apack!, or aco with browsing). Past aco it may only
++	 * finish: agent_pack_over() gates every command but asum, aget and
++	 * aout, and the run loop steers it to record the summary. */
++	int browse;
++	int accepted;	/* the prompt accepted it and became a normal session */
++	int stop;	/* set by asum; the run loop clears it and stops there */
++	char *log;	/* session log text when it started; NULL outside packs */
++	/* What asum recorded, NULL until then; the harness writes it to b-4
++	 * once the pack is accepted. */
++	char *summary;
++} agent_pack;
 +/* An aepo merge pack is running: its summary replaces the stacked EPOCH
 + * entries rather than stacking after them, and it starts no merge itself. */
 +static int agent_merging;
 +#define AGENT_EPOCH_KEEP (xaepo > 0 && !agent_merging)
-+/* The pack prompt accepted its summary and became a normal session. */
-+static int agent_pack_accepted;
-+/* Session log text when the current pack started; NULL outside packs. */
-+static char *agent_pack_log;
-+/* The summary asum recorded during the pack; the harness writes it to b-4
-+ * once the pack is accepted. NULL until asum runs. */
-+static char *agent_summary;
 +/* asum recorded a summary in the turn being run. */
 +static int agent_summed;
-+/* Set by asum, cleared by the run loop, which stops the model there. */
-+static int agent_pack_stop;
 +static char agent_pack_retry[] =
 +	"You returned control, but no summary was recorded.\n"
 +	"Record it with asum in one ex call. Text after \"asum \" is\n"
@@ -14008,8 +13976,10 @@ index 00000000..075d79fc
 +	return buf;
 +}
 +#define AGENT_THINK_TRIES	5	/* retries a thinking question allows */
-+#define AGENT_PACK_ASKS	3	/* times a refused summary is asked for again */
-+#define AGENT_BAD_TRIES	5	/* malformed-response retries before one nudge */
++#define AGENT_CP_TRIES		2	/* reminders to go on with a checkpoint or budget check */
++#define AGENT_PACK_TRIES	3	/* times a pack without a summary is sent on */
++#define AGENT_PACK_ASKS		3	/* times a refused summary is asked for again */
++#define AGENT_BAD_TRIES		5	/* malformed-response retries before one nudge */
 +static void agent_run(const char *input);
 +static int agent_autocompact(void);
 +static void agent_epoch_merge(void);
@@ -14080,8 +14050,8 @@ index 00000000..075d79fc
 +/* A browsing pack has grown past aco: it may only finish. */
 +static int agent_pack_over(void)
 +{
-+	return agent_packing && agent_pack_browse && agent_pack_log &&
-+		!agent_checkpointing && xaco > 0 && agent_tokens() >= xaco;
++	return agent_pack.on && agent_pack.browse && agent_pack.log &&
++		!agent_cp.kind && xaco > 0 && agent_tokens() >= xaco;
 +}
 +
 +static int agent_acl_spent(int r)
@@ -14089,14 +14059,27 @@ index 00000000..075d79fc
 +	return agent_acl_limit[r] && agent_acl_count[r] >= agent_acl_limit[r];
 +}
 +
-+/* Where acl (r 0) or aclr (r 1) is due: budget tokens past the mark.
++/* The option of acl (r 0) or aclr (r 1). */
++static int agent_acl_opt(int r)
++{
++	return r ? xaclr : xacl;
++}
++
++/* The growth in tokens to its next run: as chosen with acheck N, else the
++ * option's. */
++static int agent_acl_step(int r)
++{
++	return agent_acl_budget[r] ? agent_acl_budget[r] : abs(agent_acl_opt(r));
++}
++
++/* Where it is due: that many tokens past the mark.
 + * A positive aclr due past aco is pulled back to it, so the turns are
 + * rated once more before the compaction. acl and budget checks are not,
 + * the compaction runs first. A mark already at aco is past the window,
 + * the compaction resets it. */
-+static double agent_acl_due(int r, int budget)
++static double agent_acl_due(int r)
 +{
-+	double due = agent_acl_mark[r] + budget;
++	double due = agent_acl_mark[r] + agent_acl_step(r);
 +	if (r == 1 && xaclr > 0 && xaco > 0 &&
 +			agent_acl_mark[r] < xaco && due > xaco)
 +		due = xaco;
@@ -14171,6 +14154,25 @@ index 00000000..075d79fc
 +"'Drop articles' = article languages only. Where small markers carry case/role (particles,\n"
 +"postpositions), keep them grammar, not filler; compress politeness/filler instead.\n";
 +
++static cJSON *agent_choice(cJSON *root)
++{
++	return cJSON_GetArrayItem(cJSON_GetObjectItem(root, "choices"), 0);
++}
++
++static cJSON *agent_last(cJSON *msgs)
++{
++	return cJSON_GetArrayItem(msgs, cJSON_GetArraySize(msgs) - 1);
++}
++
++/* The last message if it is assistant text without calls, or NULL. */
++static cJSON *agent_last_text(cJSON *msgs)
++{
++	cJSON *m = agent_last(msgs);
++	char *role = cJSON_GetStringValue(cJSON_GetObjectItem(m, "role"));
++	return role && !strcmp(role, "assistant") &&
++		!cJSON_HasObjectItem(m, "tool_calls") ? m : NULL;
++}
++
 +static cJSON *agent_msg(const char *role, const char *content)
 +{
 +	cJSON *m = cJSON_CreateObject();
@@ -14201,9 +14203,8 @@ index 00000000..075d79fc
 +	if (!goal)
 +		return;
 +	if (goal != agent_banner_was) {
-+		size_t n = strlen(goal) + 1;
 +		free(agent_banner_was);
-+		agent_banner_was = memcpy(emalloc(n), goal, n);
++		agent_banner_was = sdup(goal, strlen(goal));
 +	}
 +	free(agent_banner_was_key);
 +	agent_banner_was_key = agent_banner_key();
@@ -14213,7 +14214,7 @@ index 00000000..075d79fc
 +	if (s && role && !strcmp(role, "user")) {
 +		sbuf_str(sb, "\n\n")
 +		sbufn_str(sb, s)
-+		prev = memcpy(emalloc(strlen(s) + 1), s, strlen(s) + 1);
++		prev = sdup(s, strlen(s));
 +		cJSON_ReplaceItemInObject(m, "content", cJSON_CreateString(sb->s));
 +		agent_banner_on = 1;
 +	} else {
@@ -14487,12 +14488,17 @@ index 00000000..075d79fc
 +/* Bit i-3 marks tempbufs[i] edited during a tool call and not yet saved. */
 +static int agent_unsaved;
 +
++static void agent_save_warn(int i)
++{
++	if (agent_save(i))
++		ex_print("agent write failed; buffer text retained", msg_ft)
++}
++
 +static void agent_sync_buf(int i)
 +{
 +	agent_unsaved &= ~(1 << (i - 3));
 +	agent_syncing = 1;
-+	if (agent_save(i))
-+		ex_print("agent write failed; buffer text retained", msg_ft)
++	agent_save_warn(i);
 +	agent_syncing = 0;
 +}
 +
@@ -14515,8 +14521,8 @@ index 00000000..075d79fc
 +	for (int i = 3; i < 8; i++) {
 +		if (tempbufs[i].lb != lb)
 +			continue;
-+		if (i == 3 && agent_packing)
-+			agent_pack_done = 0;
++		if (i == 3 && agent_pack.on)
++			agent_pack.done = 0;
 +		if (agent_tool)
 +			agent_unsaved |= 1 << (i - 3);
 +		else
@@ -14822,7 +14828,7 @@ index 00000000..075d79fc
 +
 +static int agent_live(void)
 +{
-+	return (xacl || xaclr) && agent_logbuf == 3 && !agent_packing && agent_messages;
++	return (xacl || xaclr) && agent_logbuf == 3 && !agent_pack.on && agent_messages;
 +}
 +
 +/* A log entry; role 0, number 0 is the text before the first header. */
@@ -15017,7 +15023,7 @@ index 00000000..075d79fc
 +/* Checkpoint entries in b-8 have their own numbers; mark them apart. */
 +static const char *agent_log_mark(void)
 +{
-+	return agent_checkpointing && agent_logbuf == 7 ? "CP " : "";
++	return agent_cp.kind && agent_logbuf == 7 ? "CP " : "";
 +}
 +
 +static void agent_turn_close(void)
@@ -15163,8 +15169,7 @@ index 00000000..075d79fc
 +		lbuf_edit(lb, (char *)original, 0, lbuf_len(lb), 0, 0);
 +		restore(agent_syncing)
 +		restore(agent_tool)
-+		if (agent_save(3))
-+			ex_print("agent write failed; buffer text retained", msg_ft)
++		agent_save_warn(3);
 +	}
 +	free(now);
 +}
@@ -15230,8 +15235,8 @@ index 00000000..075d79fc
 +	restore(agent_tool)
 +	free(sb->s);
 +	agent_turn[1] = 0;
-+	if (agent_save(3) | agent_save(5))
-+		ex_print("agent write failed; buffer text retained", msg_ft)
++	agent_save_warn(3);
++	agent_save_warn(5);
 +	agent_history(0);
 +	/* The summary opens a new acl/aclr window. */
 +	agent_acl_count[0] = agent_acl_count[1] = 0;
@@ -15428,14 +15433,6 @@ index 00000000..075d79fc
 +	return s->role == AE_TURN || s->role == AE_USER || s->role == AE_EPOCH;
 +}
 +
-+/* Whether a listing shows the note of rated entry s: every entry that
-+ * takes a rating, text replies included, since the reply itself is not
-+ * in the listing. */
-+static int agent_noted(struct agent_span *s)
-+{
-+	return agent_ratable(s);
-+}
-+
 +/* Entry n among spans if it takes a rating, or NULL. */
 +static struct agent_span *agent_span_rated(struct agent_span *spans, int cnt,
 +		unsigned long n)
@@ -15461,8 +15458,7 @@ index 00000000..075d79fc
 +	if (!note)
 +		return;
 +	len = strcspn(note, "\n");
-+	old = memcpy(emalloc(len + 1), note, len);
-+	old[len] = '\0';
++	old = sdup(note, len);
 +	for (int i = 0; i < lbuf_len(lb); i++) {
 +		if (!(s = agent_note_line(lb->ln[i], &m, &rate)) ||
 +				agent_note_ref(s) != n ||
@@ -15586,7 +15582,7 @@ index 00000000..075d79fc
 +			agent_pins.unread[i] = agent_pins.unread[--agent_pins.cnt];
 +}
 +
-+/* Empty b-6 (notes) or b-7 (discarded entries). */
++/* Empty b-4 (session log), b-6 (notes) or b-7 (discarded entries). */
 +static void agent_temp_clear(int i)
 +{
 +	struct lbuf *lb = tempbufs[i].lb;
@@ -15599,50 +15595,44 @@ index 00000000..075d79fc
 +		exbuf_load(ex_buf)
 +	}
 +	if (agent_ready && agent_save(i))
-+		ex_print("agent write failed; buffer text retained", msg_ft)
++		ex_print("agent write failed; buffer cleared", msg_ft)
 +}
 +
-+/* The phase in progress (agent_checkpointing): its exchange after the
-+ * opening message, that message's index in agent_messages (-1 before it is
-+ * built), and the log buffer to return to. */
-+static cJSON *agent_cp;
-+static int agent_cp_base = -1, agent_cp_logbuf, agent_cp_done;
-+static int agent_cp_refused, agent_cp_left;	/* refusals, unrated then */
 +static int agent_cp_asked;	/* acheck: checkpoint at the next boundary */
 +static int agent_cp_auto;
-+/* Nudges to go on, by agent_checkpointing; the last is for a pack. */
-+static char *agent_nudges[] = {
-+	"Continue the task.",
-+	"Continue the context checkpoint.",
-+	"Answer the budget check.",
-+	"Answer the thinking budget check.",
-+	"Continue the compaction.",
++/* The phase a thinking question interrupted, idle if none; its messages stay
++ * in the context, with the question after them. */
++static struct agent_cp agent_cp_outer = AGENT_CP_IDLE;
++
++/* By phase: the nudge to go on with it, and its name while a thinking
++ * question interrupts it and once it resumes. */
++static struct agent_phase {
++	char *nudge, *stop, *resume;
++} agent_phases[] = {
++	[PH_TASK] = {"Continue the task.", "the current task", "The task"},
++	[PH_CHECKPOINT] = {"Continue the context checkpoint.",
++		"the context checkpoint", "Context checkpoint"},
++	[PH_BUDGET] = {"Answer the budget check.",
++		"the previous budget check", "Previous budget check"},
++	[PH_THINK] = {"Answer the thinking budget check.", NULL, NULL},
++	[PH_PACK] = {"Continue the compaction.", "compaction", "Compaction"},
 +};
-+/* Context bytes at the start; in bytes so reports use the current anchor. */
-+static double agent_cp_bytes;
-+static char *agent_cp_open;	/* the opening status and instructions */
-+static cJSON *agent_cp_lead;	/* a message sent before it, if any */
-+/* The checkpoint or budget check a thinking question interrupted; its
-+ * messages stay in the context, with the question after them. */
-+static struct {
-+	cJSON *cp;
-+	char *open;
-+	double bytes;
-+	int kind, base, logbuf, refused, left;
-+} agent_cp_outer;
++
++/* The row of phase kind; without one a pack or the task goes on. */
++static struct agent_phase *agent_phase(int kind)
++{
++	return agent_phases + (!kind && agent_pack.on ? PH_PACK : kind);
++}
 +
 +/* Whether to refuse ending the checkpoint for unrated turns: up to twice in
 + * a row; new ratings restart the count. */
 +static int agent_cp_hold(char *unrated, int size)
 +{
-+	struct agent_span *spans;
-+	int cnt = agent_spans(&spans);
-+	int n = agent_unrated(spans, cnt, unrated, size);
-+	free(spans);
-+	if (n < agent_cp_left)
-+		agent_cp_refused = 0;
-+	agent_cp_left = n;
-+	return n && agent_cp_refused++ < 2;
++	int n = agent_unrated_now(unrated, size);
++	if (n < agent_cp.left)
++		agent_cp.refused = 0;
++	agent_cp.left = n;
++	return n && agent_cp.refused++ < AGENT_CP_TRIES;
 +}
 +
 +/* A literal rating example; a fixed turn so it is not copied as is. */
@@ -15749,7 +15739,6 @@ index 00000000..075d79fc
 +{
 +	int top[5], ntop = 0, listed = 0, r, row, nmoved = 0, trow = 0;
 +	unsigned long *moved = NULL, ref;	/* removed target, entry shown */
-+	struct agent_span *t;
 +	char ln[256], same[32], *note;
 +	for (int k = 0; k < cnt; k++) {
 +		if (trimmed)
@@ -15776,9 +15765,9 @@ index 00000000..075d79fc
 +			/* A sentence whose own entry is removed, or listed without
 +			 * its note, shows on the first entry that names it, unless
 +			 * listed among trimmed notes; the rest name that entry. */
-+			if (agent_noted(spans + k) && (ref = agent_note_ref(note)) &&
-+					((t = agent_span_rated(spans, cnt, ref)) ? !agent_noted(t) :
-+				!(trimmed && ref >= from && agent_note(ref, &r, &row)))) {
++			if ((ref = agent_note_ref(note)) &&
++					!agent_span_rated(spans, cnt, ref) &&
++					!(trimmed && ref >= from && agent_note(ref, &r, &row))) {
 +				int j = 0;
 +				while (j < nmoved && moved[2*j] != ref)
 +					j++;
@@ -15795,16 +15784,14 @@ index 00000000..075d79fc
 +				}
 +			}
 +			/* The sentence follows the rating. */
-+			if (agent_noted(spans + k)) {
-+				sbuf_chr(sb, ' ')
-+				sbuf_mem(sb, note, (int)strcspn(note, "\n"))
-+			}
++			sbuf_chr(sb, ' ')
++			sbuf_mem(sb, note, (int)strcspn(note, "\n"))
 +		} else if (agent_ratable(spans + k) && unrated)
 +			sbuf_str(sb, " ?")
 +		sbuf_chr(sb, '\n')
 +		/* Insert into the five largest, kept in descending order. */
 +		if (agent_span_tokens(spans + k) < 50 || (!all &&
-+				spans[k].role == AE_USER && (agent_checkpointing != 1 || agent_cp_ronly)))
++				spans[k].role == AE_USER && (agent_cp.kind != PH_CHECKPOINT || agent_cp_ronly)))
 +			continue;
 +		int j = ntop < 5 ? ntop++ : 5;
 +		for (; j > 0 && spans[top[j-1]].bytes < spans[k].bytes; j--)
@@ -15895,7 +15882,9 @@ index 00000000..075d79fc
 +	"context. Each command is its own ex tool call; a reply can hold several\n"
 +	"calls. Commands written as text do not run. N,M is a range from N\n"
 +	"through M; three or more numbers, N,M,K, are a list of turns.\n"
-+	"N[,M]arate R sentence\n"
++	"N[,M]arate R sentence\n";
++
++static const char agent_cp_trim_cmds[] =
 +	"  rate the TURN entries; the sentence says what the turn did and\n"
 +	"  found; 0 also removes the turn for good\n"
 +	"N[,M]anote [text]\n"
@@ -15923,33 +15912,12 @@ index 00000000..075d79fc
 +	"checkpoints and compaction. A removed entry's rating is dropped; to\n"
 +	"keep findings, note them with text.\n";
 +
-+/* The checkpoint guide: the commands, then the steps in order. */
-+static void agent_cp_trim_instructions(sbuf *sb)
-+{
-+	char unrated[112];
-+	sbuf_str(sb, agent_cp_turns)
-+	if (agent_unrated_now(unrated, sizeof(unrated))) {
-+		sbuf_str(sb, "Rate the unrated turns first, e.g.\n")
-+		sbuf_str(sb, agent_cp_example)
-+		sbuf_str(sb, "\nThen t")
-+		sbuf_str(sb, agent_cp_trim + 1)
-+	} else
-+		sbuf_str(sb, agent_cp_trim)
-+}
-+
-+static const char agent_cp_rate_turns[] =
-+	"Only these ex commands run during the checkpoint, so decide from your\n"
-+	"context. Each command is its own ex tool call; a reply can hold several\n"
-+	"calls. Commands written as text do not run. N,M is a range from N\n"
-+	"through M; three or more numbers, N,M,K, are a list of turns.\n"
-+	"N[,M]arate R sentence\n"
++static const char agent_cp_rate[] =
 +	"  rate the TURN entries; the sentence says what the turn did and\n"
 +	"  found; no entry is removed\n"
 +	"adone\n"
 +	"  keep the ratings and resume the task\n"
-+	"\n";
-+
-+static const char agent_cp_rate[] =
++	"\n"
 +	"Rate the unrated turns, e.g.\n"
 +	"53arate 2 justification: ...\n"
 +	"\n"
@@ -15959,20 +15927,24 @@ index 00000000..075d79fc
 +	"This exchange is not kept; ratings show in later checkpoints and\n"
 +	"compaction.\n";
 +
-+/* The rate-only checkpoint guide (aclr): no trims. */
-+static void agent_cp_rate_instructions(sbuf *sb)
-+{
-+	sbuf_str(sb, agent_cp_rate_turns)
-+	sbuf_str(sb, agent_cp_rate)
-+}
-+
-+/* The checkpoint guide for the acl mode: rate and trim, or aclr rate only. */
++/* The checkpoint guide: the commands, then the steps in order; for acl rate
++ * and trim, for aclr rate only. */
 +static void agent_cp_instructions(sbuf *sb)
 +{
-+	if (agent_cp_ronly)
-+		agent_cp_rate_instructions(sb);
-+	else
-+		agent_cp_trim_instructions(sb);
++	char unrated[112];
++	sbuf_str(sb, agent_cp_turns)
++	if (agent_cp_ronly) {
++		sbuf_str(sb, agent_cp_rate)
++		return;
++	}
++	sbuf_str(sb, agent_cp_trim_cmds)
++	if (agent_unrated_now(unrated, sizeof(unrated))) {
++		sbuf_str(sb, "Rate the unrated turns first, e.g.\n")
++		sbuf_str(sb, agent_cp_example)
++		sbuf_str(sb, "\nThen t")
++		sbuf_str(sb, agent_cp_trim + 1)
++	} else
++		sbuf_str(sb, agent_cp_trim)
 +}
 +
 +/* The budget check message: a checkpoint now or more tokens first. */
@@ -15980,7 +15952,7 @@ index 00000000..075d79fc
 +{
 +	char *s = emalloc(512), *act = agent_cp_ronly ? "rate" : "trim";
 +	int k = sprintf(s, "Stop working on the current task and complete this "
-+		"budget check.\n~%.0f", agent_tokens_at(agent_cp_bytes));
++		"budget check.\n~%.0f", agent_tokens_at(agent_cp.bytes));
 +	if (xaco)
 +		k += sprintf(s + k, "/%d", xaco);
 +	k += sprintf(s + k, " tokens. Call the ex tool: command acheck to "
@@ -15995,53 +15967,43 @@ index 00000000..075d79fc
 +	return s;
 +}
 +
-+/* kind 1 starts a checkpoint, 2 a budget check, 3 a thinking budget
-+ * question, which can interrupt the other two and a pack. */
++/* Start phase kind; PH_THINK can interrupt the other two and a pack. */
 +static void agent_checkpoint_begin(double tokens, int kind)
 +{
 +	static char *cmds[] = {"arate", "anote", "adone", "acp", "ali", "auli",
 +		"acheck", "acap"};
 +	char note[64];
-+	if (agent_checkpointing) {
-+		agent_cp_outer.kind = agent_checkpointing;
-+		agent_cp_outer.cp = agent_cp;
-+		agent_cp_outer.open = agent_cp_open;
-+		agent_cp_outer.bytes = agent_cp_bytes;
-+		agent_cp_outer.base = agent_cp_base;
-+		agent_cp_outer.logbuf = agent_cp_logbuf;
-+		agent_cp_outer.refused = agent_cp_refused;
-+		agent_cp_outer.left = agent_cp_left;
-+		agent_cp_open = NULL;
-+	}
-+	agent_checkpointing = kind;
-+	agent_cp_done = agent_cp_refused = 0;
-+	agent_cp = cJSON_CreateArray();
-+	agent_cp_base = -1;
-+	agent_cp_bytes = agent_context_bytes();
-+	agent_cp_left = INT_MAX;
-+	agent_cp_logbuf = agent_logbuf;
++	agent_cp_outer = agent_cp;
++	agent_cp = (struct agent_cp){.kind = kind, .base = -1, .left = INT_MAX,
++		.logbuf = agent_logbuf, .msgs = cJSON_CreateArray()};
++	agent_cp.bytes = agent_context_bytes();
 +	agent_logbuf = 7;
 +	/* A question in b-8 continues the numbering of what it interrupted. */
-+	if (agent_cp_logbuf == 3)
++	if (agent_cp.logbuf == 3)
 +		agent_entries[0] = agent_turn[0] = 0;
 +	/* The opening message explains these; do not defer them for specs. */
 +	for (int i = 0; i < LEN(cmds); i++)
 +		exspec_mark(cmds[i]);
-+	if (kind == 3)
++	if (kind == PH_THINK)
 +		snprintf(note, sizeof(note), "[ath thinking cut at ~%.0f of "
 +			"%d tokens]\n", tokens, agent_think_was);
 +	else
 +		snprintf(note, sizeof(note), "[%s %s ~%.0f tokens]\n",
 +			agent_cp_ronly ? "aclr" : "acl",
-+			kind == 1 ? "checkpoint" : "budget check", tokens);
++			kind == PH_CHECKPOINT ? "checkpoint" : "budget check", tokens);
 +	agent_output(note);
 +}
 +
 +/* The message of response root. */
 +static cJSON *agent_reply(cJSON *root)
 +{
-+	return cJSON_GetObjectItem(cJSON_GetArrayItem(
-+		cJSON_GetObjectItem(root, "choices"), 0), "message");
++	return cJSON_GetObjectItem(agent_choice(root), "message");
++}
++
++static char *agent_finish(cJSON *root)
++{
++	return cJSON_GetStringValue(cJSON_GetObjectItem(agent_choice(root),
++		"finish_reason"));
 +}
 +
 +/* The reply's reasoning text, NULL if none; key gets its field name. */
@@ -16139,8 +16101,8 @@ index 00000000..075d79fc
 +{
 +	static char s[32];
 +	*s = '\0';
-+	if (agent_checkpointing == 3 && agent_cp_refused < AGENT_THINK_TRIES)
-+		snprintf(s, sizeof(s), "; retry: %d/%d", agent_cp_refused + 1,
++	if (agent_cp.kind == PH_THINK && agent_cp.refused < AGENT_THINK_TRIES)
++		snprintf(s, sizeof(s), "; retry: %d/%d", agent_cp.refused + 1,
 +			AGENT_THINK_TRIES);
 +	return s;
 +}
@@ -16162,7 +16124,7 @@ index 00000000..075d79fc
 + * neither answers a question nor replaces a reply one discarded (asked). */
 +static int agent_think_cutoff(double tokens, int asked)
 +{
-+	return !asked && agent_checkpointing != 3 &&
++	return !asked && agent_cp.kind != PH_THINK &&
 +		agent_think_cap < agent_think_max && agent_think_hit(tokens);
 +}
 +
@@ -16219,12 +16181,13 @@ index 00000000..075d79fc
 +	/* the example cap: twice the cut one, within the ceiling */
 +	int more = cap > 0 && cap < agent_think_max / 2 ? cap * 2 : agent_think_max;
 +	sbuf_smake(sb, 1024)
++	struct agent_phase *outer = agent_phase(agent_cp.kind);
 +	agent_think_held = root;
 +	agent_think_more = 0;
 +	agent_think_empty = !cnt && !cJSON_IsString(content);
-+	agent_checkpoint_begin(tokens, 3);
++	agent_checkpoint_begin(tokens, PH_THINK);
 +	if (cnt)
-+		agent_cp_lead = cJSON_Duplicate(message, 1);
++		agent_cp.lead = cJSON_Duplicate(message, 1);
 +	if (xar && reasoning)
 +		agent_turn_part(0, reasoning);
 +	if (cJSON_IsString(content) && *content->valuestring)
@@ -16232,9 +16195,7 @@ index 00000000..075d79fc
 +	snprintf(line, sizeof(line), "Stop working on %s and "
 +		"complete this budget check.\nThe thinking of your last "
 +		"reply was cut off after ~%.0f tokens at the cap of %d tokens.\n"
-+		"%s\n", agent_cp_outer.kind == 1 ? "the context checkpoint" :
-+		agent_cp_outer.kind == 2 ? "the previous budget check" :
-+		agent_packing ? "compaction" : "the current task", tokens, cap,
++		"%s\n", outer->stop, tokens, cap,
 +		cnt ? "Its ex tool calls were withheld and did not run:" :
 +		agent_think_empty ? "The reply is discarded; it had no text and "
 +		"made no ex tool calls." :
@@ -16279,22 +16240,19 @@ index 00000000..075d79fc
 +	snprintf(line, sizeof(line), "\nExample ex command to %s:\nacap\n"
 +		"Example ex command to reply again under a cap of %d tokens, "
 +		"with a note:\nacap %d focus on ...\n%s will resume after acap "
-+		"ex tool call.", keep, more, more,
-+		agent_cp_outer.kind == 1 ? "Context checkpoint" :
-+		agent_cp_outer.kind == 2 ? "Previous budget check" :
-+		agent_packing ? "Compaction" : "The task");
++		"ex tool call.", keep, more, more, outer->resume);
 +	sbuf_str(sb, line)
 +	sbuf_nul(sb)
-+	agent_cp_open = sb->s;
-+	agent_log("USER", agent_cp_open);
++	agent_cp.open = sb->s;
++	agent_log("USER", agent_cp.open);
 +}
 +
 +/* Messages that open the phase: the lead, its calls' results, else the
 + * opening user message. */
 +static int agent_cp_opens(void)
 +{
-+	return agent_cp_lead ? 1 + cJSON_GetArraySize(
-+		cJSON_GetObjectItem(agent_cp_lead, "tool_calls")) : 1;
++	return agent_cp.lead ? 1 + cJSON_GetArraySize(
++		cJSON_GetObjectItem(agent_cp.lead, "tool_calls")) : 1;
 +}
 +
 +/* Detach the exchange that followed the opening message in the last request. */
@@ -16302,15 +16260,15 @@ index 00000000..075d79fc
 +{
 +	cJSON *m;
 +	int open = agent_cp_opens();
-+	if (agent_cp_base < 0)
++	if (agent_cp.base < 0)
 +		return;
-+	cJSON_Delete(agent_cp);
-+	agent_cp = cJSON_CreateArray();
-+	while ((m = cJSON_DetachItemFromArray(agent_messages, agent_cp_base + open)))
-+		cJSON_AddItemToArray(agent_cp, m);
++	cJSON_Delete(agent_cp.msgs);
++	agent_cp.msgs = cJSON_CreateArray();
++	while ((m = cJSON_DetachItemFromArray(agent_messages, agent_cp.base + open)))
++		cJSON_AddItemToArray(agent_cp.msgs, m);
 +	while (open--)
-+		cJSON_DeleteItemFromArray(agent_messages, agent_cp_base);
-+	agent_cp_base = -1;
++		cJSON_DeleteItemFromArray(agent_messages, agent_cp.base);
++	agent_cp.base = -1;
 +	agent_usage.bytes = agent_context_bytes();
 +}
 +
@@ -16319,33 +16277,33 @@ index 00000000..075d79fc
 +{
 +	cJSON *m;
 +	/* The opening message is written once; ali and acp print it again. */
-+	if (!agent_cp_open && agent_checkpointing == 2) {
-+		agent_cp_open = agent_budget_open();
-+		agent_log("USER", agent_cp_open);
-+	} else if (!agent_cp_open) {
++	if (!agent_cp.open && agent_cp.kind == PH_BUDGET) {
++		agent_cp.open = agent_budget_open();
++		agent_log("USER", agent_cp.open);
++	} else if (!agent_cp.open) {
 +		sbuf_smake(sb, 1024)
 +		agent_cp_status(sb, 1);
 +		sbuf_chr(sb, '\n')
 +		agent_cp_instructions(sb);
 +		sbuf_nul(sb)
-+		agent_cp_open = sb->s;
-+		agent_log("USER", agent_cp_open);
++		agent_cp.open = sb->s;
++		agent_log("USER", agent_cp.open);
 +	}
-+	agent_cp_base = cJSON_GetArraySize(agent_messages);
-+	if (agent_cp_lead) {
-+		cJSON *calls = cJSON_GetObjectItem(agent_cp_lead, "tool_calls");
++	agent_cp.base = cJSON_GetArraySize(agent_messages);
++	if (agent_cp.lead) {
++		cJSON *calls = cJSON_GetObjectItem(agent_cp.lead, "tool_calls");
 +		cJSON_AddItemToArray(agent_messages,
-+			cJSON_Duplicate(agent_cp_lead, 1));
++			cJSON_Duplicate(agent_cp.lead, 1));
 +		cJSON_ArrayForEach(m, calls) {
 +			cJSON *result = agent_msg("tool", m->next ? "not run: "
-+				"budget check, see the last result" : agent_cp_open);
++				"budget check, see the last result" : agent_cp.open);
 +			cJSON_AddStringToObject(result, "tool_call_id",
 +				cJSON_GetStringValue(cJSON_GetObjectItem(m, "id")));
 +			cJSON_AddItemToArray(agent_messages, result);
 +		}
 +	} else
-+		cJSON_AddItemToArray(agent_messages, agent_msg("user", agent_cp_open));
-+	cJSON_ArrayForEach(m, agent_cp)
++		cJSON_AddItemToArray(agent_messages, agent_msg("user", agent_cp.open));
++	cJSON_ArrayForEach(m, agent_cp.msgs)
 +		cJSON_AddItemToArray(agent_messages, cJSON_Duplicate(m, 1));
 +}
 +
@@ -16353,53 +16311,39 @@ index 00000000..075d79fc
 +{
 +	char note[128], unrated[112];
 +	int k, n;
-+	int r = agent_cp_ronly, xa = r ? xaclr : xacl;
-+	int budget = agent_acl_budget[r] ? agent_acl_budget[r] : abs(xa);
-+	int kind = agent_checkpointing, answered = agent_cp_done;
-+	if (!kind)
++	int r = agent_cp_ronly;
++	if (!agent_cp.kind)
 +		return;
 +	agent_cp_collect();
-+	cJSON_Delete(agent_cp);
-+	agent_cp = NULL;
-+	cJSON_Delete(agent_cp_lead);
-+	agent_cp_lead = NULL;
-+	free(agent_cp_open);
-+	agent_cp_open = NULL;
-+	agent_logbuf = agent_cp_logbuf;
-+	agent_checkpointing = agent_cp_done = 0;
++	struct agent_cp was = agent_cp;
++	agent_cp = agent_cp_outer;
++	agent_cp_outer = (struct agent_cp)AGENT_CP_IDLE;
++	cJSON_Delete(was.msgs);
++	cJSON_Delete(was.lead);
++	free(was.open);
++	agent_logbuf = was.logbuf;
 +	/* A question and a budget check leave b-4 and the context as they were. */
-+	if (kind == 3) {
++	if (was.kind == PH_THINK) {
 +		snprintf(note, sizeof(note), agent_think_more ?
 +			"[ath reply discarded, thinking cap %d tokens%s for the next]\n" :
 +			agent_think_empty ? "[ath reply requested again]\n" :
 +			"[ath reply kept as it is]\n", agent_think_cap,
 +			agent_think_note ? " and a note" : "");
-+		if (answered)
++		if (was.done)
 +			agent_output(note);
-+		if (agent_cp_outer.kind) {
-+			agent_checkpointing = agent_cp_outer.kind;
-+			agent_cp = agent_cp_outer.cp;
-+			agent_cp_open = agent_cp_outer.open;
-+			agent_cp_bytes = agent_cp_outer.bytes;
-+			agent_cp_base = agent_cp_outer.base;
-+			agent_cp_logbuf = agent_cp_outer.logbuf;
-+			agent_cp_refused = agent_cp_outer.refused;
-+			agent_cp_left = agent_cp_outer.left;
-+			agent_cp_outer.kind = 0;
-+		}
 +		return;
 +	}
 +	/* Unanswered, a budget check runs again at the next request. */
-+	if (kind == 2) {
-+		if (answered && !agent_cp_asked)
++	if (was.kind == PH_BUDGET) {
++		if (was.done && !agent_cp_asked)
 +			agent_acl_mark[r] = agent_tokens();
 +		if (agent_cp_auto && agent_cp_asked)
 +			agent_acl_count[r]++;
 +		snprintf(note, sizeof(note), agent_cp_asked ?
-+			"[%s budget check done, checkpoint next]\n" : !answered ?
++			"[%s budget check done, checkpoint next]\n" : !was.done ?
 +			"[%s budget check unanswered]\n" :
 +			"[%s budget check done, next after ~%d more tokens, at ~%.0f]\n",
-+			r ? "aclr" : "acl", budget, agent_acl_due(r, budget));
++			r ? "aclr" : "acl", agent_acl_step(r), agent_acl_due(r));
 +		agent_output(note);
 +		return;
 +	}
@@ -16417,7 +16361,7 @@ index 00000000..075d79fc
 +		agent_acl_budget[1] = 0;
 +	}
 +	k = snprintf(note, sizeof(note), "[%s checkpoint done ~%.0f -> ~%.0f tokens",
-+		r ? "aclr" : "acl", agent_tokens_at(agent_cp_bytes), agent_acl_mark[r]);
++		r ? "aclr" : "acl", agent_tokens_at(was.bytes), agent_acl_mark[r]);
 +	if ((n = agent_unrated_now(unrated, sizeof(unrated))))
 +		snprintf(note + k, sizeof(note) - k, ", %d unrated", n);
 +	strcat(note, "]\n");
@@ -16427,7 +16371,7 @@ index 00000000..075d79fc
 +/* End a question together with what it interrupted. */
 +static void agent_checkpoint_stop(void)
 +{
-+	while (agent_checkpointing)
++	while (agent_cp.kind)
 +		agent_checkpoint_end();
 +}
 +
@@ -16460,7 +16404,7 @@ index 00000000..075d79fc
 +		snprintf(err, sizeof(err), "%s takes no range or argument", cmd);
 +		return err;
 +	}
-+	if (cmd[1] == 'c' && agent_tool && !agent_checkpointing)
++	if (cmd[1] == 'c' && agent_tool && !agent_cp.kind)
 +		return "no checkpoint in progress";
 +	if (cmd[1] != 'c' && !lbuf_len(tempbufs[3].lb))
 +		return "session log is empty";
@@ -16468,7 +16412,7 @@ index 00000000..075d79fc
 +	if (cmd[1] == 'c')
 +		agent_cp_instructions(sb);
 +	else if (cmd[1] == 'l')
-+		agent_cp_status(sb, agent_checkpointing == 1);
++		agent_cp_status(sb, agent_cp.kind == PH_CHECKPOINT);
 +	else
 +		agent_cp_unrated(sb);
 +	if (agent_capture)	/* exempt from agr, as aout */
@@ -16485,16 +16429,16 @@ index 00000000..075d79fc
 +		return "adone takes no range or argument";
 +	static char err[320];
 +	char unrated[112];
-+	if (!agent_checkpointing)
++	if (!agent_cp.kind)
 +		return "no checkpoint in progress";
 +	if (agent_cp_hold(unrated, sizeof(unrated))) {
 +		snprintf(err, sizeof(err), "%d entries unrated; rate with "
 +			"N[,M]arate R sentence:\n%s\nali command prints the whole "
 +			"list, auli command prints the unrated list only",
-+			agent_cp_left, unrated);
++			agent_cp.left, unrated);
 +		return err;
 +	}
-+	agent_cp_done = 1;
++	agent_cp.done = 1;
 +	return NULL;
 +}
 +
@@ -16507,8 +16451,8 @@ index 00000000..075d79fc
 +	char *end;
 +	long n = 0;
 +	/* a budget check answers for its option; else acl, or aclr alone */
-+	int r = agent_checkpointing == 2 ? agent_cp_ronly : !xacl;
-+	int xa = r ? xaclr : xacl;
++	int r = agent_cp.kind == PH_BUDGET ? agent_cp_ronly : !xacl;
++	int xa = agent_acl_opt(r);
 +	if (*loc)
 +		return "acheck takes no range";
 +	if (*arg) {
@@ -16521,25 +16465,25 @@ index 00000000..075d79fc
 +	}
 +	if (!xa)
 +		return "acheck needs acl or aclr set";
-+	if (agent_checkpointing == 1)
++	if (agent_cp.kind == PH_CHECKPOINT)
 +		return "checkpoint already in progress";
-+	agent_cp_done = agent_checkpointing == 2;
++	agent_cp.done = agent_cp.kind == PH_BUDGET;
 +	if (!n) {
 +		agent_cp_asked = 1;
 +		agent_cp_ronly = r;
-+		if (!agent_cp_done)
++		if (!agent_cp.done)
 +			ex_print("checkpoint starts before the next request", msg_ft)
 +		return NULL;
 +	}
 +	/* A budget check sets the mark when it ends. */
 +	agent_acl_budget[r] = n;
-+	if (!agent_checkpointing) {
++	if (!agent_cp.kind) {
 +		agent_acl_mark[r] = agent_tokens();
 +		if (agent_acl_spent(r))
 +			AST("no automatic checkpoint until compaction");
 +		else
 +			AST("next budget check after ~%ld more tokens, at ~%.0f", n,
-+				agent_acl_due(r, n));
++				agent_acl_due(r));
 +	}
 +	return NULL;
 +}
@@ -16574,7 +16518,7 @@ index 00000000..075d79fc
 +static void agent_add_turn(cJSON *msgs, struct lbuf *lb, struct agent_span *s)
 +{
 +	struct agent_part *parts;
-+	int cnt = agent_parts(lb, s, &parts), n;
++	int cnt = agent_parts(lb, s, &parts);
 +	cJSON *asst, *calls = cJSON_CreateArray(), *tools = cJSON_CreateArray();
 +	cJSON *tc, *fn, *args, *tool, *last, *t;
 +	char id[48], *json, *prev;
@@ -16628,13 +16572,9 @@ index 00000000..075d79fc
 +		asst = agent_msg("assistant", text->s);
 +		if (reason->s_n)
 +			cJSON_AddStringToObject(asst, agent_rkey, reason->s);
-+		n = cJSON_GetArraySize(msgs);
-+		last = cJSON_GetArrayItem(msgs, n - 1);
 +		/* Notes can leave assistant text after assistant text; some
 +		 * servers reject consecutive assistant messages, so join them. */
-+		if (last && !strcmp(cJSON_GetStringValue(cJSON_GetObjectItem(last,
-+				"role")), "assistant") &&
-+				!cJSON_HasObjectItem(last, "tool_calls")) {
++		if ((last = agent_last_text(msgs))) {
 +			prev = cJSON_GetStringValue(cJSON_GetObjectItem(last, "content"));
 +			sbuf_cut(body, 0)
 +			sbuf_str(body, prev)
@@ -16646,7 +16586,7 @@ index 00000000..075d79fc
 +			len = body->s_n;
 +			if (!reason->s_n && (t = cJSON_DetachItemFromObject(last, agent_rkey)))
 +				cJSON_AddItemToObject(asst, agent_rkey, t);
-+			cJSON_DeleteItemFromArray(msgs, n - 1);
++			cJSON_DeleteItemFromArray(msgs, cJSON_GetArraySize(msgs) - 1);
 +		}
 +		if (cJSON_GetArraySize(calls)) {
 +			if (!len)
@@ -16670,7 +16610,7 @@ index 00000000..075d79fc
 + * need alternating roles. */
 +static void agent_add_user(cJSON *msgs, const char *text)
 +{
-+	cJSON *last = cJSON_GetArrayItem(msgs, cJSON_GetArraySize(msgs) - 1);
++	cJSON *last = agent_last(msgs);
 +	char *prev = cJSON_GetStringValue(cJSON_GetObjectItem(last, "content"));
 +	if (!prev || strcmp(cJSON_GetStringValue(cJSON_GetObjectItem(last, "role")),
 +			"user")) {
@@ -16723,7 +16663,7 @@ index 00000000..075d79fc
 +		agent_cancel = 1;
 +	if (c == 27 && !agent_cancel) {
 +		agent_cancel = 2;
-+		if (agent_packing)
++		if (agent_pack.on)
 +			ex_print("compaction stopped: steer it or cancel with ^C", msg_ft)
 +	}
 +	if (c == TK_CTL('o'))
@@ -17393,31 +17333,292 @@ index 00000000..075d79fc
 +/* The nudge for what is in progress; a phase interrupts a pack. */
 +static char *agent_nudge(void)
 +{
-+	return agent_nudges[agent_packing && !agent_checkpointing ?
-+		LEN(agent_nudges) - 1 : agent_checkpointing];
++	return agent_phase(agent_cp.kind)->nudge;
 +}
 +
-+/* Log a user message sent within a run and add it to the context: as its
-+ * own message in a checkpoint, which collects those after its opening one. */
++/* Add a user message sent within a run to the context and log it: as its
++ * own message in a checkpoint, which collects those after its opening one.
++ * Added first, so the estimate printed with the log entry counts it. */
 +static void agent_run_user(const char *text)
 +{
-+	agent_log("USER", text);
-+	if (agent_checkpointing)
++	if (agent_cp.kind)
 +		cJSON_AddItemToArray(agent_messages, agent_msg("user", text));
 +	else
 +		agent_add_user(agent_messages, text);
++	agent_log("USER", text);
++}
++
++/* acl checkpoints once the context grows by acl tokens from
++ * the mark: the last checkpoint or the smallest context since;
++ * aclr does the same with its own mark and budget, but its
++ * checkpoint only rates (agent_cp_ronly). acl goes first and
++ * its checkpoint moves the aclr mark too. A negative value
++ * runs a budget check instead, after -acl/-aclr tokens or
++ * those the agent chose with acheck N. */
++static void agent_acl_run(void)
++{
++	double tokens = agent_tokens();
++	/* acheck: agent_cp_ronly is still the budget check's */
++	if (agent_cp_asked) {
++		agent_cp_auto = 0;
++		agent_checkpoint_begin(tokens, PH_CHECKPOINT);
++	}
++	for (int r = 0; r < 2 && !agent_cp.kind; r++) {
++		int xa = agent_acl_opt(r);
++		if (!xa || agent_acl_spent(r))
++			continue;
++		if (!agent_acl_mark[r] || tokens < agent_acl_mark[r])
++			agent_acl_mark[r] = tokens;
++		else if (tokens >= agent_acl_due(r)) {
++			agent_cp_ronly = r;
++			agent_cp_auto = 1;
++			agent_checkpoint_begin(tokens,
++				xa > 0 ? PH_CHECKPOINT : PH_BUDGET);
++		}
++	}
++}
++
++/* Answer a reply that ends the run while a goal is set. */
++static void agent_goal_question(void)
++{
++	long left = agent_goal_left();
++	char lefts[64], *msg = emalloc(sizeof(agent_goal_early) +
++		sizeof(agent_goal_ask) + strlen(agent_goal) + 128);
++	if (left)
++		sprintf(msg, agent_goal_early, agent_goal,
++			agent_goal_min, agent_goal_min == 1 ? "" : "s",
++			agent_goal_lefts(lefts, left));
++	else {
++		if (agent_goal_end)
++			snprintf(lefts, sizeof(lefts), "Its %d minute%s "
++				"%s up. ", agent_goal_min,
++				agent_goal_min == 1 ? "" : "s",
++				agent_goal_min == 1 ? "is" : "are");
++		sprintf(msg, agent_goal_ask, agent_goal,
++			agent_goal_end ? lefts : "");
++	}
++	agent_run_user(msg);
++	free(msg);
++}
++
++/* Report a response rejected for reason, after retries earlier ones. */
++static void agent_bad_response(cJSON *root, const char *body,
++		const char *reason, int invalid, int retries)
++{
++	char diagnostic[2048], excerpt[513], *finish = agent_finish(root);
++	snprintf(excerpt, sizeof(excerpt), "%.512s", body);
++	cJSON *quoted = cJSON_CreateString(excerpt);
++	char *encoded = cJSON_PrintUnformatted(quoted);
++	snprintf(diagnostic, sizeof(diagnostic),
++		"malformed assistant response: %s\n"
++		"finish_reason: %.80s; rejected response (first 512 bytes): %.1100s\n"
++		"%s",
++		reason, finish ? finish : "unavailable",
++		encoded ? encoded : "(unavailable)",
++		retries < AGENT_BAD_TRIES ? "retrying automatically" :
++		retries == AGENT_BAD_TRIES ?
++		"retry limit reached; nudging to continue" :
++		"nudge failed; history retained, submit to retry");
++	agent_log("NOTICE", diagnostic);
++	free(encoded);
++	cJSON_Delete(quoted);
++	/* Invalid calls never enter history or execute, even in a mixed batch. */
++	if (invalid == 2) {
++		snprintf(diagnostic, sizeof(diagnostic),
++			"Your previous response was rejected: %s.\n"
++			"No commands from that response were executed. Correct and\n"
++			"resubmit the intended calls. Use tool type function, name ex,\n"
++			"and unique nonempty call IDs. Pass one nonempty ex command\n"
++			"in the command argument, for example 1,20p", reason);
++		agent_run_user(diagnostic);
++	}
++}
++
++/* Run one ex command of the agent, its output to out. An output past agr is
++ * withheld: out tells its size instead. Returns the error, or NULL. */
++static char *agent_exec(const char *command, sbuf *out)
++{
++	int savedquit = xquit, savedqprop = xqprop;
++	agent_input_blocked = 0;
++	agent_tool = 1;
++	agent_capture = out;
++	agent_capture_total = 0;
++	agent_child_status = 0;
++	agent_shown = 0;
++	agent_tool_dep = xexec_dep + 1;
++	agent_sequence();
++	/* withheld output reads no pins: restore them */
++	int npins = agent_pins.cnt;
++	unsigned long *pins = emalloc((npins + 1) * sizeof(*pins));
++	memcpy(pins, agent_pins.unread, npins * sizeof(*pins));
++	char *err = ex_exec(command);
++	agent_tool_calls++;
++	agent_sequence();
++	int withheld = agent_gr_cap() &&
++		agent_capture_total > (size_t)xagr;
++	if (withheld) {
++		/* the pins it read go with the output to
++		 * aout: any aout of it reads them; an aout
++		 * that ran here was withheld too, so
++		 * agent_show and its pins stay */
++		if (!agent_shown) {
++			agent_show_pins_free();
++			agent_show_pins = emalloc((npins + 1) *
++				sizeof(*agent_show_pins));
++			for (int i = 0, j; i < npins; i++) {
++				for (j = 0; j < agent_pins.cnt &&
++					agent_pins.unread[j] != pins[i]; j++);
++				if (j == agent_pins.cnt)
++					agent_show_pins[agent_show_npins++] = pins[i];
++			}
++		}
++		memcpy(agent_pins.unread, pins, npins * sizeof(*pins));
++		agent_pins.cnt = npins;
++	} else if (agent_aout_ran)
++		/* an aout reached the agent: its pins are read */
++		agent_show_pins_free();
++	agent_aout_ran = 0;
++	free(pins);
++	if (withheld) {
++		char msg[128];
++		/* only withheld output is saved for aout: the
++		 * agent already has the rest */
++		if (!agent_shown) {
++			free(agent_show);
++			agent_show = emalloc(out->s_n + 1);
++			memcpy(agent_show, out->s, out->s_n);
++			agent_show_n = out->s_n;
++		}
++		snprintf(msg, sizeof(msg),
++			"agr guardrail: %zu > %d bytes%s", agent_capture_total, xagr,
++			(xaco > 0 ? agent_context_bytes() + agent_capture_total < xaco * 3
++			: agent_capture_total < (unsigned int)xagr * 5)
++			? " (consider aout command to print withheld output)" : "");
++		sbuf_cut(out, 0)
++		sbufn_str(out, msg)
++	}
++	agent_capture = NULL;
++	agent_tool = 0;
++	agent_sync_pending();
++	if (agent_input_blocked) {
++		xquit = savedquit;
++		xqprop = savedqprop;
++		agent_input_blocked = 0;
++		err = "interactive input unavailable during agent execution";
++	}
++	return err;
++}
++
++/* Run the calls of a reply in order, each result in place of a pending one,
++ * so the pairs are complete should a command edit or submit. */
++static void agent_run_calls(cJSON *calls)
++{
++	cJSON *tc;
++	int base = cJSON_GetArraySize(agent_messages), index = 0;
++	int deferred = 0, r, row;
++	unsigned long turn = 0;
++	char defname[sizeof(agent_deferred)] = "";
++	cJSON_ArrayForEach(tc, calls) {
++		cJSON *result = agent_msg("tool",
++			"skipped: pending execution");
++		cJSON_AddStringToObject(result, "tool_call_id",
++			cJSON_GetObjectItem(tc, "id")->valuestring);
++		cJSON_AddItemToArray(agent_messages, result);
++	}
++	cJSON_ArrayForEach(tc, calls) {
++		cJSON *fn = cJSON_GetObjectItem(tc, "function");
++		cJSON *name = cJSON_GetObjectItem(fn, "name"),
++		      *args = cJSON_GetObjectItem(fn, "arguments");
++		cJSON *parsed = cJSON_IsString(args) ?
++			cJSON_ParseWithOpts(args->valuestring,
++				NULL, 1) : NULL;
++		cJSON *command = cJSON_GetObjectItem(parsed, "command");
++		char *err = NULL;
++		agent_child_status = 0;
++		agent_edited = 0;
++		agent_edits_n = 0;
++		sbuf_smake(out, 256)
++		sbuf_smake(result, 256)
++		agent_boundary();
++		agent_turn_part(2 + 2 * index, cJSON_IsString(command) ?
++			command->valuestring : "invalid tool call");
++		if (!index)
++			turn = agent_turn[agent_logbuf == 3];
++		*agent_deferred = '\0';
++		if (agent_cancel || agent_pause)
++			err = "skipped: execution cancelled or suspended";
++		else if (agent_pack.stop && agent_pack.on)
++			err = "skipped: asum ended the pack";
++		else if (!cJSON_IsString(name) ||
++				strcmp(name->valuestring, "ex"))
++			err = "unknown tool (expected ex)";
++		else if (!cJSON_IsString(command) ||
++				!*command->valuestring)
++			err = "ex requires a nonempty command string";
++		else
++			err = agent_exec(command->valuestring, out);
++		/* The output comes first, as printed; these lines follow it. */
++		if (agent_edited)
++			agent_edit_report(result);
++		if (err && err != xuerr) {
++			sbuf_str(result, err)
++			sbuf_chr(result, '\n')
++		}
++		sbuf_str(result, agent_jobmsg)
++		*agent_jobmsg = '\0';
++		if (agent_cancel)
++			sbuf_str(result, "cancelled\n")
++		else if (agent_pause)
++			sbuf_str(result,
++				"suspended; remaining commands "
++				"skipped\n")
++		else if (agent_child_status || err) {
++			char status[64];
++			snprintf(status, sizeof(status), "[error %d]\n",
++				agent_child_status ? agent_child_status : 1);
++			sbuf_str(result, status)
++		}
++		if (result->s_n && out->s_n && out->s[out->s_n-1] != '\n')
++			sbuf_chr(out, '\n')
++		sbuf_mem(out, result->s, result->s_n)
++		char *safe = agent_safe_text(out->s, out->s_n);
++		/* Stamp session turns only: other exchanges are discarded. */
++		sbuf_cut(out, 0)
++		sbufn_str(out, safe)
++		if (index + 1 == cJSON_GetArraySize(calls) && agent_logbuf == 3)
++			agent_stamp(out, turn);
++		cJSON_ReplaceItemInObject(cJSON_GetArrayItem(
++			agent_messages, base + index),
++			"content", cJSON_CreateString(out->s));
++		agent_turn_part(3 + 2 * index, safe);
++		if (*agent_deferred && !deferred++)
++			strcpy(defname, agent_deferred);
++		index++;
++		free(safe);
++		cJSON_Delete(parsed);
++		free(out->s);
++		free(result->s);
++	}
++	/* A turn of deferrals only shows specs; rate it for the checkpoint. */
++	if (index && deferred == index && (xacl || xaclr) &&
++			agent_logbuf == 3 && !agent_note(turn, &r, &row)) {
++		char note[96];
++		snprintf(note, sizeof(note), "deferred; printed the %s spec "
++			"instead of running it", defname);
++		agent_note_set(turn, 1, note);
++	}
 +}
 +
 +static void agent_run_loop(const char *input)
 +{
 +	unsigned long serial = ++agent_serial, epoch = agent_epoch;
-+	cJSON *req, *root, *message, *calls, *tc;
++	cJSON *req, *root, *message, *calls;
 +	char *body, *stderr_text;
 +	int st, retries = 0, compacted = 0, unpacked = 0, asked = 0;
 +	int overpack = 0;	/* the past-aco steer was sent to this pack */
 +	int goal_due = 0;	/* agent_goal_ask waits for the request after it */
-+	if (agent_packing)
-+		agent_pack_done = 0;
++	if (agent_pack.on)
++		agent_pack.done = 0;
 +	agent_cancel = agent_pause = 0;
 +	agent_rounds = 0;
 +	agent_add_user(agent_messages, input);
@@ -17432,7 +17633,7 @@ index 00000000..075d79fc
 +		agent_cp_collect();
 +		/* A question that ended unanswered, as by a pause: the reply it
 +		 * withheld is requested again. */
-+		if (agent_checkpointing != 3)
++		if (agent_cp.kind != PH_THINK)
 +			agent_think_drop();
 +		/* Replies stay as returned, reasoning included, so the server
 +		 * cache continues from them, and only an edit of b-4 rebuilds
@@ -17440,44 +17641,18 @@ index 00000000..075d79fc
 +		 * (agent_live is false), so its edits wait for its end. */
 +		if (agent_live() && agent_log_edited)
 +			agent_reparse();
-+		/* acl checkpoints once the context grows by acl tokens from
-+		 * the mark: the last checkpoint or the smallest context since;
-+		 * aclr does the same with its own mark and budget, but its
-+		 * checkpoint only rates (agent_cp_ronly). acl goes first and
-+		 * its checkpoint moves the aclr mark too. A negative value
-+		 * runs a budget check instead, after -acl/-aclr tokens or
-+		 * those the agent chose with acheck N. All come before aco,
-+		 * and wait for the reply that replaces a withheld one: its cap
-+		 * and note are not for them. */
-+		if (agent_live() && !agent_checkpointing && !asked) {
-+			double tokens = agent_tokens();
-+			/* acheck: agent_cp_ronly is still the budget check's */
-+			if (agent_cp_asked) {
-+				agent_cp_auto = 0;
-+				agent_checkpoint_begin(tokens, 1);
-+			}
-+			for (int r = 0; r < 2 && !agent_checkpointing; r++) {
-+				int xa = r ? xaclr : xacl;
-+				int budget = agent_acl_budget[r] ? agent_acl_budget[r] : abs(xa);
-+				if (!xa || agent_acl_spent(r))
-+					continue;
-+				if (!agent_acl_mark[r] || tokens < agent_acl_mark[r])
-+					agent_acl_mark[r] = tokens;
-+				else if (tokens >= agent_acl_due(r, budget)) {
-+					agent_cp_ronly = r;
-+					agent_cp_auto = 1;
-+					agent_checkpoint_begin(tokens, xa > 0 ? 1 : 2);
-+				}
-+			}
-+		}
++		/* All of these come before aco, and wait for the reply that
++		 * replaces a withheld one: its cap and note are not for them. */
++		if (agent_live() && !agent_cp.kind && !asked)
++			agent_acl_run();
 +		agent_cp_asked = 0;
 +		/* aco: only complete tool batches get here. Pack agents never
 +		 * compact, and a summary still over the threshold does not
 +		 * trigger another. */
 +		if (compacted && agent_tokens() < xaco)
 +			compacted = 0;
-+		if (xaco && !compacted && !agent_packing && agent_logbuf == 3 &&
-+				!agent_checkpointing && !asked && agent_tokens() >= xaco) {
++		if (xaco && !compacted && !agent_pack.on && agent_logbuf == 3 &&
++				!agent_cp.kind && !asked && agent_tokens() >= xaco) {
 +			if (!agent_autocompact() || epoch != agent_epoch || xquit)
 +				return;
 +			/* The pack conversation is gone; the resumed request gets a
@@ -17491,43 +17666,19 @@ index 00000000..075d79fc
 +		}
 +		/* The goal question waits out a checkpoint or budget check:
 +		 * their opening would follow it as a second user message. */
-+		if (goal_due && !agent_checkpointing) {
++		if (goal_due && !agent_cp.kind) {
 +			if (!agent_goal)
 +				return;
-+			long left = agent_goal_left();
-+			char lefts[64], *msg = emalloc(sizeof(agent_goal_early) +
-+				sizeof(agent_goal_ask) + strlen(agent_goal) + 128);
-+			if (left)
-+				sprintf(msg, agent_goal_early, agent_goal,
-+					agent_goal_min, agent_goal_min == 1 ? "" : "s",
-+					agent_goal_lefts(lefts, left));
-+			else {
-+				if (agent_goal_end)
-+					snprintf(lefts, sizeof(lefts), "Its %d minute%s "
-+						"%s up. ", agent_goal_min,
-+						agent_goal_min == 1 ? "" : "s",
-+						agent_goal_min == 1 ? "is" : "are");
-+				sprintf(msg, agent_goal_ask, agent_goal,
-+					agent_goal_end ? lefts : "");
-+			}
-+			cJSON_AddItemToArray(agent_messages, agent_msg("user", msg));
-+			agent_log("USER", msg);
-+			free(msg);
++			agent_goal_question();
 +			goal_due = 0;
 +		}
 +		/* Notes over the last turns can end the context on assistant
 +		 * text, which some servers take as a prefill or reject. The
 +		 * message added is unlogged: the next rebuild drops it. */
-+		if (agent_live() && !agent_checkpointing) {
-+			cJSON *last = cJSON_GetArrayItem(agent_messages,
-+				cJSON_GetArraySize(agent_messages) - 1);
-+			if (!strcmp(cJSON_GetStringValue(cJSON_GetObjectItem(last,
-+					"role")), "assistant") &&
-+					!cJSON_HasObjectItem(last, "tool_calls"))
-+				cJSON_AddItemToArray(agent_messages,
-+					agent_msg("user", agent_nudge()));
-+		}
-+		if (agent_checkpointing)
++		if (agent_live() && !agent_cp.kind && agent_last_text(agent_messages))
++			cJSON_AddItemToArray(agent_messages,
++				agent_msg("user", agent_nudge()));
++		if (agent_cp.kind)
 +			agent_cp_build();
 +		req = agent_config();
 +		if (!req) {
@@ -17536,7 +17687,7 @@ index 00000000..075d79fc
 +		}
 +		/* The note is in the context for this request alone, as assistant
 +		 * text; a user message keeps it from ending the context. */
-+		int noted = agent_think_note && agent_checkpointing != 3;
++		int noted = agent_think_note && agent_cp.kind != PH_THINK;
 +		if (noted) {
 +			char *text = emalloc(sizeof(agent_think_lead) +
 +				strlen(agent_think_note) + 32);
@@ -17554,7 +17705,7 @@ index 00000000..075d79fc
 +		/* ata moves the cap with every reply counted; the request of a
 +		 * thinking budget check always runs at the cap ath set. */
 +		if (!agent_think_up) {
-+			if (agent_checkpointing == 3 && agent_think_base >= 0)
++			if (agent_cp.kind == PH_THINK && agent_think_base >= 0)
 +				agent_think_cap = agent_think_base;
 +			else
 +				agent_think_rebase();
@@ -17584,12 +17735,9 @@ index 00000000..075d79fc
 +		body = agent_http(req, &st, &stderr_text);
 +		cJSON_Delete(req);
 +		agent_banner(0);
-+		if (noted) {
++		for (int i = 0; noted && i < 2; i++)
 +			cJSON_DeleteItemFromArray(agent_messages,
 +				cJSON_GetArraySize(agent_messages) - 1);
-+			cJSON_DeleteItemFromArray(agent_messages,
-+				cJSON_GetArraySize(agent_messages) - 1);
-+		}
 +		if (agent_cancel) {
 +			free(body);
 +			free(stderr_text);
@@ -17626,7 +17774,7 @@ index 00000000..075d79fc
 +			cJSON_Delete(root);
 +			return;
 +		}
-+		char reason[256], diagnostic[2048], excerpt[513];
++		char reason[256];
 +		int invalid = agent_response_error(root, reason, sizeof(reason));
 +		/* ath N,M: withhold a reply whose thinking was cut, also one
 +		 * the cut left without text and calls. */
@@ -17634,34 +17782,7 @@ index 00000000..075d79fc
 +		int cut = (!invalid || invalid == 3) &&
 +			agent_think_cutoff(used, asked);
 +		if (invalid && !cut) {
-+			cJSON *finish = cJSON_GetObjectItem(cJSON_GetArrayItem(
-+				cJSON_GetObjectItem(root, "choices"), 0), "finish_reason");
-+			snprintf(excerpt, sizeof(excerpt), "%.512s", body);
-+			cJSON *quoted = cJSON_CreateString(excerpt);
-+			char *encoded = cJSON_PrintUnformatted(quoted);
-+			snprintf(diagnostic, sizeof(diagnostic),
-+				"malformed assistant response: %s\n"
-+				"finish_reason: %.80s; rejected response (first 512 bytes): %.1100s\n"
-+				"%s",
-+				reason, cJSON_IsString(finish) ? finish->valuestring : "unavailable",
-+				encoded ? encoded : "(unavailable)",
-+				retries < AGENT_BAD_TRIES ? "retrying automatically" :
-+				retries == AGENT_BAD_TRIES ?
-+				"retry limit reached; nudging to continue" :
-+				"nudge failed; history retained, submit to retry");
-+			agent_log("NOTICE", diagnostic);
-+			free(encoded);
-+			cJSON_Delete(quoted);
-+			/* Invalid calls never enter history or execute, even in a mixed batch. */
-+			if (invalid == 2) {
-+				snprintf(diagnostic, sizeof(diagnostic),
-+					"Your previous response was rejected: %s.\n"
-+					"No commands from that response were executed. Correct and\n"
-+					"resubmit the intended calls. Use tool type function, name ex,\n"
-+					"and unique nonempty call IDs. Pass one nonempty ex command\n"
-+					"in the command argument, for example 1,20p", reason);
-+				agent_run_user(diagnostic);
-+			}
++			agent_bad_response(root, body, reason, invalid, retries);
 +			free(body);
 +			cJSON_Delete(root);
 +			if (retries++ < AGENT_BAD_TRIES)
@@ -17682,7 +17803,7 @@ index 00000000..075d79fc
 +		if (noted)
 +			agent_think_unnote();
 +		/* A raised cap lasts for one reply. */
-+		if (agent_checkpointing != 3 && agent_think_max) {
++		if (agent_cp.kind != PH_THINK && agent_think_max) {
 +			agent_think_was = agent_think_cap;
 +			agent_think_rebase();
 +			asked = 0;
@@ -17693,10 +17814,10 @@ index 00000000..075d79fc
 +		}
 +		/* Repeating the withheld calls keeps that reply, as acap does;
 +		 * the repeat itself does not run. */
-+		if (agent_checkpointing == 3 && agent_think_held &&
++		if (agent_cp.kind == PH_THINK && agent_think_held &&
 +				agent_think_same(root)) {
 +			cJSON_Delete(root);
-+			agent_cp_done = 1;
++			agent_cp.done = 1;
 +			agent_checkpoint_end();
 +			root = agent_think_held;
 +			agent_think_held = NULL;
@@ -17717,10 +17838,9 @@ index 00000000..075d79fc
 +		/* Complete pairs before recursive editing or submissions. */
 +		cJSON_AddItemToArray(agent_messages,
 +			cJSON_Duplicate(message, 1));
-+		if (textcall && agent_checkpointing)
-+			cJSON_ReplaceItemInObject(cJSON_GetArrayItem(agent_messages,
-+				cJSON_GetArraySize(agent_messages) - 1), "content",
-+				cJSON_CreateString(""));
++		if (textcall && agent_cp.kind)
++			cJSON_ReplaceItemInObject(agent_last(agent_messages),
++				"content", cJSON_CreateString(""));
 +		/* The TURN header is written with the first part, so an empty
 +		 * reply logs nothing. */
 +		agent_turn_close();
@@ -17731,191 +17851,30 @@ index 00000000..075d79fc
 +		if (cJSON_IsString(content) && *content->valuestring)
 +			agent_turn_part(1, content->valuestring);
 +		agent_summed = 0;
-+		int base = cJSON_GetArraySize(agent_messages), index = 0;
-+		int deferred = 0, r, row;
-+		unsigned long turn = 0;
-+		char defname[sizeof(agent_deferred)] = "";
-+		cJSON_ArrayForEach(tc, calls) {
-+			cJSON *result = agent_msg("tool",
-+				"skipped: pending execution");
-+			cJSON_AddStringToObject(result, "tool_call_id",
-+				cJSON_GetObjectItem(tc, "id")->valuestring);
-+			cJSON_AddItemToArray(agent_messages, result);
-+		}
-+		cJSON_ArrayForEach(tc, calls) {
-+			cJSON *fn = cJSON_GetObjectItem(tc, "function");
-+			cJSON *name = cJSON_GetObjectItem(fn, "name"),
-+			      *args = cJSON_GetObjectItem(fn, "arguments");
-+			cJSON *parsed = cJSON_IsString(args) ?
-+				cJSON_ParseWithOpts(args->valuestring,
-+					NULL, 1) : NULL;
-+			cJSON *command = cJSON_GetObjectItem(parsed, "command");
-+			char *err = NULL;
-+			agent_child_status = 0;
-+			agent_edited = 0;
-+			agent_edits_n = 0;
-+			sbuf_smake(out, 256)
-+			sbuf_smake(result, 256)
-+			agent_boundary();
-+			agent_turn_part(2 + 2 * index, cJSON_IsString(command) ?
-+				command->valuestring : "invalid tool call");
-+			if (!index)
-+				turn = agent_turn[agent_logbuf == 3];
-+			*agent_deferred = '\0';
-+			if (agent_cancel || agent_pause)
-+				err = "skipped: execution cancelled or suspended";
-+			else if (agent_pack_stop && agent_packing)
-+				err = "skipped: asum ended the pack";
-+			else if (!cJSON_IsString(name) ||
-+					strcmp(name->valuestring, "ex"))
-+				err = "unknown tool (expected ex)";
-+			else if (!cJSON_IsString(command) ||
-+					!*command->valuestring)
-+				err = "ex requires a nonempty command string";
-+			else {
-+				int savedquit = xquit, savedqprop = xqprop;
-+				agent_input_blocked = 0;
-+				agent_tool = 1;
-+				agent_capture = out;
-+				agent_capture_total = 0;
-+				agent_child_status = 0;
-+				agent_shown = 0;
-+				agent_tool_dep = xexec_dep + 1;
-+				agent_sequence();
-+				/* withheld output reads no pins: restore them */
-+				int npins = agent_pins.cnt;
-+				unsigned long *pins = emalloc((npins + 1) * sizeof(*pins));
-+				memcpy(pins, agent_pins.unread, npins * sizeof(*pins));
-+				err = ex_exec(command->valuestring);
-+				agent_tool_calls++;
-+				agent_sequence();
-+				int withheld = agent_gr_cap() &&
-+					agent_capture_total > (size_t)xagr;
-+				if (withheld) {
-+					/* the pins it read go with the output to
-+					 * aout: any aout of it reads them; an aout
-+					 * that ran here was withheld too, so
-+					 * agent_show and its pins stay */
-+					if (!agent_shown) {
-+						agent_show_pins_free();
-+						agent_show_pins = emalloc((npins + 1) *
-+							sizeof(*agent_show_pins));
-+						for (int i = 0, j; i < npins; i++) {
-+							for (j = 0; j < agent_pins.cnt &&
-+								agent_pins.unread[j] != pins[i]; j++);
-+							if (j == agent_pins.cnt)
-+								agent_show_pins[agent_show_npins++] = pins[i];
-+						}
-+					}
-+					memcpy(agent_pins.unread, pins, npins * sizeof(*pins));
-+					agent_pins.cnt = npins;
-+				} else if (agent_aout_ran)
-+					/* an aout reached the agent: its pins are read */
-+					agent_show_pins_free();
-+				agent_aout_ran = 0;
-+				free(pins);
-+				if (withheld) {
-+					char msg[128];
-+					/* only withheld output is saved for aout: the
-+					 * agent already has the rest */
-+					if (!agent_shown) {
-+						free(agent_show);
-+						agent_show = emalloc(out->s_n + 1);
-+						memcpy(agent_show, out->s, out->s_n);
-+						agent_show_n = out->s_n;
-+					}
-+					snprintf(msg, sizeof(msg),
-+						"agr guardrail: %zu > %d bytes%s", agent_capture_total, xagr,
-+						(xaco > 0 ? agent_context_bytes() + agent_capture_total < xaco * 3
-+						: agent_capture_total < (unsigned int)xagr * 5)
-+						? " (consider aout command to print withheld output)" : "");
-+					sbuf_cut(out, 0)
-+					sbufn_str(out, msg)
-+				}
-+				agent_capture = NULL;
-+				agent_tool = 0;
-+				agent_sync_pending();
-+				if (agent_input_blocked) {
-+					xquit = savedquit;
-+					xqprop = savedqprop;
-+					agent_input_blocked = 0;
-+					err = "interactive input unavailable during agent execution";
-+				}
-+			}
-+			/* The output comes first, as printed; these lines follow it. */
-+			if (agent_edited)
-+				agent_edit_report(result);
-+			if (err && err != xuerr) {
-+				sbuf_str(result, err)
-+				sbuf_chr(result, '\n')
-+			}
-+			sbuf_str(result, agent_jobmsg)
-+			*agent_jobmsg = '\0';
-+			if (agent_cancel)
-+				sbuf_str(result, "cancelled\n")
-+			else if (agent_pause)
-+				sbuf_str(result,
-+					"suspended; remaining commands "
-+					"skipped\n")
-+			else if (agent_child_status || err) {
-+				char status[64];
-+				snprintf(status, sizeof(status), "[error %d]\n",
-+					agent_child_status ? agent_child_status : 1);
-+				sbuf_str(result, status)
-+			}
-+			if (result->s_n && out->s_n && out->s[out->s_n-1] != '\n')
-+				sbuf_chr(out, '\n')
-+			sbuf_mem(out, result->s, result->s_n)
-+			char *safe = agent_safe_text(out->s, out->s_n);
-+			/* Stamp session turns only: other exchanges are discarded. */
-+			sbuf_cut(out, 0)
-+			sbufn_str(out, safe)
-+			if (index + 1 == cJSON_GetArraySize(calls) && agent_logbuf == 3)
-+				agent_stamp(out, turn);
-+			cJSON_ReplaceItemInObject(cJSON_GetArrayItem(
-+				agent_messages, base + index),
-+				"content", cJSON_CreateString(out->s));
-+			agent_turn_part(3 + 2 * index, safe);
-+			if (*agent_deferred && !deferred++)
-+				strcpy(defname, agent_deferred);
-+			index++;
-+			free(safe);
-+			cJSON_Delete(parsed);
-+			free(out->s);
-+			free(result->s);
-+		}
-+		/* A turn of deferrals only shows specs; rate it for the checkpoint. */
-+		if (index && deferred == index && (xacl || xaclr) &&
-+				agent_logbuf == 3 && !agent_note(turn, &r, &row)) {
-+			char note[96];
-+			snprintf(note, sizeof(note), "deferred; printed the %s spec "
-+				"instead of running it", defname);
-+			agent_note_set(turn, 1, note);
-+		}
++		agent_run_calls(calls);
 +		agent_turn_close();
 +		int has_calls = cJSON_GetArraySize(calls);
 +		/* Read now: a pause below may run a nested session. */
 +		int summed = agent_summed;
-+		cJSON *finish = cJSON_GetObjectItem(cJSON_GetArrayItem(
-+			cJSON_GetObjectItem(root, "choices"), 0), "finish_reason");
++		char *finish = agent_finish(root);
 +		/* The answer to a question does not end the pack it interrupted. */
-+		if (agent_packing && !agent_checkpointing && !has_calls &&
-+				cJSON_IsString(finish) && !strcmp(finish->valuestring, "stop"))
-+			agent_pack_done = 1;
++		if (agent_pack.on && !agent_cp.kind && !has_calls &&
++				finish && !strcmp(finish, "stop"))
++			agent_pack.done = 1;
 +		/* asum ends the pack: the run stops here, not on the model.
 +		 * ec_asum refuses a checkpoint in progress, so this fires on the
 +		 * turn that recorded the summary. */
-+		if (agent_pack_stop && agent_packing) {
-+			agent_pack_stop = 0;
++		if (agent_pack.stop && agent_pack.on) {
++			agent_pack.stop = 0;
 +			has_calls = 0;
-+			agent_pack_done = 1;
++			agent_pack.done = 1;
 +		}
 +		cJSON_Delete(root);
 +		if (agent_cancel)
 +			return;
 +		if (agent_pause) {
 +			/* The reply a question withheld is requested again. */
-+			if (agent_checkpointing == 3)
++			if (agent_cp.kind == PH_THINK)
 +				has_calls = 1;
 +			agent_checkpoint_stop();
 +			agent_editor();
@@ -17935,25 +17894,22 @@ index 00000000..075d79fc
 +				"limit.\nFinish the compaction now: record the summary with "
 +				"asum.\nEvery command but asum and aget is refused.";
 +			overpack = 1;
-+			cJSON_AddItemToArray(agent_messages, agent_msg("user", steer));
-+			agent_log("USER", steer);
++			agent_run_user(steer);
 +		}
 +		agent_rounds = round;
 +		/* A pack that stops without recording a summary gets another try. */
-+		if (!has_calls && agent_packing && !agent_checkpointing &&
-+				agent_pack_log && !agent_summary && unpacked < 3) {
++		if (!has_calls && agent_pack.on && !agent_cp.kind &&
++				agent_pack.log && !agent_pack.summary && unpacked < AGENT_PACK_TRIES) {
 +			unpacked++;
-+			agent_pack_done = 0;
++			agent_pack.done = 0;
 +			temp_switch(3, 0);
-+			cJSON_AddItemToArray(agent_messages,
-+				agent_msg("user", agent_pack_retry));
-+			agent_log("USER", agent_pack_retry);
++			agent_run_user(agent_pack_retry);
 +			continue;
 +		}
 +		/* A browsing pack stops only after reading every entry rated 3;
 +		 * there is no way around it but reading them. */
-+		if (!has_calls && agent_packing && !agent_checkpointing &&
-+				agent_pack_done && agent_pins.cnt) {
++		if (!has_calls && agent_pack.on && !agent_cp.kind &&
++				agent_pack.done && agent_pins.cnt) {
 +			sbuf_smake(msg, 512)
 +			sbuf_str(msg, "Not finished: entries rated 3 are pinned and "
 +				"must be read before the pack can end.\nRead each with "
@@ -17965,18 +17921,17 @@ index 00000000..075d79fc
 +				sbuf_str(msg, id)
 +			}
 +			sbuf_nul(msg)
-+			agent_pack_done = 0;
-+			cJSON_AddItemToArray(agent_messages, agent_msg("user", msg->s));
-+			agent_log("USER", msg->s);
++			agent_pack.done = 0;
++			agent_run_user(msg->s);
 +			free(msg->s);
 +			continue;
 +		}
-+		/* An unanswered budget check gets two more requests, then becomes
-+		 * a checkpoint; a thinking question gets AGENT_THINK_TRIES, then
-+		 * counts as answered by acap alone. */
-+		if (agent_checkpointing >= 2 && !agent_cp_done) {
-+			int think = agent_checkpointing == 3;
-+			if (agent_cp_refused < (think ? AGENT_THINK_TRIES : 2)) {
++		/* An unanswered budget check gets AGENT_CP_TRIES more requests,
++		 * then becomes a checkpoint; a thinking question gets
++		 * AGENT_THINK_TRIES, then counts as answered by acap alone. */
++		if (agent_cp.kind >= PH_BUDGET && !agent_cp.done) {
++			int think = agent_cp.kind == PH_THINK;
++			if (agent_cp.refused < (think ? AGENT_THINK_TRIES : AGENT_CP_TRIES)) {
 +				if (!has_calls) {
 +					char msg[224];
 +					snprintf(msg, sizeof(msg), "Nothing ran%s; call the "
@@ -17985,22 +17940,21 @@ index 00000000..075d79fc
 +						"not exist. The only tool is ex" : "",
 +						think ? "acap N [note] or acap" : "acheck N or acheck",
 +						agent_think_retry());
-+					cJSON_AddItemToArray(agent_messages, agent_msg("user", msg));
-+					agent_log("USER", msg);
++					agent_run_user(msg);
 +				}
-+				agent_cp_refused++;
++				agent_cp.refused++;
 +				continue;
 +			}
-+			if (agent_checkpointing == 2) {
++			if (agent_cp.kind == PH_BUDGET) {
 +				agent_cp_asked = 1;
 +				agent_checkpoint_end();
 +				has_calls = 1;
 +			} else
-+				agent_cp_done = 1;
++				agent_cp.done = 1;
 +		}
 +		/* A reply without commands also ends the checkpoint, once turns
 +		 * are rated or after two reminders without new ratings. */
-+		if (agent_checkpointing == 1 && !has_calls) {
++		if (agent_cp.kind == PH_CHECKPOINT && !has_calls) {
 +			char unrated[112], msg[384];
 +			if (agent_cp_hold(unrated, sizeof(unrated))) {
 +				snprintf(msg, sizeof(msg),
@@ -18008,14 +17962,13 @@ index 00000000..075d79fc
 +					"unrated: %s\nSend one ex tool call per command, "
 +					"N[,M]arate R sentence, e.g.\n%sThen adone.",
 +					unrated, agent_cp_example);
-+				cJSON_AddItemToArray(agent_messages, agent_msg("user", msg));
-+				agent_log("USER", msg);
++				agent_run_user(msg);
 +				continue;
 +			}
 +		}
 +		/* The interrupted request then resumes. */
-+		if (agent_checkpointing && (agent_cp_done || !has_calls)) {
-+			int think = agent_checkpointing == 3;
++		if (agent_cp.kind && (agent_cp.done || !has_calls)) {
++			int think = agent_cp.kind == PH_THINK;
 +			agent_checkpoint_end();
 +			has_calls = 1;
 +			/* A raised cap, or a withheld reply without text and calls,
@@ -18031,7 +17984,7 @@ index 00000000..075d79fc
 +			}
 +		}
 +		if (!has_calls) {
-+			if (!agent_goal || agent_packing || agent_logbuf != 3)
++			if (!agent_goal || agent_pack.on || agent_logbuf != 3)
 +				return;
 +			goal_due = 1;
 +		}
@@ -18125,14 +18078,13 @@ index 00000000..075d79fc
 +		ex_print(msg, msg_ft)
 +	}
 +	for (int r = 0; r < 2; r++) {
-+		int xa = r ? xaclr : xacl;
++		int xa = agent_acl_opt(r);
 +		char *name = r ? "aclr      " : "acl       ";
 +		if (xa) {
-+			int budget = agent_acl_budget[r] ? agent_acl_budget[r] : abs(xa);
 +			int k = snprintf(msg, sizeof(msg), "%s %d, %s, %s after %d "
 +				"tokens%s", name, xa, r ? "ratings only, context kept" :
 +				"context rebuilt from b-4 at checkpoints and log edits",
-+				xa > 0 ? "checkpoint" : "budget check", budget,
++				xa > 0 ? "checkpoint" : "budget check", agent_acl_step(r),
 +				agent_acl_budget[r] ? " (acheck)" : "");
 +			if (agent_acl_limit[r])
 +				k += snprintf(msg + k, sizeof(msg) - k, ", %d of %d run",
@@ -18142,7 +18094,7 @@ index 00000000..075d79fc
 +					", no automatic checkpoint until compaction");
 +			else if (agent_acl_mark[r])
 +				snprintf(msg + k, sizeof(msg) - k, ", next at ~%.0f",
-+					agent_acl_due(r, budget));
++					agent_acl_due(r));
 +		} else
 +			snprintf(msg, sizeof(msg), "%s 0 (off)", name);
 +		ex_print(msg, msg_ft)
@@ -18254,22 +18206,21 @@ index 00000000..075d79fc
 +static void *ec_acap(char *loc, char *cmd, char *arg)
 +{
 +	static char msg[128];
-+	int cap = -1, ask = agent_checkpointing == 3;
++	int cap = -1, ask = agent_cp.kind == PH_THINK;
 +	char *s;
 +	if (!agent_think_max)
 +		return "acap needs a ceiling set by the user with ath N,M";
-+	while (*arg && strchr(" \t\n", *arg))
-+		arg++;
++	arg += strspn(arg, " \t\n");
 +	/* The exchange of a question is discarded unread. */
 +	if (ask && !*loc && !*arg) {
-+		agent_cp_done = 1;
++		agent_cp.done = 1;
 +		return NULL;
 +	}
 +	s = agent_count(arg, &cap);
 +	if (s && *s && !strchr(" \t\n", *s))
 +		s = NULL;
-+	while (s && *s && strchr(" \t\n", *s))
-+		s++;
++	if (s)
++		s += strspn(s, " \t\n");
 +	if (*loc || !s || (*s && !ask) || cap < 1) {
 +		snprintf(msg, sizeof(msg), "acap takes no range, only a positive "
 +			"token count: acap N%s%s", ask ? " [note], or nothing" : "",
@@ -18288,15 +18239,13 @@ index 00000000..075d79fc
 +		agent_think_unnote();
 +		if (*s)
 +			agent_think_note = agent_safe_text(s, strlen(s));
-+		agent_think_more = agent_cp_done = 1;
++		agent_think_more = agent_cp.done = 1;
 +		return NULL;
 +	}
 +	AST("thinking cap %d tokens for the next reply", agent_think_cap);
 +	return NULL;
 +}
 +
-+/* [N[,M]]ath[effort] sets the thinking cap, the ceiling acap may raise it to
-+ * and the effort. */
 +/* [N]agoal text sets the goal, agoal alone clears it. With N the agent
 + * cannot clear or replace it until N minutes have passed; the user can. */
 +static void *ec_agoal(char *loc, char *cmd, char *arg)
@@ -18310,8 +18259,7 @@ index 00000000..075d79fc
 +		if (!s || *s || min < 1)
 +			return "agoal range must be a positive count of minutes: N agoal text";
 +	}
-+	while (*arg && strchr(" \t\n", *arg))
-+		arg++;
++	arg += strspn(arg, " \t\n");
 +	if (min && !*arg)
 +		return "agoal N needs goal text";
 +	if (agent_tool && left) {
@@ -18375,8 +18323,7 @@ index 00000000..075d79fc
 +	int n;
 +	if (*loc)
 +		return "aep takes no range";
-+	while (*a == ' ' || *a == '\t' || *a == '\n')
-+		a++;
++	a += strspn(a, " \t\n");
 +	snprintf(in, sizeof(in), "%s", a);
 +	for (t = in + strlen(in); t > in && strchr(" \t\n", t[-1]); t--)
 +		;
@@ -18436,8 +18383,7 @@ index 00000000..075d79fc
 +		return "arq takes no range";
 +	if (!def)	/* only arq changes request_extra: the first call sees conf.c's */
 +		def = request_extra;
-+	while (*arg == ' ' || *arg == '\t' || *arg == '\n')
-+		arg++;
++	arg += strspn(arg, " \t\n");
 +	if (!*arg) {
 +		request_extra = def;
 +		free(buf);
@@ -18472,6 +18418,8 @@ index 00000000..075d79fc
 +	return NULL;
 +}
 +
++/* [N[,M]]ath[effort] sets the thinking cap, the ceiling acap may raise it to
++ * and the effort. */
 +static void *ec_ath(char *loc, char *cmd, char *arg)
 +{
 +	int cap = -1, max = 0;
@@ -18676,7 +18624,7 @@ index 00000000..075d79fc
 +	sbuf_str(sb, trimmed ? " trimmed\n" : "\n")
 +}
 +
-+/* Record the pack's summary and set agent_pack_stop, which ends the run.
++/* Record the pack's summary and set agent_pack.stop, which ends the run.
 + * A summary the commit would refuse, too long for the log it replaces or
 + * for aepo, is refused here, so the pack hears why and keeps going. The
 + * harness writes the summary to b-4 once the pack is accepted. */
@@ -18687,20 +18635,19 @@ index 00000000..075d79fc
 +	int lines = 1;
 +	if (*loc)
 +		return "asum takes no range";
-+	if (!agent_packing || !agent_pack_log)
++	if (!agent_pack.on || !agent_pack.log)
 +		return "asum records a compaction summary; no compaction is running";
-+	if (agent_checkpointing)
++	if (agent_cp.kind)
 +		return "asum ends the pack; end the checkpoint first";
-+	while (*arg == ' ' || *arg == '\t' || *arg == '\n')
-+		arg++;
++	arg += strspn(arg, " \t\n");
 +	if (!*arg)
 +		return "asum needs the summary text";
 +	if ((bad = agent_summary_refused(arg)))
 +		return bad;
-+	free(agent_summary);
-+	agent_summary = sdup(arg, strlen(arg));
++	free(agent_pack.summary);
++	agent_pack.summary = sdup(arg, strlen(arg));
 +	agent_summed = 1;
-+	agent_pack_stop = 1;	/* asum ends the pack; the run loop stops on it */
++	agent_pack.stop = 1;	/* asum ends the pack; the run loop stops on it */
 +	for (char *s = arg; *s; s++)
 +		lines += *s == '\n' && s[1];
 +	AST("summary recorded: %d lines, ~%lu tokens", lines,
@@ -18725,12 +18672,12 @@ index 00000000..075d79fc
 +	/* A pack reads the log it summarizes: b-7 takes its entries only once
 +	 * the pack succeeds, so once the summary replaced them in b-4 they
 +	 * are still read from the log as the pack found it. */
-+	if (agent_packing && agent_pack_log) {
++	if (agent_pack.on && agent_pack.log) {
 +		packlb = lbuf_make();
-+		if (*agent_pack_log) {
++		if (*agent_pack.log) {
 +			/* A scratch copy, not an edit the tool call made. */
 +			preserve(int, agent_tool, agent_tool = 0;)
-+			lbuf_edit(packlb, agent_pack_log, 0, 0, 0, 0);
++			lbuf_edit(packlb, agent_pack.log, 0, 0, 0, 0);
 +			restore(agent_tool)
 +		}
 +		lbs[1] = packlb;
@@ -18848,7 +18795,7 @@ index 00000000..075d79fc
 +	struct lbuf *lb = tempbufs[3].lb;
 +	struct agent_span *spans;
 +	int cnt = agent_spans(&spans), first, last, at = -1, note = -1, changed = 0;
-+	int keep = agent_tool && agent_checkpointing != 1, kept = 0, klen = 0;
++	int keep = agent_tool && agent_cp.kind != PH_CHECKPOINT, kept = 0, klen = 0;
 +	int lo = -1, split = 1, nlen = 0;
 +	int list = agent_islist(loc);
 +	double before = 0, after;
@@ -18941,7 +18888,7 @@ index 00000000..075d79fc
 +		while (k > first && sel[k-1] == 1)
 +			k--;
 +		/* A pack moves the whole log to b-7 itself, if it succeeds. */
-+		if (!agent_packing)
++		if (!agent_pack.on)
 +			agent_discard(lb, spans, k, end);
 +		/* The ratings described the entries replaced, the note target
 +		 * included: they become final records; the note starts unrated. */
@@ -19052,8 +18999,7 @@ index 00000000..075d79fc
 +		sel[first] = 1;
 +	if (ret)
 +		goto done;
-+	while (*text == ' ' || *text == '\t')
-+		text++;
++	text += strspn(text, " \t");
 +	if (*arg < '0' || *arg > '3' || text == arg + 1 || !*text) {
 +		ret = "arate takes a rating from 0 to 3 and a sentence";
 +		goto done;
@@ -19098,7 +19044,7 @@ index 00000000..075d79fc
 +			agent_span_role(agent_span_rated(spans, cnt, lo)), lo, *arg);
 +	ex_print(msg, msg_ft)
 +	/* A checkpoint drops dead weight from the log at once. */
-+	if (*arg == '0' && agent_checkpointing == 1 && !agent_cp_ronly)
++	if (*arg == '0' && agent_cp.kind == PH_CHECKPOINT && !agent_cp_ronly)
 +		agent_trim_turns(spans, cnt, sel, list ? nums : NULL);
 +done:
 +	free(sel);
@@ -19110,7 +19056,7 @@ index 00000000..075d79fc
 + * unread rated-3 pin. agent_pack_accept still checks the summary. */
 +static int agent_pack_ended(void)
 +{
-+	return agent_pack_done || (agent_summary && !agent_pins.cnt);
++	return agent_pack.done || (agent_pack.summary && !agent_pins.cnt);
 +}
 +
 +/* Accept a pack's asum summary: commit it to b-4 and rebuild the context
@@ -19123,16 +19069,16 @@ index 00000000..075d79fc
 +	char note[256];
 +	char *bad;
 +	*why = 0;
-+	if (!agent_summary)
++	if (!agent_pack.summary)
 +		return 0;	/* nothing recorded yet: keep steering */
 +	if (agent_pins.cnt) {
 +		snprintf(why, whylen, "%d entries rated 3 are unread; read each "
 +			"with aget", agent_pins.cnt);
 +		return 0;
 +	}
-+	bad = agent_epoch_commit(original, agent_summary);
-+	free(agent_summary);
-+	agent_summary = NULL;
++	bad = agent_epoch_commit(original, agent_pack.summary);
++	free(agent_pack.summary);
++	agent_pack.summary = NULL;
 +	if (bad) {
 +		snprintf(why, whylen, "%s", bad);
 +		snprintf(note, sizeof(note), "compaction not accepted: %s; steer "
@@ -19140,7 +19086,7 @@ index 00000000..075d79fc
 +		agent_log("NOTICE", note);
 +		return 0;
 +	}
-+	agent_pack_accepted = 1;
++	agent_pack.accepted = 1;
 +	return 1;
 +}
 +
@@ -19149,10 +19095,10 @@ index 00000000..075d79fc
 +static void agent_pack_reask(const char *why)
 +{
 +	char ask[320];
-+	free(agent_summary);
-+	agent_summary = NULL;
-+	agent_pack_done = 0;
-+	agent_pack_stop = 0;
++	free(agent_pack.summary);
++	agent_pack.summary = NULL;
++	agent_pack.done = 0;
++	agent_pack.stop = 0;
 +	snprintf(ask, sizeof(ask), "Compaction not accepted: %s.\nRecord the "
 +		"summary again with asum.", why);
 +	agent_run(ask);
@@ -19184,8 +19130,8 @@ index 00000000..075d79fc
 +		temp_switch(3, 0);
 +		spec = exspec_pack(1);
 +		/* A steered headless pack is held to the log it started from. */
-+		original = compact == 2 && agent_pack_log ?
-+			sdup(agent_pack_log, strlen(agent_pack_log)) :
++		original = compact == 2 && agent_pack.log ?
++			sdup(agent_pack.log, strlen(agent_pack.log)) :
 +			agent_text(tempbufs[3].lb);
 +	}
 +	if (cmd[1]) {
@@ -19196,21 +19142,8 @@ index 00000000..075d79fc
 +		if (!compact)
 +			agent_acl_count[0] = agent_acl_count[1] = 0;
 +		if (cmd[1] == '!') {
-+			struct lbuf *lb = tempbufs[3].lb;
-+			agent_syncing = 1;
-+			lbuf_edit(lb, NULL, 0, lbuf_len(lb), 0, 0);
-+			lbuf_saved(lb, 1);
++			agent_temp_clear(3);
 +			agent_entries[1] = agent_turn[1] = 0;
-+			agent_syncing = 0;
-+			int fd = agent_ready ?
-+				open(tempbufs[3].path, O_WRONLY | O_TRUNC) : -2;
-+			if (fd != -2 && (fd < 0 || close(fd)))
-+				ex_print("agent reset write failed; "
-+					"buffer cleared", msg_ft)
-+			tempbufs[3].row = tempbufs[3].off = tempbufs[3].top = 0;
-+			if (ex_buf == tempbufs+3) {
-+				exbuf_load(ex_buf)
-+			}
 +			agent_temp_clear(5);
 +			agent_temp_clear(6);
 +		}
@@ -19229,7 +19162,7 @@ index 00000000..075d79fc
 +	preserve(int, xsep, xsep = 0;)
 +	preserve(int, xexp, xexp = 0;)
 +	preserve(int, xexe, xexe = 0;)
-+	int nogr = compact && agent_pack_browse;
++	int nogr = compact && agent_pack.browse;
 +	preserve(int, xagr, if (nogr) xagr = 0;)
 +	sbuf_smake(draft, 128)
 +	sbuf_smake(line, 128)
@@ -19308,7 +19241,7 @@ index 00000000..075d79fc
 +					exspec_pack(spec);
 +					/* Out of pack mode for good, so the log to append to
 +					 * is b-4 again; the preserve above is too late. */
-+					agent_packing = agent_pack_browse = 0;
++					agent_pack.on = agent_pack.browse = 0;
 +					compact = 0;
 +					agent_logbuf = 3;
 +					/* b-8 is b-4 again: this is where the compaction is
@@ -19453,6 +19386,32 @@ index 00000000..075d79fc
 +	sbufn_ret(task, task->s)
 +}
 +
++/* The current buffer as an index, which survives buffer-array growth during
++ * tool calls; negative for a temporary one. */
++static int agent_buf_mark(void)
++{
++	return istempbuf(ex_buf) ? tempbufs - ex_buf - 1 : ex_buf - bufs;
++}
++
++static void agent_buf_return(int mark)
++{
++	if (mark < 0)
++		temp_switch(-mark - 1, 0);
++	else if (mark < xbufcur) {
++		bufs_switchwft(mark)
++	}
++}
++
++/* Give up a pack: the log file and the conversation as they were. */
++static void agent_pack_undo(char *archive, cJSON *history,
++		struct agent_usage usage)
++{
++	agent_restore_log(archive);
++	cJSON_Delete(agent_messages);
++	agent_messages = history;
++	agent_usage = usage;
++}
++
 +static void *ec_compact(char *loc, char *cmd, char *arg)
 +{
 +	void *ret;
@@ -19462,9 +19421,7 @@ index 00000000..075d79fc
 +	if (agent_start())
 +		return agent_init_error;
 +	char *task = agent_compact_task(browse, arg, 0);
-+	/* Indices survive buffer-array growth during tool calls. */
-+	int savedtemp = istempbuf(ex_buf);
-+	int savedbuf = savedtemp ? ex_buf - tempbufs : ex_buf - bufs;
++	int savedbuf = agent_buf_mark();
 +	char *original = agent_text(tempbufs[3].lb);
 +	char *archive = agent_rotate_log();
 +	if (!archive) {
@@ -19475,31 +19432,16 @@ index 00000000..075d79fc
 +	/* Detach the prior conversation so a failed pack can restore it. */
 +	cJSON *history = agent_messages;
 +	struct agent_usage usage = agent_usage;
-+	int was_packing = agent_packing, was_done = agent_pack_done;
-+	int was_browse = agent_pack_browse;
-+	int was_accepted = agent_pack_accepted;
-+	char *was_log = agent_pack_log, *was_summary = agent_summary;
-+	int was_stop = agent_pack_stop;
++	struct agent_pack was = agent_pack;
 +	agent_messages = NULL;
-+	agent_packing = 1;
-+	agent_pack_browse = browse;
-+	agent_pack_done = 0;
-+	agent_pack_log = original;
-+	agent_summary = NULL;
-+	agent_pack_stop = 0;
++	agent_pack = (struct agent_pack){.on = 1, .browse = browse, .log = original};
 +	/* apack! resets history without clearing or importing the log. */
 +	ret = agent_session(loc, browse ? cmd : "a~", task, 1);
-+	int complete = agent_pack_ended(), accepted = agent_pack_accepted;
-+	char *summary = agent_summary;
++	int complete = agent_pack_ended(), accepted = agent_pack.accepted;
++	char *summary = agent_pack.summary;
 +	int pins = agent_pins.cnt;
 +	agent_pins.cnt = 0;
-+	agent_pack_accepted = was_accepted;
-+	agent_pack_log = was_log;
-+	agent_summary = was_summary;
-+	agent_pack_stop = was_stop;
-+	agent_packing = was_packing;
-+	agent_pack_browse = was_browse;
-+	agent_pack_done = was_done;
++	agent_pack = was;
 +	/* Accepted: the session already resumed from the summary, so the
 +	 * rollback copy and the detached prior context go. */
 +	if (accepted) {
@@ -19511,14 +19453,13 @@ index 00000000..075d79fc
 +		 * pack ran inside agent_session above, so cannot clobber it. */
 +		static char why[128];
 +		agent_pins.cnt = pins;	/* unread pins still hold the pack */
-+		agent_summary = summary;
++		agent_pack.summary = summary;
 +		int ok = !ret && complete && agent_pack_accept(original, why, sizeof why);
 +		if (ret || !complete)
 +			*why = 0;	/* accept did not run */
 +		agent_pins.cnt = 0;
-+		agent_pack_accepted = was_accepted;
-+		summary = agent_summary;	/* NULL once committed or refused */
-+		agent_summary = was_summary;
++		summary = agent_pack.summary;	/* NULL once committed or refused */
++		agent_pack = was;
 +		if (ok) {
 +			cJSON_Delete(history);
 +			agent_drop_log(archive);
@@ -19530,28 +19471,18 @@ index 00000000..075d79fc
 +					"session restored" : "compaction incomplete; original "
 +					"session restored";
 +			agent_log_restore(original);
-+			agent_restore_log(archive);
-+			cJSON_Delete(agent_messages);
-+			agent_messages = history;
-+			agent_usage = usage;
++			agent_pack_undo(archive, history, usage);
 +		}
 +	} else if (agent_epoch == epoch) {
 +		/* Configuration or range validation failed before the prompt. */
-+		agent_restore_log(archive);
-+		cJSON_Delete(agent_messages);
-+		agent_messages = history;
-+		agent_usage = usage;
++		agent_pack_undo(archive, history, usage);
 +	} else {
 +		/* Recursive editing deliberately started a new session. */
 +		if (access(tempbufs[3].path, F_OK))
 +			agent_save(3);
 +		cJSON_Delete(history);
 +	}
-+	if (savedtemp)
-+		temp_switch(savedbuf, 0);
-+	else if (savedbuf < xbufcur) {
-+		bufs_switchwft(savedbuf)
-+	}
++	agent_buf_return(savedbuf);
 +	if (merge)
 +		agent_epoch_merge();
 +	free(summary);
@@ -19572,9 +19503,7 @@ index 00000000..075d79fc
 +	unsigned long rounds = agent_rounds;
 +	int logbuf = agent_logbuf;
 +	char msg[160];
-+	/* Store indices rather than pointers: a tool can grow the buffer array. */
-+	int savedtemp = istempbuf(ex_buf);
-+	int savedbuf = savedtemp ? ex_buf - tempbufs : ex_buf - bufs;
++	int savedbuf = agent_buf_mark();
 +	exbuf_save(ex_buf)
 +	char *original = agent_text(lb);
 +	char *task = agent_compact_task(browse, arg, 1);
@@ -19598,12 +19527,9 @@ index 00000000..075d79fc
 +	int spec = exspec_pack(1);
 +	agent_messages = NULL;
 +	agent_history(!browse);
-+	agent_pack_browse = browse;
-+	agent_packing = 1;
-+	agent_pack_done = 0;
-+	agent_pack_log = original;
-+	agent_summary = NULL;
-+	agent_pack_stop = 0;
++	/* An accepted apack session still running keeps its mark. */
++	agent_pack = (struct agent_pack){.on = 1, .browse = browse,
++		.log = original, .accepted = agent_pack.accepted};
 +	temp_switch(3, 0);
 +
 +	preserve(int, xagr, if (browse) xagr = 0;)
@@ -19614,26 +19540,26 @@ index 00000000..075d79fc
 +	 * changed since, ask again for one that fits, without a prompt. */
 +	int asks = 0;
 +	char *reason;
-+	for (; agent_packing && agent_summary && asks < AGENT_PACK_ASKS &&
-+			(reason = agent_summary_refused(agent_summary)); asks++)
++	for (; agent_pack.on && agent_pack.summary && asks < AGENT_PACK_ASKS &&
++			(reason = agent_summary_refused(agent_pack.summary)); asks++)
 +		agent_pack_reask(reason);
 +	if (epoch == agent_epoch)
 +		serial = agent_serial - 1;
 +	/* An ESC that came after the pack's own clean stop is too late to
 +	 * stop anything: its summary stands. */
-+	if (agent_cancel == 2 && agent_pack_done && agent_summary)
++	if (agent_cancel == 2 && agent_pack.done && agent_pack.summary)
 +		agent_cancel = 0;
 +	/* ESC stops the pack as it stops a manual one: the prompt steers it
 +	 * in b-8 until its summary is accepted, or ^C gives it up. */
 +	int steered = 0, accepted = 0;
 +	if (agent_cancel == 2 && !xquit && epoch == agent_epoch &&
 +			agent_serial == serial + 1) {
-+		int was_accepted = agent_pack_accepted;
++		int was_accepted = agent_pack.accepted;
 +		steered = 1;
-+		agent_pack_accepted = 0;
++		agent_pack.accepted = 0;
 +		agent_session("", "a", "", 2);
-+		accepted = agent_pack_accepted;
-+		agent_pack_accepted = was_accepted;
++		accepted = agent_pack.accepted;
++		agent_pack.accepted = was_accepted;
 +		/* Each steering message is a run of the same pack. */
 +		if (epoch == agent_epoch)
 +			serial = agent_serial - 1;
@@ -19646,11 +19572,11 @@ index 00000000..075d79fc
 +	exspec_pack(spec);
 +	int ended = agent_pack_ended();
 +	agent_pins.cnt = 0;
-+	agent_pack_log = NULL;
-+	agent_pack_browse = 0;
-+	agent_packing = 0;
-+	char *summary = agent_summary, *why = NULL;
-+	agent_summary = NULL;
++	agent_pack.log = NULL;
++	agent_pack.browse = 0;
++	agent_pack.on = 0;
++	char *summary = agent_pack.summary, *why = NULL;
++	agent_pack.summary = NULL;
 +	free(task);
 +
 +	/* Recursive editing may have started a new session; leave it alone. */
@@ -19672,11 +19598,8 @@ index 00000000..075d79fc
 +		snprintf(msg, sizeof(msg), "%s complete", what);
 +		agent_log("NOTICE", msg);
 +	} else {
-+		cJSON_Delete(agent_messages);
-+		agent_messages = history;
-+		agent_usage = usage;
 +		agent_log_restore(original);
-+		agent_restore_log(archive);
++		agent_pack_undo(archive, history, usage);
 +		snprintf(msg, sizeof(msg), "%s %s%s%s; original history retained",
 +			what, steered ? "given up" : agent_cancel == 1 ? "cancelled" :
 +			"failed", why ? ": " : "", why ? why : "");
@@ -19686,11 +19609,7 @@ index 00000000..075d79fc
 +	/* A recursive session may have replaced the conversation while packing. */
 +	if (epoch != agent_epoch && access(tempbufs[3].path, F_OK))
 +		agent_save(3);
-+	if (savedtemp)
-+		temp_switch(savedbuf, 0);
-+	else if (savedbuf < xbufcur) {
-+		bufs_switchwft(savedbuf)
-+	}
++	agent_buf_return(savedbuf);
 +	agent_rounds = rounds;
 +	agent_logbuf = logbuf;
 +	free(original);
@@ -19744,10 +19663,10 @@ index 00000000..075d79fc
 +}
 diff --git a/agent.h b/agent.h
 new file mode 100644
-index 00000000..424c2844
+index 00000000..0fd60c6a
 --- /dev/null
 +++ b/agent.h
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,82 @@
 +/* agent.c: embedded request loop and editor integration */
 +static int agent_tool;		/* an agent tool call is executing */
 +/* agent_cancel: 1 exits the session, 2 interrupts the current run. */
@@ -19777,11 +19696,28 @@ index 00000000..424c2844
 +/* the running checkpoint or budget check is for aclr (1, rate-only, no
 + * trimming) or acl (0); also the agent_acl_mark/budget index */
 +static int agent_cp_ronly;
-+/* 1: checkpoint, only log trimming runs until adone;
-+ * 2: acl < 0 budget check, only acheck runs;
-+ * 3: ath N,M thinking question, only acap runs; it interrupts the task, a
-+ * pack, 1 or 2, which goes on once it ends */
-+static int agent_checkpointing;
++/* Phases that interrupt the task or a pack, which goes on once they end */
++enum {
++	PH_TASK,	/* none */
++	PH_CHECKPOINT,	/* only log trimming runs until adone */
++	PH_BUDGET,	/* acl < 0 budget check, only acheck runs */
++	PH_THINK,	/* ath N,M thinking question, only acap runs; it can
++			 * interrupt the two above as well */
++	PH_PACK,	/* never a kind: the row of a pack in agent_phases */
++};
++/* The phase in progress */
++struct agent_cp {
++	int kind, done;
++	int base;	/* index of its opening in agent_messages, -1 until built */
++	int logbuf;	/* the log buffer to return to */
++	int refused, left;	/* refusals, unrated then */
++	double bytes;	/* context at the start; reports use the current anchor */
++	char *open;	/* the opening status and instructions */
++	cJSON *lead;	/* a message sent before it, if any */
++	cJSON *msgs;	/* its exchange after the opening */
++};
++#define AGENT_CP_IDLE {.base = -1}
++static struct agent_cp agent_cp = AGENT_CP_IDLE;
 +static char agent_deferred[32];	/* first command aspec deferred in the tool call */
 +static void *ec_agent(char *loc, char *cmd, char *arg);
 +static void exspec_reset(void);
@@ -24023,7 +23959,7 @@ index 2ca2790d..aba4a9fc 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index 2d8518dd..f6124a83 100644
+index 2d8518dd..a7401bf9 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -24686,14 +24622,14 @@ index 2d8518dd..f6124a83 100644
 +			tail = "\na is not append; use i: Ni inserts after line N (exspec i)";
 +	} else if (c->ec == ec_aout)		/* guardrail recovery is always allowed */
 +		return NULL;
-+	else if (agent_checkpointing == 1 && agent_cp_ronly && c->ec == ec_anote)
++	else if (agent_cp.kind == PH_CHECKPOINT && agent_cp_ronly && c->ec == ec_anote)
 +		why = "the rate-only checkpoint; rate with arate, then adone";
-+	else if (agent_checkpointing == 1 && c->ec != ec_anote &&
++	else if (agent_cp.kind == PH_CHECKPOINT && c->ec != ec_anote &&
 +			c->ec != ec_arate && c->ec != ec_adone && c->ec != ec_acp)
 +		why = "the checkpoint; acp command prints the instructions";
-+	else if (agent_checkpointing == 2 && c->ec != ec_acheck)
++	else if (agent_cp.kind == PH_BUDGET && c->ec != ec_acheck)
 +		why = "the budget check; only acheck N or acheck runs";
-+	else if (agent_checkpointing == 3 && c->ec != ec_acap) {
++	else if (agent_cp.kind == PH_THINK && c->ec != ec_acap) {
 +		why = "the budget check; only acap N [note] or acap runs";
 +		tail = agent_think_retry();
 +	} else if (c->ec != ec_asum && c->ec != ec_aget && agent_pack_over())
