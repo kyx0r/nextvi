@@ -70,24 +70,24 @@ static char \*agent_sessdir;
 %f+ 	agent_logging = 1;
 	lbuf_edit\(lb, sb->s, lbuf_len\(lb\), lbuf_len\(lb\), 0, 0\);
 	agent_logging = 0;4??0?
-4??+2m 2220reg p OK agent.c:1171:a42sc %? %@2152sc!1q0?
+4??+2m 2220reg p OK agent.c:1207:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	agent_logging = 1;.*?
 	lbuf_edit\(lb, sb->s, lbuf_len\(lb\), lbuf_len\(lb\), 0, 0\);.*?
 (	agent_logging = 0;)7??0?
-grp 07??m 2220reg p OK agent.c:1171:a72sc %? %@2152sc!1q0?
+grp 07??m 2220reg p OK agent.c:1207:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	if \(show\)
 		agent_output\(sb->s\);
 	lb->useq\+\+;.*(/\* Checkpoint entries in b-8 have their own numbers; mark them apart\. \*/)
 static const char \*agent_log_mark\(void\)
 \{8??0?
-grp 08??-4m 2220reg p OK agent.c:1171:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 2220reg p OK agent.c:1207:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		sbuf_chr\(sb, '\''\\n'\''\)
 	sbuf_str\(sb, end\)
 	sbuf_nul\(sb\).*(static void agent_turn_close\(void\))
 \{
 	agent_turn\[agent_logbuf == 3] = 0;9??0?
-grp 09??-10m 2220reg p OK agent.c:1171:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:11712sc %? %@2132sc!0?
+grp 09??-10m 2220reg p OK agent.c:1207:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:12072sc %? %@2132sc!0?
 ?0?
 %f+ static void agent_turn_close\(void\)
 \{
@@ -99,24 +99,24 @@ static const char \*agent_log_mark\(void\)
 %f+ static void agent_turn_close\(void\)
 \{
 	agent_turn\[agent_logbuf == 3] = 0;4??0?
-4??+2m 3220reg p OK agent.c:1183:a42sc %? %@2152sc!1q0?
+4??+2m 3220reg p OK agent.c:1219:a42sc %? %@2152sc!1q0?
 grp 1%f+ static void agent_turn_close\(void\).*?
 \{.*?
 (	agent_turn\[agent_logbuf == 3] = 0;)7??0?
-grp 07??m 3220reg p OK agent.c:1183:a72sc %? %@2152sc!1q0?
+grp 07??m 3220reg p OK agent.c:1219:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
-	return agent_checkpointing && agent_logbuf == 7 \? "CP " : "";
+	return agent_cp\.kind && agent_logbuf == 7 \? "CP " : "";
 }.*(static void agent_log\(const char \*role, const char \*text\))
 \{
 	char head\[64], id\[AGENT_ID], end\[AGENT_END], open\[AGENT_END];8??0?
-grp 08??-4m 3220reg p OK agent.c:1183:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 3220reg p OK agent.c:1219:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	agent_logging = 0;
 	free\(sb->s\);
 }.*(	unsigned long last = agent_log_tail\(open\);)
 	agent_turn_close\(\);
 	agent_frame\(text, id, end\);9??0?
-grp 09??-7m 3220reg p OK agent.c:1183:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:11832sc %? %@2132sc!0?
+grp 09??-7m 3220reg p OK agent.c:1219:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:12192sc %? %@2132sc!0?
 ?0?
 %f+ 	clock_gettime\(CLOCK_MONOTONIC, &beg\);
 	while \(!done \|\| fds\[0]\.fd >= 0 \|\| \(http && fds\[1]\.fd >= 0\)\) \{
@@ -128,24 +128,24 @@ static const char \*agent_log_mark\(void\)
 %f+ 	clock_gettime\(CLOCK_MONOTONIC, &beg\);
 	while \(!done \|\| fds\[0]\.fd >= 0 \|\| \(http && fds\[1]\.fd >= 0\)\) \{
 		agent_reap\(\);4??0?
-4??+2m 4220reg p OK agent.c:3157:a42sc %? %@2152sc!1q0?
+4??+2m 4220reg p OK agent.c:3138:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	clock_gettime\(CLOCK_MONOTONIC, &beg\);.*?
 	while \(!done \|\| fds\[0]\.fd >= 0 \|\| \(http && fds\[1]\.fd >= 0\)\) \{.*?
 (		agent_reap\(\);)7??0?
-grp 07??m 4220reg p OK agent.c:3157:a72sc %? %@2152sc!1q0?
+grp 07??m 4220reg p OK agent.c:3138:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	sbuf_make\(sb, 4096\)
 	if \(http\)
 		sbuf_make\(eb, 4096\).*(			agent_detach\(fds\[0]\.fd, pid, done\);)
 			detached = 1;
 			break;8??0?
-grp 08??-4m 4220reg p OK agent.c:3157:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 4220reg p OK agent.c:3138:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		fds\[1]\.events = POLLIN;
 	}
 	fds\[tidx] = term_ufd;.*(		if \(\(agent_cancel \|\| \(http && agent_pause\)\) && !killed\) \{)
 			agent_killtree\(pid, done, job\);
 			for \(int i = 0; i < \(http \? 2 : 1\); i\+\+\) \{9??0?
-grp 09??-8m 4220reg p OK agent.c:3157:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:31572sc %? %@2132sc!0?
+grp 09??-8m 4220reg p OK agent.c:3138:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:31382sc %? %@2132sc!0?
 ?0?
 %f+ 	return req;
 }
@@ -161,19 +161,19 @@ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 \{
 	agent_adv_activity\(\);2??0?
-2??m 5220reg p OK agent.c:3320:a22sc %? %@2152sc!1q0?
+2??m 5220reg p OK agent.c:3301:a22sc %? %@2152sc!1q0?
 %f+ /\* The spear is using the model itself: whatever the sleeper was about to
  \* ask waits until the session is done with it\. \*/3??0?
-3??m 5220reg p OK agent.c:3320:a32sc %? %@2152sc!1q0?
+3??m 5220reg p OK agent.c:3301:a32sc %? %@2152sc!1q0?
 %f+ 	return req;
 }
 
 4??0?
-4??+3m 5220reg p OK agent.c:3320:a42sc %? %@2152sc!1q0?
+4??+3m 5220reg p OK agent.c:3301:a42sc %? %@2152sc!1q0?
 %f+ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 \{
 	agent_adv_activity\(\);5??0?
-5??-2m 5220reg p OK agent.c:3320:a52sc %? %@2152sc!1q0?
+5??-2m 5220reg p OK agent.c:3301:a52sc %? %@2152sc!1q0?
 %f+ 	..t..n.....
 }
 
@@ -182,25 +182,25 @@ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 ........h........t_h.t..c...N....q........t..c.....\*..d.r..t....
 \{
 	a....................6??0?
-6??+3m 5220reg p OK agent.c:3320:a62sc %? %@2152sc!1q0?
+6??+3m 5220reg p OK agent.c:3301:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	return req;.*?
 }.*?
 .*?
 (/\* The spear is using the model itself: whatever the sleeper was about to)7??0?
-grp 07??m 5220reg p OK agent.c:3320:a72sc %? %@2152sc!1q0?
+grp 07??m 5220reg p OK agent.c:3301:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	const char \*owned\[] = \{"messages", "tools", "stream"};
 	for \(int i = 0; i < LEN\(owned\); i\+\+\)
 		while \(cJSON_GetObjectItem\(req, owned\[i]\)\).*(	char hdrpath\[] = "/tmp/nextvi-header-XXXXXX", timeout\[32], hdrarg\[80];)
 	int fd = mkstemp\(hdrpath\);
 	sbuf \*out = NULL;8??0?
-grp 08??-5m 5220reg p OK agent.c:3320:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 5220reg p OK agent.c:3301:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		return NULL;
 	}
 	/\* Remove duplicates so providers cannot interpret a shadow value\. \*/.*(	sbuf \*err = NULL;)
 	if \(stderr_text\)
 		\*stderr_text = NULL;9??0?
-grp 09??-8m 5220reg p OK agent.c:3320:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:33202sc %? %@2132sc!0?
+grp 09??-8m 5220reg p OK agent.c:3301:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:33012sc %? %@2132sc!0?
 ?0?
 %f+ }
 /\* The adversary: a second model that rates the closed USER and TURN entries
@@ -222,21 +222,21 @@ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 #define ADV_RESULT_MAX 4000		/\* RESULT body bytes sent per part \*/
 #define ADV_ATTEMPTS 3			/\* asks for the session name, the first \*/
 #define ADV_REPLY_MAX \(4 << 20\)		/\* reply bytes kept \*/2??0?
-2??m 6220reg p OK agent.c:3377:a22sc %? %@2152sc!1q0?
+2??m 6220reg p OK agent.c:3358:a22sc %? %@2152sc!1q0?
 %f+  \* compaction opens\. It never acts, has no editor access, and shares the
  \* spear endpoint, so one request is in flight at a time\. A sleeper thread
  \* wakes when the model is free and rates one entry per request, oldest
  \* first, blocking only in fork, waitpid and file reads; all lbuf work stays
  \* on the main thread\. Portable chat completions only\. \*/3??0?
-3??m 6220reg p OK agent.c:3377:a32sc %? %@2152sc!1q0?
+3??m 6220reg p OK agent.c:3358:a32sc %? %@2152sc!1q0?
 %f+ }
 /\* The adversary: a second model that rates the closed USER and TURN entries
  \* of the log; the spear reads the ratings when a kind 1 checkpoint or a4??0?
-4??+3m 6220reg p OK agent.c:3377:a42sc %? %@2152sc!1q0?
+4??+3m 6220reg p OK agent.c:3358:a42sc %? %@2152sc!1q0?
 %f+ #define ADV_RESULT_MAX 4000		/\* RESULT body bytes sent per part \*/
 #define ADV_ATTEMPTS 3			/\* asks for the session name, the first \*/
 #define ADV_REPLY_MAX \(4 << 20\)		/\* reply bytes kept \*/5??0?
-5??-5m 6220reg p OK agent.c:3377:a52sc %? %@2152sc!1q0?
+5??-5m 6220reg p OK agent.c:3358:a52sc %? %@2152sc!1q0?
 %f+ }
 .\*.T.e....er..r.. ...e..n. .......h.. .a.e. t.......e. US.............nt..e.
 ...o..t......;.....s...r.....s...e..at..gs ..e....ki.......e.k..in......
@@ -248,25 +248,25 @@ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 ..........V........MA..............U.. .o....y.......t......a.....
 ...f... ....A...........	.\*.a.ks.....t...s...i........ .h. ..r.....
 ........AD..R.PL.......4....20\)........l......s....t.\*.6??0?
-6??+3m 6220reg p OK agent.c:3377:a62sc %? %@2152sc!1q0?
+6??+3m 6220reg p OK agent.c:3358:a62sc %? %@2152sc!1q0?
 grp 1%f+ }.*?
 /\* The adversary: a second model that rates the closed USER and TURN entries.*?
  \* of the log; the spear reads the ratings when a kind 1 checkpoint or a.*?
 ( \* compaction opens\. It never acts, has no editor access, and shares the)7??0?
-grp 07??m 6220reg p OK agent.c:3377:a72sc %? %@2152sc!1q0?
+grp 07??m 6220reg p OK agent.c:3358:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	char \*s = out->s;
 	free\(out\);
 	return s;.*(#define ADV_NAME_MAX 2000		/\* log bytes the name request shows \*/)
 #define ADV_NAME_WORDS 4		/\* words the identifier may hold \*/
 #define ADV_NAME_LEN 48			/\* bytes of the identifier \*/8??0?
-grp 08??-17m 6220reg p OK agent.c:3377:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-17m 6220reg p OK agent.c:3358:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		\*st = -1;
 		return NULL;
 	}.*(/\* One prompt waiting for the worker, one answer waiting for the main)
  \* thread; each owns the heap text it carries\. The endpoint travels with the
  \* prompt, since :set endpoint= must not move under a request\. \*/9??0?
-grp 09??-21m 6220reg p OK agent.c:3377:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:33772sc %? %@2132sc!0?
+grp 09??-21m 6220reg p OK agent.c:3358:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:33582sc %? %@2132sc!0?
 ?0?
 %f+ #define ADV_REPLY_MAX \(4 << 20\)		/\* reply bytes kept \*/
 #define ADV_LOG_MAX 5000		/\* b-9 lines kept \*/
@@ -280,17 +280,17 @@ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 #define ADV_QUEUE 8			/\* prompts the sleeper may hold \*/
 #define ADV_QUEUE_MAX \(64 << 10\)	/\* prompt bytes the sleeper may hold \*/
 #define ADV_OUT_MAX 8			/\* answers kept for the main thread \*/2??0?
-2??m 7220reg p OK agent.c:3387:a22sc %? %@2152sc!1q0?
+2??m 7220reg p OK agent.c:3368:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^#define ADV_TICK 250			/\* ms between the sleeper'\''s wake-ups \*/$3??0?
-3??m 7220reg p OK agent.c:3387:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 7220reg p OK agent.c:3368:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ #define ADV_REPLY_MAX \(4 << 20\)		/\* reply bytes kept \*/
 #define ADV_LOG_MAX 5000		/\* b-9 lines kept \*/
 #define ADV_PRIOR 64			/\* earlier ratings the model may lean on \*/4??0?
-4??+3m 7220reg p OK agent.c:3387:a42sc %? %@2152sc!1q0?
+4??+3m 7220reg p OK agent.c:3368:a42sc %? %@2152sc!1q0?
 %f+ #define ADV_QUEUE 8			/\* prompts the sleeper may hold \*/
 #define ADV_QUEUE_MAX \(64 << 10\)	/\* prompt bytes the sleeper may hold \*/
 #define ADV_OUT_MAX 8			/\* answers kept for the main thread \*/5??0?
-5??-1m 7220reg p OK agent.c:3387:a52sc %? %@2152sc!1q0?
+5??-1m 7220reg p OK agent.c:3368:a52sc %? %@2152sc!1q0?
 %f+ .d....e.AD....P.Y.MA............./...ep........ .... ..
 #.........V.............../...-. .i... .e.t...
 ...f..e ..V...I......	.....ar.i....a.i.....h..m.....m.y..e...o. ..
@@ -298,25 +298,25 @@ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 ..ef....A....U.UE....	.....o.....t.. .lee.....ay.h....\*/
 ....i.e ........._...........1.......ro........s.....sl......m.....ld...
 .........D._.UT.....8..	........r...... ... .............a..\*.6??0?
-6??+3m 7220reg p OK agent.c:3387:a62sc %? %@2152sc!1q0?
+6??+3m 7220reg p OK agent.c:3368:a62sc %? %@2152sc!1q0?
 grp 1%f+ #define ADV_REPLY_MAX \(4 << 20\)		/\* reply bytes kept \*/.*?
 #define ADV_LOG_MAX 5000		/\* b-9 lines kept \*/.*?
 #define ADV_PRIOR 64			/\* earlier ratings the model may lean on \*/.*?
 (#define ADV_TICK 250			/\* ms between the sleeper'\''s wake-ups \*/)7??0?
-grp 07??m 7220reg p OK agent.c:3387:a72sc %? %@2152sc!1q0?
+grp 07??m 7220reg p OK agent.c:3368:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	char \*s = out->s;
 	free\(out\);
 	return s;.*(#define ADV_NAME_MAX 2000		/\* log bytes the name request shows \*/)
 #define ADV_NAME_WORDS 4		/\* words the identifier may hold \*/
 #define ADV_NAME_LEN 48			/\* bytes of the identifier \*/8??0?
-grp 08??-7m 7220reg p OK agent.c:3387:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 7220reg p OK agent.c:3368:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		\*st = -1;
 		return NULL;
 	}.*(/\* One prompt waiting for the worker, one answer waiting for the main)
  \* thread; each owns the heap text it carries\. The endpoint travels with the
  \* prompt, since :set endpoint= must not move under a request\. \*/9??0?
-grp 09??-11m 7220reg p OK agent.c:3387:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:33872sc %? %@2132sc!0?
+grp 09??-11m 7220reg p OK agent.c:3368:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:33682sc %? %@2132sc!0?
 ?0?
 %f+ #define ADV_QUEUE 8			/\* prompts the sleeper may hold \*/
 #define ADV_QUEUE_MAX \(64 << 10\)	/\* prompt bytes the sleeper may hold \*/
@@ -328,24 +328,24 @@ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 %f+ #define ADV_QUEUE 8			/\* prompts the sleeper may hold \*/
 #define ADV_QUEUE_MAX \(64 << 10\)	/\* prompt bytes the sleeper may hold \*/
 #define ADV_OUT_MAX 8			/\* answers kept for the main thread \*/4??0?
-4??+2m 8220reg p OK agent.c:3390:a42sc %? %@2152sc!1q0?
+4??+2m 8220reg p OK agent.c:3371:a42sc %? %@2152sc!1q0?
 grp 1%f+ #define ADV_QUEUE 8			/\* prompts the sleeper may hold \*/.*?
 #define ADV_QUEUE_MAX \(64 << 10\)	/\* prompt bytes the sleeper may hold \*/.*?
 (#define ADV_OUT_MAX 8			/\* answers kept for the main thread \*/)7??0?
-grp 07??m 8220reg p OK agent.c:3390:a72sc %? %@2152sc!1q0?
+grp 07??m 8220reg p OK agent.c:3371:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	char \*s = out->s;
 	free\(out\);
 	return s;.*(#define ADV_NAME_MAX 2000		/\* log bytes the name request shows \*/)
 #define ADV_NAME_WORDS 4		/\* words the identifier may hold \*/
 #define ADV_NAME_LEN 48			/\* bytes of the identifier \*/8??0?
-grp 08??-4m 8220reg p OK agent.c:3390:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 8220reg p OK agent.c:3371:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		\*st = -1;
 		return NULL;
 	}.*(/\* One prompt waiting for the worker, one answer waiting for the main)
  \* thread; each owns the heap text it carries\. The endpoint travels with the
  \* prompt, since :set endpoint= must not move under a request\. \*/9??0?
-grp 09??-8m 8220reg p OK agent.c:3390:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:33902sc %? %@2132sc!0?
+grp 09??-8m 8220reg p OK agent.c:3371:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:33712sc %? %@2132sc!0?
 ?0?
 %f+ 	int attempt, timeout;
 	char \*sys, \*prompt, \*prev, \*again, \*url, \*key, \*extra;
@@ -365,20 +365,20 @@ static volatile sig_atomic_t agent_adv_free;
 
 static struct \{
 	int on;			/\* :adv is on \*/2??0?
-2??m 9220reg p OK agent.c:3406:a22sc %? %@2152sc!1q0?
+2??m 9220reg p OK agent.c:3387:a22sc %? %@2152sc!1q0?
 %f+ struct agent_adv_job \{ unsigned long n; char \*text; int st, attempt; };
 /\* Whether the endpoint is the sleeper'\''s: the session sets it before the
  \* input wait and takes it back the moment it wants the model\. \*/
 static volatile sig_atomic_t agent_adv_free;3??0?
-3??m 9220reg p OK agent.c:3406:a32sc %? %@2152sc!1q0?
+3??m 9220reg p OK agent.c:3387:a32sc %? %@2152sc!1q0?
 %f+ 	int attempt, timeout;
 	char \*sys, \*prompt, \*prev, \*again, \*url, \*key, \*extra;
 };4??0?
-4??+3m 9220reg p OK agent.c:3406:a42sc %? %@2152sc!1q0?
+4??+3m 9220reg p OK agent.c:3387:a42sc %? %@2152sc!1q0?
 %f+ 
 static struct \{
 	int on;			/\* :adv is on \*/5??0?
-5??-4m 9220reg p OK agent.c:3406:a52sc %? %@2152sc!1q0?
+5??-4m 9220reg p OK agent.c:3387:a52sc %? %@2152sc!1q0?
 %f+ 	..t.....m.., ........
 .......s........m.....p.......g.....\*...,.....,......a.
 };
@@ -389,25 +389,25 @@ s.r.c.........d._j........i..ed.l..g.n.........ex.. i...s....t.e.... .;
 
 s..............
 ...t.o...	......d. .. o.../6??0?
-6??+3m 9220reg p OK agent.c:3406:a62sc %? %@2152sc!1q0?
+6??+3m 9220reg p OK agent.c:3387:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	int attempt, timeout;.*?
 	char \*sys, \*prompt, \*prev, \*again, \*url, \*key, \*extra;.*?
 };.*?
 (struct agent_adv_job \{ unsigned long n; char \*text; int st, attempt; };)7??0?
-grp 07??m 9220reg p OK agent.c:3406:a72sc %? %@2152sc!1q0?
+grp 07??m 9220reg p OK agent.c:3387:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>  \* prompt, since :set endpoint= must not move under a request\. \*/
 struct agent_adv_work \{
 	unsigned long n;.*( \* PTHREAD_MUTEX_INITIALIZER, but the first lock can come from ":adv 0")
  \* or from exit cleanup when no thread was ever created, so init it
  \* once before any lock rather than relying on the zero pattern\. \*/8??0?
-grp 08??-35m 9220reg p OK agent.c:3406:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-35m 9220reg p OK agent.c:3387:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> #define ADV_NAME_MAX 2000		/\* log bytes the name request shows \*/
 #define ADV_NAME_WORDS 4		/\* words the identifier may hold \*/
 #define ADV_NAME_LEN 48			/\* bytes of the identifier \*/.*(static void agent_adv_mtxinit\(void\))
 \{
 	if \(!agent_adv_mtxdone\) \{9??0?
-grp 09??-40m 9220reg p OK agent.c:3406:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:34062sc %? %@2132sc!0?
+grp 09??-40m 9220reg p OK agent.c:3387:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:33872sc %? %@2132sc!0?
 ?0?
 %f+ 	int disabled;		/\* endpoint unreachable: off for the session \*/
 	/\* the worker thread owns all of these, under mtx \*/
@@ -417,24 +417,24 @@ struct agent_adv_work \{
 %f+ 	int disabled;		/\* endpoint unreachable: off for the session \*/
 	/\* the worker thread owns all of these, under mtx \*/
 	pthread_mutex_t mtx;4??0?
-4??+2m 10220reg p OK agent.c:3415:a42sc %? %@2152sc!1q0?
+4??+2m 10220reg p OK agent.c:3396:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	int disabled;		/\* endpoint unreachable: off for the session \*/.*?
 	/\* the worker thread owns all of these, under mtx \*/.*?
 (	pthread_mutex_t mtx;)7??0?
-grp 07??m 10220reg p OK agent.c:3415:a72sc %? %@2152sc!1q0?
+grp 07??m 10220reg p OK agent.c:3396:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>  \* prompt, since :set endpoint= must not move under a request\. \*/
 struct agent_adv_work \{
 	unsigned long n;.*( \* PTHREAD_MUTEX_INITIALIZER, but the first lock can come from ":adv 0")
  \* or from exit cleanup when no thread was ever created, so init it
  \* once before any lock rather than relying on the zero pattern\. \*/8??0?
-grp 08??-26m 10220reg p OK agent.c:3415:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-26m 10220reg p OK agent.c:3396:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> #define ADV_NAME_MAX 2000		/\* log bytes the name request shows \*/
 #define ADV_NAME_WORDS 4		/\* words the identifier may hold \*/
 #define ADV_NAME_LEN 48			/\* bytes of the identifier \*/.*(static void agent_adv_mtxinit\(void\))
 \{
 	if \(!agent_adv_mtxdone\) \{9??0?
-grp 09??-31m 10220reg p OK agent.c:3415:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:34152sc %? %@2132sc!0?
+grp 09??-31m 10220reg p OK agent.c:3396:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:33962sc %? %@2132sc!0?
 ?0?
 %f+ 	int quit;		/\* process exit \*/
 	int thread;		/\* the worker is running \*/
@@ -450,17 +450,17 @@ struct agent_adv_work \{
 	struct agent_adv_work \*queue;	/\* prompts waiting to be asked \*/
 	int nqueue, qmax;
 	struct agent_adv_job \*out;	/\* answers waiting to be read \*/2??0?
-2??m 11220reg p OK agent.c:3417:a22sc %? %@2152sc!1q0?
+2??m 11220reg p OK agent.c:3398:a22sc %? %@2152sc!1q0?
 %f+ 	int thread;		/\* the worker is running \*/
 	pthread_t td;
 	int busy;		/\* a request is in flight \*/3??0?
-3??m 11220reg p OK agent.c:3417:a32sc %? %@2152sc!1q0?
+3??m 11220reg p OK agent.c:3398:a32sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	int quit;		/\* process exit \*/$4??0?
-4??+1m 11220reg p OK agent.c:3417:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 11220reg p OK agent.c:3398:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ 	struct agent_adv_work \*queue;	/\* prompts waiting to be asked \*/
 	int nqueue, qmax;
 	struct agent_adv_job \*out;	/\* answers waiting to be read \*/5??0?
-5??-3m 11220reg p OK agent.c:3417:a52sc %? %@2152sc!1q0?
+5??-3m 11220reg p OK agent.c:3398:a52sc %? %@2152sc!1q0?
 %f+ .......i..	..\*..............\*.
 .i.t th.ea.;../...he w................../
 	p.h...... ...
@@ -468,23 +468,23 @@ struct agent_adv_work \{
 ...r....a......d._.........................ai......o..e ...e. ./
 	.n......u.....a..
 ....u.t.ag....a.v.job.\*........a....r. ......g.to.....e..../6??0?
-6??+1m 11220reg p OK agent.c:3417:a62sc %? %@2152sc!1q0?
+6??+1m 11220reg p OK agent.c:3398:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	int quit;		/\* process exit \*/.*?
 (	int thread;		/\* the worker is running \*/)7??0?
-grp 07??m 11220reg p OK agent.c:3417:a72sc %? %@2152sc!1q0?
+grp 07??m 11220reg p OK agent.c:3398:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>  \* prompt, since :set endpoint= must not move under a request\. \*/
 struct agent_adv_work \{
 	unsigned long n;.*( \* PTHREAD_MUTEX_INITIALIZER, but the first lock can come from ":adv 0")
  \* or from exit cleanup when no thread was ever created, so init it
  \* once before any lock rather than relying on the zero pattern\. \*/8??0?
-grp 08??-24m 11220reg p OK agent.c:3417:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-24m 11220reg p OK agent.c:3398:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> #define ADV_NAME_MAX 2000		/\* log bytes the name request shows \*/
 #define ADV_NAME_WORDS 4		/\* words the identifier may hold \*/
 #define ADV_NAME_LEN 48			/\* bytes of the identifier \*/.*(static void agent_adv_mtxinit\(void\))
 \{
 	if \(!agent_adv_mtxdone\) \{9??0?
-grp 09??-29m 11220reg p OK agent.c:3417:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:34172sc %? %@2132sc!0?
+grp 09??-29m 11220reg p OK agent.c:3398:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:33982sc %? %@2132sc!0?
 ?0?
 %f+ 	int nqueue, qmax;
 	struct agent_adv_job \*out;	/\* answers waiting to be read \*/
@@ -494,39 +494,39 @@ struct agent_adv_work \{
 1??+3m 121q0?
 %f+ 	unsigned long num;	/\* the entry its request is about \*/
 	/\* main thread, or handed across the queues \*/2??0?
-2??m 12220reg p OK agent.c:3424:a22sc %? %@2152sc!1q0?
+2??m 12220reg p OK agent.c:3405:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	unsigned long num;	/\* the entry its request is about \*/$3??0?
-3??m 12220reg p OK agent.c:3424:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 12220reg p OK agent.c:3405:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	int nqueue, qmax;
 	struct agent_adv_job \*out;	/\* answers waiting to be read \*/
 	int nout, omax;4??0?
-4??+3m 12220reg p OK agent.c:3424:a42sc %? %@2152sc!1q0?
+4??+3m 12220reg p OK agent.c:3405:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	/\* main thread, or handed across the queues \*/$5??0?
-5??-1m 12220reg p OK agent.c:3424:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 12220reg p OK agent.c:3405:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ .... nq...e.....x.
 ..tru...a......d..j........./\*.......s..ait.....o be.rea. \*/
 ...t .o..,..m.x.
 ..........l.ng.......\*...........i.......e............./
 ./\*..a...t.re............d.a.ro.s..............6??0?
-6??+3m 12220reg p OK agent.c:3424:a62sc %? %@2152sc!1q0?
+6??+3m 12220reg p OK agent.c:3405:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	int nqueue, qmax;.*?
 	struct agent_adv_job \*out;	/\* answers waiting to be read \*/.*?
 	int nout, omax;.*?
 (	unsigned long num;	/\* the entry its request is about \*/)7??0?
-grp 07??m 12220reg p OK agent.c:3424:a72sc %? %@2152sc!1q0?
+grp 07??m 12220reg p OK agent.c:3405:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>  \* prompt, since :set endpoint= must not move under a request\. \*/
 struct agent_adv_work \{
 	unsigned long n;.*( \* PTHREAD_MUTEX_INITIALIZER, but the first lock can come from ":adv 0")
  \* or from exit cleanup when no thread was ever created, so init it
  \* once before any lock rather than relying on the zero pattern\. \*/8??0?
-grp 08??-17m 12220reg p OK agent.c:3424:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-17m 12220reg p OK agent.c:3405:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> #define ADV_NAME_MAX 2000		/\* log bytes the name request shows \*/
 #define ADV_NAME_WORDS 4		/\* words the identifier may hold \*/
 #define ADV_NAME_LEN 48			/\* bytes of the identifier \*/.*(static void agent_adv_mtxinit\(void\))
 \{
 	if \(!agent_adv_mtxdone\) \{9??0?
-grp 09??-22m 12220reg p OK agent.c:3424:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:34242sc %? %@2132sc!0?
+grp 09??-22m 12220reg p OK agent.c:3405:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:34052sc %? %@2132sc!0?
 ?0?
 %f+ 	/\* main thread, or handed across the queues \*/
 	pid_t pid;		/\* the curl child the worker waits for \*/
@@ -538,37 +538,37 @@ struct agent_adv_work \{
 	int fd\[2];		/\* curl stdout and stderr files \*/
 	int notify\[2];		/\* self pipe: the input poll watches fd\[0] \*/
 	int logfd;		/\* b-9 write in flight \*/2??0?
-2??m 13220reg p OK agent.c:3426:a22sc %? %@2152sc!1q0?
+2??m 13220reg p OK agent.c:3407:a22sc %? %@2152sc!1q0?
 %f+ 	pid_t pid;		/\* the curl child the worker waits for \*/
 	int fd\[2];		/\* curl stdout and stderr files \*/3??0?
-3??m 13220reg p OK agent.c:3426:a32sc %? %@2152sc!1q0?
+3??m 13220reg p OK agent.c:3407:a32sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	/\* main thread, or handed across the queues \*/$4??0?
-4??+1m 13220reg p OK agent.c:3426:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 13220reg p OK agent.c:3407:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ 	int notify\[2];		/\* self pipe: the input poll watches fd\[0] \*/
 	int logfd;		/\* b-9 write in flight \*/5??0?
-5??-2m 13220reg p OK agent.c:3426:a52sc %? %@2152sc!1q0?
+5??-2m 13220reg p OK agent.c:3407:a52sc %? %@2152sc!1q0?
 %f+ 	/\*..a.n.....ad,.or .a.....a..... .h......e....
 ...... .i..../. ....c....ch... ... .o...r.w...s .o..\*.
 .... f...]..... .....s....t.a.d ...e....il.s \*.
 .... ..tif.\[..;...\* ......i.e. ......p.. ......at...s ........
 .... .............9.w...e....f...ht.\*.6??0?
-6??+1m 13220reg p OK agent.c:3426:a62sc %? %@2152sc!1q0?
+6??+1m 13220reg p OK agent.c:3407:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	/\* main thread, or handed across the queues \*/.*?
 (	pid_t pid;		/\* the curl child the worker waits for \*/)7??0?
-grp 07??m 13220reg p OK agent.c:3426:a72sc %? %@2152sc!1q0?
+grp 07??m 13220reg p OK agent.c:3407:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>  \* prompt, since :set endpoint= must not move under a request\. \*/
 struct agent_adv_work \{
 	unsigned long n;.*( \* PTHREAD_MUTEX_INITIALIZER, but the first lock can come from ":adv 0")
  \* or from exit cleanup when no thread was ever created, so init it
  \* once before any lock rather than relying on the zero pattern\. \*/8??0?
-grp 08??-15m 13220reg p OK agent.c:3426:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-15m 13220reg p OK agent.c:3407:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> #define ADV_NAME_MAX 2000		/\* log bytes the name request shows \*/
 #define ADV_NAME_WORDS 4		/\* words the identifier may hold \*/
 #define ADV_NAME_LEN 48			/\* bytes of the identifier \*/.*(static void agent_adv_mtxinit\(void\))
 \{
 	if \(!agent_adv_mtxdone\) \{9??0?
-grp 09??-20m 13220reg p OK agent.c:3426:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:34262sc %? %@2132sc!0?
+grp 09??-20m 13220reg p OK agent.c:3407:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:34072sc %? %@2132sc!0?
 ?0?
 %f+ 	int notify\[2];		/\* self pipe: the input poll watches fd\[0] \*/
 	int logfd;		/\* b-9 write in flight \*/
@@ -585,18 +585,18 @@ struct agent_adv_work \{
 	char lost\[128];	/\* why an answer was thrown away; the worker fills it
 			 \* under mtx, the main thread logs it and clears it \*/
 	char \*prev;		/\* previous reply, sent as an assistant turn \*/2??0?
-2??m 14220reg p OK agent.c:3430:a22sc %? %@2152sc!1q0?
+2??m 14220reg p OK agent.c:3411:a22sc %? %@2152sc!1q0?
 %f+ 	char hdpath\[64];	/\* header file handed to curl; the worker'\''s own,
 				 \* the main thread never reads or unlinks it \*/
 	int killed;		/\* the main thread ended the request in flight \*/3??0?
-3??m 14220reg p OK agent.c:3430:a32sc %? %@2152sc!1q0?
+3??m 14220reg p OK agent.c:3411:a32sc %? %@2152sc!1q0?
 %f+ 	int notify\[2];		/\* self pipe: the input poll watches fd\[0] \*/
 	int logfd;		/\* b-9 write in flight \*/4??0?
-4??+2m 14220reg p OK agent.c:3430:a42sc %? %@2152sc!1q0?
+4??+2m 14220reg p OK agent.c:3411:a42sc %? %@2152sc!1q0?
 %f+ 	char lost\[128];	/\* why an answer was thrown away; the worker fills it
 			 \* under mtx, the main thread logs it and clears it \*/
 	char \*prev;		/\* previous reply, sent as an assistant turn \*/5??0?
-5??-3m 14220reg p OK agent.c:3430:a52sc %? %@2152sc!1q0?
+5??-3m 14220reg p OK agent.c:3411:a52sc %? %@2152sc!1q0?
 %f+ ..n..........]..	/\*...l..................p....w...... f..0. \*.
 	... .........\*.b.....i......fl.....\*/
 .c................/....ade.......h.........................'\''..o...
@@ -605,24 +605,24 @@ struct agent_adv_work \{
 .........t...8.......hy..n....w............n...a........or..r..i..s...
 ..........r..t...t.....i....re....... ...an. ...... .t...
 .......p.e.;......reviou..r....,.s.n...s..n....i............/6??0?
-6??+2m 14220reg p OK agent.c:3430:a62sc %? %@2152sc!1q0?
+6??+2m 14220reg p OK agent.c:3411:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	int notify\[2];		/\* self pipe: the input poll watches fd\[0] \*/.*?
 	int logfd;		/\* b-9 write in flight \*/.*?
 (	char hdpath\[64];	/\* header file handed to curl; the worker'\''s own,)7??0?
-grp 07??m 14220reg p OK agent.c:3430:a72sc %? %@2152sc!1q0?
+grp 07??m 14220reg p OK agent.c:3411:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>  \* prompt, since :set endpoint= must not move under a request\. \*/
 struct agent_adv_work \{
 	unsigned long n;.*( \* PTHREAD_MUTEX_INITIALIZER, but the first lock can come from ":adv 0")
  \* or from exit cleanup when no thread was ever created, so init it
  \* once before any lock rather than relying on the zero pattern\. \*/8??0?
-grp 08??-11m 14220reg p OK agent.c:3430:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-11m 14220reg p OK agent.c:3411:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> #define ADV_NAME_MAX 2000		/\* log bytes the name request shows \*/
 #define ADV_NAME_WORDS 4		/\* words the identifier may hold \*/
 #define ADV_NAME_LEN 48			/\* bytes of the identifier \*/.*(static void agent_adv_mtxinit\(void\))
 \{
 	if \(!agent_adv_mtxdone\) \{9??0?
-grp 09??-16m 14220reg p OK agent.c:3430:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:34302sc %? %@2132sc!0?
+grp 09??-16m 14220reg p OK agent.c:3411:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:34112sc %? %@2132sc!0?
 ?0?
 %f+ 			 \* under mtx, the main thread logs it and clears it \*/
 	char \*prev;		/\* previous reply, sent as an assistant turn \*/
@@ -636,17 +636,17 @@ struct agent_adv_work \{
 };
 
 /\* A zeroed static pthread_mutex_t is what glibc uses for2??0?
-2??m 15220reg p OK agent.c:3437:a22sc %? %@2152sc!1q0?
+2??m 15220reg p OK agent.c:3418:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	\.pid = -1, \.fd = \{-1, -1}, \.notify = \{-1, -1}, \.logfd = -1$3??0?
-3??m 15220reg p OK agent.c:3437:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 15220reg p OK agent.c:3418:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 			 \* under mtx, the main thread logs it and clears it \*/
 	char \*prev;		/\* previous reply, sent as an assistant turn \*/
 } agent_adv = \{4??0?
-4??+3m 15220reg p OK agent.c:3437:a42sc %? %@2152sc!1q0?
+4??+3m 15220reg p OK agent.c:3418:a42sc %? %@2152sc!1q0?
 %f+ };
 
 /\* A zeroed static pthread_mutex_t is what glibc uses for5??0?
-5??-1m 15220reg p OK agent.c:3437:a52sc %? %@2152sc!1q0?
+5??-1m 15220reg p OK agent.c:3418:a52sc %? %@2152sc!1q0?
 %f+ 	.	.\* ...........t....... ........o.s....a.....ears ..../
 ...a. ..r..;	..\* p....ous....ly..s....a........i.t.n. .u.....
 ..a.e.._.d. ..\{
@@ -654,25 +654,25 @@ struct agent_adv_work \{
 }.
 
 .\*.A.ze........... .t....d..ut...........t.g.......e....r6??0?
-6??+3m 15220reg p OK agent.c:3437:a62sc %? %@2152sc!1q0?
+6??+3m 15220reg p OK agent.c:3418:a62sc %? %@2152sc!1q0?
 grp 1%f+ 			 \* under mtx, the main thread logs it and clears it \*/.*?
 	char \*prev;		/\* previous reply, sent as an assistant turn \*/.*?
 } agent_adv = \{.*?
 (	\.pid = -1, \.fd = \{-1, -1}, \.notify = \{-1, -1}, \.logfd = -1)7??0?
-grp 07??m 15220reg p OK agent.c:3437:a72sc %? %@2152sc!1q0?
+grp 07??m 15220reg p OK agent.c:3418:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>  \* prompt, since :set endpoint= must not move under a request\. \*/
 struct agent_adv_work \{
 	unsigned long n;.*( \* PTHREAD_MUTEX_INITIALIZER, but the first lock can come from ":adv 0")
  \* or from exit cleanup when no thread was ever created, so init it
  \* once before any lock rather than relying on the zero pattern\. \*/8??0?
-grp 08??-4m 15220reg p OK agent.c:3437:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 15220reg p OK agent.c:3418:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> #define ADV_NAME_MAX 2000		/\* log bytes the name request shows \*/
 #define ADV_NAME_WORDS 4		/\* words the identifier may hold \*/
 #define ADV_NAME_LEN 48			/\* bytes of the identifier \*/.*(static void agent_adv_mtxinit\(void\))
 \{
 	if \(!agent_adv_mtxdone\) \{9??0?
-grp 09??-9m 15220reg p OK agent.c:3437:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:34372sc %? %@2132sc!0?
+grp 09??-9m 15220reg p OK agent.c:3418:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:34182sc %? %@2132sc!0?
 ?0?
 %f+  \* or from exit cleanup when no thread was ever created, so init it
  \* once before any lock rather than relying on the zero pattern\. \*/
@@ -684,24 +684,24 @@ static void agent_adv_mtxinit\(void\)
 %f+  \* or from exit cleanup when no thread was ever created, so init it
  \* once before any lock rather than relying on the zero pattern\. \*/
 static int agent_adv_mtxdone;4??0?
-4??+2m 16220reg p OK agent.c:3444:a42sc %? %@2152sc!1q0?
+4??+2m 16220reg p OK agent.c:3425:a42sc %? %@2152sc!1q0?
 grp 1%f+  \* or from exit cleanup when no thread was ever created, so init it.*?
  \* once before any lock rather than relying on the zero pattern\. \*/.*?
 (static int agent_adv_mtxdone;)7??0?
-grp 07??m 16220reg p OK agent.c:3444:a72sc %? %@2152sc!1q0?
+grp 07??m 16220reg p OK agent.c:3425:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> } agent_adv = \{
 	\.pid = -1, \.fd = \{-1, -1}, \.notify = \{-1, -1}, \.logfd = -1
 };.*(static void agent_adv_flush\(void\);)
 static int agent_adv_staged_has\(unsigned long n\);
 static int agent_adv_wanted\(unsigned long n\);8??0?
-grp 08??-14m 16220reg p OK agent.c:3444:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-14m 16220reg p OK agent.c:3425:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	char lost\[128];	/\* why an answer was thrown away; the worker fills it
 			 \* under mtx, the main thread logs it and clears it \*/
 	char \*prev;		/\* previous reply, sent as an assistant turn \*/.*(static void agent_adv_parse\(unsigned long want, const char \*reply\);)
 static char \*agent_adv_sys\(void\);
 static char \*agent_adv_prompt\(unsigned long n\);9??0?
-grp 09??-17m 16220reg p OK agent.c:3444:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:34442sc %? %@2132sc!0?
+grp 09??-17m 16220reg p OK agent.c:3425:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:34252sc %? %@2132sc!0?
 ?0?
 %f+ \{
 	if \(!agent_adv_mtxdone\) \{
@@ -713,24 +713,24 @@ static char \*agent_adv_prompt\(unsigned long n\);9??0?
 %f+ \{
 	if \(!agent_adv_mtxdone\) \{
 		pthread_mutex_init\(&agent_adv\.mtx, NULL\);4??0?
-4??+2m 17220reg p OK agent.c:3449:a42sc %? %@2152sc!1q0?
+4??+2m 17220reg p OK agent.c:3430:a42sc %? %@2152sc!1q0?
 grp 1%f+ \{.*?
 	if \(!agent_adv_mtxdone\) \{.*?
 (		pthread_mutex_init\(&agent_adv\.mtx, NULL\);)7??0?
-grp 07??m 17220reg p OK agent.c:3449:a72sc %? %@2152sc!1q0?
+grp 07??m 17220reg p OK agent.c:3430:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> } agent_adv = \{
 	\.pid = -1, \.fd = \{-1, -1}, \.notify = \{-1, -1}, \.logfd = -1
 };.*(static void agent_adv_flush\(void\);)
 static int agent_adv_staged_has\(unsigned long n\);
 static int agent_adv_wanted\(unsigned long n\);8??0?
-grp 08??-9m 17220reg p OK agent.c:3449:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-9m 17220reg p OK agent.c:3430:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	char lost\[128];	/\* why an answer was thrown away; the worker fills it
 			 \* under mtx, the main thread logs it and clears it \*/
 	char \*prev;		/\* previous reply, sent as an assistant turn \*/.*(static void agent_adv_parse\(unsigned long want, const char \*reply\);)
 static char \*agent_adv_sys\(void\);
 static char \*agent_adv_prompt\(unsigned long n\);9??0?
-grp 09??-12m 17220reg p OK agent.c:3449:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:34492sc %? %@2132sc!0?
+grp 09??-12m 17220reg p OK agent.c:3430:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:34302sc %? %@2132sc!0?
 ?0?
 %f+ 	}
 }
@@ -744,18 +744,18 @@ static void agent_adv_collect\(void\);1??0?
 static void agent_adv_nudge\(void\);
 static void agent_adv_stop\(void\);
 static void agent_adv_collect\(void\);2??0?
-2??m 18220reg p OK agent.c:3454:a22sc %? %@2152sc!1q0?
+2??m 18220reg p OK agent.c:3435:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^/\* The sleeper polls the queue on a tick, so a nudge only has to exist\. \*/$3??0?
-3??m 18220reg p OK agent.c:3454:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 18220reg p OK agent.c:3435:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	}
 }
 
 4??0?
-4??+3m 18220reg p OK agent.c:3454:a42sc %? %@2152sc!1q0?
+4??+3m 18220reg p OK agent.c:3435:a42sc %? %@2152sc!1q0?
 %f+ static void agent_adv_nudge\(void\);
 static void agent_adv_stop\(void\);
 static void agent_adv_collect\(void\);5??0?
-5??-1m 18220reg p OK agent.c:3454:a52sc %? %@2152sc!1q0?
+5??-1m 18220reg p OK agent.c:3435:a52sc %? %@2152sc!1q0?
 %f+ 	.
 }
 
@@ -763,25 +763,25 @@ static void agent_adv_collect\(void\);5??0?
 ...... v.......n..a....u..e..o..\).
 s......v.....g..._..._......oi...
 ..a.................v_...l..t.v....;6??0?
-6??+3m 18220reg p OK agent.c:3454:a62sc %? %@2152sc!1q0?
+6??+3m 18220reg p OK agent.c:3435:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	}.*?
 }.*?
 .*?
 (/\* The sleeper polls the queue on a tick, so a nudge only has to exist\. \*/)7??0?
-grp 07??m 18220reg p OK agent.c:3454:a72sc %? %@2152sc!1q0?
+grp 07??m 18220reg p OK agent.c:3435:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> } agent_adv = \{
 	\.pid = -1, \.fd = \{-1, -1}, \.notify = \{-1, -1}, \.logfd = -1
 };.*(static void agent_adv_flush\(void\);)
 static int agent_adv_staged_has\(unsigned long n\);
 static int agent_adv_wanted\(unsigned long n\);8??0?
-grp 08??-4m 18220reg p OK agent.c:3454:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 18220reg p OK agent.c:3435:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	char lost\[128];	/\* why an answer was thrown away; the worker fills it
 			 \* under mtx, the main thread logs it and clears it \*/
 	char \*prev;		/\* previous reply, sent as an assistant turn \*/.*(static void agent_adv_parse\(unsigned long want, const char \*reply\);)
 static char \*agent_adv_sys\(void\);
 static char \*agent_adv_prompt\(unsigned long n\);9??0?
-grp 09??-7m 18220reg p OK agent.c:3454:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:34542sc %? %@2132sc!0?
+grp 09??-7m 18220reg p OK agent.c:3435:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:34352sc %? %@2132sc!0?
 ?0?
 %f+ 	free\(parts\);
 }
@@ -797,19 +797,19 @@ static cJSON \*agent_adv_config\(struct agent_adv_work \*w\)
 static cJSON \*agent_adv_config\(struct agent_adv_work \*w\)
 \{
 	cJSON \*req = cJSON_ParseWithOpts\(w->extra, NULL, 1\);2??0?
-2??m 19220reg p OK agent.c:3654:a22sc %? %@2152sc!1q0?
+2??m 19220reg p OK agent.c:3635:a22sc %? %@2152sc!1q0?
 %f+ /\* Its request body: the endpoint and key the spear uses, one request in
  \* flight on it\. Portable chat completions only, so the spear extras go\. \*/3??0?
-3??m 19220reg p OK agent.c:3654:a32sc %? %@2152sc!1q0?
+3??m 19220reg p OK agent.c:3635:a32sc %? %@2152sc!1q0?
 %f+ 	free\(parts\);
 }
 
 4??0?
-4??+3m 19220reg p OK agent.c:3654:a42sc %? %@2152sc!1q0?
+4??+3m 19220reg p OK agent.c:3635:a42sc %? %@2152sc!1q0?
 %f+ static cJSON \*agent_adv_config\(struct agent_adv_work \*w\)
 \{
 	cJSON \*req = cJSON_ParseWithOpts\(w->extra, NULL, 1\);5??0?
-5??-2m 19220reg p OK agent.c:3654:a52sc %? %@2152sc!1q0?
+5??-2m 19220reg p OK agent.c:3635:a52sc %? %@2152sc!1q0?
 %f+ ....e......\);
 }
 
@@ -818,25 +818,25 @@ static cJSON \*agent_adv_config\(struct agent_adv_work \*w\)
 ....i.........ag..t..dv..o..i........ a...._.dv..... ..\)
 \{
 	...........=.............i..O........xt.., .........6??0?
-6??+3m 19220reg p OK agent.c:3654:a62sc %? %@2152sc!1q0?
+6??+3m 19220reg p OK agent.c:3635:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	free\(parts\);.*?
 }.*?
 .*?
 (/\* Its request body: the endpoint and key the spear uses, one request in)7??0?
-grp 07??m 19220reg p OK agent.c:3654:a72sc %? %@2152sc!1q0?
+grp 07??m 19220reg p OK agent.c:3635:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		if \(parts\[p]\.close > 0\)
 			sbuf_str\(sb, lb->ln\[parts\[p]\.close]\)
 	}.*(	if \(!cJSON_IsObject\(req\) \|\| !w->key \|\| !\*w->key \|\|)
 			strpbrk\(w->key, "\\r\\n"\) \|\| !w->url \|\|
 			\(strncmp\(w->url, "http://", 7\) &&8??0?
-grp 08??-5m 19220reg p OK agent.c:3654:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 19220reg p OK agent.c:3635:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		to = parts\[p]\.close > 0 \? parts\[p]\.close : parts\[p]\.end;
 		agent_adv_lines\(sb, lb, parts\[p]\.beg \+ 1, to,
 			parts\[p]\.role == AP_RESULT \? ADV_RESULT_MAX : 0\);.*(			strncmp\(w->url, "https://", 8\)\) \|\| w->timeout <= 0\) \{)
 		cJSON_Delete\(req\);
 		return NULL;9??0?
-grp 09??-8m 19220reg p OK agent.c:3654:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:36542sc %? %@2132sc!0?
+grp 09??-8m 19220reg p OK agent.c:3635:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:36352sc %? %@2132sc!0?
 ?0?
 %f+ 		pend \|= agent_adv\.queue\[i]\.n == n;
 	for \(int i = 0; i < agent_adv\.nout; i\+\+\)
@@ -850,17 +850,17 @@ static cJSON \*agent_adv_config\(struct agent_adv_work \*w\)
 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 	return pend \|\| unasked \|\| unread;
 }2??0?
-2??m 20220reg p OK agent.c:3771:a22sc %? %@2152sc!1q0?
+2??m 20220reg p OK agent.c:3752:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	unasked = agent_adv\.busy && agent_adv\.num == n;$3??0?
-3??m 20220reg p OK agent.c:3771:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 20220reg p OK agent.c:3752:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 		pend \|= agent_adv\.queue\[i]\.n == n;
 	for \(int i = 0; i < agent_adv\.nout; i\+\+\)
 		unread \|= agent_adv\.out\[i]\.n == n;4??0?
-4??+3m 20220reg p OK agent.c:3771:a42sc %? %@2152sc!1q0?
+4??+3m 20220reg p OK agent.c:3752:a42sc %? %@2152sc!1q0?
 %f+ 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 	return pend \|\| unasked \|\| unread;
 }5??0?
-5??-1m 20220reg p OK agent.c:3771:a52sc %? %@2152sc!1q0?
+5??-1m 20220reg p OK agent.c:3752:a52sc %? %@2152sc!1q0?
 %f+ 	..... ........_.d....e.e..].n... ..
 .fo. \(.nt.i.. 0. i.......t.a.............
 ..............e...a..\..ut.i.....= ..
@@ -868,25 +868,25 @@ static cJSON \*agent_adv_config\(struct agent_adv_work \*w\)
 	..h.e.d..ute._un.oc.\(..g.n....v.m....
 	re.u...pe......u......... ....a.;
 }6??0?
-6??+3m 20220reg p OK agent.c:3771:a62sc %? %@2152sc!1q0?
+6??+3m 20220reg p OK agent.c:3752:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		pend \|= agent_adv\.queue\[i]\.n == n;.*?
 	for \(int i = 0; i < agent_adv\.nout; i\+\+\).*?
 		unread \|= agent_adv\.out\[i]\.n == n;.*?
 (	unasked = agent_adv\.busy && agent_adv\.num == n;)7??0?
-grp 07??m 20220reg p OK agent.c:3771:a72sc %? %@2152sc!1q0?
+grp 07??m 20220reg p OK agent.c:3752:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	agent_adv_mtxinit\(\);
 	pthread_mutex_lock\(&agent_adv\.mtx\);
 	for \(int i = 0; i < agent_adv\.nqueue; i\+\+\).*(/\* The oldest closed entry it has not rated: a live USER or TURN entry or)
  \* a summary \(see agent_adv_live\) with no note, or a summary back at \?
  \* \(see agent_adv_open\), not staged, not queued, not given up on; 0 when8??0?
-grp 08??-5m 20220reg p OK agent.c:3771:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 20220reg p OK agent.c:3752:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> static int agent_adv_queued\(unsigned long n\)
 \{
 	int pend = 0, unasked = 0, unread = 0;.*( \* none\. One entry per request, since a batch lets the model skip part of)
  \* it unseen\. \*/
 static int agent_adv_next\(unsigned long \*num\)9??0?
-grp 09??-8m 20220reg p OK agent.c:3771:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:37712sc %? %@2132sc!0?
+grp 09??-8m 20220reg p OK agent.c:3752:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:37522sc %? %@2132sc!0?
 ?0?
 %f+ 			agent_adv\.qmax \* sizeof\(\*agent_adv\.queue\)\);
 	}
@@ -898,24 +898,24 @@ static char agent_adv_name_intro\[] =1??0?
 %f+ 			agent_adv\.qmax \* sizeof\(\*agent_adv\.queue\)\);
 	}
 	agent_adv\.queue\[agent_adv\.nqueue\+\+] = \*w;4??0?
-4??+2m 21220reg p OK agent.c:3814:a42sc %? %@2152sc!1q0?
+4??+2m 21220reg p OK agent.c:3795:a42sc %? %@2152sc!1q0?
 grp 1%f+ 			agent_adv\.qmax \* sizeof\(\*agent_adv\.queue\)\);.*?
 	}.*?
 (	agent_adv\.queue\[agent_adv\.nqueue\+\+] = \*w;)7??0?
-grp 07??m 21220reg p OK agent.c:3814:a72sc %? %@2152sc!1q0?
+grp 07??m 21220reg p OK agent.c:3795:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	if \(agent_adv\.nqueue == agent_adv\.qmax\) \{
 		agent_adv\.qmax = agent_adv\.qmax \? agent_adv\.qmax \* 2 : 8;
 		agent_adv\.queue = erealloc\(agent_adv\.queue,.*(	"You name the session log of another model\.\\n")
 	"You have no access to the editor: you only answer with a name\.\\n"
 	"Reply with a name that is two to four short words in lower case joined with\\n"8??0?
-grp 08??-4m 21220reg p OK agent.c:3814:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 21220reg p OK agent.c:3795:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> /\* Append one prompt to the queue; agent_adv\.mtx is held\. \*/
 static void agent_adv_qadd\(struct agent_adv_work \*w\)
 \{.*(	"underscores that say what the session is about\.\\n")
 	"Example: avalon_hrx_gpu\\n"
 	"Reply with only that name, nothing else\.\\n";9??0?
-grp 09??-7m 21220reg p OK agent.c:3814:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:38142sc %? %@2132sc!0?
+grp 09??-7m 21220reg p OK agent.c:3795:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:37952sc %? %@2132sc!0?
 ?0?
 %f+ 
 /\* Whether the session still wants a name: its directory is the start time,
@@ -929,17 +929,17 @@ static int agent_adv_name_wanted\(void\)
 static int agent_adv_name_wanted\(void\)
 \{
 	struct agent_span \*spans;2??0?
-2??m 22220reg p OK agent.c:3852:a22sc %? %@2152sc!1q0?
+2??m 22220reg p OK agent.c:3833:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^ \* read, and the log holds a USER entry to judge the topic from\. \*/$3??0?
-3??m 22220reg p OK agent.c:3852:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 22220reg p OK agent.c:3833:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 
 /\* Whether the session still wants a name: its directory is the start time,
  \* no name was applied or given up, no request is pending or waiting to be4??0?
-4??+3m 22220reg p OK agent.c:3852:a42sc %? %@2152sc!1q0?
+4??+3m 22220reg p OK agent.c:3833:a42sc %? %@2152sc!1q0?
 %f+ static int agent_adv_name_wanted\(void\)
 \{
 	struct agent_span \*spans;5??0?
-5??-1m 22220reg p OK agent.c:3852:a52sc %? %@2152sc!1q0?
+5??-1m 22220reg p OK agent.c:3833:a52sc %? %@2152sc!1q0?
 %f+ 
 /...........he..ess.......l...a.......am...........cto....s ......a...t..e.
 ...no.n..........p.....or..iv.n..., ...r...... .. ..n..n..............o...
@@ -947,25 +947,25 @@ static int agent_adv_name_wanted\(void\)
 .....c..n. ..e.t.adv....._...ted\(....\)
 \{
 	..r... ...n..spa. \*.pan..6??0?
-6??+3m 22220reg p OK agent.c:3852:a62sc %? %@2152sc!1q0?
+6??+3m 22220reg p OK agent.c:3833:a62sc %? %@2152sc!1q0?
 grp 1%f+ .*?
 /\* Whether the session still wants a name: its directory is the start time,.*?
  \* no name was applied or given up, no request is pending or waiting to be.*?
 ( \* read, and the log holds a USER entry to judge the topic from\. \*/)7??0?
-grp 07??m 22220reg p OK agent.c:3852:a72sc %? %@2152sc!1q0?
+grp 07??m 22220reg p OK agent.c:3833:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	leaf = strrchr\(agent_sessdir, '\''/'\''\);
 	return !agent_adv_ts_leaf\(leaf \? leaf \+ 1 : agent_sessdir\);
 }.*(	for \(k = 0; k < cnt; k\+\+\))
 		if \(spans\[k]\.role == AE_USER\) \{
 			ok = 1;8??0?
-grp 08??-12m 22220reg p OK agent.c:3852:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-12m 22220reg p OK agent.c:3833:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	char \*leaf;
 	if \(!agent_sessdir \|\| !\*agent_sessdir\)
 		return 0;.*(/\* Its system message: what a name is, and the one line it answers with\. \*/)
 static char \*agent_adv_name_sys\(void\)
 \{9??0?
-grp 09??-21m 22220reg p OK agent.c:3852:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:38522sc %? %@2132sc!0?
+grp 09??-21m 22220reg p OK agent.c:3833:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:38332sc %? %@2132sc!0?
 ?0?
 %f+ \{
 	struct agent_span \*spans;
@@ -979,17 +979,17 @@ static char \*agent_adv_name_sys\(void\)
 			agent_adv_name_try >= ADV_ATTEMPTS \|\|
 			agent_adv_queued\(ADV_NAME\)\)
 		return 0;2??0?
-2??m 23220reg p OK agent.c:3857:a22sc %? %@2152sc!1q0?
+2??m 23220reg p OK agent.c:3838:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	if \(!agent_ready \|\| agent_adv_named \|\|$3??0?
-3??m 23220reg p OK agent.c:3857:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 23220reg p OK agent.c:3838:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ \{
 	struct agent_span \*spans;
 	int cnt, k, ok = 0;4??0?
-4??+3m 23220reg p OK agent.c:3857:a42sc %? %@2152sc!1q0?
+4??+3m 23220reg p OK agent.c:3838:a42sc %? %@2152sc!1q0?
 %f+ 			agent_adv_name_try >= ADV_ATTEMPTS \|\|
 			agent_adv_queued\(ADV_NAME\)\)
 		return 0;5??0?
-5??-1m 23220reg p OK agent.c:3857:a52sc %? %@2152sc!1q0?
+5??-1m 23220reg p OK agent.c:3838:a52sc %? %@2152sc!1q0?
 %f+ \{
 .....c. ..e.._s.......a.s.
 ...t...t,.....k...0.
@@ -997,25 +997,25 @@ static char \*agent_adv_name_sys\(void\)
 .............n.......... .....TT..P.....
 ..	.ge.......q....d...........
 ...et....0.6??0?
-6??+3m 23220reg p OK agent.c:3857:a62sc %? %@2152sc!1q0?
+6??+3m 23220reg p OK agent.c:3838:a62sc %? %@2152sc!1q0?
 grp 1%f+ \{.*?
 	struct agent_span \*spans;.*?
 	int cnt, k, ok = 0;.*?
 (	if \(!agent_ready \|\| agent_adv_named \|\|)7??0?
-grp 07??m 23220reg p OK agent.c:3857:a72sc %? %@2152sc!1q0?
+grp 07??m 23220reg p OK agent.c:3838:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	leaf = strrchr\(agent_sessdir, '\''/'\''\);
 	return !agent_adv_ts_leaf\(leaf \? leaf \+ 1 : agent_sessdir\);
 }.*(	for \(k = 0; k < cnt; k\+\+\))
 		if \(spans\[k]\.role == AE_USER\) \{
 			ok = 1;8??0?
-grp 08??-7m 23220reg p OK agent.c:3857:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 23220reg p OK agent.c:3838:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	char \*leaf;
 	if \(!agent_sessdir \|\| !\*agent_sessdir\)
 		return 0;.*(/\* Its system message: what a name is, and the one line it answers with\. \*/)
 static char \*agent_adv_name_sys\(void\)
 \{9??0?
-grp 09??-16m 23220reg p OK agent.c:3857:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:38572sc %? %@2132sc!0?
+grp 09??-16m 23220reg p OK agent.c:3838:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:38382sc %? %@2132sc!0?
 ?0?
 %f+ 	struct agent_adv_work w;
 	w\.n = ADV_NAME;
@@ -1029,17 +1029,17 @@ static char \*agent_adv_name_sys\(void\)
 	w\.sys = agent_adv_name_sys\(\);
 	w\.prompt = agent_adv_name_prompt\(\);
 	w\.prev = prev && \*prev \? sdup\(prev, strlen\(prev\)\) : NULL;2??0?
-2??m 24220reg p OK agent.c:4079:a22sc %? %@2152sc!1q0?
+2??m 24220reg p OK agent.c:4060:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	w\.timeout = request_timeout;$3??0?
-3??m 24220reg p OK agent.c:4079:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 24220reg p OK agent.c:4060:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	struct agent_adv_work w;
 	w\.n = ADV_NAME;
 	w\.attempt = attempt;4??0?
-4??+3m 24220reg p OK agent.c:4079:a42sc %? %@2152sc!1q0?
+4??+3m 24220reg p OK agent.c:4060:a42sc %? %@2152sc!1q0?
 %f+ 	w\.sys = agent_adv_name_sys\(\);
 	w\.prompt = agent_adv_name_prompt\(\);
 	w\.prev = prev && \*prev \? sdup\(prev, strlen\(prev\)\) : NULL;5??0?
-5??-1m 24220reg p OK agent.c:4079:a52sc %? %@2152sc!1q0?
+5??-1m 24220reg p OK agent.c:4060:a52sc %? %@2152sc!1q0?
 %f+ 	.t...t....n..a.v.w......
 .......A.......;
 .w....e.p........m...
@@ -1047,25 +1047,25 @@ static char \*agent_adv_name_sys\(void\)
 	....... a.e..........._s..\(.;
 .w..................._..me..r.....\).
 	.....v ..pr.v.......e............v,.s..........\)........;6??0?
-6??+3m 24220reg p OK agent.c:4079:a62sc %? %@2152sc!1q0?
+6??+3m 24220reg p OK agent.c:4060:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	struct agent_adv_work w;.*?
 	w\.n = ADV_NAME;.*?
 	w\.attempt = attempt;.*?
 (	w\.timeout = request_timeout;)7??0?
-grp 07??m 24220reg p OK agent.c:4079:a72sc %? %@2152sc!1q0?
+grp 07??m 24220reg p OK agent.c:4060:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>  \* after it, so the retry ends on a question\. Built on the main thread\. \*/
 static void agent_adv_name_requeue\(int attempt, const char \*prev\)
 \{.*(/\* Why a request came back with nothing: no bare curl status reaches b-9\. \*/)
 static const char \*agent_adv_why\(int st\)
 \{8??0?
-grp 08??-27m 24220reg p OK agent.c:4079:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-27m 24220reg p OK agent.c:4060:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	agent_adv_note\("session log renamed to %s", nw\);
 	return 1;
 }.*(	return st == -2 \? "not asked" : st < 0 \? "killed" :)
 		st \? "curl error" : "no answer";
 }9??0?
-grp 09??-30m 24220reg p OK agent.c:4079:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:40792sc %? %@2132sc!0?
+grp 09??-30m 24220reg p OK agent.c:4060:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:40602sc %? %@2132sc!0?
 ?0?
 %f+ 	w\.prompt = agent_adv_name_prompt\(\);
 	w\.prev = prev && \*prev \? sdup\(prev, strlen\(prev\)\) : NULL;
@@ -1085,20 +1085,20 @@ static const char \*agent_adv_why\(int st\)
 	if \(!w\.sys \|\| !w\.prompt \|\| !w\.again \|\|
 			!w\.url \|\| !w\.key \|\| !w\.extra\) \{
 		free\(w\.sys\);2??0?
-2??m 25220reg p OK agent.c:4084:a22sc %? %@2152sc!1q0?
+2??m 25220reg p OK agent.c:4065:a22sc %? %@2152sc!1q0?
 %f+ 	w\.url = endpoint \? sdup\(endpoint, strlen\(endpoint\)\) : NULL;
 	w\.key = api_key \? sdup\(api_key, strlen\(api_key\)\) : NULL;
 	w\.extra = request_extra \?
 		sdup\(request_extra, strlen\(request_extra\)\) : NULL;3??0?
-3??m 25220reg p OK agent.c:4084:a32sc %? %@2152sc!1q0?
+3??m 25220reg p OK agent.c:4065:a32sc %? %@2152sc!1q0?
 %f+ 	w\.prompt = agent_adv_name_prompt\(\);
 	w\.prev = prev && \*prev \? sdup\(prev, strlen\(prev\)\) : NULL;
 	w\.again = agent_adv_name_again\(prev\);4??0?
-4??+3m 25220reg p OK agent.c:4084:a42sc %? %@2152sc!1q0?
+4??+3m 25220reg p OK agent.c:4065:a42sc %? %@2152sc!1q0?
 %f+ 	if \(!w\.sys \|\| !w\.prompt \|\| !w\.again \|\|
 			!w\.url \|\| !w\.key \|\| !w\.extra\) \{
 		free\(w\.sys\);5??0?
-5??-4m 25220reg p OK agent.c:4084:a52sc %? %@2152sc!1q0?
+5??-4m 25220reg p OK agent.c:4065:a52sc %? %@2152sc!1q0?
 %f+ ...p.o... =..g......v......p....t...
 ......v................ ..sdu..pre.. ...l.....e.\)\) :.N..L.
 ......i. ........ad...a.._..ai........
@@ -1109,25 +1109,25 @@ static const char \*agent_adv_why\(int st\)
 .......\........!....om.............. \|.
 	.	...u.l .\|...................\)..
 .	..e..w\..y.\).6??0?
-6??+3m 25220reg p OK agent.c:4084:a62sc %? %@2152sc!1q0?
+6??+3m 25220reg p OK agent.c:4065:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	w\.prompt = agent_adv_name_prompt\(\);.*?
 	w\.prev = prev && \*prev \? sdup\(prev, strlen\(prev\)\) : NULL;.*?
 	w\.again = agent_adv_name_again\(prev\);.*?
 (	w\.url = endpoint \? sdup\(endpoint, strlen\(endpoint\)\) : NULL;)7??0?
-grp 07??m 25220reg p OK agent.c:4084:a72sc %? %@2152sc!1q0?
+grp 07??m 25220reg p OK agent.c:4065:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>  \* after it, so the retry ends on a question\. Built on the main thread\. \*/
 static void agent_adv_name_requeue\(int attempt, const char \*prev\)
 \{.*(/\* Why a request came back with nothing: no bare curl status reaches b-9\. \*/)
 static const char \*agent_adv_why\(int st\)
 \{8??0?
-grp 08??-22m 25220reg p OK agent.c:4084:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-22m 25220reg p OK agent.c:4065:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	agent_adv_note\("session log renamed to %s", nw\);
 	return 1;
 }.*(	return st == -2 \? "not asked" : st < 0 \? "killed" :)
 		st \? "curl error" : "no answer";
 }9??0?
-grp 09??-25m 25220reg p OK agent.c:4084:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:40842sc %? %@2132sc!0?
+grp 09??-25m 25220reg p OK agent.c:4065:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:40652sc %? %@2132sc!0?
 ?0?
 %f+ 		w\.attempt = agent_adv_name_try;
 		w\.prev = NULL;
@@ -1139,41 +1139,41 @@ static const char \*agent_adv_why\(int st\)
 %f+ 		w\.timeout = request_timeout;
 		w\.sys = agent_adv_name_sys\(\);
 		w\.prompt = agent_adv_name_prompt\(\);2??0?
-2??m 26220reg p OK agent.c:4213:a22sc %? %@2152sc!1q0?
+2??m 26220reg p OK agent.c:4194:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		w\.timeout = request_timeout;$3??0?
-3??m 26220reg p OK agent.c:4213:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 26220reg p OK agent.c:4194:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 		w\.attempt = agent_adv_name_try;
 		w\.prev = NULL;
 		w\.again = NULL;4??0?
-4??+3m 26220reg p OK agent.c:4213:a42sc %? %@2152sc!1q0?
+4??+3m 26220reg p OK agent.c:4194:a42sc %? %@2152sc!1q0?
 %f+ 		w\.sys = agent_adv_name_sys\(\);
 		w\.prompt = agent_adv_name_prompt\(\);5??0?
-5??-1m 26220reg p OK agent.c:4213:a52sc %? %@2152sc!1q0?
+5??-1m 26220reg p OK agent.c:4194:a52sc %? %@2152sc!1q0?
 %f+ ..w..t.emp....a.e....d......_.r..
 .	...r.v...N..L;
 ....a.........L..
 	..\.t...o...............m.ou.;
 .	..... ..................y..\).
 ......o.p..= .g..._a...............\);6??0?
-6??+3m 26220reg p OK agent.c:4213:a62sc %? %@2152sc!1q0?
+6??+3m 26220reg p OK agent.c:4194:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		w\.attempt = agent_adv_name_try;.*?
 		w\.prev = NULL;.*?
 		w\.again = NULL;.*?
 (		w\.timeout = request_timeout;)7??0?
-grp 07??m 26220reg p OK agent.c:4213:a72sc %? %@2152sc!1q0?
+grp 07??m 26220reg p OK agent.c:4194:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	 \* the shorter ask of the two\. \*/
 	if \(room > 0 && agent_adv_name_wanted\(\)\) \{
 		w\.n = ADV_NAME;.*(			bytes \+= strlen\(w\.prompt\);)
 			room--;
 			pthread_mutex_lock\(&agent_adv\.mtx\);8??0?
-grp 08??-16m 26220reg p OK agent.c:4213:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-16m 26220reg p OK agent.c:4194:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	room -= agent_adv\.nqueue;
 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 	/\* The topic first: one answer renames the whole session, and it is.*(			agent_adv_qadd\(&w\);)
 			pthread_mutex_unlock\(&agent_adv\.mtx\);
 			agent_adv_note\("--- prompt, session name, attempt %d ---",9??0?
-grp 09??-19m 26220reg p OK agent.c:4213:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:42132sc %? %@2132sc!0?
+grp 09??-19m 26220reg p OK agent.c:4194:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:41942sc %? %@2132sc!0?
 ?0?
 %f+ 		w\.sys = agent_adv_name_sys\(\);
 		w\.prompt = agent_adv_name_prompt\(\);
@@ -1192,19 +1192,19 @@ static const char \*agent_adv_why\(int st\)
 		if \(!w\.sys \|\| !w\.prompt \|\|
 				!w\.url \|\| !w\.key \|\| !w\.extra\) \{
 			free\(w\.sys\);2??0?
-2??m 27220reg p OK agent.c:4216:a22sc %? %@2152sc!1q0?
+2??m 27220reg p OK agent.c:4197:a22sc %? %@2152sc!1q0?
 %f+ 		w\.url = endpoint \? sdup\(endpoint, strlen\(endpoint\)\) : NULL;
 		w\.key = api_key \? sdup\(api_key, strlen\(api_key\)\) : NULL;
 		w\.extra = request_extra \?
 			sdup\(request_extra, strlen\(request_extra\)\) : NULL;3??0?
-3??m 27220reg p OK agent.c:4216:a32sc %? %@2152sc!1q0?
+3??m 27220reg p OK agent.c:4197:a32sc %? %@2152sc!1q0?
 %f+ 		w\.sys = agent_adv_name_sys\(\);
 		w\.prompt = agent_adv_name_prompt\(\);4??0?
-4??+2m 27220reg p OK agent.c:4216:a42sc %? %@2152sc!1q0?
+4??+2m 27220reg p OK agent.c:4197:a42sc %? %@2152sc!1q0?
 %f+ 		if \(!w\.sys \|\| !w\.prompt \|\|
 				!w\.url \|\| !w\.key \|\| !w\.extra\) \{
 			free\(w\.sys\);5??0?
-5??-4m 27220reg p OK agent.c:4216:a52sc %? %@2152sc!1q0?
+5??-4m 27220reg p OK agent.c:4197:a52sc %? %@2152sc!1q0?
 %f+ 		..s...=.a.e.._a.v......s...\).
 .....rom.t...ag......v.na......mp.\(..
 	....r... .n..o... . ......n....n., ...l.......oi..\)....N..L;
@@ -1214,24 +1214,24 @@ static const char \*agent_adv_why\(int st\)
 .... ...\.s...\|\|..w\......t .\|
 .	.	...ur..\|\|...\.... ...!w\...t.....
 ...f...........6??0?
-6??+2m 27220reg p OK agent.c:4216:a62sc %? %@2152sc!1q0?
+6??+2m 27220reg p OK agent.c:4197:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		w\.sys = agent_adv_name_sys\(\);.*?
 		w\.prompt = agent_adv_name_prompt\(\);.*?
 (		w\.url = endpoint \? sdup\(endpoint, strlen\(endpoint\)\) : NULL;)7??0?
-grp 07??m 27220reg p OK agent.c:4216:a72sc %? %@2152sc!1q0?
+grp 07??m 27220reg p OK agent.c:4197:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	 \* the shorter ask of the two\. \*/
 	if \(room > 0 && agent_adv_name_wanted\(\)\) \{
 		w\.n = ADV_NAME;.*(			bytes \+= strlen\(w\.prompt\);)
 			room--;
 			pthread_mutex_lock\(&agent_adv\.mtx\);8??0?
-grp 08??-13m 27220reg p OK agent.c:4216:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-13m 27220reg p OK agent.c:4197:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	room -= agent_adv\.nqueue;
 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 	/\* The topic first: one answer renames the whole session, and it is.*(			agent_adv_qadd\(&w\);)
 			pthread_mutex_unlock\(&agent_adv\.mtx\);
 			agent_adv_note\("--- prompt, session name, attempt %d ---",9??0?
-grp 09??-16m 27220reg p OK agent.c:4216:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:42162sc %? %@2132sc!0?
+grp 09??-16m 27220reg p OK agent.c:4197:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:41972sc %? %@2132sc!0?
 ?0?
 %f+ 		w\.attempt = 0;
 		w\.prev = NULL;
@@ -1243,41 +1243,41 @@ static const char \*agent_adv_why\(int st\)
 %f+ 		w\.timeout = request_timeout;
 		w\.sys = agent_adv_sys\(\);
 		w\.prompt = agent_adv_prompt\(n\);2??0?
-2??m 28220reg p OK agent.c:4251:a22sc %? %@2152sc!1q0?
+2??m 28220reg p OK agent.c:4232:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		w\.timeout = request_timeout;$3??0?
-3??m 28220reg p OK agent.c:4251:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 28220reg p OK agent.c:4232:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 		w\.attempt = 0;
 		w\.prev = NULL;
 		w\.again = NULL;4??0?
-4??+3m 28220reg p OK agent.c:4251:a42sc %? %@2152sc!1q0?
+4??+3m 28220reg p OK agent.c:4232:a42sc %? %@2152sc!1q0?
 %f+ 		w\.sys = agent_adv_sys\(\);
 		w\.prompt = agent_adv_prompt\(n\);5??0?
-5??-1m 28220reg p OK agent.c:4251:a52sc %? %@2152sc!1q0?
+5??-1m 28220reg p OK agent.c:4232:a52sc %? %@2152sc!1q0?
 %f+ .....t.e... ..0.
 ....pr...=.N..L.
 	.w\..............
 .	...i........r...........o...
 	....ys ..a..........y....
 .........t ...g.n....v..r....\(.\);6??0?
-6??+3m 28220reg p OK agent.c:4251:a62sc %? %@2152sc!1q0?
+6??+3m 28220reg p OK agent.c:4232:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		w\.attempt = 0;.*?
 		w\.prev = NULL;.*?
 		w\.again = NULL;.*?
 (		w\.timeout = request_timeout;)7??0?
-grp 07??m 28220reg p OK agent.c:4251:a72sc %? %@2152sc!1q0?
+grp 07??m 28220reg p OK agent.c:4232:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			break;
 		}
 		w\.n = n;.*(			free\(w\.key\);)
 			free\(w\.extra\);
 			break;8??0?
-grp 08??-11m 28220reg p OK agent.c:4251:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-11m 28220reg p OK agent.c:4232:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			if \(room == ADV_QUEUE && !idle\)
 				agent_adv_note\("fill found nothing to ask"\);
 			idle = 1;.*(		bytes \+= strlen\(w\.prompt\);)
 		room--;
 		pthread_mutex_lock\(&agent_adv\.mtx\);9??0?
-grp 09??-15m 28220reg p OK agent.c:4251:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:42512sc %? %@2132sc!0?
+grp 09??-15m 28220reg p OK agent.c:4232:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:42322sc %? %@2132sc!0?
 ?0?
 %f+ 		w\.sys = agent_adv_sys\(\);
 		w\.prompt = agent_adv_prompt\(n\);
@@ -1296,19 +1296,19 @@ static const char \*agent_adv_why\(int st\)
 		if \(!w\.sys \|\| !w\.prompt \|\| !w\.url \|\| !w\.key \|\| !w\.extra\) \{
 			free\(w\.sys\);
 			free\(w\.prompt\);2??0?
-2??m 29220reg p OK agent.c:4254:a22sc %? %@2152sc!1q0?
+2??m 29220reg p OK agent.c:4235:a22sc %? %@2152sc!1q0?
 %f+ 		w\.url = endpoint \? sdup\(endpoint, strlen\(endpoint\)\) : NULL;
 		w\.key = api_key \? sdup\(api_key, strlen\(api_key\)\) : NULL;
 		w\.extra = request_extra \?
 			sdup\(request_extra, strlen\(request_extra\)\) : NULL;3??0?
-3??m 29220reg p OK agent.c:4254:a32sc %? %@2152sc!1q0?
+3??m 29220reg p OK agent.c:4235:a32sc %? %@2152sc!1q0?
 %f+ 		w\.sys = agent_adv_sys\(\);
 		w\.prompt = agent_adv_prompt\(n\);4??0?
-4??+2m 29220reg p OK agent.c:4254:a42sc %? %@2152sc!1q0?
+4??+2m 29220reg p OK agent.c:4235:a42sc %? %@2152sc!1q0?
 %f+ 		if \(!w\.sys \|\| !w\.prompt \|\| !w\.url \|\| !w\.key \|\| !w\.extra\) \{
 			free\(w\.sys\);
 			free\(w\.prompt\);5??0?
-5??-4m 29220reg p OK agent.c:4254:a52sc %? %@2152sc!1q0?
+5??-4m 29220reg p OK agent.c:4235:a52sc %? %@2152sc!1q0?
 %f+ ..w.s...=..ge....dv_s.....
 ........p..=..g........p.om..\(...
 ..w\..r......d.oi.t...sd.......oi..............p..n.\). ......;
@@ -1318,24 +1318,24 @@ static const char \*agent_adv_why\(int st\)
 .............\|\|.!w..rom......!..ur...\|.....e................
 	.	............
 	.	.r.e..........;6??0?
-6??+2m 29220reg p OK agent.c:4254:a62sc %? %@2152sc!1q0?
+6??+2m 29220reg p OK agent.c:4235:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		w\.sys = agent_adv_sys\(\);.*?
 		w\.prompt = agent_adv_prompt\(n\);.*?
 (		w\.url = endpoint \? sdup\(endpoint, strlen\(endpoint\)\) : NULL;)7??0?
-grp 07??m 29220reg p OK agent.c:4254:a72sc %? %@2152sc!1q0?
+grp 07??m 29220reg p OK agent.c:4235:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			break;
 		}
 		w\.n = n;.*(			free\(w\.key\);)
 			free\(w\.extra\);
 			break;8??0?
-grp 08??-8m 29220reg p OK agent.c:4254:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-8m 29220reg p OK agent.c:4235:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			if \(room == ADV_QUEUE && !idle\)
 				agent_adv_note\("fill found nothing to ask"\);
 			idle = 1;.*(		bytes \+= strlen\(w\.prompt\);)
 		room--;
 		pthread_mutex_lock\(&agent_adv\.mtx\);9??0?
-grp 09??-12m 29220reg p OK agent.c:4254:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:42542sc %? %@2132sc!0?
+grp 09??-12m 29220reg p OK agent.c:4235:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:42352sc %? %@2132sc!0?
 ?0?
 %f+ /\* Ask the model about one entry and wait, on the worker thread: answer and
  \* errors go to two files, so the wait is a plain waitpid and the read a
@@ -1349,17 +1349,17 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 \{
 	char hdrpath\[] = "/tmp/nextvi-header-XXXXXX",
 		bodypath\[] = "/tmp/nextvi-adv-XXXXXX", timeout\[32], hdrarg\[96],2??0?
-2??m 30220reg p OK agent.c:4294:a22sc %? %@2152sc!1q0?
+2??m 30220reg p OK agent.c:4275:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)$3??0?
-3??m 30220reg p OK agent.c:4294:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 30220reg p OK agent.c:4275:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ /\* Ask the model about one entry and wait, on the worker thread: answer and
  \* errors go to two files, so the wait is a plain waitpid and the read a
  \* plain read\. Reply body, or NULL with the curl status in \*st\. \*/4??0?
-4??+3m 30220reg p OK agent.c:4294:a42sc %? %@2152sc!1q0?
+4??+3m 30220reg p OK agent.c:4275:a42sc %? %@2152sc!1q0?
 %f+ \{
 	char hdrpath\[] = "/tmp/nextvi-header-XXXXXX",
 		bodypath\[] = "/tmp/nextvi-adv-XXXXXX", timeout\[32], hdrarg\[96],5??0?
-5??-1m 30220reg p OK agent.c:4294:a52sc %? %@2152sc!1q0?
+5??-1m 30220reg p OK agent.c:4275:a52sc %? %@2152sc!1q0?
 %f+ .. ..........d.. .b.....n. ....y...d..............w.r..r ...e.d:.....e. ...
 ...e..........o.... ..........t.....i. .... ....n..a......a.............
 ...............R...y .o.y........L...th......u.l....... .n....\. ./
@@ -1367,25 +1367,25 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 \{
 ....r ....a...]..."/t.....x......a.......X....
 	.b............./..p/...tv.-a..-............................\[....6??0?
-6??+3m 30220reg p OK agent.c:4294:a62sc %? %@2152sc!1q0?
+6??+3m 30220reg p OK agent.c:4275:a62sc %? %@2152sc!1q0?
 grp 1%f+ /\* Ask the model about one entry and wait, on the worker thread: answer and.*?
  \* errors go to two files, so the wait is a plain waitpid and the read a.*?
  \* plain read\. Reply body, or NULL with the curl status in \*st\. \*/.*?
 (static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\))7??0?
-grp 07??m 30220reg p OK agent.c:4294:a72sc %? %@2152sc!1q0?
+grp 07??m 30220reg p OK agent.c:4275:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	}
 	sbufn_ret\(sb, sb->s\)
 }.*(		dataarg\[96];)
 	char \*body = NULL, \*out = NULL;
 	cJSON \*req = agent_adv_config\(w\), \*arr, \*msg;8??0?
-grp 08??-4m 30220reg p OK agent.c:4294:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 30220reg p OK agent.c:4275:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		sbuf_mem\(sb, buf, \(int\)r\)
 		if \(sb->s_n > max\)
 			break;.*(	sigset_t none;)
 	int hf = -1, bf = -1, rc;
 	pid_t pid;9??0?
-grp 09??-7m 30220reg p OK agent.c:4294:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:42942sc %? %@2132sc!0?
+grp 09??-7m 30220reg p OK agent.c:4275:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:42752sc %? %@2132sc!0?
 ?0?
 %f+ 	if \(!body\) \{
 		return NULL;
@@ -1401,18 +1401,18 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 	hf = mkstemp\(hdrpath\);
 	bf = mkstemp\(bodypath\);
 	if \(hf < 0 \|\| bf < 0\) \{2??0?
-2??m 31220reg p OK agent.c:4340:a22sc %? %@2152sc!1q0?
+2??m 31220reg p OK agent.c:4321:a22sc %? %@2152sc!1q0?
 %f+ 	if \(\*agent_adv\.hdpath\)
 		unlink\(agent_adv\.hdpath\);3??0?
-3??m 31220reg p OK agent.c:4340:a32sc %? %@2152sc!1q0?
+3??m 31220reg p OK agent.c:4321:a32sc %? %@2152sc!1q0?
 %f+ 	if \(!body\) \{
 		return NULL;
 	}4??0?
-4??+3m 31220reg p OK agent.c:4340:a42sc %? %@2152sc!1q0?
+4??+3m 31220reg p OK agent.c:4321:a42sc %? %@2152sc!1q0?
 %f+ 	hf = mkstemp\(hdrpath\);
 	bf = mkstemp\(bodypath\);
 	if \(hf < 0 \|\| bf < 0\) \{5??0?
-5??-2m 31220reg p OK agent.c:4340:a52sc %? %@2152sc!1q0?
+5??-2m 31220reg p OK agent.c:4321:a52sc %? %@2152sc!1q0?
 %f+ .i...!....\)..
 ......r...UL..
 	.
@@ -1421,25 +1421,25 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 ....= ...te.p......t...
 ..f..............y.a.h..
 .i..\(h....0...... . .. .6??0?
-6??+3m 31220reg p OK agent.c:4340:a62sc %? %@2152sc!1q0?
+6??+3m 31220reg p OK agent.c:4321:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	if \(!body\) \{.*?
 		return NULL;.*?
 	}.*?
 (	if \(\*agent_adv\.hdpath\))7??0?
-grp 07??m 31220reg p OK agent.c:4340:a72sc %? %@2152sc!1q0?
+grp 07??m 31220reg p OK agent.c:4321:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	cJSON_AddItemToObject\(req, "messages", arr\);
 	body = cJSON_PrintUnformatted\(req\);
 	cJSON_Delete\(req\);.*(	sbuf_smake\(hdr, 128\))
 	sbuf_str\(hdr, "Authorization: Bearer "\)
 	sbuf_str\(hdr, w->key\)8??0?
-grp 08??-7m 31220reg p OK agent.c:4340:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 31220reg p OK agent.c:4321:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		cJSON_AddStringToObject\(msg, "content", w->again\);
 		cJSON_AddItemToArray\(arr, msg\);
 	}.*(	sbuf_chr\(hdr, '\''\\n'\''\))
 	rc = agent_writeall\(hf, hdr->s, hdr->s_n\);
 	free\(hdr->s\);9??0?
-grp 09??-10m 31220reg p OK agent.c:4340:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:43402sc %? %@2132sc!0?
+grp 09??-10m 31220reg p OK agent.c:4321:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:43212sc %? %@2132sc!0?
 ?0?
 %f+ 	 \* done:, so releasing it here is the only free every path sees\. \*/
 	free\(body\);
@@ -1453,17 +1453,17 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 	close\(bf\);
 	bf = -1;
 	if \(rc\) \{2??0?
-2??m 32220reg p OK agent.c:4363:a22sc %? %@2152sc!1q0?
+2??m 32220reg p OK agent.c:4344:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	snprintf\(agent_adv\.hdpath, sizeof\(agent_adv\.hdpath\), "%s", hdrpath\);$3??0?
-3??m 32220reg p OK agent.c:4363:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 32220reg p OK agent.c:4344:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	 \* done:, so releasing it here is the only free every path sees\. \*/
 	free\(body\);
 	body = NULL;4??0?
-4??+3m 32220reg p OK agent.c:4363:a42sc %? %@2152sc!1q0?
+4??+3m 32220reg p OK agent.c:4344:a42sc %? %@2152sc!1q0?
 %f+ 	close\(bf\);
 	bf = -1;
 	if \(rc\) \{5??0?
-5??-1m 32220reg p OK agent.c:4363:a52sc %? %@2152sc!1q0?
+5??-1m 32220reg p OK agent.c:4344:a52sc %? %@2152sc!1q0?
 %f+ ....d..... so.r......n. .t....e......e..n...f.....v...............\*.
 .f....bo....
 ....y.. N...;
@@ -1471,25 +1471,25 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 	......b...
 .b.......
 .....r.\)..6??0?
-6??+3m 32220reg p OK agent.c:4363:a62sc %? %@2152sc!1q0?
+6??+3m 32220reg p OK agent.c:4344:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	 \* done:, so releasing it here is the only free every path sees\. \*/.*?
 	free\(body\);.*?
 	body = NULL;.*?
 (	snprintf\(agent_adv\.hdpath, sizeof\(agent_adv\.hdpath\), "%s", hdrpath\);)7??0?
-grp 07??m 32220reg p OK agent.c:4363:a72sc %? %@2152sc!1q0?
+grp 07??m 32220reg p OK agent.c:4344:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	}
 	rc = agent_writeall\(bf, body, strlen\(body\)\);
 	/\* Dead after the write: the two success returns below never reach.*(		"--fail-with-body", "--max-time", timeout, "--header", hdrarg,)
 		"--header", "Content-Type: application/json",
 		"--data-binary", dataarg, "--url", w->url, NULL8??0?
-grp 08??-28m 32220reg p OK agent.c:4363:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-28m 32220reg p OK agent.c:4344:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	hf = -1;
 	if \(rc\) \{
 		goto done;.*(	};)
 	pid = fork\(\);
 	if \(!pid\) \{9??0?
-grp 09??-31m 32220reg p OK agent.c:4363:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:43632sc %? %@2132sc!0?
+grp 09??-31m 32220reg p OK agent.c:4344:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:43442sc %? %@2132sc!0?
 ?0?
 %f+ 	if \(rc\) \{
 		goto done;
@@ -1503,17 +1503,17 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 		/\* Two templates: mkstemp rewrites its argument, so reusing one
 		 \* for the second file fails with EINVAL\. \*/
 		char po\[] = "/tmp/nextvi-adv-out-XXXXXX";2??0?
-2??m 33220reg p OK agent.c:4369:a22sc %? %@2152sc!1q0?
+2??m 33220reg p OK agent.c:4350:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	if \(agent_adv\.fd\[0] < 0\) \{$3??0?
-3??m 33220reg p OK agent.c:4369:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 33220reg p OK agent.c:4350:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	if \(rc\) \{
 		goto done;
 	}4??0?
-4??+3m 33220reg p OK agent.c:4369:a42sc %? %@2152sc!1q0?
+4??+3m 33220reg p OK agent.c:4350:a42sc %? %@2152sc!1q0?
 %f+ 		/\* Two templates: mkstemp rewrites its argument, so reusing one
 		 \* for the second file fails with EINVAL\. \*/
 		char po\[] = "/tmp/nextvi-adv-out-XXXXXX";5??0?
-5??-1m 33220reg p OK agent.c:4369:a52sc %? %@2152sc!1q0?
+5??-1m 33220reg p OK agent.c:4350:a52sc %? %@2152sc!1q0?
 %f+ 	...\(r....
 	...........
 	.
@@ -1521,25 +1521,25 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 .	/............t........em.....ri.e...t..a....e............n...n.
 .. ..f....he ....n....le ..............V..\. ..
 ........o.].=................v.o...XX......6??0?
-6??+3m 33220reg p OK agent.c:4369:a62sc %? %@2152sc!1q0?
+6??+3m 33220reg p OK agent.c:4350:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	if \(rc\) \{.*?
 		goto done;.*?
 	}.*?
 (	if \(agent_adv\.fd\[0] < 0\) \{)7??0?
-grp 07??m 33220reg p OK agent.c:4369:a72sc %? %@2152sc!1q0?
+grp 07??m 33220reg p OK agent.c:4350:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	}
 	rc = agent_writeall\(bf, body, strlen\(body\)\);
 	/\* Dead after the write: the two success returns below never reach.*(		"--fail-with-body", "--max-time", timeout, "--header", hdrarg,)
 		"--header", "Content-Type: application/json",
 		"--data-binary", dataarg, "--url", w->url, NULL8??0?
-grp 08??-22m 33220reg p OK agent.c:4369:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-22m 33220reg p OK agent.c:4350:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	hf = -1;
 	if \(rc\) \{
 		goto done;.*(	};)
 	pid = fork\(\);
 	if \(!pid\) \{9??0?
-grp 09??-25m 33220reg p OK agent.c:4369:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:43692sc %? %@2132sc!0?
+grp 09??-25m 33220reg p OK agent.c:4350:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:43502sc %? %@2132sc!0?
 ?0?
 %f+ 		 \* for the second file fails with EINVAL\. \*/
 		char po\[] = "/tmp/nextvi-adv-out-XXXXXX";
@@ -1549,39 +1549,39 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 1??+3m 341q0?
 %f+ 		agent_adv\.fd\[0] = mkstemp\(po\);
 		unlink\(po\);2??0?
-2??m 34220reg p OK agent.c:4374:a22sc %? %@2152sc!1q0?
+2??m 34220reg p OK agent.c:4355:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		agent_adv\.fd\[0] = mkstemp\(po\);$3??0?
-3??m 34220reg p OK agent.c:4374:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 34220reg p OK agent.c:4355:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 		 \* for the second file fails with EINVAL\. \*/
 		char po\[] = "/tmp/nextvi-adv-out-XXXXXX";
 		char pe\[] = "/tmp/nextvi-adv-err-XXXXXX";4??0?
-4??+3m 34220reg p OK agent.c:4374:a42sc %? %@2152sc!1q0?
+4??+3m 34220reg p OK agent.c:4355:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		unlink\(po\);$5??0?
-5??-1m 34220reg p OK agent.c:4374:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 34220reg p OK agent.c:4355:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ ......o...he........f....fa....w..h ......\. ..
 .	.... .o....../.m..................XX.....
 ...har..e.. =....m...e...i....-..r...XX....
 ....e.........\[......ks...p\(....
 .	.....k.....6??0?
-6??+3m 34220reg p OK agent.c:4374:a62sc %? %@2152sc!1q0?
+6??+3m 34220reg p OK agent.c:4355:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		 \* for the second file fails with EINVAL\. \*/.*?
 		char po\[] = "/tmp/nextvi-adv-out-XXXXXX";.*?
 		char pe\[] = "/tmp/nextvi-adv-err-XXXXXX";.*?
 (		agent_adv\.fd\[0] = mkstemp\(po\);)7??0?
-grp 07??m 34220reg p OK agent.c:4374:a72sc %? %@2152sc!1q0?
+grp 07??m 34220reg p OK agent.c:4355:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	}
 	rc = agent_writeall\(bf, body, strlen\(body\)\);
 	/\* Dead after the write: the two success returns below never reach.*(		"--fail-with-body", "--max-time", timeout, "--header", hdrarg,)
 		"--header", "Content-Type: application/json",
 		"--data-binary", dataarg, "--url", w->url, NULL8??0?
-grp 08??-17m 34220reg p OK agent.c:4374:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-17m 34220reg p OK agent.c:4355:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	hf = -1;
 	if \(rc\) \{
 		goto done;.*(	};)
 	pid = fork\(\);
 	if \(!pid\) \{9??0?
-grp 09??-20m 34220reg p OK agent.c:4374:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:43742sc %? %@2132sc!0?
+grp 09??-20m 34220reg p OK agent.c:4355:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:43552sc %? %@2132sc!0?
 ?0?
 %f+ 		unlink\(po\);
 		agent_adv\.fd\[1] = mkstemp\(pe\);
@@ -1589,33 +1589,33 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 1??+1m 351q0?
 %f+ 		agent_adv\.fd\[1] = mkstemp\(pe\);
 		unlink\(pe\);2??0?
-2??m 35220reg p OK agent.c:4376:a22sc %? %@2152sc!1q0?
+2??m 35220reg p OK agent.c:4357:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		agent_adv\.fd\[1] = mkstemp\(pe\);$3??0?
-3??m 35220reg p OK agent.c:4376:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 35220reg p OK agent.c:4357:a32sc %? %@2152sc!fr 981qfr 980?
 ;0fr.,$f+ ^		unlink\(po\);$4??0?
-4??+1m 35220reg p OK agent.c:4376:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 35220reg p OK agent.c:4357:a42sc %? %@2152sc!fr 981qfr 980?
 ;0fr.,$f+ ^		unlink\(pe\);$5??0?
-5??-1m 35220reg p OK agent.c:4376:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 35220reg p OK agent.c:4357:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ ....lin.....;
 ...ge.t..dv\.......= m...e...p...
 ...n.........6??0?
-6??+1m 35220reg p OK agent.c:4376:a62sc %? %@2152sc!1q0?
+6??+1m 35220reg p OK agent.c:4357:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		unlink\(po\);.*?
 (		agent_adv\.fd\[1] = mkstemp\(pe\);)7??0?
-grp 07??m 35220reg p OK agent.c:4376:a72sc %? %@2152sc!1q0?
+grp 07??m 35220reg p OK agent.c:4357:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	}
 	rc = agent_writeall\(bf, body, strlen\(body\)\);
 	/\* Dead after the write: the two success returns below never reach.*(		"--fail-with-body", "--max-time", timeout, "--header", hdrarg,)
 		"--header", "Content-Type: application/json",
 		"--data-binary", dataarg, "--url", w->url, NULL8??0?
-grp 08??-15m 35220reg p OK agent.c:4376:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-15m 35220reg p OK agent.c:4357:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	hf = -1;
 	if \(rc\) \{
 		goto done;.*(	};)
 	pid = fork\(\);
 	if \(!pid\) \{9??0?
-grp 09??-18m 35220reg p OK agent.c:4376:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:43762sc %? %@2132sc!0?
+grp 09??-18m 35220reg p OK agent.c:4357:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:43572sc %? %@2132sc!0?
 ?0?
 %f+ 		unlink\(pe\);
 		if \(agent_adv\.fd\[0] < 0 \|\| agent_adv\.fd\[1] < 0\) \{
@@ -1627,37 +1627,37 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 			goto done;
 		}
 	}2??0?
-2??m 36220reg p OK agent.c:4378:a22sc %? %@2152sc!1q0?
+2??m 36220reg p OK agent.c:4359:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		if \(agent_adv\.fd\[0] < 0 \|\| agent_adv\.fd\[1] < 0\) \{$3??0?
-3??m 36220reg p OK agent.c:4378:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 36220reg p OK agent.c:4359:a32sc %? %@2152sc!fr 981qfr 980?
 ;0fr.,$f+ ^		unlink\(pe\);$4??0?
-4??+1m 36220reg p OK agent.c:4378:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 36220reg p OK agent.c:4359:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ 			goto done;
 		}
 	}5??0?
-5??-1m 36220reg p OK agent.c:4378:a52sc %? %@2152sc!1q0?
+5??-1m 36220reg p OK agent.c:4359:a52sc %? %@2152sc!1q0?
 %f+ ........\(pe.;
 ...f............f........ \|...g.......\.f.......0..\{
 ......o .one;
 ..}
 	.6??0?
-6??+1m 36220reg p OK agent.c:4378:a62sc %? %@2152sc!1q0?
+6??+1m 36220reg p OK agent.c:4359:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		unlink\(pe\);.*?
 (		if \(agent_adv\.fd\[0] < 0 \|\| agent_adv\.fd\[1] < 0\) \{)7??0?
-grp 07??m 36220reg p OK agent.c:4378:a72sc %? %@2152sc!1q0?
+grp 07??m 36220reg p OK agent.c:4359:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	}
 	rc = agent_writeall\(bf, body, strlen\(body\)\);
 	/\* Dead after the write: the two success returns below never reach.*(		"--fail-with-body", "--max-time", timeout, "--header", hdrarg,)
 		"--header", "Content-Type: application/json",
 		"--data-binary", dataarg, "--url", w->url, NULL8??0?
-grp 08??-13m 36220reg p OK agent.c:4378:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-13m 36220reg p OK agent.c:4359:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	hf = -1;
 	if \(rc\) \{
 		goto done;.*(	};)
 	pid = fork\(\);
 	if \(!pid\) \{9??0?
-grp 09??-16m 36220reg p OK agent.c:4378:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:43782sc %? %@2132sc!0?
+grp 09??-16m 36220reg p OK agent.c:4359:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:43592sc %? %@2132sc!0?
 ?0?
 %f+ 			goto done;
 		}
@@ -1677,20 +1677,20 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 	snprintf\(timeout, sizeof\(timeout\), "%d", w->timeout\);
 	sprintf\(hdrarg, "@%s", hdrpath\);
 	snprintf\(dataarg, sizeof\(dataarg\), "@%s", bodypath\);2??0?
-2??m 37220reg p OK agent.c:4382:a22sc %? %@2152sc!1q0?
+2??m 37220reg p OK agent.c:4363:a22sc %? %@2152sc!1q0?
 %f+ 	ftruncate\(agent_adv\.fd\[0], 0\);
 	ftruncate\(agent_adv\.fd\[1], 0\);
 	lseek\(agent_adv\.fd\[0], 0, SEEK_SET\);
 	lseek\(agent_adv\.fd\[1], 0, SEEK_SET\);3??0?
-3??m 37220reg p OK agent.c:4382:a32sc %? %@2152sc!1q0?
+3??m 37220reg p OK agent.c:4363:a32sc %? %@2152sc!1q0?
 %f+ 			goto done;
 		}
 	}4??0?
-4??+3m 37220reg p OK agent.c:4382:a42sc %? %@2152sc!1q0?
+4??+3m 37220reg p OK agent.c:4363:a42sc %? %@2152sc!1q0?
 %f+ 	snprintf\(timeout, sizeof\(timeout\), "%d", w->timeout\);
 	sprintf\(hdrarg, "@%s", hdrpath\);
 	snprintf\(dataarg, sizeof\(dataarg\), "@%s", bodypath\);5??0?
-5??-4m 37220reg p OK agent.c:4382:a52sc %? %@2152sc!1q0?
+5??-4m 37220reg p OK agent.c:4363:a52sc %? %@2152sc!1q0?
 %f+ ..	...o.....;
 	.}
 	.
@@ -1701,25 +1701,25 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 ..n.r.n.....m..u.......o.\(..m.o......%d.........e...\);
 .....n......a.., ........dr......
 ..npri...\(.........s.....\(.........."@...,........h..6??0?
-6??+3m 37220reg p OK agent.c:4382:a62sc %? %@2152sc!1q0?
+6??+3m 37220reg p OK agent.c:4363:a62sc %? %@2152sc!1q0?
 grp 1%f+ 			goto done;.*?
 		}.*?
 	}.*?
 (	ftruncate\(agent_adv\.fd\[0], 0\);)7??0?
-grp 07??m 37220reg p OK agent.c:4382:a72sc %? %@2152sc!1q0?
+grp 07??m 37220reg p OK agent.c:4363:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	}
 	rc = agent_writeall\(bf, body, strlen\(body\)\);
 	/\* Dead after the write: the two success returns below never reach.*(		"--fail-with-body", "--max-time", timeout, "--header", hdrarg,)
 		"--header", "Content-Type: application/json",
 		"--data-binary", dataarg, "--url", w->url, NULL8??0?
-grp 08??-9m 37220reg p OK agent.c:4382:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-9m 37220reg p OK agent.c:4363:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	hf = -1;
 	if \(rc\) \{
 		goto done;.*(	};)
 	pid = fork\(\);
 	if \(!pid\) \{9??0?
-grp 09??-12m 37220reg p OK agent.c:4382:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:43822sc %? %@2132sc!0?
+grp 09??-12m 37220reg p OK agent.c:4363:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:43632sc %? %@2132sc!0?
 ?0?
 %f+ 		 \* alarm behind its own timeout\. \*/
 		sigemptyset\(&none\);
@@ -1735,18 +1735,18 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 		execvp\(argv\[0], argv\);
 		_exit\(127\);
 	}2??0?
-2??m 38220reg p OK agent.c:4404:a22sc %? %@2152sc!1q0?
+2??m 38220reg p OK agent.c:4385:a22sc %? %@2152sc!1q0?
 %f+ 		dup2\(agent_adv\.fd\[0], STDOUT_FILENO\);
 		dup2\(agent_adv\.fd\[1], STDERR_FILENO\);3??0?
-3??m 38220reg p OK agent.c:4404:a32sc %? %@2152sc!1q0?
+3??m 38220reg p OK agent.c:4385:a32sc %? %@2152sc!1q0?
 %f+ 		 \* alarm behind its own timeout\. \*/
 		sigemptyset\(&none\);
 		pthread_sigmask\(SIG_SETMASK, &none, NULL\);4??0?
-4??+3m 38220reg p OK agent.c:4404:a42sc %? %@2152sc!1q0?
+4??+3m 38220reg p OK agent.c:4385:a42sc %? %@2152sc!1q0?
 %f+ 		execvp\(argv\[0], argv\);
 		_exit\(127\);
 	}5??0?
-5??-2m 38220reg p OK agent.c:4404:a52sc %? %@2152sc!1q0?
+5??-2m 38220reg p OK agent.c:4385:a52sc %? %@2152sc!1q0?
 %f+ ...\*..l.r......n..it..o.n.....o......
 ...i.......e.....n...
 ...th.....s....s.\(..._..........n.n., ......
@@ -1755,25 +1755,25 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 ...........g............
 .	.ex......\).
 	.6??0?
-6??+3m 38220reg p OK agent.c:4404:a62sc %? %@2152sc!1q0?
+6??+3m 38220reg p OK agent.c:4385:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		 \* alarm behind its own timeout\. \*/.*?
 		sigemptyset\(&none\);.*?
 		pthread_sigmask\(SIG_SETMASK, &none, NULL\);.*?
 (		dup2\(agent_adv\.fd\[0], STDOUT_FILENO\);)7??0?
-grp 07??m 38220reg p OK agent.c:4404:a72sc %? %@2152sc!1q0?
+grp 07??m 38220reg p OK agent.c:4385:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			_exit\(127\);
 		/\* The worker blocks every signal so that only the main thread
 		 \* takes them; curl must not inherit that or it would miss the.*(	if \(pid < 0\) \{)
 		goto done;
 	}8??0?
-grp 08??-5m 38220reg p OK agent.c:4404:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 38220reg p OK agent.c:4385:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	pid = fork\(\);
 	if \(!pid\) \{
 		if \(setpgid\(0, 0\) < 0\).*(	/\* Held as the sleeper'\''s pid the instant it exists, so that a pre-empt)
 	 \* arriving now still finds it and kills it\. \*/
 	pthread_mutex_lock\(&agent_adv\.mtx\);9??0?
-grp 09??-8m 38220reg p OK agent.c:4404:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:44042sc %? %@2132sc!0?
+grp 09??-8m 38220reg p OK agent.c:4385:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:43852sc %? %@2132sc!0?
 ?0?
 %f+ 	/\* Held as the sleeper'\''s pid the instant it exists, so that a pre-empt
 	 \* arriving now still finds it and kills it\. \*/
@@ -1787,17 +1787,17 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 	setpgid\(pid, pid\);
 	while \(waitpid\(pid, &rc, 0\) < 0 && errno == EINTR\);2??0?
-2??m 40220reg p OK agent.c:4415:a22sc %? %@2152sc!1q0?
+2??m 40220reg p OK agent.c:4396:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	agent_adv\.pid = pid;$3??0?
-3??m 40220reg p OK agent.c:4415:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 40220reg p OK agent.c:4396:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	/\* Held as the sleeper'\''s pid the instant it exists, so that a pre-empt
 	 \* arriving now still finds it and kills it\. \*/
 	pthread_mutex_lock\(&agent_adv\.mtx\);4??0?
-4??+3m 40220reg p OK agent.c:4415:a42sc %? %@2152sc!1q0?
+4??+3m 40220reg p OK agent.c:4396:a42sc %? %@2152sc!1q0?
 %f+ 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 	setpgid\(pid, pid\);
 	while \(waitpid\(pid, &rc, 0\) < 0 && errno == EINTR\);5??0?
-5??-1m 40220reg p OK agent.c:4415:a52sc %? %@2152sc!1q0?
+5??-1m 40220reg p OK agent.c:4396:a52sc %? %@2152sc!1q0?
 %f+ ......ld.a..........p.r'\''..... ....i.s.a.. .. ..i..s,... t.at .......m..
 .......iv......w .t.ll ....s.........i.....t. \*.
 .p.h...d.m.....l..k...ge.._.......\).
@@ -1805,25 +1805,25 @@ static char \*agent_adv_ask\(struct agent_adv_work \*w, int \*st\)
 .....ea..m..e.........&..e.t.....mt...
 ....p.......,..i..;
 	w.i......it.id.pi.......... . .......rn............6??0?
-6??+3m 40220reg p OK agent.c:4415:a62sc %? %@2152sc!1q0?
+6??+3m 40220reg p OK agent.c:4396:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	/\* Held as the sleeper'\''s pid the instant it exists, so that a pre-empt.*?
 	 \* arriving now still finds it and kills it\. \*/.*?
 	pthread_mutex_lock\(&agent_adv\.mtx\);.*?
 (	agent_adv\.pid = pid;)7??0?
-grp 07??m 40220reg p OK agent.c:4415:a72sc %? %@2152sc!1q0?
+grp 07??m 40220reg p OK agent.c:4396:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	if \(pid < 0\) \{
 		goto done;
 	}.*(	return out;)
 done:
 	if \(hf >= 0\) \{8??0?
-grp 08??-23m 40220reg p OK agent.c:4415:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-23m 40220reg p OK agent.c:4396:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		dup2\(agent_adv\.fd\[1], STDERR_FILENO\);
 		execvp\(argv\[0], argv\);
 		_exit\(127\);.*(		close\(hf\);)
 		unlink\(hdrpath\);
 	}9??0?
-grp 09??-26m 40220reg p OK agent.c:4415:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:44152sc %? %@2132sc!0?
+grp 09??-26m 40220reg p OK agent.c:4396:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:43962sc %? %@2132sc!0?
 ?0?
 %f+ 	setpgid\(pid, pid\);
 	while \(waitpid\(pid, &rc, 0\) < 0 && errno == EINTR\);
@@ -1837,17 +1837,17 @@ done:
 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 	unlink\(hdrpath\);
 	unlink\(bodypath\);2??0?
-2??m 41220reg p OK agent.c:4420:a22sc %? %@2152sc!1q0?
+2??m 41220reg p OK agent.c:4401:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	agent_adv\.pid = -1;$3??0?
-3??m 41220reg p OK agent.c:4420:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 41220reg p OK agent.c:4401:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	setpgid\(pid, pid\);
 	while \(waitpid\(pid, &rc, 0\) < 0 && errno == EINTR\);
 	pthread_mutex_lock\(&agent_adv\.mtx\);4??0?
-4??+3m 41220reg p OK agent.c:4420:a42sc %? %@2152sc!1q0?
+4??+3m 41220reg p OK agent.c:4401:a42sc %? %@2152sc!1q0?
 %f+ 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 	unlink\(hdrpath\);
 	unlink\(bodypath\);5??0?
-5??-1m 41220reg p OK agent.c:4420:a52sc %? %@2152sc!1q0?
+5??-1m 41220reg p OK agent.c:4401:a52sc %? %@2152sc!1q0?
 %f+ .....gi...id.....\).
 	.h.le \(...t.i..p....&.c...\)............o =..E.....;
 	p...e.d...t.x...c...........v\.m....
@@ -1855,25 +1855,25 @@ done:
 ......a....t.x.unl......g.nt_..v..tx\).
 	.......h...a....
 .....n....d.p.....6??0?
-6??+3m 41220reg p OK agent.c:4420:a62sc %? %@2152sc!1q0?
+6??+3m 41220reg p OK agent.c:4401:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	setpgid\(pid, pid\);.*?
 	while \(waitpid\(pid, &rc, 0\) < 0 && errno == EINTR\);.*?
 	pthread_mutex_lock\(&agent_adv\.mtx\);.*?
 (	agent_adv\.pid = -1;)7??0?
-grp 07??m 41220reg p OK agent.c:4420:a72sc %? %@2152sc!1q0?
+grp 07??m 41220reg p OK agent.c:4401:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	if \(pid < 0\) \{
 		goto done;
 	}.*(	return out;)
 done:
 	if \(hf >= 0\) \{8??0?
-grp 08??-18m 41220reg p OK agent.c:4420:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-18m 41220reg p OK agent.c:4401:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		dup2\(agent_adv\.fd\[1], STDERR_FILENO\);
 		execvp\(argv\[0], argv\);
 		_exit\(127\);.*(		close\(hf\);)
 		unlink\(hdrpath\);
 	}9??0?
-grp 09??-21m 41220reg p OK agent.c:4420:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:44202sc %? %@2132sc!0?
+grp 09??-21m 41220reg p OK agent.c:4401:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44012sc %? %@2132sc!0?
 ?0?
 %f+ 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 	unlink\(hdrpath\);
@@ -1887,17 +1887,17 @@ done:
 	\*st = WIFEXITED\(rc\) \? WEXITSTATUS\(rc\) : -1;
 	/\* Whatever came back goes to the main thread to be read and logged:
 	 \* on an error curl writes its complaint to stderr instead, and only2??0?
-2??m 43220reg p OK agent.c:4424:a22sc %? %@2152sc!1q0?
+2??m 43220reg p OK agent.c:4405:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	\*agent_adv\.hdpath = '\''\\0'\'';$3??0?
-3??m 43220reg p OK agent.c:4424:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 43220reg p OK agent.c:4405:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 	unlink\(hdrpath\);
 	unlink\(bodypath\);4??0?
-4??+3m 43220reg p OK agent.c:4424:a42sc %? %@2152sc!1q0?
+4??+3m 43220reg p OK agent.c:4405:a42sc %? %@2152sc!1q0?
 %f+ 	\*st = WIFEXITED\(rc\) \? WEXITSTATUS\(rc\) : -1;
 	/\* Whatever came back goes to the main thread to be read and logged:
 	 \* on an error curl writes its complaint to stderr instead, and only5??0?
-5??-1m 43220reg p OK agent.c:4424:a52sc %? %@2152sc!1q0?
+5??-1m 43220reg p OK agent.c:4405:a52sc %? %@2152sc!1q0?
 %f+ ....r......t.............e............
 	...i....d.p..h..
 ..............t.\).
@@ -1905,25 +1905,25 @@ done:
 .... . W...X.T....c\).....X......US.r........
 ./..W..te......me .a.k.......o .h...a....h....... .. ...........g..d.
 ... ...an.e......u.. w.......t....m...in.... ....r. .....a....n. o..y6??0?
-6??+3m 43220reg p OK agent.c:4424:a62sc %? %@2152sc!1q0?
+6??+3m 43220reg p OK agent.c:4405:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	pthread_mutex_unlock\(&agent_adv\.mtx\);.*?
 	unlink\(hdrpath\);.*?
 	unlink\(bodypath\);.*?
 (	\*agent_adv\.hdpath = '\''\\0'\'';)7??0?
-grp 07??m 43220reg p OK agent.c:4424:a72sc %? %@2152sc!1q0?
+grp 07??m 43220reg p OK agent.c:4405:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	if \(pid < 0\) \{
 		goto done;
 	}.*(	return out;)
 done:
 	if \(hf >= 0\) \{8??0?
-grp 08??-14m 43220reg p OK agent.c:4424:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-14m 43220reg p OK agent.c:4405:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		dup2\(agent_adv\.fd\[1], STDERR_FILENO\);
 		execvp\(argv\[0], argv\);
 		_exit\(127\);.*(		close\(hf\);)
 		unlink\(hdrpath\);
 	}9??0?
-grp 09??-17m 43220reg p OK agent.c:4424:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:44242sc %? %@2132sc!0?
+grp 09??-17m 43220reg p OK agent.c:4405:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44052sc %? %@2132sc!0?
 ?0?
 %f+ 	/\* Whatever came back goes to the main thread to be read and logged:
 	 \* on an error curl writes its complaint to stderr instead, and only
@@ -1935,41 +1935,41 @@ done:
 %f+ 	out = agent_adv_slurp\(agent_adv\.fd\[0], \(int\)ADV_REPLY_MAX\);
 	if \(!out \|\| !\*out\) \{
 		free\(out\);2??0?
-2??m 44220reg p OK agent.c:4429:a22sc %? %@2152sc!1q0?
+2??m 44220reg p OK agent.c:4410:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	out = agent_adv_slurp\(agent_adv\.fd\[0], \(int\)ADV_REPLY_MAX\);$3??0?
-3??m 44220reg p OK agent.c:4429:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 44220reg p OK agent.c:4410:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	/\* Whatever came back goes to the main thread to be read and logged:
 	 \* on an error curl writes its complaint to stderr instead, and only
 	 \* there is it worth a line of b-9\. \*/4??0?
-4??+3m 44220reg p OK agent.c:4429:a42sc %? %@2152sc!1q0?
+4??+3m 44220reg p OK agent.c:4410:a42sc %? %@2152sc!1q0?
 %f+ 	if \(!out \|\| !\*out\) \{
 		free\(out\);5??0?
-5??-1m 44220reg p OK agent.c:4429:a52sc %? %@2152sc!1q0?
+5??-1m 44220reg p OK agent.c:4410:a52sc %? %@2152sc!1q0?
 %f+ ....W.a....r..... .............t...mai. ..r.ad .. b....a..and........
 .......an...... ..r..w.it.s..t. ....l..n. ......... i.s.e.d..an......
 . .........s.i....... a...n. ....-.....
 ..ut....g.n...dv..........n....v...\[....\(......V.R..L......;
 .i.....u......\*.ut...
 ..f.e.\(..t..6??0?
-6??+3m 44220reg p OK agent.c:4429:a62sc %? %@2152sc!1q0?
+6??+3m 44220reg p OK agent.c:4410:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	/\* Whatever came back goes to the main thread to be read and logged:.*?
 	 \* on an error curl writes its complaint to stderr instead, and only.*?
 	 \* there is it worth a line of b-9\. \*/.*?
 (	out = agent_adv_slurp\(agent_adv\.fd\[0], \(int\)ADV_REPLY_MAX\);)7??0?
-grp 07??m 44220reg p OK agent.c:4429:a72sc %? %@2152sc!1q0?
+grp 07??m 44220reg p OK agent.c:4410:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	if \(pid < 0\) \{
 		goto done;
 	}.*(	return out;)
 done:
 	if \(hf >= 0\) \{8??0?
-grp 08??-9m 44220reg p OK agent.c:4429:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-9m 44220reg p OK agent.c:4410:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		dup2\(agent_adv\.fd\[1], STDERR_FILENO\);
 		execvp\(argv\[0], argv\);
 		_exit\(127\);.*(		close\(hf\);)
 		unlink\(hdrpath\);
 	}9??0?
-grp 09??-12m 44220reg p OK agent.c:4429:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:44292sc %? %@2132sc!0?
+grp 09??-12m 44220reg p OK agent.c:4410:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44102sc %? %@2132sc!0?
 ?0?
 %f+ 	if \(!out \|\| !\*out\) \{
 		free\(out\);
@@ -1982,40 +1982,40 @@ done:
 	}
 	if \(!out \|\| !\*out\) \{
 		free\(out\);2??0?
-2??m 45220reg p OK agent.c:4432:a22sc %? %@2152sc!1q0?
+2??m 45220reg p OK agent.c:4413:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		out = agent_adv_slurp\(agent_adv\.fd\[1], 4096\);$3??0?
-3??m 45220reg p OK agent.c:4432:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 45220reg p OK agent.c:4413:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	if \(!out \|\| !\*out\) \{
 		free\(out\);4??0?
-4??+2m 45220reg p OK agent.c:4432:a42sc %? %@2152sc!1q0?
+4??+2m 45220reg p OK agent.c:4413:a42sc %? %@2152sc!1q0?
 %f+ 	}
 	if \(!out \|\| !\*out\) \{
 		free\(out\);5??0?
-5??-1m 45220reg p OK agent.c:4432:a52sc %? %@2152sc!1q0?
+5??-1m 45220reg p OK agent.c:4413:a52sc %? %@2152sc!1q0?
 %f+ ....\(...........ut..\{
 	....e\(o.t..
 ....t ......t.a........\(a..n..a.......]. ...6.;
 	.
 .......u........ut. .
 .....e.o.t..6??0?
-6??+2m 45220reg p OK agent.c:4432:a62sc %? %@2152sc!1q0?
+6??+2m 45220reg p OK agent.c:4413:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	if \(!out \|\| !\*out\) \{.*?
 		free\(out\);.*?
 (		out = agent_adv_slurp\(agent_adv\.fd\[1], 4096\);)7??0?
-grp 07??m 45220reg p OK agent.c:4432:a72sc %? %@2152sc!1q0?
+grp 07??m 45220reg p OK agent.c:4413:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	if \(pid < 0\) \{
 		goto done;
 	}.*(	return out;)
 done:
 	if \(hf >= 0\) \{8??0?
-grp 08??-6m 45220reg p OK agent.c:4432:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 45220reg p OK agent.c:4413:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		dup2\(agent_adv\.fd\[1], STDERR_FILENO\);
 		execvp\(argv\[0], argv\);
 		_exit\(127\);.*(		close\(hf\);)
 		unlink\(hdrpath\);
 	}9??0?
-grp 09??-9m 45220reg p OK agent.c:4432:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:44322sc %? %@2132sc!0?
+grp 09??-9m 45220reg p OK agent.c:4413:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44132sc %? %@2132sc!0?
 ?0?
 %f+ 		close\(bf\);
 		unlink\(bodypath\);
@@ -2033,19 +2033,19 @@ done:
 	}
 	free\(body\);
 	return NULL;2??0?
-2??m 46220reg p OK agent.c:4448:a22sc %? %@2152sc!1q0?
+2??m 46220reg p OK agent.c:4429:a22sc %? %@2152sc!1q0?
 %f+ 	if \(\*agent_adv\.hdpath\) \{
 		unlink\(agent_adv\.hdpath\);
 		\*agent_adv\.hdpath = 0;3??0?
-3??m 46220reg p OK agent.c:4448:a32sc %? %@2152sc!1q0?
+3??m 46220reg p OK agent.c:4429:a32sc %? %@2152sc!1q0?
 %f+ 		close\(bf\);
 		unlink\(bodypath\);
 	}4??0?
-4??+3m 46220reg p OK agent.c:4448:a42sc %? %@2152sc!1q0?
+4??+3m 46220reg p OK agent.c:4429:a42sc %? %@2152sc!1q0?
 %f+ 	}
 	free\(body\);
 	return NULL;5??0?
-5??-3m 46220reg p OK agent.c:4448:a52sc %? %@2152sc!1q0?
+5??-3m 46220reg p OK agent.c:4429:a52sc %? %@2152sc!1q0?
 %f+ ......e...\).
 	.u.l.n....dy.....;
 .}
@@ -2055,25 +2055,25 @@ done:
 	.
 ......bo....
 	...... N....6??0?
-6??+3m 46220reg p OK agent.c:4448:a62sc %? %@2152sc!1q0?
+6??+3m 46220reg p OK agent.c:4429:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		close\(bf\);.*?
 		unlink\(bodypath\);.*?
 	}.*?
 (	if \(\*agent_adv\.hdpath\) \{)7??0?
-grp 07??m 46220reg p OK agent.c:4448:a72sc %? %@2152sc!1q0?
+grp 07??m 46220reg p OK agent.c:4429:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		unlink\(hdrpath\);
 	}
 	if \(bf >= 0\) \{.*(		free\(agent_adv\.queue\[i]\.sys\);)
 		free\(agent_adv\.queue\[i]\.prompt\);
 		free\(agent_adv\.queue\[i]\.prev\);8??0?
-grp 08??-13m 46220reg p OK agent.c:4448:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-13m 46220reg p OK agent.c:4429:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> done:
 	if \(hf >= 0\) \{
 		close\(hf\);.*(		free\(agent_adv\.queue\[i]\.again\);)
 		free\(agent_adv\.queue\[i]\.url\);
 		free\(agent_adv\.queue\[i]\.key\);9??0?
-grp 09??-16m 46220reg p OK agent.c:4448:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:44482sc %? %@2132sc!0?
+grp 09??-16m 46220reg p OK agent.c:4429:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44292sc %? %@2132sc!0?
 ?0?
 %f+ 	return NULL;
 }
@@ -2089,19 +2089,19 @@ static void agent_adv_untake\(void\)
 static void agent_adv_untake\(void\)
 \{
 	for \(int i = 0; i < agent_adv\.nqueue; i\+\+\) \{2??0?
-2??m 47220reg p OK agent.c:4456:a22sc %? %@2152sc!1q0?
+2??m 47220reg p OK agent.c:4437:a22sc %? %@2152sc!1q0?
 %f+ /\* Drop what the sleeper holds: the spear is back and the entries are its
  \* again\. agent_adv\.mtx is held\. \*/3??0?
-3??m 47220reg p OK agent.c:4456:a32sc %? %@2152sc!1q0?
+3??m 47220reg p OK agent.c:4437:a32sc %? %@2152sc!1q0?
 %f+ 	return NULL;
 }
 
 4??0?
-4??+3m 47220reg p OK agent.c:4456:a42sc %? %@2152sc!1q0?
+4??+3m 47220reg p OK agent.c:4437:a42sc %? %@2152sc!1q0?
 %f+ static void agent_adv_untake\(void\)
 \{
 	for \(int i = 0; i < agent_adv\.nqueue; i\+\+\) \{5??0?
-5??-2m 47220reg p OK agent.c:4456:a52sc %? %@2152sc!1q0?
+5??-2m 47220reg p OK agent.c:4437:a52sc %? %@2152sc!1q0?
 %f+ 	.e.u...N...;
 }
 
@@ -2110,25 +2110,25 @@ static void agent_adv_untake\(void\)
 .............g......v..nt..e...i..
 \{
 ...r...n..... .;...<..g..t.ad...q..... i.\+...6??0?
-6??+3m 47220reg p OK agent.c:4456:a62sc %? %@2152sc!1q0?
+6??+3m 47220reg p OK agent.c:4437:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	return NULL;.*?
 }.*?
 .*?
 (/\* Drop what the sleeper holds: the spear is back and the entries are its)7??0?
-grp 07??m 47220reg p OK agent.c:4456:a72sc %? %@2152sc!1q0?
+grp 07??m 47220reg p OK agent.c:4437:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		unlink\(hdrpath\);
 	}
 	if \(bf >= 0\) \{.*(		free\(agent_adv\.queue\[i]\.sys\);)
 		free\(agent_adv\.queue\[i]\.prompt\);
 		free\(agent_adv\.queue\[i]\.prev\);8??0?
-grp 08??-5m 47220reg p OK agent.c:4456:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 47220reg p OK agent.c:4437:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> done:
 	if \(hf >= 0\) \{
 		close\(hf\);.*(		free\(agent_adv\.queue\[i]\.again\);)
 		free\(agent_adv\.queue\[i]\.url\);
 		free\(agent_adv\.queue\[i]\.key\);9??0?
-grp 09??-8m 47220reg p OK agent.c:4456:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:44562sc %? %@2132sc!0?
+grp 09??-8m 47220reg p OK agent.c:4437:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44372sc %? %@2132sc!0?
 ?0?
 %f+ 	agent_adv\.nqueue = 0;
 }
@@ -2148,21 +2148,21 @@ static void \*agent_adv_worker\(void \*unused\)
  \* queue whole\. \*/
 static void \*agent_adv_worker\(void \*unused\)
 \{2??0?
-2??m 48220reg p OK agent.c:4472:a22sc %? %@2152sc!1q0?
+2??m 48220reg p OK agent.c:4453:a22sc %? %@2152sc!1q0?
 %f+ /\* The sleeper thread: ticks on ADV_TICK while the spear owns the model or
  \* nothing is queued, so no missed wake-up can leave entries queued unrated\.
  \* An answer is followed by the next submission, not another wait; a request
  \* already sent is never cancelled, so an interrupted entry goes back to the
  \* queue whole\. \*/
 static void \*agent_adv_worker\(void \*unused\)3??0?
-3??m 48220reg p OK agent.c:4472:a32sc %? %@2152sc!1q0?
+3??m 48220reg p OK agent.c:4453:a32sc %? %@2152sc!1q0?
 %f+ 	agent_adv\.nqueue = 0;
 }
 
 4??0?
-4??+3m 48220reg p OK agent.c:4472:a42sc %? %@2152sc!1q0?
+4??+3m 48220reg p OK agent.c:4453:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^\{$5??0?
-5??-6m 48220reg p OK agent.c:4472:a52sc %? %@2152sc!fr 981qfr 980?
+5??-6m 48220reg p OK agent.c:4453:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ ..g.nt..dv...u..... ..
 }
 
@@ -2173,25 +2173,25 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 .. q...e .h.l.\....
 .tat...v......g..._.d..w....r....d ..n.....
 \{6??0?
-6??+3m 48220reg p OK agent.c:4472:a62sc %? %@2152sc!1q0?
+6??+3m 48220reg p OK agent.c:4453:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	agent_adv\.nqueue = 0;.*?
 }.*?
 .*?
 (/\* The sleeper thread: ticks on ADV_TICK while the spear owns the model or)7??0?
-grp 07??m 48220reg p OK agent.c:4472:a72sc %? %@2152sc!1q0?
+grp 07??m 48220reg p OK agent.c:4453:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		free\(agent_adv\.queue\[i]\.key\);
 		free\(agent_adv\.queue\[i]\.extra\);
 	}.*(			agent_adv_untake\(\);)
 			break;
 		}8??0?
-grp 08??-38m 48220reg p OK agent.c:4472:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-38m 48220reg p OK agent.c:4453:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		free\(agent_adv\.queue\[i]\.prev\);
 		free\(agent_adv\.queue\[i]\.again\);
 		free\(agent_adv\.queue\[i]\.url\);.*(		w = agent_adv\.queue\[0];)
 		agent_adv\.nqueue--;
 		if \(agent_adv\.nqueue\)9??0?
-grp 09??-42m 48220reg p OK agent.c:4472:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:44722sc %? %@2132sc!0?
+grp 09??-42m 48220reg p OK agent.c:4453:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44532sc %? %@2132sc!0?
 ?0?
 %f+ \{
 	struct timespec ts;
@@ -2201,55 +2201,55 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 %f+ 	struct timespec ts;
 	struct agent_adv_work w;
 	struct agent_adv_job j;2??0?
-2??m 49220reg p OK agent.c:4479:a22sc %? %@2152sc!1q0?
+2??m 49220reg p OK agent.c:4460:a22sc %? %@2152sc!1q0?
 %f+ 	struct timespec ts;
 	struct agent_adv_work w;3??0?
-3??m 49220reg p OK agent.c:4479:a32sc %? %@2152sc!1q0?
+3??m 49220reg p OK agent.c:4460:a32sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^\{$4??0?
-4??+1m 49220reg p OK agent.c:4479:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 49220reg p OK agent.c:4460:a42sc %? %@2152sc!fr 981qfr 980?
 ;0fr.,$f+ ^	struct agent_adv_job j;$5??0?
-5??-2m 49220reg p OK agent.c:4479:a52sc %? %@2152sc!fr 981qfr 980?
+5??-2m 49220reg p OK agent.c:4460:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ \{
 	...........s......;
 ...........nt..dv_w.r....
 .....c......t_..._j.b...6??0?
-6??+1m 49220reg p OK agent.c:4479:a62sc %? %@2152sc!1q0?
+6??+1m 49220reg p OK agent.c:4460:a62sc %? %@2152sc!1q0?
 grp 1%f+ \{.*?
 (	struct timespec ts;)7??0?
-grp 07??m 49220reg p OK agent.c:4479:a72sc %? %@2152sc!1q0?
+grp 07??m 49220reg p OK agent.c:4460:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		free\(agent_adv\.queue\[i]\.key\);
 		free\(agent_adv\.queue\[i]\.extra\);
 	}.*(			agent_adv_untake\(\);)
 			break;
 		}8??0?
-grp 08??-31m 49220reg p OK agent.c:4479:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-31m 49220reg p OK agent.c:4460:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		free\(agent_adv\.queue\[i]\.prev\);
 		free\(agent_adv\.queue\[i]\.again\);
 		free\(agent_adv\.queue\[i]\.url\);.*(		w = agent_adv\.queue\[0];)
 		agent_adv\.nqueue--;
 		if \(agent_adv\.nqueue\)9??0?
-grp 09??-35m 49220reg p OK agent.c:4479:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:44792sc %? %@2132sc!0?
+grp 09??-35m 49220reg p OK agent.c:4460:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44602sc %? %@2132sc!0?
 ?0?
 %f+ 	struct agent_adv_job j;
 	sigset_t all;
 	char \*text;1??0?
 1??m 501q0?
 ;0fr.,$f+ ^	struct agent_adv_job j;$4??0?
-4??m 50220reg p OK agent.c:4481:a42sc %? %@2152sc!fr 981qfr 980?
+4??m 50220reg p OK agent.c:4462:a42sc %? %@2152sc!fr 981qfr 980?
 m 01;0grp 1%f> 		free\(agent_adv\.queue\[i]\.key\);
 		free\(agent_adv\.queue\[i]\.extra\);
 	}.*(			agent_adv_untake\(\);)
 			break;
 		}8??0?
-grp 08??-29m 50220reg p OK agent.c:4481:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-29m 50220reg p OK agent.c:4462:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		free\(agent_adv\.queue\[i]\.prev\);
 		free\(agent_adv\.queue\[i]\.again\);
 		free\(agent_adv\.queue\[i]\.url\);.*(		w = agent_adv\.queue\[0];)
 		agent_adv\.nqueue--;
 		if \(agent_adv\.nqueue\)9??0?
-grp 09??-33m 50220reg p OK agent.c:4481:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:44812sc %? %@2132sc!0?
+grp 09??-33m 50220reg p OK agent.c:4462:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:44622sc %? %@2132sc!0?
 ?0?
 %f+ 	sigset_t all;
 	char \*text;
@@ -2260,38 +2260,38 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 %f+ 	int st, post, killed, lost;
 
 2??0?
-2??m 51220reg p OK agent.c:4484:a22sc %? %@2152sc!1q0?
+2??m 51220reg p OK agent.c:4465:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	int st, post, killed, lost;$3??0?
-3??m 51220reg p OK agent.c:4484:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 51220reg p OK agent.c:4465:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	sigset_t all;
 	char \*text;4??0?
-4??+2m 51220reg p OK agent.c:4484:a42sc %? %@2152sc!1q0?
+4??+2m 51220reg p OK agent.c:4465:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^$
 5??0?
-5??-1m 51220reg p OK agent.c:4484:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 51220reg p OK agent.c:4465:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ ..i.....t...l;
 ....r......;
 .... .., ....,....l... ..s..
 
 6??0?
-6??+2m 51220reg p OK agent.c:4484:a62sc %? %@2152sc!1q0?
+6??+2m 51220reg p OK agent.c:4465:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	sigset_t all;.*?
 	char \*text;.*?
 (	int st, post, killed, lost;)7??0?
-grp 07??m 51220reg p OK agent.c:4484:a72sc %? %@2152sc!1q0?
+grp 07??m 51220reg p OK agent.c:4465:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		free\(agent_adv\.queue\[i]\.key\);
 		free\(agent_adv\.queue\[i]\.extra\);
 	}.*(			agent_adv_untake\(\);)
 			break;
 		}8??0?
-grp 08??-26m 51220reg p OK agent.c:4484:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-26m 51220reg p OK agent.c:4465:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		free\(agent_adv\.queue\[i]\.prev\);
 		free\(agent_adv\.queue\[i]\.again\);
 		free\(agent_adv\.queue\[i]\.url\);.*(		w = agent_adv\.queue\[0];)
 		agent_adv\.nqueue--;
 		if \(agent_adv\.nqueue\)9??0?
-grp 09??-30m 51220reg p OK agent.c:4484:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:44842sc %? %@2132sc!0?
+grp 09??-30m 51220reg p OK agent.c:4465:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44652sc %? %@2132sc!0?
 ?0?
 %f+ 
 	\(void\)unused;
@@ -2303,37 +2303,37 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 	sigfillset\(&all\);
 	pthread_sigmask\(SIG_SETMASK, &all, NULL\);
 	for \(;;\) \{2??0?
-2??m 52220reg p OK agent.c:4486:a22sc %? %@2152sc!1q0?
+2??m 52220reg p OK agent.c:4467:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	\(void\)unused;$3??0?
-3??m 52220reg p OK agent.c:4486:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 52220reg p OK agent.c:4467:a32sc %? %@2152sc!fr 981qfr 980?
 ;0fr.,$f+ ^	sigfillset\(&all\);$4??0?
-4??-1m 52220reg p OK agent.c:4486:a42sc %? %@2152sc!fr 981qfr 980?
+4??-1m 52220reg p OK agent.c:4467:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ 	sigfillset\(&all\);
 	pthread_sigmask\(SIG_SETMASK, &all, NULL\);
 	for \(;;\) \{5??0?
-5??-1m 52220reg p OK agent.c:4486:a52sc %? %@2152sc!1q0?
+5??-1m 52220reg p OK agent.c:4467:a52sc %? %@2152sc!1q0?
 %f+ 
 .\(..i..un.....
 	.........t\(......
 	p...e.......a.....G.SE.M.......ll. ...L\).
 ......;;\)..6??0?
-6??+1m 52220reg p OK agent.c:4486:a62sc %? %@2152sc!1q0?
+6??+1m 52220reg p OK agent.c:4467:a62sc %? %@2152sc!1q0?
 grp 1%f+ .*?
 (	\(void\)unused;)7??0?
-grp 07??m 52220reg p OK agent.c:4486:a72sc %? %@2152sc!1q0?
+grp 07??m 52220reg p OK agent.c:4467:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		free\(agent_adv\.queue\[i]\.key\);
 		free\(agent_adv\.queue\[i]\.extra\);
 	}.*(			agent_adv_untake\(\);)
 			break;
 		}8??0?
-grp 08??-24m 52220reg p OK agent.c:4486:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-24m 52220reg p OK agent.c:4467:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		free\(agent_adv\.queue\[i]\.prev\);
 		free\(agent_adv\.queue\[i]\.again\);
 		free\(agent_adv\.queue\[i]\.url\);.*(		w = agent_adv\.queue\[0];)
 		agent_adv\.nqueue--;
 		if \(agent_adv\.nqueue\)9??0?
-grp 09??-28m 52220reg p OK agent.c:4486:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:44862sc %? %@2132sc!0?
+grp 09??-28m 52220reg p OK agent.c:4467:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44672sc %? %@2132sc!0?
 ?0?
 %f+ 	sigfillset\(&all\);
 	pthread_sigmask\(SIG_SETMASK, &all, NULL\);
@@ -2353,20 +2353,20 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 		 \* it begins within ADV_TICK of the spear'\''s going quiet and
 		 \* stops within ADV_TICK of its coming back\. \*/
 		pthread_mutex_lock\(&agent_adv\.mtx\);2??0?
-2??m 53220reg p OK agent.c:4490:a22sc %? %@2152sc!1q0?
+2??m 53220reg p OK agent.c:4471:a22sc %? %@2152sc!1q0?
 %f+ 		/\* One flag says whether the sleeper may work: the editor is
 		 \* at its input, nothing of the spear'\''s is in flight, and an
 		 \* entry is queued\. The deadline is retaken on every tick, so
 		 \* nothing has to signal this thread to start or to stop it:
 		 \* it begins within ADV_TICK of the spear'\''s going quiet and
 		 \* stops within ADV_TICK of its coming back\. \*/3??0?
-3??m 53220reg p OK agent.c:4490:a32sc %? %@2152sc!1q0?
+3??m 53220reg p OK agent.c:4471:a32sc %? %@2152sc!1q0?
 %f+ 	sigfillset\(&all\);
 	pthread_sigmask\(SIG_SETMASK, &all, NULL\);
 	for \(;;\) \{4??0?
-4??+3m 53220reg p OK agent.c:4490:a42sc %? %@2152sc!1q0?
+4??+3m 53220reg p OK agent.c:4471:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		pthread_mutex_lock\(&agent_adv\.mtx\);$5??0?
-5??-6m 53220reg p OK agent.c:4490:a52sc %? %@2152sc!fr 981qfr 980?
+5??-6m 53220reg p OK agent.c:4471:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ ........s.........
 ..t.......ig....\(S....E...S.. &all........
 .... \(..\).\{
@@ -2377,25 +2377,25 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 ...\*... ...... ........D...I..............r...g......u... .n.
 	. ..s.......t.i......T........t..........ac.....
 .	....e.....t..........g.........tx\).6??0?
-6??+3m 53220reg p OK agent.c:4490:a62sc %? %@2152sc!1q0?
+6??+3m 53220reg p OK agent.c:4471:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	sigfillset\(&all\);.*?
 	pthread_sigmask\(SIG_SETMASK, &all, NULL\);.*?
 	for \(;;\) \{.*?
 (		/\* One flag says whether the sleeper may work: the editor is)7??0?
-grp 07??m 53220reg p OK agent.c:4490:a72sc %? %@2152sc!1q0?
+grp 07??m 53220reg p OK agent.c:4471:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		free\(agent_adv\.queue\[i]\.key\);
 		free\(agent_adv\.queue\[i]\.extra\);
 	}.*(			agent_adv_untake\(\);)
 			break;
 		}8??0?
-grp 08??-20m 53220reg p OK agent.c:4490:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-20m 53220reg p OK agent.c:4471:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		free\(agent_adv\.queue\[i]\.prev\);
 		free\(agent_adv\.queue\[i]\.again\);
 		free\(agent_adv\.queue\[i]\.url\);.*(		w = agent_adv\.queue\[0];)
 		agent_adv\.nqueue--;
 		if \(agent_adv\.nqueue\)9??0?
-grp 09??-24m 53220reg p OK agent.c:4490:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:44902sc %? %@2132sc!0?
+grp 09??-24m 53220reg p OK agent.c:4471:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44712sc %? %@2132sc!0?
 ?0?
 %f+ 		pthread_mutex_lock\(&agent_adv\.mtx\);
 		for \(;;\) \{
@@ -2425,7 +2425,7 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 		}
 		if \(agent_adv\.quit\) \{
 			/\* The mutex is held: the tail below lets it go\. \*/2??0?
-2??m 54220reg p OK agent.c:4497:a22sc %? %@2152sc!1q0?
+2??m 54220reg p OK agent.c:4478:a22sc %? %@2152sc!1q0?
 %f+ 		for \(;;\) \{
 			if \(agent_adv\.quit\)
 				break;
@@ -2436,13 +2436,13 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 			ts\.tv_nsec = \(long\)\(ADV_TICK % 1000\) \* 1000000;
 			nanosleep\(&ts, NULL\);
 			pthread_mutex_lock\(&agent_adv\.mtx\);3??0?
-3??m 54220reg p OK agent.c:4497:a32sc %? %@2152sc!1q0?
+3??m 54220reg p OK agent.c:4478:a32sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		pthread_mutex_lock\(&agent_adv\.mtx\);$4??0?
-4??+1m 54220reg p OK agent.c:4497:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 54220reg p OK agent.c:4478:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ 		}
 		if \(agent_adv\.quit\) \{
 			/\* The mutex is held: the tail below lets it go\. \*/5??0?
-5??-10m 54220reg p OK agent.c:4497:a52sc %? %@2152sc!1q0?
+5??-10m 54220reg p OK agent.c:4478:a52sc %? %@2152sc!1q0?
 %f+ .	....e.....t...l.......en..a.v......
 .	......;\) .
 .......ag.....d......\)
@@ -2457,23 +2457,23 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 	..
 .	......ent.....q......
 .		.........t...i..h.... .........b...........t ......6??0?
-6??+1m 54220reg p OK agent.c:4497:a62sc %? %@2152sc!1q0?
+6??+1m 54220reg p OK agent.c:4478:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		pthread_mutex_lock\(&agent_adv\.mtx\);.*?
 (		for \(;;\) \{)7??0?
-grp 07??m 54220reg p OK agent.c:4497:a72sc %? %@2152sc!1q0?
+grp 07??m 54220reg p OK agent.c:4478:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		free\(agent_adv\.queue\[i]\.key\);
 		free\(agent_adv\.queue\[i]\.extra\);
 	}.*(			agent_adv_untake\(\);)
 			break;
 		}8??0?
-grp 08??-13m 54220reg p OK agent.c:4497:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-13m 54220reg p OK agent.c:4478:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		free\(agent_adv\.queue\[i]\.prev\);
 		free\(agent_adv\.queue\[i]\.again\);
 		free\(agent_adv\.queue\[i]\.url\);.*(		w = agent_adv\.queue\[0];)
 		agent_adv\.nqueue--;
 		if \(agent_adv\.nqueue\)9??0?
-grp 09??-17m 54220reg p OK agent.c:4497:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:44972sc %? %@2132sc!0?
+grp 09??-17m 54220reg p OK agent.c:4478:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44782sc %? %@2132sc!0?
 ?0?
 %f+ 			break;
 		}
@@ -2483,40 +2483,40 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 1??+3m 551q0?
 %f+ 		w = agent_adv\.queue\[0];
 		agent_adv\.nqueue--;2??0?
-2??m 55220reg p OK agent.c:4514:a22sc %? %@2152sc!1q0?
+2??m 55220reg p OK agent.c:4495:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		w = agent_adv\.queue\[0];$3??0?
-3??m 55220reg p OK agent.c:4514:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 55220reg p OK agent.c:4495:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 			break;
 		}
 
 4??0?
-4??+3m 55220reg p OK agent.c:4514:a42sc %? %@2152sc!1q0?
+4??+3m 55220reg p OK agent.c:4495:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		agent_adv\.nqueue--;$5??0?
-5??-1m 55220reg p OK agent.c:4514:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 55220reg p OK agent.c:4495:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ ..	....k.
 		.
 
 	.. . ..e.t.....q........
 ...g.n...............6??0?
-6??+3m 55220reg p OK agent.c:4514:a62sc %? %@2152sc!1q0?
+6??+3m 55220reg p OK agent.c:4495:a62sc %? %@2152sc!1q0?
 grp 1%f+ 			break;.*?
 		}.*?
 .*?
 (		w = agent_adv\.queue\[0];)7??0?
-grp 07??m 55220reg p OK agent.c:4514:a72sc %? %@2152sc!1q0?
+grp 07??m 55220reg p OK agent.c:4495:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		if \(agent_adv\.quit\) \{
 			/\* The mutex is held: the tail below lets it go\. \*/
 			agent_adv_untake\(\);.*(			free\(j\.text\);)
 			post = 0;
 			lost = 1;8??0?
-grp 08??-25m 55220reg p OK agent.c:4514:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-25m 55220reg p OK agent.c:4495:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			nanosleep\(&ts, NULL\);
 			pthread_mutex_lock\(&agent_adv\.mtx\);
 		}.*(		else if \(!post && killed\))
 			lost = 2;
 		/\* The worker never touches b-9: the reason waits here for the main9??0?
-grp 09??-29m 55220reg p OK agent.c:4514:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:45142sc %? %@2132sc!0?
+grp 09??-29m 55220reg p OK agent.c:4495:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44952sc %? %@2132sc!0?
 ?0?
 %f+ 		agent_adv\.nqueue--;
 		if \(agent_adv\.nqueue\)
@@ -2536,19 +2536,19 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 		pthread_mutex_unlock\(&agent_adv\.mtx\);
 
 2??0?
-2??m 56220reg p OK agent.c:4516:a22sc %? %@2152sc!1q0?
+2??m 56220reg p OK agent.c:4497:a22sc %? %@2152sc!1q0?
 %f+ 		if \(agent_adv\.nqueue\)
 			memmove\(agent_adv\.queue, agent_adv\.queue \+ 1,
 				agent_adv\.nqueue \* sizeof\(\*agent_adv\.queue\)\);
 		agent_adv\.busy = 1;
 		agent_adv\.num = w\.n;3??0?
-3??m 56220reg p OK agent.c:4516:a32sc %? %@2152sc!1q0?
+3??m 56220reg p OK agent.c:4497:a32sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		agent_adv\.nqueue--;$4??0?
-4??+1m 56220reg p OK agent.c:4516:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 56220reg p OK agent.c:4497:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ 		pthread_mutex_unlock\(&agent_adv\.mtx\);
 
 5??0?
-5??-5m 56220reg p OK agent.c:4516:a52sc %? %@2152sc!1q0?
+5??-5m 56220reg p OK agent.c:4497:a52sc %? %@2152sc!1q0?
 %f+ ...........\.n..e....;
 ............a.....u....
 ..	m...o......nt.........e...g.......\..ue.. ...,
@@ -2558,23 +2558,23 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 ..............x_u...c...age.._a........
 
 6??0?
-6??+1m 56220reg p OK agent.c:4516:a62sc %? %@2152sc!1q0?
+6??+1m 56220reg p OK agent.c:4497:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		agent_adv\.nqueue--;.*?
 (		if \(agent_adv\.nqueue\))7??0?
-grp 07??m 56220reg p OK agent.c:4516:a72sc %? %@2152sc!1q0?
+grp 07??m 56220reg p OK agent.c:4497:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		if \(agent_adv\.quit\) \{
 			/\* The mutex is held: the tail below lets it go\. \*/
 			agent_adv_untake\(\);.*(			free\(j\.text\);)
 			post = 0;
 			lost = 1;8??0?
-grp 08??-23m 56220reg p OK agent.c:4516:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-23m 56220reg p OK agent.c:4497:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			nanosleep\(&ts, NULL\);
 			pthread_mutex_lock\(&agent_adv\.mtx\);
 		}.*(		else if \(!post && killed\))
 			lost = 2;
 		/\* The worker never touches b-9: the reason waits here for the main9??0?
-grp 09??-27m 56220reg p OK agent.c:4516:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:45162sc %? %@2132sc!0?
+grp 09??-27m 56220reg p OK agent.c:4497:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44972sc %? %@2132sc!0?
 ?0?
 %f+ 		pthread_mutex_unlock\(&agent_adv\.mtx\);
 
@@ -2585,39 +2585,39 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 %f+ 		text = agent_adv_ask\(&w, &st\);
 
 		pthread_mutex_lock\(&agent_adv\.mtx\);2??0?
-2??m 57220reg p OK agent.c:4523:a22sc %? %@2152sc!1q0?
+2??m 57220reg p OK agent.c:4504:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		text = agent_adv_ask\(&w, &st\);$3??0?
-3??m 57220reg p OK agent.c:4523:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 57220reg p OK agent.c:4504:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 		pthread_mutex_unlock\(&agent_adv\.mtx\);
 
 4??0?
-4??+2m 57220reg p OK agent.c:4523:a42sc %? %@2152sc!1q0?
+4??+2m 57220reg p OK agent.c:4504:a42sc %? %@2152sc!1q0?
 %f+ 
 		pthread_mutex_lock\(&agent_adv\.mtx\);5??0?
-5??-1m 57220reg p OK agent.c:4523:a52sc %? %@2152sc!1q0?
+5??-1m 57220reg p OK agent.c:4504:a52sc %? %@2152sc!1q0?
 %f+ ..pt...a....te._..l....&...n...d......;
 
 	....t.........a.v.......,..s...
 
 ......e.._m.............e.t.a........6??0?
-6??+2m 57220reg p OK agent.c:4523:a62sc %? %@2152sc!1q0?
+6??+2m 57220reg p OK agent.c:4504:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		pthread_mutex_unlock\(&agent_adv\.mtx\);.*?
 .*?
 (		text = agent_adv_ask\(&w, &st\);)7??0?
-grp 07??m 57220reg p OK agent.c:4523:a72sc %? %@2152sc!1q0?
+grp 07??m 57220reg p OK agent.c:4504:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		if \(agent_adv\.quit\) \{
 			/\* The mutex is held: the tail below lets it go\. \*/
 			agent_adv_untake\(\);.*(			free\(j\.text\);)
 			post = 0;
 			lost = 1;8??0?
-grp 08??-16m 57220reg p OK agent.c:4523:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-16m 57220reg p OK agent.c:4504:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			nanosleep\(&ts, NULL\);
 			pthread_mutex_lock\(&agent_adv\.mtx\);
 		}.*(		else if \(!post && killed\))
 			lost = 2;
 		/\* The worker never touches b-9: the reason waits here for the main9??0?
-grp 09??-20m 57220reg p OK agent.c:4523:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:45232sc %? %@2132sc!0?
+grp 09??-20m 57220reg p OK agent.c:4504:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:45042sc %? %@2132sc!0?
 ?0?
 %f+ 
 		pthread_mutex_lock\(&agent_adv\.mtx\);
@@ -2634,18 +2634,18 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 		j\.n = w\.n;
 		j\.text = text;
 		j\.st = st;2??0?
-2??m 58220reg p OK agent.c:4526:a22sc %? %@2152sc!1q0?
+2??m 58220reg p OK agent.c:4507:a22sc %? %@2152sc!1q0?
 %f+ 		agent_adv\.busy = 0;
 		killed = agent_adv\.killed;
 		agent_adv\.killed = 0;3??0?
-3??m 58220reg p OK agent.c:4526:a32sc %? %@2152sc!1q0?
+3??m 58220reg p OK agent.c:4507:a32sc %? %@2152sc!1q0?
 %f+ 
 		pthread_mutex_lock\(&agent_adv\.mtx\);4??0?
-4??+2m 58220reg p OK agent.c:4526:a42sc %? %@2152sc!1q0?
+4??+2m 58220reg p OK agent.c:4507:a42sc %? %@2152sc!1q0?
 %f+ 		j\.n = w\.n;
 		j\.text = text;
 		j\.st = st;5??0?
-5??-3m 58220reg p OK agent.c:4526:a52sc %? %@2152sc!1q0?
+5??-3m 58220reg p OK agent.c:4507:a52sc %? %@2152sc!1q0?
 %f+ 
 .	........m...._lo................x.;
 ......t.a.....s....0.
@@ -2654,24 +2654,24 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 .	j\.........
 .	....x..=..e..;
 		..s. ....;6??0?
-6??+2m 58220reg p OK agent.c:4526:a62sc %? %@2152sc!1q0?
+6??+2m 58220reg p OK agent.c:4507:a62sc %? %@2152sc!1q0?
 grp 1%f+ .*?
 		pthread_mutex_lock\(&agent_adv\.mtx\);.*?
 (		agent_adv\.busy = 0;)7??0?
-grp 07??m 58220reg p OK agent.c:4526:a72sc %? %@2152sc!1q0?
+grp 07??m 58220reg p OK agent.c:4507:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		if \(agent_adv\.quit\) \{
 			/\* The mutex is held: the tail below lets it go\. \*/
 			agent_adv_untake\(\);.*(			free\(j\.text\);)
 			post = 0;
 			lost = 1;8??0?
-grp 08??-13m 58220reg p OK agent.c:4526:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-13m 58220reg p OK agent.c:4507:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			nanosleep\(&ts, NULL\);
 			pthread_mutex_lock\(&agent_adv\.mtx\);
 		}.*(		else if \(!post && killed\))
 			lost = 2;
 		/\* The worker never touches b-9: the reason waits here for the main9??0?
-grp 09??-17m 58220reg p OK agent.c:4526:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:45262sc %? %@2132sc!0?
+grp 09??-17m 58220reg p OK agent.c:4507:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:45072sc %? %@2132sc!0?
 ?0?
 %f+ 		j\.text = text;
 		j\.st = st;
@@ -2689,19 +2689,19 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 		post = !agent_adv\.quit && \(!killed \|\| st == 0\);
 		lost = 0;
 		if \(post && agent_adv\.nout == ADV_OUT_MAX\) \{2??0?
-2??m 59220reg p OK agent.c:4533:a22sc %? %@2152sc!1q0?
+2??m 59220reg p OK agent.c:4514:a22sc %? %@2152sc!1q0?
 %f+ 		/\* A whole answer is kept even when the spear took the endpoint back
 		 \* on the way in: discarding it asks the same entry again and pays
 		 \* for the model twice\. Only a cut mid-reply is thrown away\. \*/3??0?
-3??m 59220reg p OK agent.c:4533:a32sc %? %@2152sc!1q0?
+3??m 59220reg p OK agent.c:4514:a32sc %? %@2152sc!1q0?
 %f+ 		j\.text = text;
 		j\.st = st;
 		j\.attempt = w\.attempt;4??0?
-4??+3m 59220reg p OK agent.c:4533:a42sc %? %@2152sc!1q0?
+4??+3m 59220reg p OK agent.c:4514:a42sc %? %@2152sc!1q0?
 %f+ 		post = !agent_adv\.quit && \(!killed \|\| st == 0\);
 		lost = 0;
 		if \(post && agent_adv\.nout == ADV_OUT_MAX\) \{5??0?
-5??-3m 59220reg p OK agent.c:4533:a52sc %? %@2152sc!1q0?
+5??-3m 59220reg p OK agent.c:4514:a52sc %? %@2152sc!1q0?
 %f+ 	..\.te..........
 ...\... . s..
 .....t.e..t....\.........
@@ -2711,25 +2711,25 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 ....s........n._.d.......&..\(..i..e...........0\).
 	..o.....0.
 .................n..a..\.......= ......T.......6??0?
-6??+3m 59220reg p OK agent.c:4533:a62sc %? %@2152sc!1q0?
+6??+3m 59220reg p OK agent.c:4514:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		j\.text = text;.*?
 		j\.st = st;.*?
 		j\.attempt = w\.attempt;.*?
 (		/\* A whole answer is kept even when the spear took the endpoint back)7??0?
-grp 07??m 59220reg p OK agent.c:4533:a72sc %? %@2152sc!1q0?
+grp 07??m 59220reg p OK agent.c:4514:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		if \(agent_adv\.quit\) \{
 			/\* The mutex is held: the tail below lets it go\. \*/
 			agent_adv_untake\(\);.*(			free\(j\.text\);)
 			post = 0;
 			lost = 1;8??0?
-grp 08??-6m 59220reg p OK agent.c:4533:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 59220reg p OK agent.c:4514:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			nanosleep\(&ts, NULL\);
 			pthread_mutex_lock\(&agent_adv\.mtx\);
 		}.*(		else if \(!post && killed\))
 			lost = 2;
 		/\* The worker never touches b-9: the reason waits here for the main9??0?
-grp 09??-10m 59220reg p OK agent.c:4533:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:45332sc %? %@2132sc!0?
+grp 09??-10m 59220reg p OK agent.c:4514:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:45142sc %? %@2132sc!0?
 ?0?
 %f+ 			post = 0;
 			lost = 1;
@@ -2739,39 +2739,39 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 1??+3m 601q0?
 %f+ 		else if \(!post && killed\)
 			lost = 2;2??0?
-2??m 60220reg p OK agent.c:4543:a22sc %? %@2152sc!1q0?
+2??m 60220reg p OK agent.c:4524:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		else if \(!post && killed\)$3??0?
-3??m 60220reg p OK agent.c:4543:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 60220reg p OK agent.c:4524:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 			post = 0;
 			lost = 1;
 		}4??0?
-4??+3m 60220reg p OK agent.c:4543:a42sc %? %@2152sc!1q0?
+4??+3m 60220reg p OK agent.c:4524:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^			lost = 2;$5??0?
-5??-1m 60220reg p OK agent.c:4543:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 60220reg p OK agent.c:4524:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ ......... .;
 ...l..t.. 1.
 	..
 	..l..........s.....k......
 ..	.os......6??0?
-6??+3m 60220reg p OK agent.c:4543:a62sc %? %@2152sc!1q0?
+6??+3m 60220reg p OK agent.c:4524:a62sc %? %@2152sc!1q0?
 grp 1%f+ 			post = 0;.*?
 			lost = 1;.*?
 		}.*?
 (		else if \(!post && killed\))7??0?
-grp 07??m 60220reg p OK agent.c:4543:a72sc %? %@2152sc!1q0?
+grp 07??m 60220reg p OK agent.c:4524:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		lost = 0;
 		if \(post && agent_adv\.nout == ADV_OUT_MAX\) \{
 			free\(j\.text\);.*(			snprintf\(agent_adv\.lost, sizeof\(agent_adv\.lost\),)
 				"entry %lu answer %s; it is asked again", w\.n,
 				lost == 2 \? "cut mid-reply" :8??0?
-grp 08??-5m 60220reg p OK agent.c:4543:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 60220reg p OK agent.c:4524:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		 \* on the way in: discarding it asks the same entry again and pays
 		 \* for the model twice\. Only a cut mid-reply is thrown away\. \*/
 		post = !agent_adv\.quit && \(!killed \|\| st == 0\);.*(				"dropped, too many waiting"\);)
 		if \(post\) \{
 			if \(agent_adv\.nout == agent_adv\.omax\) \{9??0?
-grp 09??-8m 60220reg p OK agent.c:4543:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:45432sc %? %@2132sc!0?
+grp 09??-8m 60220reg p OK agent.c:4524:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:45242sc %? %@2132sc!0?
 ?0?
 %f+ 			lost = 2;
 		/\* The worker never touches b-9: the reason waits here for the main
@@ -2779,20 +2779,20 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 		if \(lost\)1??0?
 1??m 611q0?
 ;0fr.,$f+ ^			lost = 2;$4??0?
-4??m 61220reg p OK agent.c:4544:a42sc %? %@2152sc!fr 981qfr 980?
+4??m 61220reg p OK agent.c:4525:a42sc %? %@2152sc!fr 981qfr 980?
 m 01;0grp 1%f> 		lost = 0;
 		if \(post && agent_adv\.nout == ADV_OUT_MAX\) \{
 			free\(j\.text\);.*(			snprintf\(agent_adv\.lost, sizeof\(agent_adv\.lost\),)
 				"entry %lu answer %s; it is asked again", w\.n,
 				lost == 2 \? "cut mid-reply" :8??0?
-grp 08??-4m 61220reg p OK agent.c:4544:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 61220reg p OK agent.c:4525:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		 \* on the way in: discarding it asks the same entry again and pays
 		 \* for the model twice\. Only a cut mid-reply is thrown away\. \*/
 		post = !agent_adv\.quit && \(!killed \|\| st == 0\);.*(				"dropped, too many waiting"\);)
 		if \(post\) \{
 			if \(agent_adv\.nout == agent_adv\.omax\) \{9??0?
-grp 09??-7m 61220reg p OK agent.c:4544:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:45442sc %? %@2132sc!0?
+grp 09??-7m 61220reg p OK agent.c:4525:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:45252sc %? %@2132sc!0?
 ?0?
 %f+ 			agent_adv_nudge\(\);
 	}
@@ -2808,18 +2808,18 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 	agent_adv\.nout = 0;
 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 	return NULL;2??0?
-2??m 62220reg p OK agent.c:4576:a22sc %? %@2152sc!1q0?
+2??m 62220reg p OK agent.c:4557:a22sc %? %@2152sc!1q0?
 %f+ 	for \(int i = 0; i < agent_adv\.nout; i\+\+\)
 		free\(agent_adv\.out\[i]\.text\);3??0?
-3??m 62220reg p OK agent.c:4576:a32sc %? %@2152sc!1q0?
+3??m 62220reg p OK agent.c:4557:a32sc %? %@2152sc!1q0?
 %f+ 			agent_adv_nudge\(\);
 	}
 	agent_adv_untake\(\);4??0?
-4??+3m 62220reg p OK agent.c:4576:a42sc %? %@2152sc!1q0?
+4??+3m 62220reg p OK agent.c:4557:a42sc %? %@2152sc!1q0?
 %f+ 	agent_adv\.nout = 0;
 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 	return NULL;5??0?
-5??-2m 62220reg p OK agent.c:4576:a52sc %? %@2152sc!1q0?
+5??-2m 62220reg p OK agent.c:4557:a52sc %? %@2152sc!1q0?
 %f+ ..........d.....ge.\).
 	.
 	ag.n..a...un.....\);
@@ -2828,25 +2828,25 @@ static void \*agent_adv_worker\(void \*unused\)3??0?
 	...n..a....o.. ..0.
 .p......_m..e._u.l.c..&a.....a.v.mtx..
 ..e......U.L.6??0?
-6??+3m 62220reg p OK agent.c:4576:a62sc %? %@2152sc!1q0?
+6??+3m 62220reg p OK agent.c:4557:a62sc %? %@2152sc!1q0?
 grp 1%f+ 			agent_adv_nudge\(\);.*?
 	}.*?
 	agent_adv_untake\(\);.*?
 (	for \(int i = 0; i < agent_adv\.nout; i\+\+\))7??0?
-grp 07??m 62220reg p OK agent.c:4576:a72sc %? %@2152sc!1q0?
+grp 07??m 62220reg p OK agent.c:4557:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		/\* A lost answer must be reported and the entry re-offered, so the
 		 \* main thread is woken for it too\. \*/
 		if \(post \|\| lost\).*(/\* What the sleeper answered, oldest first: raw text to b-9, rating to b-6)
  \* \(held in memory only while b-6 is held\)\. One answer per entry: what the
  \* model said is taken as it came, so an entry is never asked twice\. Main8??0?
-grp 08??-7m 62220reg p OK agent.c:4576:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 62220reg p OK agent.c:4557:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		pthread_mutex_unlock\(&agent_adv\.mtx\);
 		free\(w\.sys\);
 		free\(w\.prompt\);.*( \* thread\. \*/)
 static void agent_adv_collect\(void\)
 \{9??0?
-grp 09??-10m 62220reg p OK agent.c:4576:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:45762sc %? %@2132sc!0?
+grp 09??-10m 62220reg p OK agent.c:4557:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:45572sc %? %@2132sc!0?
 ?0?
 %f+ 		st = js\[i]\.st;
 		attempt = js\[i]\.attempt;
@@ -2858,24 +2858,24 @@ static void agent_adv_collect\(void\)
 %f+ 		st = js\[i]\.st;
 		attempt = js\[i]\.attempt;
 		if \(n == ADV_NAME\) \{4??0?
-4??+2m 63220reg p OK agent.c:4608:a42sc %? %@2152sc!1q0?
+4??+2m 63220reg p OK agent.c:4589:a42sc %? %@2152sc!1q0?
 grp 1%f+ 		st = js\[i]\.st;.*?
 		attempt = js\[i]\.attempt;.*?
 (		if \(n == ADV_NAME\) \{)7??0?
-grp 07??m 63220reg p OK agent.c:4608:a72sc %? %@2152sc!1q0?
+grp 07??m 63220reg p OK agent.c:4589:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		agent_adv_note\("%s", lost\);
 	for \(i = 0; i < cnt; i\+\+\) \{
 		n = js\[i]\.n;.*(		if \(!js\[i]\.text\) \{)
 			if \(st == 7\) \{
 				agent_adv_note\("endpoint unreachable; "8??0?
-grp 08??-5m 63220reg p OK agent.c:4608:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 63220reg p OK agent.c:4589:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	agent_adv\.lost\[0] = '\''\\0'\'';
 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 	if \(\*lost\).*(					":adv off for this session"\);)
 				agent_adv\.disabled = 1;
 				i\+\+;	/\* the rest are not looked at \*/9??0?
-grp 09??-8m 63220reg p OK agent.c:4608:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:46082sc %? %@2132sc!0?
+grp 09??-8m 63220reg p OK agent.c:4589:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:45892sc %? %@2132sc!0?
 ?0?
 %f+ 
 /\* Whether entry n still wants a rating: the spear may have rated it, or a
@@ -2889,17 +2889,17 @@ static int agent_adv_wanted\(unsigned long n\)
  \* thread must neither set nor read it here\. \*/
 static int agent_adv_wanted\(unsigned long n\)
 \{2??0?
-2??m 64220reg p OK agent.c:4735:a22sc %? %@2152sc!1q0?
+2??m 64220reg p OK agent.c:4716:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^ \* argument: agent_adv\.num is the worker'\''s in-flight entry and the main$3??0?
-3??m 64220reg p OK agent.c:4735:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 64220reg p OK agent.c:4716:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 
 /\* Whether entry n still wants a rating: the spear may have rated it, or a
  \* compaction dropped it, while the request ran\. The entry comes in as an4??0?
-4??+3m 64220reg p OK agent.c:4735:a42sc %? %@2152sc!1q0?
+4??+3m 64220reg p OK agent.c:4716:a42sc %? %@2152sc!1q0?
 %f+  \* thread must neither set nor read it here\. \*/
 static int agent_adv_wanted\(unsigned long n\)
 \{5??0?
-5??-1m 64220reg p OK agent.c:4735:a52sc %? %@2152sc!1q0?
+5??-1m 64220reg p OK agent.c:4716:a52sc %? %@2152sc!1q0?
 %f+ 
 .. .he.h............ti...w......................................d ........
 ....o.........d...........w..l...h....q..s.....\...h. e.... c.m.s....a....
@@ -2907,25 +2907,25 @@ static int agent_adv_wanted\(unsigned long n\)
 ...t........st.n..t....... ....r...... ....\..\*.
 .t..ic i.t.a...t..........d.......e..lo.. ..
 \{6??0?
-6??+3m 64220reg p OK agent.c:4735:a62sc %? %@2152sc!1q0?
+6??+3m 64220reg p OK agent.c:4716:a62sc %? %@2152sc!1q0?
 grp 1%f+ .*?
 /\* Whether entry n still wants a rating: the spear may have rated it, or a.*?
  \* compaction dropped it, while the request ran\. The entry comes in as an.*?
 ( \* argument: agent_adv\.num is the worker'\''s in-flight entry and the main)7??0?
-grp 07??m 64220reg p OK agent.c:4735:a72sc %? %@2152sc!1q0?
+grp 07??m 64220reg p OK agent.c:4716:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> done:
 	free\(prose\);
 }.*(	int cnt = agent_spans\(&spans\);)
 	int keep = \(s = agent_adv_live\(spans, cnt, n, floor\)\) &&
 		agent_adv_open\(s\);8??0?
-grp 08??-6m 64220reg p OK agent.c:4735:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 64220reg p OK agent.c:4716:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			want\);
 		agent_adv_stage\(want, -1, prose\);
 	}.*(/\* A descriptor the main loop must never wait on\. \*/)
 static void agent_adv_nb\(int fd\)
 \{9??0?
-grp 09??-13m 64220reg p OK agent.c:4735:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:47352sc %? %@2132sc!0?
+grp 09??-13m 64220reg p OK agent.c:4716:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:47162sc %? %@2132sc!0?
 ?0?
 %f+ 		fcntl\(fd, F_SETFL, fl \| O_NONBLOCK\);
 }
@@ -2951,7 +2951,7 @@ static void agent_adv_free_set\(int on\)
 static void agent_adv_free_set\(int on\)
 \{
 	pthread_mutex_lock\(&agent_adv\.mtx\);2??0?
-2??m 65220reg p OK agent.c:4756:a22sc %? %@2152sc!1q0?
+2??m 65220reg p OK agent.c:4737:a22sc %? %@2152sc!1q0?
 %f+ /\* The handshake is one flag: agent_adv_free is set before the input wait
  \* and cleared the moment the session wants the model\. \*/
 
@@ -2960,15 +2960,15 @@ static void agent_adv_free_set\(int on\)
  \* but a bare store next to a locked load is the one place where the
  \* handshake could be seen half-done\. \*/
 static void agent_adv_free_set\(int on\)3??0?
-3??m 65220reg p OK agent.c:4756:a32sc %? %@2152sc!1q0?
+3??m 65220reg p OK agent.c:4737:a32sc %? %@2152sc!1q0?
 %f+ 		fcntl\(fd, F_SETFL, fl \| O_NONBLOCK\);
 }
 
 4??0?
-4??+3m 65220reg p OK agent.c:4756:a42sc %? %@2152sc!1q0?
+4??+3m 65220reg p OK agent.c:4737:a42sc %? %@2152sc!1q0?
 %f+ \{
 	pthread_mutex_lock\(&agent_adv\.mtx\);5??0?
-5??-8m 65220reg p OK agent.c:4756:a52sc %? %@2152sc!1q0?
+5??-8m 65220reg p OK agent.c:4737:a52sc %? %@2152sc!1q0?
 %f+ ..........,.F_.E........\| ....N.......
 }
 
@@ -2982,25 +2982,25 @@ static void agent_adv_free_set\(int on\)3??0?
 ...............n._....................
 \{
 	...r...............&.............\).6??0?
-6??+3m 65220reg p OK agent.c:4756:a62sc %? %@2152sc!1q0?
+6??+3m 65220reg p OK agent.c:4737:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		fcntl\(fd, F_SETFL, fl \| O_NONBLOCK\);.*?
 }.*?
 .*?
 (/\* The handshake is one flag: agent_adv_free is set before the input wait)7??0?
-grp 07??m 65220reg p OK agent.c:4756:a72sc %? %@2152sc!1q0?
+grp 07??m 65220reg p OK agent.c:4737:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-156m 65220reg p OK agent.c:4756:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-156m 65220reg p OK agent.c:4737:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-159m 65220reg p OK agent.c:4756:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:47562sc %? %@2132sc!0?
+grp 09??-159m 65220reg p OK agent.c:4737:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:47372sc %? %@2132sc!0?
 ?0?
 %f+ \{
 	pthread_mutex_lock\(&agent_adv\.mtx\);
@@ -3015,17 +3015,17 @@ static void agent_adv_write\(int loud\)
 }
 
 2??0?
-2??m 66220reg p OK agent.c:4766:a22sc %? %@2152sc!1q0?
+2??m 66220reg p OK agent.c:4747:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	agent_adv_free = on;$3??0?
-3??m 66220reg p OK agent.c:4766:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 66220reg p OK agent.c:4747:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ \{
 	pthread_mutex_lock\(&agent_adv\.mtx\);4??0?
-4??+2m 66220reg p OK agent.c:4766:a42sc %? %@2152sc!1q0?
+4??+2m 66220reg p OK agent.c:4747:a42sc %? %@2152sc!1q0?
 %f+ 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 }
 
 5??0?
-5??-1m 66220reg p OK agent.c:4766:a52sc %? %@2152sc!1q0?
+5??-1m 66220reg p OK agent.c:4747:a52sc %? %@2152sc!1q0?
 %f+ \{
 .......d.m...._........e...........;
 .a...._..._fr.. =.o..
@@ -3033,24 +3033,24 @@ static void agent_adv_write\(int loud\)
 }
 
 6??0?
-6??+2m 66220reg p OK agent.c:4766:a62sc %? %@2152sc!1q0?
+6??+2m 66220reg p OK agent.c:4747:a62sc %? %@2152sc!1q0?
 grp 1%f+ \{.*?
 	pthread_mutex_lock\(&agent_adv\.mtx\);.*?
 (	agent_adv_free = on;)7??0?
-grp 07??m 66220reg p OK agent.c:4766:a72sc %? %@2152sc!1q0?
+grp 07??m 66220reg p OK agent.c:4747:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-146m 66220reg p OK agent.c:4766:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-146m 66220reg p OK agent.c:4747:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-149m 66220reg p OK agent.c:4766:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:47662sc %? %@2132sc!0?
+grp 09??-149m 66220reg p OK agent.c:4747:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:47472sc %? %@2132sc!0?
 ?0?
 %f+ 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 }
@@ -3066,19 +3066,19 @@ static void agent_adv_stop\(void\)
  \* under the mutex, so it is never a process already reaped\. \*/
 static void agent_adv_stop\(void\)
 \{2??0?
-2??m 67220reg p OK agent.c:4770:a22sc %? %@2152sc!1q0?
+2??m 67220reg p OK agent.c:4751:a22sc %? %@2152sc!1q0?
 %f+ /\* End the request the sleeper has in flight, if any: the entry goes back to
  \* the queue unrated, so the next downtime asks it again\. The pid is read
  \* under the mutex, so it is never a process already reaped\. \*/
 static void agent_adv_stop\(void\)3??0?
-3??m 67220reg p OK agent.c:4770:a32sc %? %@2152sc!1q0?
+3??m 67220reg p OK agent.c:4751:a32sc %? %@2152sc!1q0?
 %f+ 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 }
 
 4??0?
-4??+3m 67220reg p OK agent.c:4770:a42sc %? %@2152sc!1q0?
+4??+3m 67220reg p OK agent.c:4751:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^\{$5??0?
-5??-4m 67220reg p OK agent.c:4770:a52sc %? %@2152sc!fr 981qfr 980?
+5??-4m 67220reg p OK agent.c:4751:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ .p.........t.x....o.......n._a..\.m.x..
 }
 
@@ -3087,25 +3087,25 @@ static void agent_adv_stop\(void\)3??0?
 .\* ......t.e....e........ ..............c.s. .....d............
 .....c..oi..a.....a......p\(.oid\)
 \{6??0?
-6??+3m 67220reg p OK agent.c:4770:a62sc %? %@2152sc!1q0?
+6??+3m 67220reg p OK agent.c:4751:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	pthread_mutex_unlock\(&agent_adv\.mtx\);.*?
 }.*?
 .*?
 (/\* End the request the sleeper has in flight, if any: the entry goes back to)7??0?
-grp 07??m 67220reg p OK agent.c:4770:a72sc %? %@2152sc!1q0?
+grp 07??m 67220reg p OK agent.c:4751:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-142m 67220reg p OK agent.c:4770:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-142m 67220reg p OK agent.c:4751:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-145m 67220reg p OK agent.c:4770:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:47702sc %? %@2132sc!0?
+grp 09??-145m 67220reg p OK agent.c:4751:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:47512sc %? %@2132sc!0?
 ?0?
 %f+ \{
 	agent_adv_mtxinit\(\);
@@ -3113,49 +3113,49 @@ static void agent_adv_write\(int loud\)
 1??+1m 681q0?
 %f+ 	agent_adv_mtxinit\(\);
 	pid_t pid;2??0?
-2??m 68220reg p OK agent.c:4775:a22sc %? %@2152sc!1q0?
+2??m 68220reg p OK agent.c:4756:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	agent_adv_mtxinit\(\);$3??0?
-3??m 68220reg p OK agent.c:4775:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 68220reg p OK agent.c:4756:a32sc %? %@2152sc!fr 981qfr 980?
 ;0fr.,$f+ ^\{$4??0?
-4??+1m 68220reg p OK agent.c:4775:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 68220reg p OK agent.c:4756:a42sc %? %@2152sc!fr 981qfr 980?
 ;0fr.,$f+ ^	pid_t pid;$5??0?
-5??-1m 68220reg p OK agent.c:4775:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 68220reg p OK agent.c:4756:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ \{
 .ag......v.m.x.n.....
 ..........;6??0?
-6??+1m 68220reg p OK agent.c:4775:a62sc %? %@2152sc!1q0?
+6??+1m 68220reg p OK agent.c:4756:a62sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-137m 68220reg p OK agent.c:4775:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-137m 68220reg p OK agent.c:4756:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-140m 68220reg p OK agent.c:4775:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;8;9??!219reg agent.c:47752sc %? %@2132sc!0?
+grp 09??-140m 68220reg p OK agent.c:4756:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;8;9??!219reg agent.c:47562sc %? %@2132sc!0?
 ?0?
 %f+ 	pid_t pid;
 	pthread_mutex_lock\(&agent_adv\.mtx\);1??0?
 1??m 691q0?
 ;0fr.,$f+ ^	pid_t pid;$4??0?
-4??m 69220reg p OK agent.c:4776:a42sc %? %@2152sc!fr 981qfr 980?
+4??m 69220reg p OK agent.c:4757:a42sc %? %@2152sc!fr 981qfr 980?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-136m 69220reg p OK agent.c:4776:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-136m 69220reg p OK agent.c:4757:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-139m 69220reg p OK agent.c:4776:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:47762sc %? %@2132sc!0?
+grp 09??-139m 69220reg p OK agent.c:4757:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:47572sc %? %@2132sc!0?
 ?0?
 %f+ 	pthread_mutex_lock\(&agent_adv\.mtx\);
 	agent_adv_free = 0;
@@ -3173,18 +3173,18 @@ static void agent_adv_write\(int loud\)
 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 	if \(pid > 0\)
 		kill\(-pid, SIGKILL\);2??0?
-2??m 70220reg p OK agent.c:4778:a22sc %? %@2152sc!1q0?
+2??m 70220reg p OK agent.c:4759:a22sc %? %@2152sc!1q0?
 %f+ 	agent_adv_free = 0;
 	pid = agent_adv\.pid;
 	if \(pid > 0\)
 		agent_adv\.killed = 1;3??0?
-3??m 70220reg p OK agent.c:4778:a32sc %? %@2152sc!1q0?
+3??m 70220reg p OK agent.c:4759:a32sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	pthread_mutex_lock\(&agent_adv\.mtx\);$4??0?
-4??+1m 70220reg p OK agent.c:4778:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 70220reg p OK agent.c:4759:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 	if \(pid > 0\)
 		kill\(-pid, SIGKILL\);5??0?
-5??-4m 70220reg p OK agent.c:4778:a52sc %? %@2152sc!1q0?
+5??-4m 70220reg p OK agent.c:4759:a52sc %? %@2152sc!1q0?
 %f+ ....rea.........oc.......t.a.v\...x.;
 ......_a....... . ..
 ...... ..en._...\..i..
@@ -3193,23 +3193,23 @@ static void agent_adv_write\(int loud\)
 	......d..........o.....ge....dv.m.x..
 .i. ...d...0.
 	...l....i.....GK....;6??0?
-6??+1m 70220reg p OK agent.c:4778:a62sc %? %@2152sc!1q0?
+6??+1m 70220reg p OK agent.c:4759:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	pthread_mutex_lock\(&agent_adv\.mtx\);.*?
 (	agent_adv_free = 0;)7??0?
-grp 07??m 70220reg p OK agent.c:4778:a72sc %? %@2152sc!1q0?
+grp 07??m 70220reg p OK agent.c:4759:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-134m 70220reg p OK agent.c:4778:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-134m 70220reg p OK agent.c:4759:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-137m 70220reg p OK agent.c:4778:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:47782sc %? %@2132sc!0?
+grp 09??-137m 70220reg p OK agent.c:4759:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:47592sc %? %@2132sc!0?
 ?0?
 %f+ 		kill\(-pid, SIGKILL\);
 }
@@ -3225,19 +3225,19 @@ void agent_adv_service\(void\)
 void agent_adv_service\(void\)
 \{
 	char buf\[64];2??0?
-2??m 71220reg p OK agent.c:4787:a22sc %? %@2152sc!1q0?
+2??m 71220reg p OK agent.c:4768:a22sc %? %@2152sc!1q0?
 %f+ /\* The input wait returned, or a round ended: take what the sleeper answered
  \* and hand it more prompts, then give it the endpoint back\. \*/
 void agent_adv_service\(void\)3??0?
-3??m 71220reg p OK agent.c:4787:a32sc %? %@2152sc!1q0?
+3??m 71220reg p OK agent.c:4768:a32sc %? %@2152sc!1q0?
 %f+ 		kill\(-pid, SIGKILL\);
 }
 
 4??0?
-4??+3m 71220reg p OK agent.c:4787:a42sc %? %@2152sc!1q0?
+4??+3m 71220reg p OK agent.c:4768:a42sc %? %@2152sc!1q0?
 %f+ \{
 	char buf\[64];5??0?
-5??-3m 71220reg p OK agent.c:4787:a52sc %? %@2152sc!1q0?
+5??-3m 71220reg p OK agent.c:4768:a52sc %? %@2152sc!1q0?
 %f+ ..k.l.........IG.I....
 }
 
@@ -3246,25 +3246,25 @@ void agent_adv_service\(void\)3??0?
 ..i. ..e.....v....v..e.v....
 \{
 ..h...b.f.....6??0?
-6??+3m 71220reg p OK agent.c:4787:a62sc %? %@2152sc!1q0?
+6??+3m 71220reg p OK agent.c:4768:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		kill\(-pid, SIGKILL\);.*?
 }.*?
 .*?
 (/\* The input wait returned, or a round ended: take what the sleeper answered)7??0?
-grp 07??m 71220reg p OK agent.c:4787:a72sc %? %@2152sc!1q0?
+grp 07??m 71220reg p OK agent.c:4768:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-125m 71220reg p OK agent.c:4787:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-125m 71220reg p OK agent.c:4768:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-128m 71220reg p OK agent.c:4787:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:47872sc %? %@2132sc!0?
+grp 09??-128m 71220reg p OK agent.c:4768:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:47682sc %? %@2132sc!0?
 ?0?
 %f+ \{
 	char buf\[64];
@@ -3275,38 +3275,38 @@ static void agent_adv_write\(int loud\)
 %f+ 	if \(!agent_adv\.on \|\| agent_adv\.disabled\)
 		return;
 	while \(agent_adv\.notify\[0] >= 0 &&2??0?
-2??m 72220reg p OK agent.c:4792:a22sc %? %@2152sc!1q0?
+2??m 72220reg p OK agent.c:4773:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	if \(!agent_adv\.on \|\| agent_adv\.disabled\)$3??0?
-3??m 72220reg p OK agent.c:4792:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 72220reg p OK agent.c:4773:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ \{
 	char buf\[64];4??0?
-4??+2m 72220reg p OK agent.c:4792:a42sc %? %@2152sc!1q0?
+4??+2m 72220reg p OK agent.c:4773:a42sc %? %@2152sc!1q0?
 %f+ 		return;
 	while \(agent_adv\.notify\[0] >= 0 &&5??0?
-5??-1m 72220reg p OK agent.c:4792:a52sc %? %@2152sc!1q0?
+5??-1m 72220reg p OK agent.c:4773:a52sc %? %@2152sc!1q0?
 %f+ \{
 .......u.....;
 ..f....ge............ .g..._a.v.d.s.b...\)
 .	r......
 ..hil..\(a......dv.....f....... 0 ..6??0?
-6??+2m 72220reg p OK agent.c:4792:a62sc %? %@2152sc!1q0?
+6??+2m 72220reg p OK agent.c:4773:a62sc %? %@2152sc!1q0?
 grp 1%f+ \{.*?
 	char buf\[64];.*?
 (	if \(!agent_adv\.on \|\| agent_adv\.disabled\))7??0?
-grp 07??m 72220reg p OK agent.c:4792:a72sc %? %@2152sc!1q0?
+grp 07??m 72220reg p OK agent.c:4773:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-120m 72220reg p OK agent.c:4792:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-120m 72220reg p OK agent.c:4773:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-123m 72220reg p OK agent.c:4792:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:47922sc %? %@2132sc!0?
+grp 09??-123m 72220reg p OK agent.c:4773:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:47732sc %? %@2132sc!0?
 ?0?
 %f+ 		return;
 	while \(agent_adv\.notify\[0] >= 0 &&
@@ -3319,59 +3319,59 @@ static void agent_adv_write\(int loud\)
 	agent_adv_collect\(\);
 	if \(!agent_adv\.on \|\| agent_adv\.disabled\)
 		return;2??0?
-2??m 73220reg p OK agent.c:4795:a22sc %? %@2152sc!1q0?
+2??m 73220reg p OK agent.c:4776:a22sc %? %@2152sc!1q0?
 %f+ 			read\(agent_adv\.notify\[0], buf, sizeof\(buf\)\) > 0\);
 	agent_adv_collect\(\);
 	if \(!agent_adv\.on \|\| agent_adv\.disabled\)3??0?
-3??m 73220reg p OK agent.c:4795:a32sc %? %@2152sc!1q0?
+3??m 73220reg p OK agent.c:4776:a32sc %? %@2152sc!1q0?
 %f+ 		return;
 	while \(agent_adv\.notify\[0] >= 0 &&4??0?
-4??+2m 73220reg p OK agent.c:4795:a42sc %? %@2152sc!1q0?
+4??+2m 73220reg p OK agent.c:4776:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		return;$5??0?
-5??-3m 73220reg p OK agent.c:4795:a52sc %? %@2152sc!fr 981qfr 980?
+5??-3m 73220reg p OK agent.c:4776:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ ...e.....
 	..i......e.t....\....if.... >=.. .&
 .....a...g.n._..v.......\[0]. .......z....b...\)...0..
 .ag.........o...c...;
 .if....ge.....v\..n \|\|............is..l...
 	...t...;6??0?
-6??+2m 73220reg p OK agent.c:4795:a62sc %? %@2152sc!1q0?
+6??+2m 73220reg p OK agent.c:4776:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		return;.*?
 	while \(agent_adv\.notify\[0] >= 0 &&.*?
 (			read\(agent_adv\.notify\[0], buf, sizeof\(buf\)\) > 0\);)7??0?
-grp 07??m 73220reg p OK agent.c:4795:a72sc %? %@2152sc!1q0?
+grp 07??m 73220reg p OK agent.c:4776:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-117m 73220reg p OK agent.c:4795:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-117m 73220reg p OK agent.c:4776:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-120m 73220reg p OK agent.c:4795:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:47952sc %? %@2132sc!0?
+grp 09??-120m 73220reg p OK agent.c:4776:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:47762sc %? %@2132sc!0?
 ?0?
 %f+ 		return;
 	agent_adv_fill\(\);1??0?
 1??m 741q0?
 ;0fr.,$f+ ^		return;$4??0?
-4??m 74220reg p OK agent.c:4798:a42sc %? %@2152sc!fr 981qfr 980?
+4??m 74220reg p OK agent.c:4779:a42sc %? %@2152sc!fr 981qfr 980?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-114m 74220reg p OK agent.c:4798:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-114m 74220reg p OK agent.c:4779:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-117m 74220reg p OK agent.c:4798:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:47982sc %? %@2132sc!0?
+grp 09??-117m 74220reg p OK agent.c:4779:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:47792sc %? %@2132sc!0?
 ?0?
 %f+ 	agent_adv_fill\(\);
 	agent_adv_free_set\(1\);
@@ -3383,37 +3383,37 @@ static void agent_adv_write\(int loud\)
 }
 
 2??0?
-2??m 75220reg p OK agent.c:4800:a22sc %? %@2152sc!1q0?
+2??m 75220reg p OK agent.c:4781:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	agent_adv_free_set\(1\);$3??0?
-3??m 75220reg p OK agent.c:4800:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 75220reg p OK agent.c:4781:a32sc %? %@2152sc!fr 981qfr 980?
 ;0fr.,$f+ ^	agent_adv_fill\(\);$4??0?
-4??+1m 75220reg p OK agent.c:4800:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 75220reg p OK agent.c:4781:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ }
 
 5??0?
-5??-1m 75220reg p OK agent.c:4800:a52sc %? %@2152sc!1q0?
+5??-1m 75220reg p OK agent.c:4781:a52sc %? %@2152sc!1q0?
 %f+ 	......a.....l....
 	...n._.d..fr.e.s...1.;
 }
 
 6??0?
-6??+1m 75220reg p OK agent.c:4800:a62sc %? %@2152sc!1q0?
+6??+1m 75220reg p OK agent.c:4781:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	agent_adv_fill\(\);.*?
 (	agent_adv_free_set\(1\);)7??0?
-grp 07??m 75220reg p OK agent.c:4800:a72sc %? %@2152sc!1q0?
+grp 07??m 75220reg p OK agent.c:4781:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-112m 75220reg p OK agent.c:4800:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-112m 75220reg p OK agent.c:4781:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-115m 75220reg p OK agent.c:4800:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48002sc %? %@2132sc!0?
+grp 09??-115m 75220reg p OK agent.c:4781:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:47812sc %? %@2132sc!0?
 ?0?
 %f+ }
 
@@ -3432,20 +3432,20 @@ void agent_adv_wait\(int on\)
  \* reclaims the endpoint mid-way \(see the keep in agent_adv_worker\)\. \*/
 void agent_adv_wait\(int on\)
 \{2??0?
-2??m 76220reg p OK agent.c:4803:a22sc %? %@2152sc!1q0?
+2??m 76220reg p OK agent.c:4784:a22sc %? %@2152sc!1q0?
 %f+ /\* Entering the input wait hands the endpoint to the sleeper, so it uses the
  \* time the editor spends waiting for a key\.  Leaving it does nothing: typing
  \* is no reason to stop an answer running, nor to hold the worker back from
  \* starting the next one, and the worker keeps a whole reply even if the spear
  \* reclaims the endpoint mid-way \(see the keep in agent_adv_worker\)\. \*/3??0?
-3??m 76220reg p OK agent.c:4803:a32sc %? %@2152sc!1q0?
+3??m 76220reg p OK agent.c:4784:a32sc %? %@2152sc!1q0?
 %f+ }
 
 4??0?
-4??+2m 76220reg p OK agent.c:4803:a42sc %? %@2152sc!1q0?
+4??+2m 76220reg p OK agent.c:4784:a42sc %? %@2152sc!1q0?
 %f+ void agent_adv_wait\(int on\)
 \{5??0?
-5??-5m 76220reg p OK agent.c:4803:a52sc %? %@2152sc!1q0?
+5??-5m 76220reg p OK agent.c:4784:a52sc %? %@2152sc!1q0?
 %f+ }
 
 .. E....... .....np.. ..it....d. .h..e.dpoi..... t......ep...... i.......t.e
@@ -3455,24 +3455,24 @@ void agent_adv_wait\(int on\)
 .\* r........... .n..o... ........\(s...t.....ep..n.a...._..v_w........\*.
 v..d.a..nt..dv.wa.t.i.t.o..
 \{6??0?
-6??+2m 76220reg p OK agent.c:4803:a62sc %? %@2152sc!1q0?
+6??+2m 76220reg p OK agent.c:4784:a62sc %? %@2152sc!1q0?
 grp 1%f+ }.*?
 .*?
 (/\* Entering the input wait hands the endpoint to the sleeper, so it uses the)7??0?
-grp 07??m 76220reg p OK agent.c:4803:a72sc %? %@2152sc!1q0?
+grp 07??m 76220reg p OK agent.c:4784:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-109m 76220reg p OK agent.c:4803:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-109m 76220reg p OK agent.c:4784:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-112m 76220reg p OK agent.c:4803:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48032sc %? %@2132sc!0?
+grp 09??-112m 76220reg p OK agent.c:4784:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:47842sc %? %@2132sc!0?
 ?0?
 %f+ void agent_adv_wait\(int on\)
 \{
@@ -3487,17 +3487,17 @@ static void agent_adv_write\(int loud\)
 }
 
 2??0?
-2??m 77220reg p OK agent.c:4810:a22sc %? %@2152sc!1q0?
+2??m 77220reg p OK agent.c:4791:a22sc %? %@2152sc!1q0?
 %f+ 	if \(on && agent_adv\.on\)
 		agent_adv_free_set\(1\);3??0?
-3??m 77220reg p OK agent.c:4810:a32sc %? %@2152sc!1q0?
+3??m 77220reg p OK agent.c:4791:a32sc %? %@2152sc!1q0?
 %f+ void agent_adv_wait\(int on\)
 \{4??0?
-4??+2m 77220reg p OK agent.c:4810:a42sc %? %@2152sc!1q0?
+4??+2m 77220reg p OK agent.c:4791:a42sc %? %@2152sc!1q0?
 %f+ }
 
 5??0?
-5??-2m 77220reg p OK agent.c:4810:a52sc %? %@2152sc!1q0?
+5??-2m 77220reg p OK agent.c:4791:a52sc %? %@2152sc!1q0?
 %f+ v..d.........v....t\(i......
 \{
 	i........ ...n._.....n.
@@ -3505,24 +3505,24 @@ static void agent_adv_write\(int loud\)
 }
 
 6??0?
-6??+2m 77220reg p OK agent.c:4810:a62sc %? %@2152sc!1q0?
+6??+2m 77220reg p OK agent.c:4791:a62sc %? %@2152sc!1q0?
 grp 1%f+ void agent_adv_wait\(int on\).*?
 \{.*?
 (	if \(on && agent_adv\.on\))7??0?
-grp 07??m 77220reg p OK agent.c:4810:a72sc %? %@2152sc!1q0?
+grp 07??m 77220reg p OK agent.c:4791:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-102m 77220reg p OK agent.c:4810:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-102m 77220reg p OK agent.c:4791:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-105m 77220reg p OK agent.c:4810:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48102sc %? %@2132sc!0?
+grp 09??-105m 77220reg p OK agent.c:4791:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:47912sc %? %@2132sc!0?
 ?0?
 %f+ }
 
@@ -3535,41 +3535,41 @@ int agent_adv_fd\(void\)
 int agent_adv_fd\(void\)
 \{
 	return agent_adv\.on && !agent_adv\.disabled \? agent_adv\.notify\[0] : -1;2??0?
-2??m 78220reg p OK agent.c:4814:a22sc %? %@2152sc!1q0?
+2??m 78220reg p OK agent.c:4795:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^/\* The self-pipe the input poll watches, or -1 when the sleeper is off\. \*/$3??0?
-3??m 78220reg p OK agent.c:4814:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 78220reg p OK agent.c:4795:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ }
 
 4??0?
-4??+2m 78220reg p OK agent.c:4814:a42sc %? %@2152sc!1q0?
+4??+2m 78220reg p OK agent.c:4795:a42sc %? %@2152sc!1q0?
 %f+ int agent_adv_fd\(void\)
 \{
 	return agent_adv\.on && !agent_adv\.disabled \? agent_adv\.notify\[0] : -1;5??0?
-5??-1m 78220reg p OK agent.c:4814:a52sc %? %@2152sc!1q0?
+5??-1m 78220reg p OK agent.c:4795:a52sc %? %@2152sc!1q0?
 %f+ }
 
 ...T.. .elf........e.i...t p..l ...ch..,.o.....wh.....e......er i...f.. \*.
 ......e......_f.\(....\)
 \{
 ......n ...n....v.o.......ge......\.....b.e. ....e.t.......t.fy\[.].. .1.6??0?
-6??+2m 78220reg p OK agent.c:4814:a62sc %? %@2152sc!1q0?
+6??+2m 78220reg p OK agent.c:4795:a62sc %? %@2152sc!1q0?
 grp 1%f+ }.*?
 .*?
 (/\* The self-pipe the input poll watches, or -1 when the sleeper is off\. \*/)7??0?
-grp 07??m 78220reg p OK agent.c:4814:a72sc %? %@2152sc!1q0?
+grp 07??m 78220reg p OK agent.c:4795:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-98m 78220reg p OK agent.c:4814:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-98m 78220reg p OK agent.c:4795:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-101m 78220reg p OK agent.c:4814:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48142sc %? %@2132sc!0?
+grp 09??-101m 78220reg p OK agent.c:4795:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:47952sc %? %@2132sc!0?
 ?0?
 %f+ 	return agent_adv\.on && !agent_adv\.disabled \? agent_adv\.notify\[0] : -1;
 }
@@ -3585,19 +3585,19 @@ void agent_adv_activity\(void\)
  \* never left waiting on the sleeper'\''s answer\. \*/
 void agent_adv_activity\(void\)
 \{2??0?
-2??m 79220reg p OK agent.c:4820:a22sc %? %@2152sc!1q0?
+2??m 79220reg p OK agent.c:4801:a22sc %? %@2152sc!1q0?
 %f+ /\* The spear used the model or the editor: the endpoint goes back to it, and
  \* a request the sleeper has in flight is ended at once, so the spear is
  \* never left waiting on the sleeper'\''s answer\. \*/3??0?
-3??m 79220reg p OK agent.c:4820:a32sc %? %@2152sc!1q0?
+3??m 79220reg p OK agent.c:4801:a32sc %? %@2152sc!1q0?
 %f+ 	return agent_adv\.on && !agent_adv\.disabled \? agent_adv\.notify\[0] : -1;
 }
 
 4??0?
-4??+3m 79220reg p OK agent.c:4820:a42sc %? %@2152sc!1q0?
+4??+3m 79220reg p OK agent.c:4801:a42sc %? %@2152sc!1q0?
 %f+ void agent_adv_activity\(void\)
 \{5??0?
-5??-3m 79220reg p OK agent.c:4820:a52sc %? %@2152sc!1q0?
+5??-3m 79220reg p OK agent.c:4801:a52sc %? %@2152sc!1q0?
 %f+ ....u...a...............!....t....\..i...... . ...nt.a.v.....f.\[0.......
 }
 
@@ -3606,25 +3606,25 @@ void agent_adv_activity\(void\)
 ....e.er..e............n...e..................../
 .o....g......._.c.i....\(.o...
 \{6??0?
-6??+3m 79220reg p OK agent.c:4820:a62sc %? %@2152sc!1q0?
+6??+3m 79220reg p OK agent.c:4801:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	return agent_adv\.on && !agent_adv\.disabled \? agent_adv\.notify\[0] : -1;.*?
 }.*?
 .*?
 (/\* The spear used the model or the editor: the endpoint goes back to it, and)7??0?
-grp 07??m 79220reg p OK agent.c:4820:a72sc %? %@2152sc!1q0?
+grp 07??m 79220reg p OK agent.c:4801:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-92m 79220reg p OK agent.c:4820:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-92m 79220reg p OK agent.c:4801:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-95m 79220reg p OK agent.c:4820:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48202sc %? %@2132sc!0?
+grp 09??-95m 79220reg p OK agent.c:4801:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48012sc %? %@2132sc!0?
 ?0?
 %f+ void agent_adv_activity\(void\)
 \{
@@ -3639,17 +3639,17 @@ static void agent_adv_write\(int loud\)
 }
 
 2??0?
-2??m 80220reg p OK agent.c:4825:a22sc %? %@2152sc!1q0?
+2??m 80220reg p OK agent.c:4806:a22sc %? %@2152sc!1q0?
 %f+ 	if \(agent_adv\.on\)
 		agent_adv_stop\(\);3??0?
-3??m 80220reg p OK agent.c:4825:a32sc %? %@2152sc!1q0?
+3??m 80220reg p OK agent.c:4806:a32sc %? %@2152sc!1q0?
 %f+ void agent_adv_activity\(void\)
 \{4??0?
-4??+2m 80220reg p OK agent.c:4825:a42sc %? %@2152sc!1q0?
+4??+2m 80220reg p OK agent.c:4806:a42sc %? %@2152sc!1q0?
 %f+ }
 
 5??0?
-5??-2m 80220reg p OK agent.c:4825:a52sc %? %@2152sc!1q0?
+5??-2m 80220reg p OK agent.c:4806:a52sc %? %@2152sc!1q0?
 %f+ vo.d......_....a.............
 \{
 	i. ....n..a......
@@ -3657,24 +3657,24 @@ static void agent_adv_write\(int loud\)
 }
 
 6??0?
-6??+2m 80220reg p OK agent.c:4825:a62sc %? %@2152sc!1q0?
+6??+2m 80220reg p OK agent.c:4806:a62sc %? %@2152sc!1q0?
 grp 1%f+ void agent_adv_activity\(void\).*?
 \{.*?
 (	if \(agent_adv\.on\))7??0?
-grp 07??m 80220reg p OK agent.c:4825:a72sc %? %@2152sc!1q0?
+grp 07??m 80220reg p OK agent.c:4806:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-87m 80220reg p OK agent.c:4825:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-87m 80220reg p OK agent.c:4806:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-90m 80220reg p OK agent.c:4825:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48252sc %? %@2132sc!0?
+grp 09??-90m 80220reg p OK agent.c:4806:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48062sc %? %@2132sc!0?
 ?0?
 %f+ }
 
@@ -3687,41 +3687,41 @@ void agent_adv_preempt\(void\)
  \* sleeper staged\. \*/
 void agent_adv_preempt\(void\)
 \{2??0?
-2??m 81220reg p OK agent.c:4829:a22sc %? %@2152sc!1q0?
+2??m 81220reg p OK agent.c:4810:a22sc %? %@2152sc!1q0?
 %f+ /\* The spear takes the endpoint back for good, or is about to rate what the
  \* sleeper staged\. \*/3??0?
-3??m 81220reg p OK agent.c:4829:a32sc %? %@2152sc!1q0?
+3??m 81220reg p OK agent.c:4810:a32sc %? %@2152sc!1q0?
 %f+ }
 
 4??0?
-4??+2m 81220reg p OK agent.c:4829:a42sc %? %@2152sc!1q0?
+4??+2m 81220reg p OK agent.c:4810:a42sc %? %@2152sc!1q0?
 %f+ void agent_adv_preempt\(void\)
 \{5??0?
-5??-2m 81220reg p OK agent.c:4829:a52sc %? %@2152sc!1q0?
+5??-2m 81220reg p OK agent.c:4810:a52sc %? %@2152sc!1q0?
 %f+ }
 
 .........e.. t.... ....e..p.....ba.. .o...o... or.i.............te .......e
 .\*........ ...g...../
 v.id....n....v.pre...t.....\)
 \{6??0?
-6??+2m 81220reg p OK agent.c:4829:a62sc %? %@2152sc!1q0?
+6??+2m 81220reg p OK agent.c:4810:a62sc %? %@2152sc!1q0?
 grp 1%f+ }.*?
 .*?
 (/\* The spear takes the endpoint back for good, or is about to rate what the)7??0?
-grp 07??m 81220reg p OK agent.c:4829:a72sc %? %@2152sc!1q0?
+grp 07??m 81220reg p OK agent.c:4810:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-83m 81220reg p OK agent.c:4829:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-83m 81220reg p OK agent.c:4810:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-86m 81220reg p OK agent.c:4829:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48292sc %? %@2132sc!0?
+grp 09??-86m 81220reg p OK agent.c:4810:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48102sc %? %@2132sc!0?
 ?0?
 %f+ void agent_adv_preempt\(void\)
 \{
@@ -3734,40 +3734,40 @@ static void agent_adv_write\(int loud\)
 	if \(!agent_adv\.on\)
 		return;
 	agent_adv_stop\(\);2??0?
-2??m 82220reg p OK agent.c:4833:a22sc %? %@2152sc!1q0?
+2??m 82220reg p OK agent.c:4814:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	int dropped, cut;$3??0?
-3??m 82220reg p OK agent.c:4833:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 82220reg p OK agent.c:4814:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ void agent_adv_preempt\(void\)
 \{4??0?
-4??+2m 82220reg p OK agent.c:4833:a42sc %? %@2152sc!1q0?
+4??+2m 82220reg p OK agent.c:4814:a42sc %? %@2152sc!1q0?
 %f+ 	if \(!agent_adv\.on\)
 		return;
 	agent_adv_stop\(\);5??0?
-5??-1m 82220reg p OK agent.c:4833:a52sc %? %@2152sc!1q0?
+5??-1m 82220reg p OK agent.c:4814:a52sc %? %@2152sc!1q0?
 %f+ v... ..ent.....p.e...t...id.
 \{
 	.....r.p......ut.
 ... \(!.g.......\....
 ....t....
 	......adv......\);6??0?
-6??+2m 82220reg p OK agent.c:4833:a62sc %? %@2152sc!1q0?
+6??+2m 82220reg p OK agent.c:4814:a62sc %? %@2152sc!1q0?
 grp 1%f+ void agent_adv_preempt\(void\).*?
 \{.*?
 (	int dropped, cut;)7??0?
-grp 07??m 82220reg p OK agent.c:4833:a72sc %? %@2152sc!1q0?
+grp 07??m 82220reg p OK agent.c:4814:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-79m 82220reg p OK agent.c:4833:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-79m 82220reg p OK agent.c:4814:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-82m 82220reg p OK agent.c:4833:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48332sc %? %@2132sc!0?
+grp 09??-82m 82220reg p OK agent.c:4814:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48142sc %? %@2132sc!0?
 ?0?
 %f+ 	agent_adv_stop\(\);
 	pthread_mutex_lock\(&agent_adv\.mtx\);
@@ -3779,41 +3779,41 @@ static void agent_adv_write\(int loud\)
 %f+ 	cut = agent_adv\.busy;
 	agent_adv_untake\(\);
 	pthread_mutex_unlock\(&agent_adv\.mtx\);2??0?
-2??m 83220reg p OK agent.c:4839:a22sc %? %@2152sc!1q0?
+2??m 83220reg p OK agent.c:4820:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	cut = agent_adv\.busy;$3??0?
-3??m 83220reg p OK agent.c:4839:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 83220reg p OK agent.c:4820:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	agent_adv_stop\(\);
 	pthread_mutex_lock\(&agent_adv\.mtx\);
 	dropped = agent_adv\.nqueue;4??0?
-4??+3m 83220reg p OK agent.c:4839:a42sc %? %@2152sc!1q0?
+4??+3m 83220reg p OK agent.c:4820:a42sc %? %@2152sc!1q0?
 %f+ 	agent_adv_untake\(\);
 	pthread_mutex_unlock\(&agent_adv\.mtx\);5??0?
-5??-1m 83220reg p OK agent.c:4839:a52sc %? %@2152sc!1q0?
+5??-1m 83220reg p OK agent.c:4820:a52sc %? %@2152sc!1q0?
 %f+ ..ge.t...v_..o.\(\).
 	............._..........._.........
 .dro.....=..........\.....ue.
 .... = ......a.v...s..
 ...e....d._..t....\);
 .......d_......u.........e.._......x..6??0?
-6??+3m 83220reg p OK agent.c:4839:a62sc %? %@2152sc!1q0?
+6??+3m 83220reg p OK agent.c:4820:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	agent_adv_stop\(\);.*?
 	pthread_mutex_lock\(&agent_adv\.mtx\);.*?
 	dropped = agent_adv\.nqueue;.*?
 (	cut = agent_adv\.busy;)7??0?
-grp 07??m 83220reg p OK agent.c:4839:a72sc %? %@2152sc!1q0?
+grp 07??m 83220reg p OK agent.c:4820:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-73m 83220reg p OK agent.c:4839:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-73m 83220reg p OK agent.c:4820:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-76m 83220reg p OK agent.c:4839:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48392sc %? %@2132sc!0?
+grp 09??-76m 83220reg p OK agent.c:4820:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48202sc %? %@2132sc!0?
 ?0?
 %f+ 	agent_adv_untake\(\);
 	pthread_mutex_unlock\(&agent_adv\.mtx\);
@@ -3823,23 +3823,23 @@ static void agent_adv_write\(int loud\)
 1??+1m 841q0?
 %f+ 	agent_adv_untake\(\);
 	pthread_mutex_unlock\(&agent_adv\.mtx\);4??0?
-4??+1m 84220reg p OK agent.c:4841:a42sc %? %@2152sc!1q0?
+4??+1m 84220reg p OK agent.c:4822:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	agent_adv_untake\(\);.*?
 (	pthread_mutex_unlock\(&agent_adv\.mtx\);)7??0?
-grp 07??m 84220reg p OK agent.c:4841:a72sc %? %@2152sc!1q0?
+grp 07??m 84220reg p OK agent.c:4822:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-71m 84220reg p OK agent.c:4841:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-71m 84220reg p OK agent.c:4822:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-74m 84220reg p OK agent.c:4841:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:48412sc %? %@2132sc!0?
+grp 09??-74m 84220reg p OK agent.c:4822:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:48222sc %? %@2132sc!0?
 ?0?
 %f+ 		agent_adv_note\("preempt dropped %d queued prompt%s", dropped,
 			dropped == 1 \? "" : "s"\);
@@ -3855,18 +3855,18 @@ static void agent_adv_write\(int loud\)
 }
 
 2??0?
-2??m 85220reg p OK agent.c:4846:a22sc %? %@2152sc!1q0?
+2??m 85220reg p OK agent.c:4827:a22sc %? %@2152sc!1q0?
 %f+ 		agent_adv_note\("preempt cut a request short on entry %lu",
 			agent_adv\.num\);3??0?
-3??m 85220reg p OK agent.c:4846:a32sc %? %@2152sc!1q0?
+3??m 85220reg p OK agent.c:4827:a32sc %? %@2152sc!1q0?
 %f+ 		agent_adv_note\("preempt dropped %d queued prompt%s", dropped,
 			dropped == 1 \? "" : "s"\);
 	if \(cut\)4??0?
-4??+3m 85220reg p OK agent.c:4846:a42sc %? %@2152sc!1q0?
+4??+3m 85220reg p OK agent.c:4827:a42sc %? %@2152sc!1q0?
 %f+ }
 
 5??0?
-5??-2m 85220reg p OK agent.c:4846:a52sc %? %@2152sc!1q0?
+5??-2m 85220reg p OK agent.c:4827:a52sc %? %@2152sc!1q0?
 %f+ ..a.e....d......\(...e...t.dr....d .. ...u......m...."...ro.p..,
 ............=.1 \?..".: .....
 ..f.\(..t.
@@ -3875,25 +3875,25 @@ static void agent_adv_write\(int loud\)
 }
 
 6??0?
-6??+3m 85220reg p OK agent.c:4846:a62sc %? %@2152sc!1q0?
+6??+3m 85220reg p OK agent.c:4827:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		agent_adv_note\("preempt dropped %d queued prompt%s", dropped,.*?
 			dropped == 1 \? "" : "s"\);.*?
 	if \(cut\).*?
 (		agent_adv_note\("preempt cut a request short on entry %lu",)7??0?
-grp 07??m 85220reg p OK agent.c:4846:a72sc %? %@2152sc!1q0?
+grp 07??m 85220reg p OK agent.c:4827:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-66m 85220reg p OK agent.c:4846:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-66m 85220reg p OK agent.c:4827:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-69m 85220reg p OK agent.c:4846:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48462sc %? %@2132sc!0?
+grp 09??-69m 85220reg p OK agent.c:4827:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48272sc %? %@2132sc!0?
 ?0?
 %f+ }
 
@@ -3906,41 +3906,41 @@ int agent_adv_start\(void\)
  \* without another thread\. \*/
 int agent_adv_start\(void\)
 \{2??0?
-2??m 86220reg p OK agent.c:4850:a22sc %? %@2152sc!1q0?
+2??m 86220reg p OK agent.c:4831:a22sc %? %@2152sc!1q0?
 %f+ /\* Start the sleeper once per session; :adv may be turned off and on again
  \* without another thread\. \*/3??0?
-3??m 86220reg p OK agent.c:4850:a32sc %? %@2152sc!1q0?
+3??m 86220reg p OK agent.c:4831:a32sc %? %@2152sc!1q0?
 %f+ }
 
 4??0?
-4??+2m 86220reg p OK agent.c:4850:a42sc %? %@2152sc!1q0?
+4??+2m 86220reg p OK agent.c:4831:a42sc %? %@2152sc!1q0?
 %f+ int agent_adv_start\(void\)
 \{5??0?
-5??-2m 86220reg p OK agent.c:4850:a52sc %? %@2152sc!1q0?
+5??-2m 86220reg p OK agent.c:4831:a52sc %? %@2152sc!1q0?
 %f+ }
 
 .........t......ep.....c. .......s...............e .u.........a...on a.a.n
  .......ut..not....th..a.\.../
 ... ........._.t........\)
 \{6??0?
-6??+2m 86220reg p OK agent.c:4850:a62sc %? %@2152sc!1q0?
+6??+2m 86220reg p OK agent.c:4831:a62sc %? %@2152sc!1q0?
 grp 1%f+ }.*?
 .*?
 (/\* Start the sleeper once per session; :adv may be turned off and on again)7??0?
-grp 07??m 86220reg p OK agent.c:4850:a72sc %? %@2152sc!1q0?
+grp 07??m 86220reg p OK agent.c:4831:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-62m 86220reg p OK agent.c:4850:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-62m 86220reg p OK agent.c:4831:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-65m 86220reg p OK agent.c:4850:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48502sc %? %@2132sc!0?
+grp 09??-65m 86220reg p OK agent.c:4831:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48312sc %? %@2132sc!0?
 ?0?
 %f+ int agent_adv_start\(void\)
 \{
@@ -3948,23 +3948,23 @@ static void agent_adv_write\(int loud\)
 1??+1m 871q0?
 %f+ int agent_adv_start\(void\)
 \{4??0?
-4??+1m 87220reg p OK agent.c:4853:a42sc %? %@2152sc!1q0?
+4??+1m 87220reg p OK agent.c:4834:a42sc %? %@2152sc!1q0?
 grp 1%f+ int agent_adv_start\(void\).*?
 (\{)7??0?
-grp 07??m 87220reg p OK agent.c:4853:a72sc %? %@2152sc!1q0?
+grp 07??m 87220reg p OK agent.c:4834:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-59m 87220reg p OK agent.c:4853:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-59m 87220reg p OK agent.c:4834:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-62m 87220reg p OK agent.c:4853:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:48532sc %? %@2132sc!0?
+grp 09??-62m 87220reg p OK agent.c:4834:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:48342sc %? %@2132sc!0?
 ?0?
 %f+ 	agent_adv_mtxinit\(\);
 	if \(agent_adv\.notify\[1] < 0 && pipe\(agent_adv\.notify\)\)
@@ -3972,20 +3972,20 @@ static void agent_adv_write\(int loud\)
 	agent_adv_nb\(agent_adv\.notify\[0]\);1??0?
 1??m 881q0?
 ;0fr.,$f+ ^	agent_adv_mtxinit\(\);$4??0?
-4??m 88220reg p OK agent.c:4854:a42sc %? %@2152sc!fr 981qfr 980?
+4??m 88220reg p OK agent.c:4835:a42sc %? %@2152sc!fr 981qfr 980?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-58m 88220reg p OK agent.c:4854:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-58m 88220reg p OK agent.c:4835:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-61m 88220reg p OK agent.c:4854:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:48542sc %? %@2132sc!0?
+grp 09??-61m 88220reg p OK agent.c:4835:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:48352sc %? %@2132sc!0?
 ?0?
 %f+ 	if \(agent_adv\.notify\[1] < 0 && pipe\(agent_adv\.notify\)\)
 		return 0;
@@ -3999,17 +3999,17 @@ static void agent_adv_write\(int loud\)
 		agent_adv\.disabled = 0;
 		agent_adv\.quit = 0;	/\* halt left it set: the thread would exit \*/
 		pthread_mutex_lock\(&agent_adv\.mtx\);2??0?
-2??m 89220reg p OK agent.c:4858:a22sc %? %@2152sc!1q0?
+2??m 89220reg p OK agent.c:4839:a22sc %? %@2152sc!1q0?
 %f+ 	if \(!agent_adv\.thread\) \{
 		agent_adv\.disabled = 0;
 		agent_adv\.quit = 0;	/\* halt left it set: the thread would exit \*/3??0?
-3??m 89220reg p OK agent.c:4858:a32sc %? %@2152sc!1q0?
+3??m 89220reg p OK agent.c:4839:a32sc %? %@2152sc!1q0?
 %f+ 	if \(agent_adv\.notify\[1] < 0 && pipe\(agent_adv\.notify\)\)
 		return 0;
 	agent_adv_nb\(agent_adv\.notify\[0]\);4??0?
-4??+3m 89220reg p OK agent.c:4858:a42sc %? %@2152sc!1q0?
+4??+3m 89220reg p OK agent.c:4839:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		pthread_mutex_lock\(&agent_adv\.mtx\);$5??0?
-5??-3m 89220reg p OK agent.c:4858:a52sc %? %@2152sc!fr 981qfr 980?
+5??-3m 89220reg p OK agent.c:4839:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ ... .......a.v\.....f..1... ...&.....\(..en..............
 	..........
 ...e....dv.nb.....t_.......ify.0...
@@ -4017,45 +4017,45 @@ static void agent_adv_write\(int loud\)
 ......._ad.....a.le... 0;
 	....n.......... =.0../. .a...l....it....:.........a. .o.....x.t../
 .	.t......m.....l..k\(...e....dv.m..\).6??0?
-6??+3m 89220reg p OK agent.c:4858:a62sc %? %@2152sc!1q0?
+6??+3m 89220reg p OK agent.c:4839:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	if \(agent_adv\.notify\[1] < 0 && pipe\(agent_adv\.notify\)\).*?
 		return 0;.*?
 	agent_adv_nb\(agent_adv\.notify\[0]\);.*?
 (	if \(!agent_adv\.thread\) \{)7??0?
-grp 07??m 89220reg p OK agent.c:4858:a72sc %? %@2152sc!1q0?
+grp 07??m 89220reg p OK agent.c:4839:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-54m 89220reg p OK agent.c:4858:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-54m 89220reg p OK agent.c:4839:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-57m 89220reg p OK agent.c:4858:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48582sc %? %@2132sc!0?
+grp 09??-57m 89220reg p OK agent.c:4839:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48392sc %? %@2132sc!0?
 ?0?
 %f+ 		pthread_mutex_lock\(&agent_adv\.mtx\);
 		/\* a kill left over from the last run would blacken the first
 		 \* answer of this one \*/1??0?
 1??m 901q0?
 ;0fr.,$f+ ^		pthread_mutex_lock\(&agent_adv\.mtx\);$4??0?
-4??m 90220reg p OK agent.c:4861:a42sc %? %@2152sc!fr 981qfr 980?
+4??m 90220reg p OK agent.c:4842:a42sc %? %@2152sc!fr 981qfr 980?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-51m 90220reg p OK agent.c:4861:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-51m 90220reg p OK agent.c:4842:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-54m 90220reg p OK agent.c:4861:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:48612sc %? %@2132sc!0?
+grp 09??-54m 90220reg p OK agent.c:4842:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:48422sc %? %@2132sc!0?
 ?0?
 %f+ 		/\* a kill left over from the last run would blacken the first
 		 \* answer of this one \*/
@@ -4064,36 +4064,36 @@ static void agent_adv_write\(int loud\)
 1??+2m 921q0?
 %f+ 		agent_adv\.killed = 0;
 		pthread_mutex_unlock\(&agent_adv\.mtx\);2??0?
-2??m 92220reg p OK agent.c:4864:a22sc %? %@2152sc!1q0?
+2??m 92220reg p OK agent.c:4845:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		agent_adv\.killed = 0;$3??0?
-3??m 92220reg p OK agent.c:4864:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 92220reg p OK agent.c:4845:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 		/\* a kill left over from the last run would blacken the first
 		 \* answer of this one \*/4??0?
-4??+2m 92220reg p OK agent.c:4864:a42sc %? %@2152sc!1q0?
+4??+2m 92220reg p OK agent.c:4845:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		pthread_mutex_unlock\(&agent_adv\.mtx\);$5??0?
-5??-1m 92220reg p OK agent.c:4864:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 92220reg p OK agent.c:4845:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ .	.... .ill...f....e. ...........s. .............c..n t.. ....t
 ......n.w............ne \*.
 .........dv\....l.. =...
 .....r..d_.u.e...n.o...&a...t.a.v\....\).6??0?
-6??+2m 92220reg p OK agent.c:4864:a62sc %? %@2152sc!1q0?
+6??+2m 92220reg p OK agent.c:4845:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		/\* a kill left over from the last run would blacken the first.*?
 		 \* answer of this one \*/.*?
 (		agent_adv\.killed = 0;)7??0?
-grp 07??m 92220reg p OK agent.c:4864:a72sc %? %@2152sc!1q0?
+grp 07??m 92220reg p OK agent.c:4845:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-48m 92220reg p OK agent.c:4864:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-48m 92220reg p OK agent.c:4845:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-51m 92220reg p OK agent.c:4864:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48642sc %? %@2132sc!0?
+grp 09??-51m 92220reg p OK agent.c:4845:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48452sc %? %@2132sc!0?
 ?0?
 %f+ 		pthread_mutex_unlock\(&agent_adv\.mtx\);
 		if \(pthread_create\(&agent_adv\.td, NULL, agent_adv_worker,
@@ -4109,17 +4109,17 @@ static void agent_adv_write\(int loud\)
 		agent_adv\.thread = 1;
 	}
 	agent_adv\.on = 1;2??0?
-2??m 94220reg p OK agent.c:4866:a22sc %? %@2152sc!1q0?
+2??m 94220reg p OK agent.c:4847:a22sc %? %@2152sc!1q0?
 %f+ 		if \(pthread_create\(&agent_adv\.td, NULL, agent_adv_worker,
 				NULL\)\)
 			return 0;
 		agent_adv\.thread = 1;3??0?
-3??m 94220reg p OK agent.c:4866:a32sc %? %@2152sc!1q0?
+3??m 94220reg p OK agent.c:4847:a32sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		pthread_mutex_unlock\(&agent_adv\.mtx\);$4??0?
-4??+1m 94220reg p OK agent.c:4866:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 94220reg p OK agent.c:4847:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ 	}
 	agent_adv\.on = 1;5??0?
-5??-4m 94220reg p OK agent.c:4866:a52sc %? %@2152sc!1q0?
+5??-4m 94220reg p OK agent.c:4847:a52sc %? %@2152sc!1q0?
 %f+ ...t......m.t....n................mt...
 .... .p...e.....e........n._a..\.t....U.....g........w......
 ....NU....
@@ -4127,23 +4127,23 @@ static void agent_adv_write\(int loud\)
 ...g.............. =..;
 	.
 ........d..on ..1.6??0?
-6??+1m 94220reg p OK agent.c:4866:a62sc %? %@2152sc!1q0?
+6??+1m 94220reg p OK agent.c:4847:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		pthread_mutex_unlock\(&agent_adv\.mtx\);.*?
 (		if \(pthread_create\(&agent_adv\.td, NULL, agent_adv_worker,)7??0?
-grp 07??m 94220reg p OK agent.c:4866:a72sc %? %@2152sc!1q0?
+grp 07??m 94220reg p OK agent.c:4847:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-46m 94220reg p OK agent.c:4866:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-46m 94220reg p OK agent.c:4847:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-49m 94220reg p OK agent.c:4866:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48662sc %? %@2132sc!0?
+grp 09??-49m 94220reg p OK agent.c:4847:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48472sc %? %@2132sc!0?
 ?0?
 %f+ 	}
 	agent_adv\.on = 1;
@@ -4160,18 +4160,18 @@ static void agent_adv_write\(int loud\)
 }
 
 2??0?
-2??m 95220reg p OK agent.c:4872:a22sc %? %@2152sc!1q0?
+2??m 95220reg p OK agent.c:4853:a22sc %? %@2152sc!1q0?
 %f+ 	agent_adv_free_set\(1\);
 	agent_adv_nudge\(\);3??0?
-3??m 95220reg p OK agent.c:4872:a32sc %? %@2152sc!1q0?
+3??m 95220reg p OK agent.c:4853:a32sc %? %@2152sc!1q0?
 %f+ 	}
 	agent_adv\.on = 1;4??0?
-4??+2m 95220reg p OK agent.c:4872:a42sc %? %@2152sc!1q0?
+4??+2m 95220reg p OK agent.c:4853:a42sc %? %@2152sc!1q0?
 %f+ 	return 1;
 }
 
 5??0?
-5??-2m 95220reg p OK agent.c:4872:a52sc %? %@2152sc!1q0?
+5??-2m 95220reg p OK agent.c:4853:a52sc %? %@2152sc!1q0?
 %f+ 	.
 	.......d...n.. .;
 ............r.._set.1..
@@ -4180,24 +4180,24 @@ static void agent_adv_write\(int loud\)
 }
 
 6??0?
-6??+2m 95220reg p OK agent.c:4872:a62sc %? %@2152sc!1q0?
+6??+2m 95220reg p OK agent.c:4853:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	}.*?
 	agent_adv\.on = 1;.*?
 (	agent_adv_free_set\(1\);)7??0?
-grp 07??m 95220reg p OK agent.c:4872:a72sc %? %@2152sc!1q0?
+grp 07??m 95220reg p OK agent.c:4853:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-40m 95220reg p OK agent.c:4872:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-40m 95220reg p OK agent.c:4853:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-43m 95220reg p OK agent.c:4872:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48722sc %? %@2132sc!0?
+grp 09??-43m 95220reg p OK agent.c:4853:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48532sc %? %@2132sc!0?
 ?0?
 %f+ 	return 1;
 }
@@ -4211,18 +4211,18 @@ void agent_adv_off\(void\)
 void agent_adv_off\(void\)
 \{
 	agent_adv\.on = 0;2??0?
-2??m 97220reg p OK agent.c:4877:a22sc %? %@2152sc!1q0?
+2??m 97220reg p OK agent.c:4858:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^/\* :adv off, and exit\. \*/$3??0?
-3??m 97220reg p OK agent.c:4877:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 97220reg p OK agent.c:4858:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	return 1;
 }
 
 4??0?
-4??+3m 97220reg p OK agent.c:4877:a42sc %? %@2152sc!1q0?
+4??+3m 97220reg p OK agent.c:4858:a42sc %? %@2152sc!1q0?
 %f+ void agent_adv_off\(void\)
 \{
 	agent_adv\.on = 0;5??0?
-5??-1m 97220reg p OK agent.c:4877:a52sc %? %@2152sc!1q0?
+5??-1m 97220reg p OK agent.c:4858:a52sc %? %@2152sc!1q0?
 %f+ 	.........
 }
 
@@ -4230,25 +4230,25 @@ void agent_adv_off\(void\)
 .o.d....n..a.......v..d.
 \{
 	...n..a.v\........6??0?
-6??+3m 97220reg p OK agent.c:4877:a62sc %? %@2152sc!1q0?
+6??+3m 97220reg p OK agent.c:4858:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	return 1;.*?
 }.*?
 .*?
 (/\* :adv off, and exit\. \*/)7??0?
-grp 07??m 97220reg p OK agent.c:4877:a72sc %? %@2152sc!1q0?
+grp 07??m 97220reg p OK agent.c:4858:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-35m 97220reg p OK agent.c:4877:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-35m 97220reg p OK agent.c:4858:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-38m 97220reg p OK agent.c:4877:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48772sc %? %@2132sc!0?
+grp 09??-38m 97220reg p OK agent.c:4858:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48582sc %? %@2132sc!0?
 ?0?
 %f+ void agent_adv_off\(void\)
 \{
@@ -4262,17 +4262,17 @@ static void agent_adv_write\(int loud\)
 }
 
 2??0?
-2??m 98220reg p OK agent.c:4881:a22sc %? %@2152sc!1q0?
+2??m 98220reg p OK agent.c:4862:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	agent_adv_stop\(\);	/\* :adv off leaves nothing asking behind \*/$3??0?
-3??m 98220reg p OK agent.c:4881:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 98220reg p OK agent.c:4862:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ void agent_adv_off\(void\)
 \{
 	agent_adv\.on = 0;4??0?
-4??+3m 98220reg p OK agent.c:4881:a42sc %? %@2152sc!1q0?
+4??+3m 98220reg p OK agent.c:4862:a42sc %? %@2152sc!1q0?
 %f+ }
 
 5??0?
-5??-1m 98220reg p OK agent.c:4881:a52sc %? %@2152sc!1q0?
+5??-1m 98220reg p OK agent.c:4862:a52sc %? %@2152sc!1q0?
 %f+ vo........_..v...f..o...
 \{
 .ag....a..... =...
@@ -4280,25 +4280,25 @@ static void agent_adv_write\(int loud\)
 }
 
 6??0?
-6??+3m 98220reg p OK agent.c:4881:a62sc %? %@2152sc!1q0?
+6??+3m 98220reg p OK agent.c:4862:a62sc %? %@2152sc!1q0?
 grp 1%f+ void agent_adv_off\(void\).*?
 \{.*?
 	agent_adv\.on = 0;.*?
 (	agent_adv_stop\(\);	/\* :adv off leaves nothing asking behind \*/)7??0?
-grp 07??m 98220reg p OK agent.c:4881:a72sc %? %@2152sc!1q0?
+grp 07??m 98220reg p OK agent.c:4862:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-31m 98220reg p OK agent.c:4881:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-31m 98220reg p OK agent.c:4862:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-34m 98220reg p OK agent.c:4881:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48812sc %? %@2132sc!0?
+grp 09??-34m 98220reg p OK agent.c:4862:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48622sc %? %@2132sc!0?
 ?0?
 %f+ }
 
@@ -4307,37 +4307,37 @@ static void agent_adv_write\(int loud\)
 1??+2m 991q0?
 %f+ /\* Exit\.  The sleeper is not waited for: the kernel takes the thread down
  \* with the process, and a curl still running is reparented, so the reaper2??0?
-2??m 99220reg p OK agent.c:4884:a22sc %? %@2152sc!1q0?
+2??m 99220reg p OK agent.c:4865:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^/\* Exit\.  The sleeper is not waited for: the kernel takes the thread down$3??0?
-3??m 99220reg p OK agent.c:4884:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 99220reg p OK agent.c:4865:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ }
 
 4??0?
-4??+2m 99220reg p OK agent.c:4884:a42sc %? %@2152sc!1q0?
+4??+2m 99220reg p OK agent.c:4865:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^ \* with the process, and a curl still running is reparented, so the reaper$5??0?
-5??-1m 99220reg p OK agent.c:4884:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 99220reg p OK agent.c:4865:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ }
 
 ...E...........l..... .......w..te.....:.t.e..e.n...t.k.. ..e........d...
  ..w.t. ..e....c.s...a...a...r....................e.....te......t.......e.6??0?
-6??+2m 99220reg p OK agent.c:4884:a62sc %? %@2152sc!1q0?
+6??+2m 99220reg p OK agent.c:4865:a62sc %? %@2152sc!1q0?
 grp 1%f+ }.*?
 .*?
 (/\* Exit\.  The sleeper is not waited for: the kernel takes the thread down)7??0?
-grp 07??m 99220reg p OK agent.c:4884:a72sc %? %@2152sc!1q0?
+grp 07??m 99220reg p OK agent.c:4865:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-28m 99220reg p OK agent.c:4884:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-28m 99220reg p OK agent.c:4865:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-31m 99220reg p OK agent.c:4884:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48842sc %? %@2132sc!0?
+grp 09??-31m 99220reg p OK agent.c:4865:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48652sc %? %@2132sc!0?
 ?0?
 %f+  \* with the process, and a curl still running is reparented, so the reaper
  \* collects it\.  The kill stops a session that is gone from holding the
@@ -4353,17 +4353,17 @@ void agent_adv_halt\(void\)
  \* slipped past it anyway\. \*/
 void agent_adv_halt\(void\)
 \{2??0?
-2??m 100220reg p OK agent.c:4886:a22sc %? %@2152sc!1q0?
+2??m 100220reg p OK agent.c:4867:a22sc %? %@2152sc!1q0?
 %f+  \* collects it\.  The kill stops a session that is gone from holding the
  \* endpoint for its whole timeout; the join only delayed a leaving nobody
  \* watches, by up to a tick, and a child forked but not published yet
  \* slipped past it anyway\. \*/3??0?
-3??m 100220reg p OK agent.c:4886:a32sc %? %@2152sc!1q0?
+3??m 100220reg p OK agent.c:4867:a32sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^ \* with the process, and a curl still running is reparented, so the reaper$4??0?
-4??+1m 100220reg p OK agent.c:4886:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 100220reg p OK agent.c:4867:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ void agent_adv_halt\(void\)
 \{5??0?
-5??-4m 100220reg p OK agent.c:4886:a52sc %? %@2152sc!1q0?
+5??-4m 100220reg p OK agent.c:4867:a52sc %? %@2152sc!1q0?
 %f+ ............pr.c.... ....a..u......l........g ........e..... ........ea...
 ......l......t.. ... ................s.o. .hat.i. .......o. ..........e
 .. e...oi.. ............e..i...u.;...e.............l..e....l...i...no.o.y
@@ -4371,23 +4371,23 @@ void agent_adv_halt\(void\)
  \*..lip..d ............a.....
 vo.. .............t......
 \{6??0?
-6??+1m 100220reg p OK agent.c:4886:a62sc %? %@2152sc!1q0?
+6??+1m 100220reg p OK agent.c:4867:a62sc %? %@2152sc!1q0?
 grp 1%f+  \* with the process, and a curl still running is reparented, so the reaper.*?
 ( \* collects it\.  The kill stops a session that is gone from holding the)7??0?
-grp 07??m 100220reg p OK agent.c:4886:a72sc %? %@2152sc!1q0?
+grp 07??m 100220reg p OK agent.c:4867:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-26m 100220reg p OK agent.c:4886:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-26m 100220reg p OK agent.c:4867:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-29m 100220reg p OK agent.c:4886:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48862sc %? %@2132sc!0?
+grp 09??-29m 100220reg p OK agent.c:4867:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48672sc %? %@2132sc!0?
 ?0?
 %f+ void agent_adv_halt\(void\)
 \{
@@ -4402,17 +4402,17 @@ static void agent_adv_write\(int loud\)
 		return;
 	pthread_mutex_lock\(&agent_adv\.mtx\);
 	agent_adv\.quit = 1;2??0?
-2??m 101220reg p OK agent.c:4892:a22sc %? %@2152sc!1q0?
+2??m 101220reg p OK agent.c:4873:a22sc %? %@2152sc!1q0?
 %f+ 	pid_t pid;
 	if \(!agent_adv\.thread\)3??0?
-3??m 101220reg p OK agent.c:4892:a32sc %? %@2152sc!1q0?
+3??m 101220reg p OK agent.c:4873:a32sc %? %@2152sc!1q0?
 %f+ void agent_adv_halt\(void\)
 \{4??0?
-4??+2m 101220reg p OK agent.c:4892:a42sc %? %@2152sc!1q0?
+4??+2m 101220reg p OK agent.c:4873:a42sc %? %@2152sc!1q0?
 %f+ 		return;
 	pthread_mutex_lock\(&agent_adv\.mtx\);
 	agent_adv\.quit = 1;5??0?
-5??-2m 101220reg p OK agent.c:4892:a52sc %? %@2152sc!1q0?
+5??-2m 101220reg p OK agent.c:4873:a52sc %? %@2152sc!1q0?
 %f+ .oi.....n..a...h.....o...
 \{
 	p.d_..p...
@@ -4420,24 +4420,24 @@ static void agent_adv_write\(int loud\)
 .	.....n.
 ......a._........ck.&...............
 .....t.a...q.i. ..1.6??0?
-6??+2m 101220reg p OK agent.c:4892:a62sc %? %@2152sc!1q0?
+6??+2m 101220reg p OK agent.c:4873:a62sc %? %@2152sc!1q0?
 grp 1%f+ void agent_adv_halt\(void\).*?
 \{.*?
 (	pid_t pid;)7??0?
-grp 07??m 101220reg p OK agent.c:4892:a72sc %? %@2152sc!1q0?
+grp 07??m 101220reg p OK agent.c:4873:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-20m 101220reg p OK agent.c:4892:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-20m 101220reg p OK agent.c:4873:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-23m 101220reg p OK agent.c:4892:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48922sc %? %@2132sc!0?
+grp 09??-23m 101220reg p OK agent.c:4873:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48732sc %? %@2132sc!0?
 ?0?
 %f+ 		return;
 	pthread_mutex_lock\(&agent_adv\.mtx\);
@@ -4447,39 +4447,39 @@ static void agent_adv_write\(int loud\)
 1??+3m 1021q0?
 %f+ 	pid = agent_adv\.pid;	/\* under the mutex, so never a reaped pid \*/
 	pthread_mutex_unlock\(&agent_adv\.mtx\);2??0?
-2??m 102220reg p OK agent.c:4897:a22sc %? %@2152sc!1q0?
+2??m 102220reg p OK agent.c:4878:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	pid = agent_adv\.pid;	/\* under the mutex, so never a reaped pid \*/$3??0?
-3??m 102220reg p OK agent.c:4897:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 102220reg p OK agent.c:4878:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 		return;
 	pthread_mutex_lock\(&agent_adv\.mtx\);
 	agent_adv\.quit = 1;4??0?
-4??+3m 102220reg p OK agent.c:4897:a42sc %? %@2152sc!1q0?
+4??+3m 102220reg p OK agent.c:4878:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	pthread_mutex_unlock\(&agent_adv\.mtx\);$5??0?
-5??-1m 102220reg p OK agent.c:4897:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 102220reg p OK agent.c:4878:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ ..r......
 ...h..a..mute..l....&.g..t.......x.;
 ...ent.ad.........1.
 ...d....g..t_.d.\..i.../. ...............,.............e.p.d...d ./
 ..t....d.m........o.k....ent_....m.x..6??0?
-6??+3m 102220reg p OK agent.c:4897:a62sc %? %@2152sc!1q0?
+6??+3m 102220reg p OK agent.c:4878:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		return;.*?
 	pthread_mutex_lock\(&agent_adv\.mtx\);.*?
 	agent_adv\.quit = 1;.*?
 (	pid = agent_adv\.pid;	/\* under the mutex, so never a reaped pid \*/)7??0?
-grp 07??m 102220reg p OK agent.c:4897:a72sc %? %@2152sc!1q0?
+grp 07??m 102220reg p OK agent.c:4878:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-15m 102220reg p OK agent.c:4897:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-15m 102220reg p OK agent.c:4878:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-18m 102220reg p OK agent.c:4897:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:48972sc %? %@2132sc!0?
+grp 09??-18m 102220reg p OK agent.c:4878:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48782sc %? %@2132sc!0?
 ?0?
 %f+ 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 	if \(pid > 0\)
@@ -4493,29 +4493,29 @@ static void agent_adv_write\(int loud\)
 }
 
 2??0?
-2??m 103220reg p OK agent.c:4899:a22sc %? %@2152sc!1q0?
+2??m 103220reg p OK agent.c:4880:a22sc %? %@2152sc!1q0?
 %f+ 	if \(pid > 0\)
 		kill\(-pid, SIGKILL\);3??0?
-3??m 103220reg p OK agent.c:4899:a32sc %? %@2152sc!1q0?
+3??m 103220reg p OK agent.c:4880:a32sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	pthread_mutex_unlock\(&agent_adv\.mtx\);$4??0?
-4??+1m 103220reg p OK agent.c:4899:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 103220reg p OK agent.c:4880:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ }
 
 5??0?
-5??-2m 103220reg p OK agent.c:4899:a52sc %? %@2152sc!1q0?
+5??-2m 103220reg p OK agent.c:4880:a52sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-13m 103220reg p OK agent.c:4899:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-13m 103220reg p OK agent.c:4880:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-16m 103220reg p OK agent.c:4899:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;8;9??!219reg agent.c:48992sc %? %@2132sc!0?
+grp 09??-16m 103220reg p OK agent.c:4880:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;8;9??!219reg agent.c:48802sc %? %@2132sc!0?
 ?0?
 %f+ }
 
@@ -4526,39 +4526,39 @@ void agent_adv_toggle\(int on\)
 %f+ /\* :adv on and off\. \*/
 void agent_adv_toggle\(int on\)
 \{2??0?
-2??m 104220reg p OK agent.c:4903:a22sc %? %@2152sc!1q0?
+2??m 104220reg p OK agent.c:4884:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^/\* :adv on and off\. \*/$3??0?
-3??m 104220reg p OK agent.c:4903:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 104220reg p OK agent.c:4884:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ }
 
 4??0?
-4??+2m 104220reg p OK agent.c:4903:a42sc %? %@2152sc!1q0?
+4??+2m 104220reg p OK agent.c:4884:a42sc %? %@2152sc!1q0?
 %f+ void agent_adv_toggle\(int on\)
 \{5??0?
-5??-1m 104220reg p OK agent.c:4903:a52sc %? %@2152sc!1q0?
+5??-1m 104220reg p OK agent.c:4884:a52sc %? %@2152sc!1q0?
 %f+ }
 
 /...a..... .n..o... ..
 ......g.nt.a.v...g.l...n...n.
 \{6??0?
-6??+2m 104220reg p OK agent.c:4903:a62sc %? %@2152sc!1q0?
+6??+2m 104220reg p OK agent.c:4884:a62sc %? %@2152sc!1q0?
 grp 1%f+ }.*?
 .*?
 (/\* :adv on and off\. \*/)7??0?
-grp 07??m 104220reg p OK agent.c:4903:a72sc %? %@2152sc!1q0?
+grp 07??m 104220reg p OK agent.c:4884:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-9m 104220reg p OK agent.c:4903:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-9m 104220reg p OK agent.c:4884:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-12m 104220reg p OK agent.c:4903:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:49032sc %? %@2132sc!0?
+grp 09??-12m 104220reg p OK agent.c:4884:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:48842sc %? %@2132sc!0?
 ?0?
 %f+ void agent_adv_toggle\(int on\)
 \{
@@ -4568,23 +4568,23 @@ static void agent_adv_write\(int loud\)
 1??+1m 1051q0?
 %f+ void agent_adv_toggle\(int on\)
 \{4??0?
-4??+1m 105220reg p OK agent.c:4905:a42sc %? %@2152sc!1q0?
+4??+1m 105220reg p OK agent.c:4886:a42sc %? %@2152sc!1q0?
 grp 1%f+ void agent_adv_toggle\(int on\).*?
 (\{)7??0?
-grp 07??m 105220reg p OK agent.c:4905:a72sc %? %@2152sc!1q0?
+grp 07??m 105220reg p OK agent.c:4886:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> \{
 	int fl = fcntl\(fd, F_GETFL, 0\);
 	if \(fl >= 0\).*(/\* Write held ratings into b-6, skipping entries the spear rated itself and)
  \* entries the log no longer holds; note_set never trims, so a 0 removes
  \* nothing\. Loud is for a checkpoint or compaction opening, which counts in8??0?
-grp 08??-7m 105220reg p OK agent.c:4905:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 105220reg p OK agent.c:4886:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	free\(spans\);
 	return keep;
 }.*( \* b-9 what it merged; otherwise collect reports entry by entry\. \*/)
 static void agent_adv_write\(int loud\)
 \{9??0?
-grp 09??-10m 105220reg p OK agent.c:4905:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:49052sc %? %@2132sc!0?
+grp 09??-10m 105220reg p OK agent.c:4886:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:48862sc %? %@2132sc!0?
 ?0?
 %f+ 		free\(agent_adv_staged\[i]\.text\);
 	agent_adv_nstaged = 0;
@@ -4596,53 +4596,53 @@ static char \*agent_snapshot\(char \*loc\)1??0?
 %f+ 		free\(agent_adv_staged\[i]\.text\);
 	agent_adv_nstaged = 0;
 	agent_adv_drop\(agent_adv_gaveup, &agent_adv_ngaveup, ~0UL\);4??0?
-4??+2m 106220reg p OK agent.c:5022:a42sc %? %@2152sc!1q0?
+4??+2m 106220reg p OK agent.c:5003:a42sc %? %@2152sc!1q0?
 grp 1%f+ 		free\(agent_adv_staged\[i]\.text\);.*?
 	agent_adv_nstaged = 0;.*?
 (	agent_adv_drop\(agent_adv_gaveup, &agent_adv_ngaveup, ~0UL\);)7??0?
-grp 07??m 106220reg p OK agent.c:5022:a72sc %? %@2152sc!1q0?
+grp 07??m 106220reg p OK agent.c:5003:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> static void agent_adv_forget\(void\)
 \{
 	for \(int i = 0; i < agent_adv_nstaged; i\+\+\).*(	int beg = 0, end = lbuf_len\(xb\), o1 = -1, o2 = -1;)
 	char info\[160];
 	sbuf text;8??0?
-grp 08??-5m 106220reg p OK agent.c:5022:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 106220reg p OK agent.c:5003:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			n == 1 \? "" : "s"\);
 	agent_adv_flush\(\);
 }.*(	if \(loc && ex_region\(loc, &beg, &end, &o1, &o2\)\) \{)
 		if \(lbuf_len\(xb\) \|\| strcmp\(loc, "%"\)\)
 			return NULL;9??0?
-grp 09??-8m 106220reg p OK agent.c:5022:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:50222sc %? %@2132sc!0?
+grp 09??-8m 106220reg p OK agent.c:5003:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:50032sc %? %@2132sc!0?
 ?0?
 %f+ 			compacted = 0;
-		if \(xaco && !compacted && !agent_packing && agent_logbuf == 3 &&
-				!agent_checkpointing && !asked && agent_tokens\(\) >= xaco\) \{
+		if \(xaco && !compacted && !agent_pack\.on && agent_logbuf == 3 &&
+				!agent_cp\.kind && !asked && agent_tokens\(\) >= xaco\) \{
 			if \(!agent_autocompact\(\) \|\| epoch != agent_epoch \|\| xquit\)
 				return;
 			/\* The pack conversation is gone; the resumed request gets a1??0?
 1??+2m 1071q0?
 %f+ 			compacted = 0;
-		if \(xaco && !compacted && !agent_packing && agent_logbuf == 3 &&
-				!agent_checkpointing && !asked && agent_tokens\(\) >= xaco\) \{4??0?
-4??+2m 107220reg p OK agent.c:5305:a42sc %? %@2152sc!1q0?
+		if \(xaco && !compacted && !agent_pack\.on && agent_logbuf == 3 &&
+				!agent_cp\.kind && !asked && agent_tokens\(\) >= xaco\) \{4??0?
+4??+2m 107220reg p OK agent.c:5532:a42sc %? %@2152sc!1q0?
 grp 1%f+ 			compacted = 0;.*?
-		if \(xaco && !compacted && !agent_packing && agent_logbuf == 3 &&.*?
-(				!agent_checkpointing && !asked && agent_tokens\(\) >= xaco\) \{)7??0?
-grp 07??m 107220reg p OK agent.c:5305:a72sc %? %@2152sc!1q0?
+		if \(xaco && !compacted && !agent_pack\.on && agent_logbuf == 3 &&.*?
+(				!agent_cp\.kind && !asked && agent_tokens\(\) >= xaco\) \{)7??0?
+grp 07??m 107220reg p OK agent.c:5532:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		 \* compact, and a summary still over the threshold does not
 		 \* trigger another\. \*/
 		if \(compacted && agent_tokens\(\) < xaco\).*(			 \* fresh tool-round budget\. \*/)
 			compacted = 1;
 			if \(agent_live\(\)\)8??0?
-grp 08??-4m 107220reg p OK agent.c:5305:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> 		}
+grp 08??-4m 107220reg p OK agent.c:5532:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f> 			agent_acl_run\(\);
 		agent_cp_asked = 0;
 		/\* aco: only complete tool batches get here\. Pack agents never.*(				agent_reparse\(\);)
 			round = retries = 0;
 			agent_rounds = 0;9??0?
-grp 09??-7m 107220reg p OK agent.c:5305:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:53052sc %? %@2132sc!0?
+grp 09??-7m 107220reg p OK agent.c:5532:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:55322sc %? %@2132sc!0?
 ?0?
 %f+ 	}
 }
@@ -4654,42 +4654,42 @@ static void agent_run\(const char \*input\)
 %f+ /\* Every exit from a run, including errors, ends a checkpoint phase\. \*/
 static void agent_run\(const char \*input\)
 \{2??0?
-2??m 108220reg p OK agent.c:5870:a22sc %? %@2152sc!1q0?
+2??m 108220reg p OK agent.c:5872:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^/\* Every exit from a run, including errors, ends a checkpoint phase\. \*/$3??0?
-3??m 108220reg p OK agent.c:5870:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 108220reg p OK agent.c:5872:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	}
 }
 
 4??0?
-4??+3m 108220reg p OK agent.c:5870:a42sc %? %@2152sc!1q0?
+4??+3m 108220reg p OK agent.c:5872:a42sc %? %@2152sc!1q0?
 %f+ static void agent_run\(const char \*input\)
 \{5??0?
-5??-1m 108220reg p OK agent.c:5870:a52sc %? %@2152sc!1q0?
+5??-1m 108220reg p OK agent.c:5872:a52sc %? %@2152sc!1q0?
 %f+ .}
 }
 
 /. .v..y.e................................,.e... ..c.....o......as.\....
 s......v..d.a.en....n.....t.c.........t.
 \{6??0?
-6??+3m 108220reg p OK agent.c:5870:a62sc %? %@2152sc!1q0?
+6??+3m 108220reg p OK agent.c:5872:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	}.*?
 }.*?
 .*?
 (/\* Every exit from a run, including errors, ends a checkpoint phase\. \*/)7??0?
-grp 07??m 108220reg p OK agent.c:5870:a72sc %? %@2152sc!1q0?
+grp 07??m 108220reg p OK agent.c:5872:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			goal_due = 1;
 		}
 		round\+\+;.*(/\* Add or remove a skill in b-5; want < 0 toggles\. \*/)
 static void agent_skill\(char \*skill_str, int want\)
 \{8??0?
-grp 08??-12m 108220reg p OK agent.c:5870:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-12m 108220reg p OK agent.c:5872:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		if \(!has_calls\) \{
-			if \(!agent_goal \|\| agent_packing \|\| agent_logbuf != 3\)
+			if \(!agent_goal \|\| agent_pack\.on \|\| agent_logbuf != 3\)
 				return;.*(	struct lbuf \*lb = tempbufs\[4]\.lb;)
 	char \*s = agent_text\(lb\);
 	char \*pos = strstr\(s, skill_str\);9??0?
-grp 09??-15m 108220reg p OK agent.c:5870:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:58702sc %? %@2132sc!0?
+grp 09??-15m 108220reg p OK agent.c:5872:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:58722sc %? %@2132sc!0?
 ?0?
 %f+ static void agent_run\(const char \*input\)
 \{
@@ -4697,23 +4697,23 @@ static void agent_skill\(char \*skill_str, int want\)
 1??+1m 1091q0?
 %f+ static void agent_run\(const char \*input\)
 \{4??0?
-4??+1m 109220reg p OK agent.c:5872:a42sc %? %@2152sc!1q0?
+4??+1m 109220reg p OK agent.c:5874:a42sc %? %@2152sc!1q0?
 grp 1%f+ static void agent_run\(const char \*input\).*?
 (\{)7??0?
-grp 07??m 109220reg p OK agent.c:5872:a72sc %? %@2152sc!1q0?
+grp 07??m 109220reg p OK agent.c:5874:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			goal_due = 1;
 		}
 		round\+\+;.*(/\* Add or remove a skill in b-5; want < 0 toggles\. \*/)
 static void agent_skill\(char \*skill_str, int want\)
 \{8??0?
-grp 08??-10m 109220reg p OK agent.c:5872:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-10m 109220reg p OK agent.c:5874:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		if \(!has_calls\) \{
-			if \(!agent_goal \|\| agent_packing \|\| agent_logbuf != 3\)
+			if \(!agent_goal \|\| agent_pack\.on \|\| agent_logbuf != 3\)
 				return;.*(	struct lbuf \*lb = tempbufs\[4]\.lb;)
 	char \*s = agent_text\(lb\);
 	char \*pos = strstr\(s, skill_str\);9??0?
-grp 09??-13m 109220reg p OK agent.c:5872:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:58722sc %? %@2132sc!0?
+grp 09??-13m 109220reg p OK agent.c:5874:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:58742sc %? %@2132sc!0?
 ?0?
 %f+ 	agent_run_loop\(input\);
 	agent_checkpoint_stop\(\);
@@ -4721,20 +4721,20 @@ static void agent_skill\(char \*skill_str, int want\)
 	if \(agent_think_max\)1??0?
 1??m 1101q0?
 ;0fr.,$f+ ^	agent_run_loop\(input\);$4??0?
-4??m 110220reg p OK agent.c:5873:a42sc %? %@2152sc!fr 981qfr 980?
+4??m 110220reg p OK agent.c:5875:a42sc %? %@2152sc!fr 981qfr 980?
 m 01;0grp 1%f> 			goal_due = 1;
 		}
 		round\+\+;.*(/\* Add or remove a skill in b-5; want < 0 toggles\. \*/)
 static void agent_skill\(char \*skill_str, int want\)
 \{8??0?
-grp 08??-9m 110220reg p OK agent.c:5873:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-9m 110220reg p OK agent.c:5875:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		if \(!has_calls\) \{
-			if \(!agent_goal \|\| agent_packing \|\| agent_logbuf != 3\)
+			if \(!agent_goal \|\| agent_pack\.on \|\| agent_logbuf != 3\)
 				return;.*(	struct lbuf \*lb = tempbufs\[4]\.lb;)
 	char \*s = agent_text\(lb\);
 	char \*pos = strstr\(s, skill_str\);9??0?
-grp 09??-12m 110220reg p OK agent.c:5873:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:58732sc %? %@2132sc!0?
+grp 09??-12m 110220reg p OK agent.c:5875:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:58752sc %? %@2132sc!0?
 ?0?
 %f+ 	sbuf_smake\(line, 128\)
 	ins_state is;
@@ -4746,24 +4746,24 @@ static void agent_skill\(char \*skill_str, int want\)
 %f+ 	sbuf_smake\(line, 128\)
 	ins_state is;
 	ins_init\(is\)4??0?
-4??+2m 111220reg p OK agent.c:7064:a42sc %? %@2152sc!1q0?
+4??+2m 111220reg p OK agent.c:7047:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	sbuf_smake\(line, 128\).*?
 	ins_state is;.*?
 (	ins_init\(is\))7??0?
-grp 07??m 111220reg p OK agent.c:7064:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> 	int nogr = compact && agent_pack_browse;
+grp 07??m 111220reg p OK agent.c:7047:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> 	int nogr = compact && agent_pack\.browse;
 	preserve\(int, xagr, if \(nogr\) xagr = 0;\)
 	sbuf_smake\(draft, 128\).*(	while \(!xquit && epoch == agent_epoch\) \{)
 		preserve\(int, ftidx,\)
 		preserve\(int, xvis, xvis = \(xvis \| 2\) & ~1;\)8??0?
-grp 08??-4m 111220reg p OK agent.c:7064:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 111220reg p OK agent.c:7047:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	preserve\(int, xsep, xsep = 0;\)
 	preserve\(int, xexp, xexp = 0;\)
 	preserve\(int, xexe, xexe = 0;\).*(		syn_setft\(_ft\);)
 		key = led_prompt\(line, NULL, &xkmap, &is, 0, 2\|LED_AGENT\);
 		restore\(xvis\)9??0?
-grp 09??-7m 111220reg p OK agent.c:7064:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:70642sc %? %@2132sc!0?
+grp 09??-7m 111220reg p OK agent.c:7047:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:70472sc %? %@2132sc!0?
 ?0?
 %f+ 	if \(agent_start\(\)\)
 		return agent_init_error;
@@ -4779,18 +4779,18 @@ static void agent_skill\(char \*skill_str, int want\)
 	agent_adv_collect\(\);
 	agent_adv_merge\(\);
 	char \*task = agent_compact_task\(browse, arg, 0\);2??0?
-2??m 112220reg p OK agent.c:7300:a22sc %? %@2152sc!1q0?
+2??m 112220reg p OK agent.c:7309:a22sc %? %@2152sc!1q0?
 %f+ 	 \* summarized: with acl 0 no checkpoint merges them\. \*/
 	agent_adv_preempt\(\);3??0?
-3??m 112220reg p OK agent.c:7300:a32sc %? %@2152sc!1q0?
+3??m 112220reg p OK agent.c:7309:a32sc %? %@2152sc!1q0?
 %f+ 	if \(agent_start\(\)\)
 		return agent_init_error;
 	/\* The adversary'\''s staged ratings belong in b-6 before the log is4??0?
-4??+3m 112220reg p OK agent.c:7300:a42sc %? %@2152sc!1q0?
+4??+3m 112220reg p OK agent.c:7309:a42sc %? %@2152sc!1q0?
 %f+ 	agent_adv_collect\(\);
 	agent_adv_merge\(\);
 	char \*task = agent_compact_task\(browse, arg, 0\);5??0?
-5??-2m 112220reg p OK agent.c:7300:a52sc %? %@2152sc!1q0?
+5??-2m 112220reg p OK agent.c:7309:a52sc %? %@2152sc!1q0?
 %f+ ..f \(...........\(..
 	...........n....i.....o..
 ....Th...dv..........t.ge..r........el.....n.b-..........h........
@@ -4799,25 +4799,25 @@ static void agent_skill\(char \*skill_str, int want\)
 ..g..t.....c.....t..;
 .a...t..........\(.;
 ....r.......= .g..t..o..a.t.t.....r..s....r.....;6??0?
-6??+3m 112220reg p OK agent.c:7300:a62sc %? %@2152sc!1q0?
+6??+3m 112220reg p OK agent.c:7309:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	if \(agent_start\(\)\).*?
 		return agent_init_error;.*?
 	/\* The adversary'\''s staged ratings belong in b-6 before the log is.*?
 (	 \* summarized: with acl 0 no checkpoint merges them\. \*/)7??0?
-grp 07??m 112220reg p OK agent.c:7300:a72sc %? %@2152sc!1q0?
+grp 07??m 112220reg p OK agent.c:7309:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	int browse = !strcmp\(cmd, "apack!"\);
 	unsigned long epoch = agent_epoch;
-	int merge = 0;.*(	/\* Indices survive buffer-array growth during tool calls\. \*/)
-	int savedtemp = istempbuf\(ex_buf\);
-	int savedbuf = savedtemp \? ex_buf - tempbufs : ex_buf - bufs;8??0?
-grp 08??-5m 112220reg p OK agent.c:7300:a82sc %? %@2152sc!'\''08??1q0?
+	int merge = 0;.*(	char \*original = agent_text\(tempbufs\[3]\.lb\);)
+	char \*archive = agent_rotate_log\(\);
+	if \(!archive\) \{8??0?
+grp 08??-6m 112220reg p OK agent.c:7309:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> static void \*ec_compact\(char \*loc, char \*cmd, char \*arg\)
 \{
-	void \*ret;.*(	char \*original = agent_text\(tempbufs\[3]\.lb\);)
-	char \*archive = agent_rotate_log\(\);
-	if \(!archive\) \{9??0?
-grp 09??-8m 112220reg p OK agent.c:7300:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:73002sc %? %@2132sc!0?
+	void \*ret;.*(		return "cannot archive session log";)
+	}
+	/\* Detach the prior conversation so a failed pack can restore it\. \*/9??0?
+grp 09??-11m 112220reg p OK agent.c:7309:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:73092sc %? %@2132sc!0?
 ?0?
 %f+ 	int logbuf = agent_logbuf;
 	char msg\[160];
@@ -4826,73 +4826,73 @@ static void agent_skill\(char \*skill_str, int want\)
 	agent_adv_preempt\(\);
 	agent_adv_collect\(\);
 	agent_adv_merge\(\);
-	/\* Store indices rather than pointers: a tool can grow the buffer array\. \*/1??0?
+	int savedbuf = agent_buf_mark\(\);1??0?
 1??+3m 1131q0?
 %f+ 	 \* summarized: with acl 0 no checkpoint merges them\. \*/
 	agent_adv_preempt\(\);
 	agent_adv_collect\(\);
 	agent_adv_merge\(\);
-	/\* Store indices rather than pointers: a tool can grow the buffer array\. \*/2??0?
-2??m 113220reg p OK agent.c:7417:a22sc %? %@2152sc!1q0?
+	int savedbuf = agent_buf_mark\(\);2??0?
+2??m 113220reg p OK agent.c:7398:a22sc %? %@2152sc!1q0?
 %f+ 	 \* summarized: with acl 0 no checkpoint merges them\. \*/
 	agent_adv_preempt\(\);3??0?
-3??m 113220reg p OK agent.c:7417:a32sc %? %@2152sc!1q0?
+3??m 113220reg p OK agent.c:7398:a32sc %? %@2152sc!1q0?
 %f+ 	int logbuf = agent_logbuf;
 	char msg\[160];
 	/\* The adversary'\''s staged ratings belong in b-6 before the log is4??0?
-4??+3m 113220reg p OK agent.c:7417:a42sc %? %@2152sc!1q0?
+4??+3m 113220reg p OK agent.c:7398:a42sc %? %@2152sc!1q0?
 %f+ 	agent_adv_collect\(\);
 	agent_adv_merge\(\);
-	/\* Store indices rather than pointers: a tool can grow the buffer array\. \*/5??0?
-5??-2m 113220reg p OK agent.c:7417:a52sc %? %@2152sc!1q0?
-%f+ .......g.u... .......o.b...
-.........\[.6...
-./........v.r...y'\''...ta....r.....s .e......n......e.o.......l.g...
-	.. .u...r.z..:...th.......n. .......int..............\*.
-	....t.adv.pr...p..\).
-....n......c..lect..;
-....nt_.d..........
-... S.or..in...es .............o.nte..:.a...ol.c.n....w..........r.a....\..\*/6??0?
-6??+3m 113220reg p OK agent.c:7417:a62sc %? %@2152sc!1q0?
+	int savedbuf = agent_buf_mark\(\);5??0?
+5??-2m 113220reg p OK agent.c:7398:a52sc %? %@2152sc!1q0?
+%f+ .i.t...g... =.........gb...
+....r....\[..0..
+..\*...e .d..r...........e. ....n.. b........ ......fo....h..log i.
+.......m....e........ac... .o ..e..p..n..me...s ........
+....n...........p....
+....n._.............;
+	..............e...
+.......v..b......ge.t_..._....\(\).6??0?
+6??+3m 113220reg p OK agent.c:7398:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	int logbuf = agent_logbuf;.*?
 	char msg\[160];.*?
 	/\* The adversary'\''s staged ratings belong in b-6 before the log is.*?
 (	 \* summarized: with acl 0 no checkpoint merges them\. \*/)7??0?
-grp 07??m 113220reg p OK agent.c:7417:a72sc %? %@2152sc!1q0?
+grp 07??m 113220reg p OK agent.c:7398:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	struct agent_usage usage = agent_usage;
 	unsigned long epoch = agent_epoch, serial = agent_serial;
-	unsigned long rounds = agent_rounds;.*(	int savedtemp = istempbuf\(ex_buf\);)
-	int savedbuf = savedtemp \? ex_buf - tempbufs : ex_buf - bufs;
-	exbuf_save\(ex_buf\)8??0?
-grp 08??-5m 113220reg p OK agent.c:7417:a82sc %? %@2152sc!'\''08??1q0?
+	unsigned long rounds = agent_rounds;.*(	exbuf_save\(ex_buf\))
+	char \*original = agent_text\(lb\);
+	char \*task = agent_compact_task\(browse, arg, 1\);8??0?
+grp 08??-5m 113220reg p OK agent.c:7398:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> \{
 	struct lbuf \*lb = tempbufs\[3]\.lb;
-	cJSON \*history = agent_messages;.*(	char \*original = agent_text\(lb\);)
-	char \*task = agent_compact_task\(browse, arg, 1\);
-	char \*archive = agent_rotate_log\(\);9??0?
-grp 09??-8m 113220reg p OK agent.c:7417:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:74172sc %? %@2132sc!0?
+	cJSON \*history = agent_messages;.*(	char \*archive = agent_rotate_log\(\);)
+	int ok = 0;
+	if \(!archive\) \{9??0?
+grp 09??-8m 113220reg p OK agent.c:7398:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:73982sc %? %@2132sc!0?
 '\''1i /* The adversary has something new to look at; see agent_adv_pump. */
 static int agent_adv_dirty;
 static void agent_adv_pump(void);
 ??!219reg agent.c:29:m12sc %? %@2142sc!0?
 '\''2i 	if (agent_logbuf == 3)
 		agent_adv_dirty = 1;
-??!219reg agent.c:1171:m22sc %? %@2142sc!0?
+??!219reg agent.c:1207:m22sc %? %@2142sc!0?
 '\''3i 	if (agent_logbuf == 3)
 		agent_adv_dirty = 1;
-??!219reg agent.c:1183:m32sc %? %@2142sc!0?
+??!219reg agent.c:1219:m32sc %? %@2142sc!0?
 '\''4i 		/* The spear waits on its model, or a tool runs: the
 		 * adversary'\''s answers are taken and its next prompts queued
 		 * meanwhile, so it keeps working. Ratings that come in while
 		 * agent_tool is set are only staged; the hold flushes them. */
 		agent_adv_pump();
-??!219reg agent.c:3157:m42sc %? %@2142sc!0?
+??!219reg agent.c:3138:m42sc %? %@2142sc!0?
 '\''5,#+1c /* The spear asks its model; the adversary, on an endpoint of its own, goes
  * on meanwhile, and what it answered so far is collected first. The helper
  * on this same endpoint (:adv 2) gives it back first: its request is cut and
  * queued again (agent_adv_busy), so the two never share the model. */
-??!219reg agent.c:3320:m52sc %? %@2142sc!0?
+??!219reg agent.c:3301:m52sc %? %@2142sc!0?
 '\''6,#+4c  * compaction opens. It never acts and has no editor access. It has its own
  * endpoint, adv_endpoint in conf.c, so it runs in parallel with the spear:
  * a worker thread asks about one entry per request, oldest first, whenever
@@ -4900,10 +4900,10 @@ static void agent_adv_pump(void);
  * lbuf work stays on the main thread, which hands the worker prompts and
  * takes its answers while the spear waits on its own model, between rounds
  * and in the input wait. Portable chat completions only. */
-??!219reg agent.c:3377:m62sc %? %@2142sc!0?
-'\''7d??!219reg agent.c:3387:m72sc %? %@2142sc!0?
+??!219reg agent.c:3358:m62sc %? %@2142sc!0?
+'\''7d??!219reg agent.c:3368:m72sc %? %@2142sc!0?
 '\''8i #define ADV_HELP_DELAY 5		/* idle seconds before the agent'\''s own model helps */
-??!219reg agent.c:3390:m82sc %? %@2142sc!0?
+??!219reg agent.c:3371:m82sc %? %@2142sc!0?
 '\''9,#+3c struct agent_adv_job {
 	unsigned long n;
 	char *text;
@@ -4915,10 +4915,10 @@ static void agent_adv_pump(void);
  * agent_adv_collect. Released by agent_adv_pump once the pack is over. */
 static struct agent_adv_job agent_adv_name_held;
 static int agent_adv_name_wait;
-??!219reg agent.c:3406:m92sc %? %@2142sc!0?
+??!219reg agent.c:3387:m92sc %? %@2142sc!0?
 '\''10i 	pthread_cond_t cv;	/* signalled when there is work or a quit */
 	int run;		/* :adv on, as the worker sees it */
-??!219reg agent.c:3415:m102sc %? %@2142sc!0?
+??!219reg agent.c:3396:m102sc %? %@2142sc!0?
 '\''11,#+2c 
 	/* Two askers share the queue, the mutex and the rules: slot 0 asks
 	 * adv_endpoint whenever :adv is on, slot 1 asks the agent'\''s own
@@ -4936,7 +4936,7 @@ static int agent_adv_name_wait;
 		int killed;		/* the main thread ended the request:
 					 * 1 drop it, 2 hand it back to the queue */
 	} slot[2];
-??!219reg agent.c:3417:m112sc %? %@2142sc!0?
+??!219reg agent.c:3398:m112sc %? %@2142sc!0?
 '\''12c 	/* slot 1: the agent'\''s endpoint is free since idle (time(NULL)
 	 * seconds), 0 while the agent may use it */
 	time_t idle;
@@ -4944,86 +4944,86 @@ static int agent_adv_name_wait;
 	char *hurl, *hkey, *hextra;	/* the agent'\''s endpoint, copied by the
 					 * main thread when it goes idle */
 	int htimeout;		/* the agent'\''s request_timeout, likewise */
-??!219reg agent.c:3424:m122sc %? %@2142sc!0?
-'\''13,#+1d??!219reg agent.c:3426:m132sc %? %@2142sc!0?
-'\''14,#+2d??!219reg agent.c:3430:m142sc %? %@2142sc!0?
+??!219reg agent.c:3405:m122sc %? %@2142sc!0?
+'\''13,#+1d??!219reg agent.c:3407:m132sc %? %@2142sc!0?
+'\''14,#+2d??!219reg agent.c:3411:m142sc %? %@2142sc!0?
 '\''15c 	.slot = {{.pid = -1, .fd = {-1, -1}}, {.pid = -1, .fd = {-1, -1}}},
 	.notify = {-1, -1}, .logfd = -1
-??!219reg agent.c:3437:m152sc %? %@2142sc!0?
+??!219reg agent.c:3418:m152sc %? %@2142sc!0?
 '\''16i static int agent_adv_inrun;	/* agent_run is in progress: its model is busy */
-??!219reg agent.c:3444:m162sc %? %@2142sc!0?
+??!219reg agent.c:3425:m162sc %? %@2142sc!0?
 '\''17i 		pthread_cond_init(&agent_adv.cv, NULL);
-??!219reg agent.c:3449:m172sc %? %@2142sc!0?
-'\''18d??!219reg agent.c:3454:m182sc %? %@2142sc!0?
+??!219reg agent.c:3430:m172sc %? %@2142sc!0?
+'\''18d??!219reg agent.c:3435:m182sc %? %@2142sc!0?
 '\''19,#+1c /* Its request body: adv_endpoint, adv_api_key and adv_request_extra from
  * conf.c, one request in flight on it. Portable chat completions only. */
-??!219reg agent.c:3654:m192sc %? %@2142sc!0?
+??!219reg agent.c:3635:m192sc %? %@2142sc!0?
 '\''20c 	for (int i = 0; i < 2; i++)
 		unasked |= agent_adv.slot[i].busy && agent_adv.slot[i].num == n;
-??!219reg agent.c:3771:m202sc %? %@2142sc!0?
+??!219reg agent.c:3752:m202sc %? %@2142sc!0?
 '\''21i 	pthread_cond_broadcast(&agent_adv.cv);
-??!219reg agent.c:3814:m212sc %? %@2142sc!0?
+??!219reg agent.c:3795:m212sc %? %@2142sc!0?
 '\''22c  * read, no pack holds the log (its rollback copy is a path in the session
  * directory), and the log holds a USER entry to judge the topic from. */
-??!219reg agent.c:3852:m222sc %? %@2142sc!0?
-'\''23s/_a/_packing || agent_a/??!219reg agent.c:3857:m232sc %? %@2142sc!0?
-'\''24s/request/adv/??!219reg agent.c:4079:m242sc %? %@2142sc!0?
+??!219reg agent.c:3833:m222sc %? %@2142sc!0?
+'\''23s/_a/_pack.on || agent_a/??!219reg agent.c:3838:m232sc %? %@2142sc!0?
+'\''24s/request/adv/??!219reg agent.c:4060:m242sc %? %@2142sc!0?
 '\''25,#+3c 	w.url = adv_endpoint ? sdup(adv_endpoint, strlen(adv_endpoint)) : NULL;
 	w.key = adv_api_key ? sdup(adv_api_key, strlen(adv_api_key)) : NULL;
 	w.extra = adv_request_extra ?
 		sdup(adv_request_extra, strlen(adv_request_extra)) : NULL;
-??!219reg agent.c:4084:m252sc %? %@2142sc!0?
-'\''26s/request/adv/??!219reg agent.c:4213:m262sc %? %@2142sc!0?
+??!219reg agent.c:4065:m252sc %? %@2142sc!0?
+'\''26s/request/adv/??!219reg agent.c:4194:m262sc %? %@2142sc!0?
 '\''27,#+3c 		w.url = adv_endpoint ?
 			sdup(adv_endpoint, strlen(adv_endpoint)) : NULL;
 		w.key = adv_api_key ?
 			sdup(adv_api_key, strlen(adv_api_key)) : NULL;
 		w.extra = adv_request_extra ?
 			sdup(adv_request_extra, strlen(adv_request_extra)) : NULL;
-??!219reg agent.c:4216:m272sc %? %@2142sc!0?
-'\''28s/request/adv/??!219reg agent.c:4251:m282sc %? %@2142sc!0?
+??!219reg agent.c:4197:m272sc %? %@2142sc!0?
+'\''28s/request/adv/??!219reg agent.c:4232:m282sc %? %@2142sc!0?
 '\''29,#+3c 		w.url = adv_endpoint ?
 			sdup(adv_endpoint, strlen(adv_endpoint)) : NULL;
 		w.key = adv_api_key ?
 			sdup(adv_api_key, strlen(adv_api_key)) : NULL;
 		w.extra = adv_request_extra ?
 			sdup(adv_request_extra, strlen(adv_request_extra)) : NULL;
-??!219reg agent.c:4254:m292sc %? %@2142sc!0?
-'\''30s/_w/_slot *s, struct agent_adv_w/??!219reg agent.c:4294:m302sc %? %@2142sc!0?
+??!219reg agent.c:4235:m292sc %? %@2142sc!0?
+'\''30s/_w/_slot *s, struct agent_adv_w/??!219reg agent.c:4275:m302sc %? %@2142sc!0?
 '\''31,#+1c 	if (*s->hdpath)
 		unlink(s->hdpath);
-??!219reg agent.c:4340:m312sc %? %@2142sc!0?
-?'\''32s/agent_adv\.hdpath, sizeof\(agent_adv\./s->hdpath, sizeof(s->/1??1??1q'\''32s/agent_adv\.(hdpath,.*of\()agent_adv\./s->\1s->/2??2??'\''32220reg p OK agent.c:4363:s22sc %? %@2162sc!0?
-1;2??!219reg agent.c:4363:m322sc %? %@2142sc!0?
-'\''33s/agent_adv\./s->/??!219reg agent.c:4369:m332sc %? %@2142sc!0?
-'\''34s/agent_adv\./s->/??!219reg agent.c:4374:m342sc %? %@2142sc!0?
-'\''35s/agent_adv\./s->/??!219reg agent.c:4376:m352sc %? %@2142sc!0?
+??!219reg agent.c:4321:m312sc %? %@2142sc!0?
+?'\''32s/agent_adv\.hdpath, sizeof\(agent_adv\./s->hdpath, sizeof(s->/1??1??1q'\''32s/agent_adv\.(hdpath,.*of\()agent_adv\./s->\1s->/2??2??'\''32220reg p OK agent.c:4344:s22sc %? %@2162sc!0?
+1;2??!219reg agent.c:4344:m322sc %? %@2142sc!0?
+'\''33s/agent_adv\./s->/??!219reg agent.c:4350:m332sc %? %@2142sc!0?
+'\''34s/agent_adv\./s->/??!219reg agent.c:4355:m342sc %? %@2142sc!0?
+'\''35s/agent_adv\./s->/??!219reg agent.c:4357:m352sc %? %@2142sc!0?
 '\''36c 		if (s->fd[0] < 0 || s->fd[1] < 0) {
-??!219reg agent.c:4378:m362sc %? %@2142sc!0?
+??!219reg agent.c:4359:m362sc %? %@2142sc!0?
 '\''37,#+3c 	ftruncate(s->fd[0], 0);
 	ftruncate(s->fd[1], 0);
 	lseek(s->fd[0], 0, SEEK_SET);
 	lseek(s->fd[1], 0, SEEK_SET);
-??!219reg agent.c:4382:m372sc %? %@2142sc!0?
+??!219reg agent.c:4363:m372sc %? %@2142sc!0?
 '\''38,#+1c 		dup2(s->fd[0], STDOUT_FILENO);
 		dup2(s->fd[1], STDERR_FILENO);
-??!219reg agent.c:4404:m382sc %? %@2142sc!0?
-'\''40s/agent_adv\./s->/??!219reg agent.c:4415:m402sc %? %@2142sc!0?
-'\''41s/agent_adv\./s->/??!219reg agent.c:4420:m412sc %? %@2142sc!0?
-'\''43s/agent_adv\./s->/??!219reg agent.c:4424:m432sc %? %@2142sc!0?
-'\''44s/agent_adv\./s->/??!219reg agent.c:4429:m442sc %? %@2142sc!0?
-'\''45s/agent_adv\./s->/??!219reg agent.c:4432:m452sc %? %@2142sc!0?
+??!219reg agent.c:4385:m382sc %? %@2142sc!0?
+'\''40s/agent_adv\./s->/??!219reg agent.c:4396:m402sc %? %@2142sc!0?
+'\''41s/agent_adv\./s->/??!219reg agent.c:4401:m412sc %? %@2142sc!0?
+'\''43s/agent_adv\./s->/??!219reg agent.c:4405:m432sc %? %@2142sc!0?
+'\''44s/agent_adv\./s->/??!219reg agent.c:4410:m442sc %? %@2142sc!0?
+'\''45s/agent_adv\./s->/??!219reg agent.c:4413:m452sc %? %@2142sc!0?
 '\''46,#+2c 	if (*s->hdpath) {
 		unlink(s->hdpath);
 		*s->hdpath = 0;
-??!219reg agent.c:4448:m462sc %? %@2142sc!0?
+??!219reg agent.c:4429:m462sc %? %@2142sc!0?
 '\''47,#+1c /* Drop what the sleeper holds: :adv off, a compaction or exit, and the
  * entries are asked again later. agent_adv.mtx is held. */
-??!219reg agent.c:4456:m472sc %? %@2142sc!0?
+??!219reg agent.c:4437:m472sc %? %@2142sc!0?
 '\''48,#+5c /* Hand a prompt back to the head of the queue, whole: the helper'\''s request
  * cut by the agent'\''s return, or its endpoint failing. agent_adv.mtx is held. */
 static void agent_adv_qback(struct agent_adv_work *w)
-??!219reg agent.c:4472:m482sc %? %@2142sc!0?
+??!219reg agent.c:4453:m482sc %? %@2142sc!0?
 '\''49,#+1c 	if (agent_adv.nqueue == agent_adv.qmax) {
 		agent_adv.qmax = agent_adv.qmax ? agent_adv.qmax * 2 : 8;
 		agent_adv.queue = erealloc(agent_adv.queue,
@@ -5071,20 +5071,20 @@ static void *agent_adv_worker(void *arg)
 	int i = (int)(intptr_t)arg;
 	struct agent_adv_slot *s = &agent_adv.slot[i];
 	struct agent_adv_work w, a;
-??!219reg agent.c:4479:m492sc %? %@2142sc!0?
+??!219reg agent.c:4460:m492sc %? %@2142sc!0?
 '\''50i 	struct timespec wake;
-??!219reg agent.c:4481:m502sc %? %@2142sc!0?
-'\''51s/t;/t, q;/??!219reg agent.c:4484:m512sc %? %@2142sc!0?
-'\''52d??!219reg agent.c:4486:m522sc %? %@2142sc!0?
-'\''53,#+5d??!219reg agent.c:4490:m532sc %? %@2142sc!0?
+??!219reg agent.c:4462:m502sc %? %@2142sc!0?
+'\''51s/t;/t, q;/??!219reg agent.c:4465:m512sc %? %@2142sc!0?
+'\''52d??!219reg agent.c:4467:m522sc %? %@2142sc!0?
+'\''53,#+5d??!219reg agent.c:4471:m532sc %? %@2142sc!0?
 '\''54,#+9c 		while (!agent_adv.quit && (q = agent_adv_pick(i, &wake)) < 0) {
 			if (q == -2)
 				pthread_cond_timedwait(&agent_adv.cv,
 					&agent_adv.mtx, &wake);
 			else
 				pthread_cond_wait(&agent_adv.cv, &agent_adv.mtx);
-??!219reg agent.c:4497:m542sc %? %@2142sc!0?
-'\''55s/0/q/??!219reg agent.c:4514:m552sc %? %@2142sc!0?
+??!219reg agent.c:4478:m542sc %? %@2142sc!0?
+'\''55s/0/q/??!219reg agent.c:4495:m552sc %? %@2142sc!0?
 '\''56,#+4c 		memmove(agent_adv.queue + q, agent_adv.queue + q + 1,
 			(agent_adv.nqueue - q) * sizeof(*agent_adv.queue));
 		a = w;
@@ -5098,14 +5098,14 @@ static void *agent_adv_worker(void *arg)
 		}
 		s->busy = 1;
 		s->num = w.n;
-??!219reg agent.c:4516:m562sc %? %@2142sc!0?
+??!219reg agent.c:4497:m562sc %? %@2142sc!0?
 '\''57c 		text = agent_adv_ask(s, &a, &st);
 		if (i) {
 			free(a.url);
 			free(a.key);
 			free(a.extra);
 		}
-??!219reg agent.c:4523:m572sc %? %@2142sc!0?
+??!219reg agent.c:4504:m572sc %? %@2142sc!0?
 '\''58,#+2c 		s->busy = 0;
 		killed = s->killed;
 		s->killed = 0;
@@ -5126,49 +5126,49 @@ static void *agent_adv_worker(void *arg)
 				agent_adv_nudge();
 			continue;
 		}
-??!219reg agent.c:4526:m582sc %? %@2142sc!0?
+??!219reg agent.c:4507:m582sc %? %@2142sc!0?
 '\''59,#+2c 		j.slot = i;
 		/* A whole answer is kept even when :adv off came on the way in:
 		 * discarding it asks the same entry again and pays for the model
 		 * twice. Only a cut mid-reply is thrown away. */
-??!219reg agent.c:4533:m592sc %? %@2142sc!0?
+??!219reg agent.c:4514:m592sc %? %@2142sc!0?
 '\''60c 		else if (!post && killed) {
 			free(j.text);
-??!219reg agent.c:4543:m602sc %? %@2142sc!0?
+??!219reg agent.c:4524:m602sc %? %@2142sc!0?
 '\''61i 		}
-??!219reg agent.c:4544:m612sc %? %@2142sc!0?
+??!219reg agent.c:4525:m612sc %? %@2142sc!0?
 '\''62,#+1c 	for (int k = 0; k < agent_adv.nout; k++)
 		free(agent_adv.out[k].text);
-??!219reg agent.c:4576:m622sc %? %@2142sc!0?
+??!219reg agent.c:4557:m622sc %? %@2142sc!0?
 '\''63i 			/* A rename would move the pack'\''s rollback copy out
 			 * from under its path: the answer waits for the pack.
 			 * Only one name request is ever out at a time. */
-			if (agent_packing && !agent_adv_name_wait) {
+			if (agent_pack.on && !agent_adv_name_wait) {
 				agent_adv_name_held = js[i];
 				agent_adv_name_wait = 1;
 				continue;
 			}
-??!219reg agent.c:4608:m632sc %? %@2142sc!0?
-?'\''64s/num is the/slot[].num is a/1??1??1q'\''64s/(nu.*is )the/slot[].\1a/2??2??'\''64220reg p OK agent.c:4735:s22sc %? %@2162sc!0?
-1;2??!219reg agent.c:4735:m642sc %? %@2142sc!0?
+??!219reg agent.c:4589:m632sc %? %@2142sc!0?
+?'\''64s/num is the/slot[].num is a/1??1??1q'\''64s/(nu.*is )the/slot[].\1a/2??2??'\''64220reg p OK agent.c:4716:s22sc %? %@2162sc!0?
+1;2??!219reg agent.c:4716:m642sc %? %@2142sc!0?
 '\''65,#+7c /* The worker'\''s view of :adv, under the mutex; on wakes it for its queue. */
 static void agent_adv_run_set(int on)
-??!219reg agent.c:4756:m652sc %? %@2142sc!0?
+??!219reg agent.c:4737:m652sc %? %@2142sc!0?
 '\''66c 	agent_adv.run = on;
 	pthread_cond_broadcast(&agent_adv.cv);
-??!219reg agent.c:4766:m662sc %? %@2142sc!0?
+??!219reg agent.c:4747:m662sc %? %@2142sc!0?
 '\''67,#+3c /* End the request slot i has in flight, if any: how is 1 to drop it, so a
  * later fill asks it again, or 2 to hand it back to the queue whole. The
  * pid is read under the mutex, so it is never a process already reaped. */
 static void agent_adv_cut(int i, int how)
-??!219reg agent.c:4770:m672sc %? %@2142sc!0?
-'\''68d??!219reg agent.c:4775:m682sc %? %@2142sc!0?
+??!219reg agent.c:4751:m672sc %? %@2142sc!0?
+'\''68d??!219reg agent.c:4756:m682sc %? %@2142sc!0?
 '\''69i 	agent_adv_mtxinit();
-??!219reg agent.c:4776:m692sc %? %@2142sc!0?
+??!219reg agent.c:4757:m692sc %? %@2142sc!0?
 '\''70,#+3c 	pid = agent_adv.slot[i].pid;
 	if (agent_adv.slot[i].busy)
 		agent_adv.slot[i].killed = how;
-??!219reg agent.c:4778:m702sc %? %@2142sc!0?
+??!219reg agent.c:4759:m702sc %? %@2142sc!0?
 '\''71,#+2c /* End both requests: their entries are not staged, so a later fill asks
  * them again. */
 static void agent_adv_stop(void)
@@ -5182,11 +5182,11 @@ static void agent_adv_stop(void)
  * cheap when there is nothing to do, so the spear'\''s own request loop calls
  * it on every poll and the two models run side by side. */
 static void agent_adv_pump(void)
-??!219reg agent.c:4787:m712sc %? %@2142sc!0?
+??!219reg agent.c:4768:m712sc %? %@2142sc!0?
 '\''72c 	int nout;
 	if (!agent_adv.on || agent_adv.disabled || !agent_ready ||
 			agent_syncing)
-??!219reg agent.c:4792:m722sc %? %@2142sc!0?
+??!219reg agent.c:4773:m722sc %? %@2142sc!0?
 '\''73,#+2c 			read(agent_adv.notify[0], buf, sizeof(buf)) > 0)
 		agent_adv_dirty = 1;
 	pthread_mutex_lock(&agent_adv.mtx);
@@ -5195,17 +5195,17 @@ static void agent_adv_pump(void)
 	if (nout)
 		agent_adv_collect();
 	/* A topic answer held through a pack is read now the pack is over. */
-	if (agent_adv_name_wait && !agent_packing) {
+	if (agent_adv_name_wait && !agent_pack.on) {
 		struct agent_adv_job j = agent_adv_name_held;
 		agent_adv_name_wait = 0;
 		agent_adv_name_reply(j.text, j.st, j.attempt);
 		free(j.text);
 	}
 	if (!agent_adv.on || agent_adv.disabled || !agent_adv_dirty)
-??!219reg agent.c:4795:m732sc %? %@2142sc!0?
+??!219reg agent.c:4776:m732sc %? %@2142sc!0?
 '\''74i 	agent_adv_dirty = 0;
-??!219reg agent.c:4798:m742sc %? %@2142sc!0?
-'\''75d??!219reg agent.c:4800:m752sc %? %@2142sc!0?
+??!219reg agent.c:4779:m742sc %? %@2142sc!0?
+'\''75d??!219reg agent.c:4781:m752sc %? %@2142sc!0?
 '\''76,#+4c /* The input wait, or a round of the spear: the same pump. */
 void agent_adv_service(void)
 {
@@ -5264,31 +5264,31 @@ static void agent_adv_busy(void)
 /* The editor waits for a key: outside a run the agent'\''s model is idle and,
  * with :adv 2, may help with the notes. A key does not end that; only a run
  * does. */
-??!219reg agent.c:4803:m762sc %? %@2142sc!0?
+??!219reg agent.c:4784:m762sc %? %@2142sc!0?
 '\''77,#+1c 	if (on)
 		agent_adv_idle();
-??!219reg agent.c:4810:m772sc %? %@2142sc!0?
-'\''78s/sleeper/adversary/??!219reg agent.c:4814:m782sc %? %@2142sc!0?
+??!219reg agent.c:4791:m772sc %? %@2142sc!0?
+'\''78s/sleeper/adversary/??!219reg agent.c:4795:m782sc %? %@2142sc!0?
 '\''79,#+2c /* The spear uses its model: the helper gives it back, and what came in
  * meanwhile is handed over. */
-??!219reg agent.c:4820:m792sc %? %@2142sc!0?
+??!219reg agent.c:4801:m792sc %? %@2142sc!0?
 '\''80,#+1c 	agent_adv_busy();
 	agent_adv_pump();
-??!219reg agent.c:4825:m802sc %? %@2142sc!0?
+??!219reg agent.c:4806:m802sc %? %@2142sc!0?
 '\''81,#+1c /* The log is about to be compacted: what the worker holds or asks about is
  * going away, so its queue is dropped and its request cut short. */
-??!219reg agent.c:4829:m812sc %? %@2142sc!0?
+??!219reg agent.c:4810:m812sc %? %@2142sc!0?
 '\''82c 	int dropped, cut = 0;
 	unsigned long num = 0;
-??!219reg agent.c:4833:m822sc %? %@2142sc!0?
+??!219reg agent.c:4814:m822sc %? %@2142sc!0?
 '\''83c 	for (int i = 0; i < 2; i++)
 		if (agent_adv.slot[i].busy) {
 			cut++;
 			num = agent_adv.slot[i].num;
 		}
-??!219reg agent.c:4839:m832sc %? %@2142sc!0?
+??!219reg agent.c:4820:m832sc %? %@2142sc!0?
 '\''84i 	agent_adv_dirty = 1;
-??!219reg agent.c:4841:m842sc %? %@2142sc!0?
+??!219reg agent.c:4822:m842sc %? %@2142sc!0?
 '\''85,#+1c 		agent_adv_note("preempt cut %d request%s short, last on entry %lu",
 			cut, cut == 1 ? "" : "s", num);
 }
@@ -5324,7 +5324,7 @@ static int agent_async_left(int *p1, int *fly)
 		*fly += agent_adv.slot[i].busy;
 	pthread_mutex_unlock(&agent_adv.mtx);
 	return *p1 + *fly;
-??!219reg agent.c:4846:m852sc %? %@2142sc!0?
+??!219reg agent.c:4827:m852sc %? %@2142sc!0?
 '\''86,#+1c /* The progress line, where the status line goes; the next output or
  * agent_status_erase clears it. */
 static void agent_async_show(int p1, int fly, const char *keys)
@@ -5399,10 +5399,10 @@ static int agent_async_wait(int resume)
 /* Start the worker once per session; :adv may be turned off and on again
  * without another thread. A bad adv_endpoint, adv_api_key or
  * adv_request_extra is reported here, not request by request. */
-??!219reg agent.c:4850:m862sc %? %@2142sc!0?
+??!219reg agent.c:4831:m862sc %? %@2142sc!0?
 '\''87i 	struct agent_adv_work w = {0};
 	cJSON *req;
-??!219reg agent.c:4853:m872sc %? %@2142sc!0?
+??!219reg agent.c:4834:m872sc %? %@2142sc!0?
 '\''88i 	if (agent_adv.disabled) {
 		ex_print("adversary endpoint unreachable; :adv is off for this "
 			"session", msg_ft);
@@ -5419,16 +5419,16 @@ static int agent_async_wait(int resume)
 		return 0;
 	}
 	cJSON_Delete(req);
-??!219reg agent.c:4854:m882sc %? %@2142sc!0?
+??!219reg agent.c:4835:m882sc %? %@2142sc!0?
 '\''89,#+2c 	/* Slot 1, the helper, only with :adv 2; :adv 1 then 2 starts it. */
 	for (int i = 0; i < (xadv == 2 ? 2 : 1); i++) {
 		struct agent_adv_slot *s = &agent_adv.slot[i];
 		if (s->thread)
 			continue;
-??!219reg agent.c:4858:m892sc %? %@2142sc!0?
+??!219reg agent.c:4839:m892sc %? %@2142sc!0?
 '\''90i 		agent_adv.quit = 0;	/* halt left it set: the thread would exit */
-??!219reg agent.c:4861:m902sc %? %@2142sc!0?
-'\''92s/agent_adv\./s->/??!219reg agent.c:4864:m922sc %? %@2142sc!0?
+??!219reg agent.c:4842:m902sc %? %@2142sc!0?
+'\''92s/agent_adv\./s->/??!219reg agent.c:4845:m922sc %? %@2142sc!0?
 '\''94,#+3c 		if (pthread_create(&s->td, NULL, agent_adv_worker,
 				(void *)(intptr_t)i)) {
 			if (!i)
@@ -5436,44 +5436,44 @@ static int agent_async_wait(int resume)
 			break;	/* the adversary goes on without a helper */
 		}
 		s->thread = 1;
-??!219reg agent.c:4866:m942sc %? %@2142sc!0?
+??!219reg agent.c:4847:m942sc %? %@2142sc!0?
 '\''95,#+1c 	agent_adv_dirty = 1;
 	agent_adv_run_set(1);
 	agent_adv_pump();
-??!219reg agent.c:4872:m952sc %? %@2142sc!0?
-?'\''97s/, and exit/: nothing asks behind it; the queue waits for :adv on/1??1??1q'\''97s/, a(.*)exit/: nothing asks behi\1it; the queue waits for :adv on/2??2??'\''97220reg p OK agent.c:4877:s22sc %? %@2162sc!0?
-1;2??!219reg agent.c:4877:m972sc %? %@2142sc!0?
+??!219reg agent.c:4853:m952sc %? %@2142sc!0?
+?'\''97s/, and exit/: nothing asks behind it; the queue waits for :adv on/1??1??1q'\''97s/, a(.*)exit/: nothing asks behi\1it; the queue waits for :adv on/2??2??'\''97220reg p OK agent.c:4858:s22sc %? %@2162sc!0?
+1;2??!219reg agent.c:4858:m972sc %? %@2142sc!0?
 '\''98c 	if (!agent_adv.slot[0].thread)
 		return;
 	agent_adv_run_set(0);
 	agent_adv_stop();
-??!219reg agent.c:4881:m982sc %? %@2142sc!0?
-'\''99s/sleep/work/??!219reg agent.c:4884:m992sc %? %@2142sc!0?
+??!219reg agent.c:4862:m982sc %? %@2142sc!0?
+'\''99s/sleep/work/??!219reg agent.c:4865:m992sc %? %@2142sc!0?
 '\''100,#+3c  * collects it.  The kill stops it holding the endpoint for its whole
  * timeout after the session is gone. */
-??!219reg agent.c:4886:m1002sc %? %@2142sc!0?
+??!219reg agent.c:4867:m1002sc %? %@2142sc!0?
 '\''101,#+1c 	pid_t pid[2];
 	if (!agent_adv.slot[0].thread)
-??!219reg agent.c:4892:m1012sc %? %@2142sc!0?
+??!219reg agent.c:4873:m1012sc %? %@2142sc!0?
 '\''102c 	pthread_cond_broadcast(&agent_adv.cv);
 	for (int i = 0; i < 2; i++)	/* under the mutex: never a reaped pid */
 		pid[i] = agent_adv.slot[i].pid;
-??!219reg agent.c:4897:m1022sc %? %@2142sc!0?
+??!219reg agent.c:4878:m1022sc %? %@2142sc!0?
 '\''103,#+1c 	for (int i = 0; i < 2; i++)
 		if (pid[i] > 0)
 			kill(-pid[i], SIGKILL);
-??!219reg agent.c:4899:m1032sc %? %@2142sc!0?
-?'\''104s/on and off/1 and 2 on, 0 off. Leaving 2 takes the helper'\''s model back/1??1??1q'\''104s/on( and)( of.*\. )/1\1 2 on, 0\2Leaving 2 takes the helper'\''s model back. /2??2??'\''104220reg p OK agent.c:4903:s22sc %? %@2162sc!0?
-1;2??!219reg agent.c:4903:m1042sc %? %@2142sc!0?
+??!219reg agent.c:4880:m1032sc %? %@2142sc!0?
+?'\''104s/on and off/1 and 2 on, 0 off. Leaving 2 takes the helper'\''s model back/1??1??1q'\''104s/on( and)( of.*\. )/1\1 2 on, 0\2Leaving 2 takes the helper'\''s model back. /2??2??'\''104220reg p OK agent.c:4884:s22sc %? %@2162sc!0?
+1;2??!219reg agent.c:4884:m1042sc %? %@2142sc!0?
 '\''105i 	if (on != 2)
 		agent_adv_busy();
-??!219reg agent.c:4905:m1052sc %? %@2142sc!0?
+??!219reg agent.c:4886:m1052sc %? %@2142sc!0?
 '\''106i 	/* a topic answer held through a pack named the old session */
 	if (agent_adv_name_wait) {
 		free(agent_adv_name_held.text);
 		agent_adv_name_wait = 0;
 	}
-??!219reg agent.c:5022:m1062sc %? %@2142sc!0?
+??!219reg agent.c:5003:m1062sc %? %@2142sc!0?
 '\''107i 			/* :async: hold it for the adversary; ^C leaves it due and
 			 * returns to the editor, a message sent meanwhile compacts
 			 * at once. */
@@ -5484,15 +5484,15 @@ static int agent_async_wait(int resume)
 				agent_cancel = 1;
 				return;
 			}
-??!219reg agent.c:5305:m1072sc %? %@2142sc!0?
+??!219reg agent.c:5532:m1072sc %? %@2142sc!0?
 '\''108c /* Every exit from a run, including errors, ends a checkpoint phase. While
  * it lasts the agent'\''s model is its own: the helper gives it back. */
-??!219reg agent.c:5870:m1082sc %? %@2142sc!0?
+??!219reg agent.c:5872:m1082sc %? %@2142sc!0?
 '\''109i 	agent_adv_inrun++;
 	agent_adv_busy();
-??!219reg agent.c:5872:m1092sc %? %@2142sc!0?
+??!219reg agent.c:5874:m1092sc %? %@2142sc!0?
 '\''110i 	agent_adv_inrun--;
-??!219reg agent.c:5873:m1102sc %? %@2142sc!0?
+??!219reg agent.c:5875:m1102sc %? %@2142sc!0?
 '\''111i 	/* :async: a held autocompaction shows its progress again; a key
 	 * leaves the display for the prompt, its end compacts. */
 	if (agent_async_pending == agent_epoch + 1 && !compact && agent_ready &&
@@ -5503,15 +5503,15 @@ static int agent_async_wait(int resume)
 		agent_status(0);
 		epoch = agent_epoch;
 	}
-??!219reg agent.c:7064:m1112sc %? %@2142sc!0?
+??!219reg agent.c:7047:m1112sc %? %@2142sc!0?
 '\''112,#+1c 	 * summarized: with acl 0 no checkpoint merges them. Its queue and
 	 * request in flight are kept: it goes on rating while the pack runs,
 	 * its answers held off b-6 until the pack is accepted or given up. */
-??!219reg agent.c:7300:m1122sc %? %@2142sc!0?
+??!219reg agent.c:7309:m1122sc %? %@2142sc!0?
 '\''113,#+1c 	 * summarized: with acl 0 no checkpoint merges them. Its queue and
 	 * request in flight are kept: it goes on rating while the pack runs,
 	 * its answers held off b-6 until the pack is accepted or given up. */
-??!219reg agent.c:7417:m1132sc %? %@2142sc!b1m!%ya 98?0?
+??!219reg agent.c:7398:m1132sc %? %@2142sc!b1m!%ya 98?0?
 %f> /\* the adversary: a second model that rates the log; see agent\.c \*/
 /\* called from term\.c, which vi\.c includes after agent\.c \*/
 void agent_adv_toggle\(int on\);	/\* :adv on and off \*/
@@ -5520,33 +5520,33 @@ void agent_adv_halt\(void\);	/\* exit: kill the sleeper'\''s curl, never wait fo
 1??+3m 11q0?
 %f> void agent_adv_preempt\(void\);	/\* the spear takes the endpoint back \*/
 void agent_adv_halt\(void\);	/\* exit: kill the sleeper'\''s curl, never wait for it \*/2??0?
-2??m 1220reg p OK agent.h:64:a22sc %? %@2152sc!1q0?
+2??m 1220reg p OK agent.h:82:a22sc %? %@2152sc!1q0?
 ;0fr.,$f> ^void agent_adv_preempt\(void\);	/\* the spear takes the endpoint back \*/$3??0?
-3??m 1220reg p OK agent.h:64:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 1220reg p OK agent.h:82:a32sc %? %@2152sc!fr 981qfr 980?
 %f> /\* the adversary: a second model that rates the log; see agent\.c \*/
 /\* called from term\.c, which vi\.c includes after agent\.c \*/
 void agent_adv_toggle\(int on\);	/\* :adv on and off \*/4??0?
-4??+3m 1220reg p OK agent.h:64:a42sc %? %@2152sc!1q0?
+4??+3m 1220reg p OK agent.h:82:a42sc %? %@2152sc!1q0?
 ;0fr.,$f> ^void agent_adv_halt\(void\);	/\* exit: kill the sleeper'\''s curl, never wait for it \*/$5??0?
-5??-1m 1220reg p OK agent.h:64:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 1220reg p OK agent.h:82:a52sc %? %@2152sc!fr 981qfr 980?
 %f> /\*..h..a......ry:...sec.n......l..h.......s......o.. ... a...... ..
 .. ..........m ...m.......c...i........d.. ................
 ...d......_..v................./.......o. ....o.....
 .......en...dv...e.....v..d......t.e...e............ .nd..int..a...\*.
 ...........a.v...l......\)...\*.ex...........e..l.epe..s...... ..v....a...f....t ..6??0?
-6??+3m 1220reg p OK agent.h:64:a62sc %? %@2152sc!1q0?
+6??+3m 1220reg p OK agent.h:82:a62sc %? %@2152sc!1q0?
 grp 1%f> /\* the adversary: a second model that rates the log; see agent\.c \*/.*?
 /\* called from term\.c, which vi\.c includes after agent\.c \*/.*?
 void agent_adv_toggle\(int on\);	/\* :adv on and off \*/.*?
 (void agent_adv_preempt\(void\);	/\* the spear takes the endpoint back \*/)7??0?
-grp 07??m 1220reg p OK agent.h:64:a72sc %? %@2152sc!1q0?
+grp 07??m 1220reg p OK agent.h:82:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> static int agent_resume\(const char \*dir\);
 static char \*agent_init_error;
 static void agent_sync\(struct lbuf \*lb\);.*(static sbuf \*agent_shell\(char \*cmd, sbuf \*input, int oproc, int \*status\);)
 static void agent_capture_add\(const char \*s, int n\);
 static int agent_interrupted\(void\);8??0?
-grp 08??-9m 1220reg p OK agent.h:64:a82sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8??!219reg agent.h:642sc %? %@2132sc!0?
+grp 08??-9m 1220reg p OK agent.h:82:a82sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8??!219reg agent.h:822sc %? %@2132sc!0?
 ?0?
 %f+ void agent_adv_halt\(void\);	/\* exit: kill the sleeper'\''s curl, never wait for it \*/
 void agent_adv_wait\(int on\);	/\* the editor is at, or away from, its wait \*/
@@ -5556,29 +5556,29 @@ int agent_adv_fd\(void\);		/\* the descriptor its wake-up arrives on \*/1??0
 %f+ void agent_adv_wait\(int on\);	/\* the editor is at, or away from, its wait \*/
 void agent_adv_service\(void\);	/\* input wait: collect answers, feed the sleeper \*/
 int agent_adv_fd\(void\);		/\* the descriptor its wake-up arrives on \*/2??0?
-2??m 2220reg p OK agent.h:66:a22sc %? %@2152sc!1q0?
+2??m 2220reg p OK agent.h:84:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^void agent_adv_wait\(int on\);	/\* the editor is at, or away from, its wait \*/$3??0?
-3??m 2220reg p OK agent.h:66:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 2220reg p OK agent.h:84:a32sc %? %@2152sc!fr 981qfr 980?
 ;0fr.,$f+ ^void agent_adv_halt\(void\);	/\* exit: kill the sleeper'\''s curl, never wait for it \*/$4??0?
-4??+1m 2220reg p OK agent.h:66:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 2220reg p OK agent.h:84:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ void agent_adv_service\(void\);	/\* input wait: collect answers, feed the sleeper \*/
 int agent_adv_fd\(void\);		/\* the descriptor its wake-up arrives on \*/5??0?
-5??-1m 2220reg p OK agent.h:66:a52sc %? %@2152sc!1q0?
+5??-1m 2220reg p OK agent.h:84:a52sc %? %@2152sc!1q0?
 %f+ ...........a...ha......d\);...........il..........p.....c......e......i. ..r.i..\*.
 v.i......t......a...i......../......e..t.r..s........a......... ... .......
 ...d ...n....v.........v.i...........t.wa....c.lle...a......,..........s...... ..
 ......e...a......v.....		/. th..d.s..i.... i...............ves.o. ..6??0?
-6??+1m 2220reg p OK agent.h:66:a62sc %? %@2152sc!1q0?
+6??+1m 2220reg p OK agent.h:84:a62sc %? %@2152sc!1q0?
 grp 1%f+ void agent_adv_halt\(void\);	/\* exit: kill the sleeper'\''s curl, never wait for it \*/.*?
 (void agent_adv_wait\(int on\);	/\* the editor is at, or away from, its wait \*/)7??0?
-grp 07??m 2220reg p OK agent.h:66:a72sc %? %@2152sc!1q0?
+grp 07??m 2220reg p OK agent.h:84:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> static int agent_resume\(const char \*dir\);
 static char \*agent_init_error;
 static void agent_sync\(struct lbuf \*lb\);.*(static sbuf \*agent_shell\(char \*cmd, sbuf \*input, int oproc, int \*status\);)
 static void agent_capture_add\(const char \*s, int n\);
 static int agent_interrupted\(void\);8??0?
-grp 08??-7m 2220reg p OK agent.h:66:a82sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8??!219reg agent.h:662sc %? %@2132sc!0?
+grp 08??-7m 2220reg p OK agent.h:84:a82sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8??!219reg agent.h:842sc %? %@2132sc!0?
 ?0?
 %f+ void agent_adv_service\(void\);	/\* input wait: collect answers, feed the sleeper \*/
 int agent_adv_fd\(void\);		/\* the descriptor its wake-up arrives on \*/
@@ -5591,39 +5591,39 @@ static void agent_adv_resync\(void\);1??0?
 static void agent_adv_collect\(void\);
 static void agent_adv_merge\(void\);
 static void agent_adv_resync\(void\);2??0?
-2??m 3220reg p OK agent.h:69:a22sc %? %@2152sc!1q0?
+2??m 3220reg p OK agent.h:87:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^void agent_adv_activity\(void\);	/\* the spear used the model or the editor \*/$3??0?
-3??m 3220reg p OK agent.h:69:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 3220reg p OK agent.h:87:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ void agent_adv_service\(void\);	/\* input wait: collect answers, feed the sleeper \*/
 int agent_adv_fd\(void\);		/\* the descriptor its wake-up arrives on \*/4??0?
-4??+2m 3220reg p OK agent.h:69:a42sc %? %@2152sc!1q0?
+4??+2m 3220reg p OK agent.h:87:a42sc %? %@2152sc!1q0?
 %f+ static void agent_adv_collect\(void\);
 static void agent_adv_merge\(void\);
 static void agent_adv_resync\(void\);5??0?
-5??-1m 3220reg p OK agent.h:69:a52sc %? %@2152sc!1q0?
+5??-1m 3220reg p OK agent.h:87:a52sc %? %@2152sc!1q0?
 %f+ ...d..g.....d........e......;	.....pu..w..t........t..n............t.e..l..p.....
 i.. ....t.a...........;.....th. ....ri.t...it......... ..r..........
 .............v......it..............e .pe.r.u.e.......od.. o...he .d.....\*.
 .t.ti...... ...........o.....\(..i.\).
 .....c.vo.d...e...ad..............
 ...... ......g..t......e......o.d..6??0?
-6??+2m 3220reg p OK agent.h:69:a62sc %? %@2152sc!1q0?
+6??+2m 3220reg p OK agent.h:87:a62sc %? %@2152sc!1q0?
 grp 1%f+ void agent_adv_service\(void\);	/\* input wait: collect answers, feed the sleeper \*/.*?
 int agent_adv_fd\(void\);		/\* the descriptor its wake-up arrives on \*/.*?
 (void agent_adv_activity\(void\);	/\* the spear used the model or the editor \*/)7??0?
-grp 07??m 3220reg p OK agent.h:69:a72sc %? %@2152sc!1q0?
+grp 07??m 3220reg p OK agent.h:87:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> static int agent_resume\(const char \*dir\);
 static char \*agent_init_error;
 static void agent_sync\(struct lbuf \*lb\);.*(static sbuf \*agent_shell\(char \*cmd, sbuf \*input, int oproc, int \*status\);)
 static void agent_capture_add\(const char \*s, int n\);
 static int agent_interrupted\(void\);8??0?
-grp 08??-4m 3220reg p OK agent.h:69:a82sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8??!219reg agent.h:692sc %? %@2132sc!0?
-'\''1s/spear takes the endpoint back/log compacts: drop what is queued/??!219reg agent.h:64:m12sc %? %@2142sc!0?
+grp 08??-4m 3220reg p OK agent.h:87:a82sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8??!219reg agent.h:872sc %? %@2132sc!0?
+'\''1s/spear takes the endpoint back/log compacts: drop what is queued/??!219reg agent.h:82:m12sc %? %@2142sc!0?
 '\''2c void agent_adv_wait(int on);	/* at the input wait: idle, the agent'\''s model helps */
-??!219reg agent.h:66:m22sc %? %@2142sc!0?
-?'\''3s/used the model or the editor/wants its model: the helper stops/1??1??1q'\''3s/used the(.*) or(.*)editor/wants its\1:\2helper stops/2??2??'\''3220reg p OK agent.h:69:s22sc %? %@2162sc!0?
-1;2??!219reg agent.h:69:m32sc %? %@2142sc!0?
+??!219reg agent.h:84:m22sc %? %@2142sc!0?
+?'\''3s/used the model or the editor/wants its model: the helper stops/1??1??1q'\''3s/used the(.*) or(.*)editor/wants its\1:\2helper stops/2??2??'\''3220reg p OK agent.h:87:s22sc %? %@2162sc!0?
+1;2??!219reg agent.h:87:m32sc %? %@2142sc!0?
 b2m!%ya 98?0?
 %f>             spec\("adv\[0]  Rate the session log with the adversary",
                 "No argument toggles between 0 and 1\. 0 disables\.",
@@ -5974,7 +5974,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 5ada17ae..24eb7717 100644
+index 7940bb71..e0350b85 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -27,6 +27,9 @@ static int agent_adv_name_try;
@@ -5987,7 +5987,7 @@ index 5ada17ae..24eb7717 100644
  /* Tool output bytes kept, 0 for all; at least agr, so output under it is
   * never clipped. */
  static int agent_gr_cap(void)
-@@ -1169,6 +1172,8 @@ static void agent_log_write(const char *open, const char *head, const char *text
+@@ -1205,6 +1208,8 @@ static void agent_log_write(const char *open, const char *head, const char *text
  	agent_logging = 1;
  	lbuf_edit(lb, sb->s, lbuf_len(lb), lbuf_len(lb), 0, 0);
  	agent_logging = 0;
@@ -5996,7 +5996,7 @@ index 5ada17ae..24eb7717 100644
  	free(sb->s);
  }
  
-@@ -1181,6 +1186,8 @@ static const char *agent_log_mark(void)
+@@ -1217,6 +1222,8 @@ static const char *agent_log_mark(void)
  static void agent_turn_close(void)
  {
  	agent_turn[agent_logbuf == 3] = 0;
@@ -6005,7 +6005,7 @@ index 5ada17ae..24eb7717 100644
  }
  
  /* Log a USER or NOTICE entry. */
-@@ -3155,6 +3162,11 @@ static sbuf *agent_process(char **argv, sbuf *input, int *status, int http,
+@@ -3136,6 +3143,11 @@ static sbuf *agent_process(char **argv, sbuf *input, int *status, int http,
  	clock_gettime(CLOCK_MONOTONIC, &beg);
  	while (!done || fds[0].fd >= 0 || (http && fds[1].fd >= 0)) {
  		agent_reap();
@@ -6017,7 +6017,7 @@ index 5ada17ae..24eb7717 100644
  		if (!http && xato > 0 && !killed &&
  				!clock_gettime(CLOCK_MONOTONIC, &now) &&
  				now.tv_sec - beg.tv_sec >= xato) {
-@@ -3317,8 +3329,10 @@ static cJSON *agent_config(void)
+@@ -3298,8 +3310,10 @@ static cJSON *agent_config(void)
  	return req;
  }
  
@@ -6030,7 +6030,7 @@ index 5ada17ae..24eb7717 100644
  static char *agent_http(cJSON *req, int *st, char **stderr_text)
  {
  	agent_adv_activity();
-@@ -3374,20 +3388,22 @@ ret:
+@@ -3355,20 +3369,22 @@ ret:
  }
  /* The adversary: a second model that rates the closed USER and TURN entries
   * of the log; the spear reads the ratings when a kind 1 checkpoint or a
@@ -6059,7 +6059,7 @@ index 5ada17ae..24eb7717 100644
  /* The topic request, whose work item carries entry number ADV_NAME: no log
   * entry has that number, since numbering starts at 1. */
  #define ADV_NAME 0
-@@ -3403,38 +3419,63 @@ struct agent_adv_work {
+@@ -3384,38 +3400,63 @@ struct agent_adv_work {
  	int attempt, timeout;
  	char *sys, *prompt, *prev, *again, *url, *key, *extra;
  };
@@ -6137,7 +6137,7 @@ index 5ada17ae..24eb7717 100644
  };
  
  /* A zeroed static pthread_mutex_t is what glibc uses for
-@@ -3442,16 +3483,17 @@ static struct {
+@@ -3423,16 +3464,17 @@ static struct {
   * or from exit cleanup when no thread was ever created, so init it
   * once before any lock rather than relying on the zero pattern. */
  static int agent_adv_mtxdone;
@@ -6156,7 +6156,7 @@ index 5ada17ae..24eb7717 100644
  static void agent_adv_nudge(void);
  static void agent_adv_stop(void);
  static void agent_adv_collect(void);
-@@ -3651,8 +3693,8 @@ static void agent_adv_entry(sbuf *sb, struct lbuf *lb, struct agent_span *s)
+@@ -3632,8 +3674,8 @@ static void agent_adv_entry(sbuf *sb, struct lbuf *lb, struct agent_span *s)
  	free(parts);
  }
  
@@ -6167,7 +6167,7 @@ index 5ada17ae..24eb7717 100644
  static cJSON *agent_adv_config(struct agent_adv_work *w)
  {
  	cJSON *req = cJSON_ParseWithOpts(w->extra, NULL, 1);
-@@ -3768,7 +3810,8 @@ static int agent_adv_queued(unsigned long n)
+@@ -3749,7 +3791,8 @@ static int agent_adv_queued(unsigned long n)
  		pend |= agent_adv.queue[i].n == n;
  	for (int i = 0; i < agent_adv.nout; i++)
  		unread |= agent_adv.out[i].n == n;
@@ -6177,7 +6177,7 @@ index 5ada17ae..24eb7717 100644
  	pthread_mutex_unlock(&agent_adv.mtx);
  	return pend || unasked || unread;
  }
-@@ -3812,6 +3855,7 @@ static void agent_adv_qadd(struct agent_adv_work *w)
+@@ -3793,6 +3836,7 @@ static void agent_adv_qadd(struct agent_adv_work *w)
  			agent_adv.qmax * sizeof(*agent_adv.queue));
  	}
  	agent_adv.queue[agent_adv.nqueue++] = *w;
@@ -6185,7 +6185,7 @@ index 5ada17ae..24eb7717 100644
  }
  
  static char agent_adv_name_intro[] =
-@@ -3849,12 +3893,13 @@ static int agent_sess_named(void)
+@@ -3830,12 +3874,13 @@ static int agent_sess_named(void)
  
  /* Whether the session still wants a name: its directory is the start time,
   * no name was applied or given up, no request is pending or waiting to be
@@ -6197,11 +6197,11 @@ index 5ada17ae..24eb7717 100644
  	struct agent_span *spans;
  	int cnt, k, ok = 0;
 -	if (!agent_ready || agent_adv_named ||
-+	if (!agent_ready || agent_packing || agent_adv_named ||
++	if (!agent_ready || agent_pack.on || agent_adv_named ||
  			agent_adv_name_try >= ADV_ATTEMPTS ||
  			agent_adv_queued(ADV_NAME))
  		return 0;
-@@ -4076,15 +4121,15 @@ static void agent_adv_name_requeue(int attempt, const char *prev)
+@@ -4057,15 +4102,15 @@ static void agent_adv_name_requeue(int attempt, const char *prev)
  	struct agent_adv_work w;
  	w.n = ADV_NAME;
  	w.attempt = attempt;
@@ -6222,7 +6222,7 @@ index 5ada17ae..24eb7717 100644
  	if (!w.sys || !w.prompt || !w.again ||
  			!w.url || !w.key || !w.extra) {
  		free(w.sys);
-@@ -4210,13 +4255,15 @@ static void agent_adv_fill(void)
+@@ -4191,13 +4236,15 @@ static void agent_adv_fill(void)
  		w.attempt = agent_adv_name_try;
  		w.prev = NULL;
  		w.again = NULL;
@@ -6243,7 +6243,7 @@ index 5ada17ae..24eb7717 100644
  		if (!w.sys || !w.prompt ||
  				!w.url || !w.key || !w.extra) {
  			free(w.sys);
-@@ -4248,13 +4295,15 @@ static void agent_adv_fill(void)
+@@ -4229,13 +4276,15 @@ static void agent_adv_fill(void)
  		w.attempt = 0;
  		w.prev = NULL;
  		w.again = NULL;
@@ -6264,7 +6264,7 @@ index 5ada17ae..24eb7717 100644
  		if (!w.sys || !w.prompt || !w.url || !w.key || !w.extra) {
  			free(w.sys);
  			free(w.prompt);
-@@ -4291,7 +4340,7 @@ static char *agent_adv_slurp(int fd, int max)
+@@ -4272,7 +4321,7 @@ static char *agent_adv_slurp(int fd, int max)
  /* Ask the model about one entry and wait, on the worker thread: answer and
   * errors go to two files, so the wait is a plain waitpid and the read a
   * plain read. Reply body, or NULL with the curl status in *st. */
@@ -6273,7 +6273,7 @@ index 5ada17ae..24eb7717 100644
  {
  	char hdrpath[] = "/tmp/nextvi-header-XXXXXX",
  		bodypath[] = "/tmp/nextvi-adv-XXXXXX", timeout[32], hdrarg[96],
-@@ -4337,8 +4386,8 @@ static char *agent_adv_ask(struct agent_adv_work *w, int *st)
+@@ -4318,8 +4367,8 @@ static char *agent_adv_ask(struct agent_adv_work *w, int *st)
  	if (!body) {
  		return NULL;
  	}
@@ -6284,7 +6284,7 @@ index 5ada17ae..24eb7717 100644
  	hf = mkstemp(hdrpath);
  	bf = mkstemp(bodypath);
  	if (hf < 0 || bf < 0) {
-@@ -4360,29 +4409,29 @@ static char *agent_adv_ask(struct agent_adv_work *w, int *st)
+@@ -4341,29 +4390,29 @@ static char *agent_adv_ask(struct agent_adv_work *w, int *st)
  	 * done:, so releasing it here is the only free every path sees. */
  	free(body);
  	body = NULL;
@@ -6323,7 +6323,7 @@ index 5ada17ae..24eb7717 100644
  	snprintf(timeout, sizeof(timeout), "%d", w->timeout);
  	sprintf(hdrarg, "@%s", hdrpath);
  	snprintf(dataarg, sizeof(dataarg), "@%s", bodypath);
-@@ -4401,8 +4450,8 @@ static char *agent_adv_ask(struct agent_adv_work *w, int *st)
+@@ -4382,8 +4431,8 @@ static char *agent_adv_ask(struct agent_adv_work *w, int *st)
  		 * alarm behind its own timeout. */
  		sigemptyset(&none);
  		pthread_sigmask(SIG_SETMASK, &none, NULL);
@@ -6334,7 +6334,7 @@ index 5ada17ae..24eb7717 100644
  		execvp(argv[0], argv);
  		_exit(127);
  	}
-@@ -4412,24 +4461,24 @@ static char *agent_adv_ask(struct agent_adv_work *w, int *st)
+@@ -4393,24 +4442,24 @@ static char *agent_adv_ask(struct agent_adv_work *w, int *st)
  	/* Held as the sleeper's pid the instant it exists, so that a pre-empt
  	 * arriving now still finds it and kills it. */
  	pthread_mutex_lock(&agent_adv.mtx);
@@ -6364,7 +6364,7 @@ index 5ada17ae..24eb7717 100644
  	}
  	if (!out || !*out) {
  		free(out);
-@@ -4445,16 +4494,16 @@ done:
+@@ -4426,16 +4475,16 @@ done:
  		close(bf);
  		unlink(bodypath);
  	}
@@ -6386,7 +6386,7 @@ index 5ada17ae..24eb7717 100644
  static void agent_adv_untake(void)
  {
  	for (int i = 0; i < agent_adv.nqueue; i++) {
-@@ -4469,41 +4518,73 @@ static void agent_adv_untake(void)
+@@ -4450,41 +4499,73 @@ static void agent_adv_untake(void)
  	agent_adv.nqueue = 0;
  }
  
@@ -6486,7 +6486,7 @@ index 5ada17ae..24eb7717 100644
  		}
  		if (agent_adv.quit) {
  			/* The mutex is held: the tail below lets it go. */
-@@ -4511,28 +4592,59 @@ static void *agent_adv_worker(void *unused)
+@@ -4492,28 +4573,59 @@ static void *agent_adv_worker(void *unused)
  			break;
  		}
  
@@ -6559,7 +6559,7 @@ index 5ada17ae..24eb7717 100644
  		post = !agent_adv.quit && (!killed || st == 0);
  		lost = 0;
  		if (post && agent_adv.nout == ADV_OUT_MAX) {
-@@ -4540,8 +4652,10 @@ static void *agent_adv_worker(void *unused)
+@@ -4521,8 +4633,10 @@ static void *agent_adv_worker(void *unused)
  			post = 0;
  			lost = 1;
  		}
@@ -6571,7 +6571,7 @@ index 5ada17ae..24eb7717 100644
  		/* The worker never touches b-9: the reason waits here for the main
  		 * thread to read it at collect. */
  		if (lost)
-@@ -4573,8 +4687,8 @@ static void *agent_adv_worker(void *unused)
+@@ -4554,8 +4668,8 @@ static void *agent_adv_worker(void *unused)
  			agent_adv_nudge();
  	}
  	agent_adv_untake();
@@ -6582,14 +6582,14 @@ index 5ada17ae..24eb7717 100644
  	agent_adv.nout = 0;
  	pthread_mutex_unlock(&agent_adv.mtx);
  	return NULL;
-@@ -4606,6 +4720,14 @@ static void agent_adv_collect(void)
+@@ -4587,6 +4701,14 @@ static void agent_adv_collect(void)
  		st = js[i].st;
  		attempt = js[i].attempt;
  		if (n == ADV_NAME) {
 +			/* A rename would move the pack's rollback copy out
 +			 * from under its path: the answer waits for the pack.
 +			 * Only one name request is ever out at a time. */
-+			if (agent_packing && !agent_adv_name_wait) {
++			if (agent_pack.on && !agent_adv_name_wait) {
 +				agent_adv_name_held = js[i];
 +				agent_adv_name_wait = 1;
 +				continue;
@@ -6597,7 +6597,7 @@ index 5ada17ae..24eb7717 100644
  			agent_adv_name_reply(js[i].text, st, attempt);
  			free(js[i].text);
  			continue;
-@@ -4732,7 +4854,7 @@ done:
+@@ -4713,7 +4835,7 @@ done:
  
  /* Whether entry n still wants a rating: the spear may have rated it, or a
   * compaction dropped it, while the request ran. The entry comes in as an
@@ -6606,7 +6606,7 @@ index 5ada17ae..24eb7717 100644
   * thread must neither set nor read it here. */
  static int agent_adv_wanted(unsigned long n)
  {
-@@ -4753,156 +4875,368 @@ static void agent_adv_nb(int fd)
+@@ -4734,156 +4856,368 @@ static void agent_adv_nb(int fd)
  		fcntl(fd, F_SETFL, fl | O_NONBLOCK);
  }
  
@@ -6688,7 +6688,7 @@ index 5ada17ae..24eb7717 100644
 +	if (nout)
 +		agent_adv_collect();
 +	/* A topic answer held through a pack is read now the pack is over. */
-+	if (agent_adv_name_wait && !agent_packing) {
++	if (agent_adv_name_wait && !agent_pack.on) {
 +		struct agent_adv_job j = agent_adv_name_held;
 +		agent_adv_name_wait = 0;
 +		agent_adv_name_reply(j.text, j.st, j.attempt);
@@ -7045,7 +7045,7 @@ index 5ada17ae..24eb7717 100644
  	if (on)
  		agent_adv_start();
  	else
-@@ -5020,6 +5354,11 @@ static void agent_adv_forget(void)
+@@ -5001,6 +5335,11 @@ static void agent_adv_forget(void)
  		free(agent_adv_staged[i].text);
  	agent_adv_nstaged = 0;
  	agent_adv_drop(agent_adv_gaveup, &agent_adv_ngaveup, ~0UL);
@@ -7057,10 +7057,10 @@ index 5ada17ae..24eb7717 100644
  }
  
  static char *agent_snapshot(char *loc)
-@@ -5303,6 +5642,16 @@ static void agent_run_loop(const char *input)
+@@ -5530,6 +5869,16 @@ static void agent_run_loop(const char *input)
  			compacted = 0;
- 		if (xaco && !compacted && !agent_packing && agent_logbuf == 3 &&
- 				!agent_checkpointing && !asked && agent_tokens() >= xaco) {
+ 		if (xaco && !compacted && !agent_pack.on && agent_logbuf == 3 &&
+ 				!agent_cp.kind && !asked && agent_tokens() >= xaco) {
 +			/* :async: hold it for the adversary; ^C leaves it due and
 +			 * returns to the editor, a message sent meanwhile compacts
 +			 * at once. */
@@ -7074,7 +7074,7 @@ index 5ada17ae..24eb7717 100644
  			if (!agent_autocompact() || epoch != agent_epoch || xquit)
  				return;
  			/* The pack conversation is gone; the resumed request gets a
-@@ -5867,10 +6216,14 @@ reply:
+@@ -5869,10 +6218,14 @@ reply:
  	}
  }
  
@@ -7090,7 +7090,7 @@ index 5ada17ae..24eb7717 100644
  	agent_checkpoint_stop();
  	/* A run can end before the reply a raised cap and a note were for. */
  	if (agent_think_max)
-@@ -7062,6 +7415,16 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -7045,6 +7398,16 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  	sbuf_smake(line, 128)
  	ins_state is;
  	ins_init(is)
@@ -7107,7 +7107,7 @@ index 5ada17ae..24eb7717 100644
  	if (*arg)
  		term_push(arg, strlen(arg));
  	int reasks = 0;
-@@ -7297,8 +7660,9 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
+@@ -7306,8 +7669,9 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
  	if (agent_start())
  		return agent_init_error;
  	/* The adversary's staged ratings belong in b-6 before the log is
@@ -7119,7 +7119,7 @@ index 5ada17ae..24eb7717 100644
  	agent_adv_collect();
  	agent_adv_merge();
  	char *task = agent_compact_task(browse, arg, 0);
-@@ -7414,8 +7778,9 @@ static int agent_headless_pack(int browse, char *arg, char *what)
+@@ -7395,8 +7759,9 @@ static int agent_headless_pack(int browse, char *arg, char *what)
  	int logbuf = agent_logbuf;
  	char msg[160];
  	/* The adversary's staged ratings belong in b-6 before the log is
@@ -7130,12 +7130,12 @@ index 5ada17ae..24eb7717 100644
 +	 * its answers held off b-6 until the pack is accepted or given up. */
  	agent_adv_collect();
  	agent_adv_merge();
- 	/* Store indices rather than pointers: a tool can grow the buffer array. */
+ 	int savedbuf = agent_buf_mark();
 diff --git a/agent.h b/agent.h
-index ee2f7eba..3e954ae0 100644
+index 27fce2a7..67b45504 100644
 --- a/agent.h
 +++ b/agent.h
-@@ -61,12 +61,12 @@ static void agent_sync(struct lbuf *lb);
+@@ -79,12 +79,12 @@ static void agent_sync(struct lbuf *lb);
  /* the adversary: a second model that rates the log; see agent.c */
  /* called from term.c, which vi.c includes after agent.c */
  void agent_adv_toggle(int on);	/* :adv on and off */
@@ -7225,7 +7225,7 @@ index 377ec125..07cec322 100644
  (?:g!?|s)[ \t]?(.)?|q!?|reg?\\+?|rd?|w(?:q!|[q!])?|u[czbd]|x!?|ya[!+]?|cm!?|cd?)?",
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
 diff --git a/ex.c b/ex.c
-index 110c17ec..ce835418 100644
+index 35945739..b7475927 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -2015,6 +2015,7 @@ _EO(aclr, xaclr = *arg ? eo_val(arg) : (xaclr ? 0 : 5000);
