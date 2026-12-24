@@ -33,7 +33,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 f> [ /]rstr[.]sh 20??b720?? %ya 231230reg 1231??0?
 fr 98211reg fr 230f> 1??!? %@221fr 980?
 b6%ya 972sc %? %@972sc!b11b21211reg ? %@2210?
-2sc %? %@2312sc!vis 2b0wb1wb2wb3wb4wb5w2q' > "$P2VIF".d
+2sc %? %@2312sc!b0wb1wb2wb3wb4wb5wvis 22q' > "$P2VIF".d
 printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 %f> -Wno-unused-parameter \\
 -Wno-unused-result \\
@@ -960,7 +960,7 @@ break##gen:; \\
 ?'\''2s/stopcond/(stopcond) && rstr_live/1??1??1q'\''2s/(s.*d)/(\1) && rstr_live/2??2??'\''2220reg p OK regex.c:846:s22sc %? %@2162sc!0?
 1;2??!219reg regex.c:846:r231:m22sc %? %@2142sc!0?
 p compat 231 applied: src=rstr.sh' > "$P2VIF".231
-EXINIT='%ya 97:? %@97' $VI -e 'cbuild.sh' 'lbuf.c' 'regex.c' 'uc.c' 'vi.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".d
+EXINIT='%ya 97:? %@97' $VI -em 'cbuild.sh' 'lbuf.c' 'regex.c' 'uc.c' 'vi.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".d
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -971,7 +971,6 @@ fi
 
 exit 0
 === PATCH2VI COMPAT 231 src=rstr.sh ===
-=== COMPAT PATCH ===
 --- a/lbuf.c
 +++ b/lbuf.c
 @@ -502,7 +502,7 @@
@@ -1027,11 +1026,10 @@ exit 0
  	rstr_cmp(2##gen, wbeg, wend, cmpcase) \
  } } \
  
-=== END ===
-=== END COMPAT ===
+=== END COMPAT 231 ===
 === PATCH2VI PATCH ===
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c7..276d65efb 100755
+index c836c94c..276d65ef 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
 @@ -47,6 +47,7 @@ CFLAGS="\
@@ -1043,7 +1041,7 @@ index c836c94c7..276d65efb 100755
  
  case "$OS" in
 diff --git a/lbuf.c b/lbuf.c
-index 56cb42c63..136de31c4 100644
+index 56cb42c6..136de31c 100644
 --- a/lbuf.c
 +++ b/lbuf.c
 @@ -499,44 +499,119 @@ int lbuf_findchar(struct lbuf *lb, char *cs, int cmd, int n, int *row, int *off)
@@ -1191,7 +1189,7 @@ index 56cb42c63..136de31c4 100644
  
  int lbuf_sectionbeg(struct lbuf *lb, int dir, int *row, int *off, int ch)
 diff --git a/regex.c b/regex.c
-index fd22467f0..085d0a7af 100644
+index fd22467f..085d0a7a 100644
 --- a/regex.c
 +++ b/regex.c
 @@ -426,7 +426,7 @@ static rcode *re_make(char *re, int *nsubc, int flg)
@@ -1216,7 +1214,7 @@ index fd22467f0..085d0a7af 100644
  		goto jmp_start1;
  	goto jmp_start2;
 diff --git a/uc.c b/uc.c
-index 02ea9f257..4bb0ddd6f 100644
+index 02ea9f25..4bb0ddd6 100644
 --- a/uc.c
 +++ b/uc.c
 @@ -1,4 +1,4 @@
@@ -1234,7 +1232,7 @@ index 02ea9f257..4bb0ddd6f 100644
  /* the number of utf-8 characters in a fat nulled s */
  int uc_slen(char *s)
 diff --git a/vi.c b/vi.c
-index b1f9a16f1..d5b61a6ca 100644
+index 4ced92f0..4390ae55 100644
 --- a/vi.c
 +++ b/vi.c
 @@ -13,6 +13,8 @@
@@ -1247,7 +1245,7 @@ index b1f9a16f1..d5b61a6ca 100644
  #include "conf.c"
  #include "ex.c"
 diff --git a/vi.h b/vi.h
-index c23da5950..3879287a2 100644
+index c23da595..3879287a 100644
 --- a/vi.h
 +++ b/vi.h
 @@ -314,7 +314,8 @@ int syn_addhl(char *reg, int id);

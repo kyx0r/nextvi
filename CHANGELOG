@@ -114,6 +114,13 @@ Patch changes:
    and p2v_git_src, which now excludes only the generated scripts and
    not every *.sh.
 
+Source commits:
+master    8bb4f84d
+manual    3a11fce6
+patches   bfc11eb9
+patch2vi  4edaed7f
+test      c9f5a9f7
+
 ------------------
 7.9 Basilisk
 ------------------

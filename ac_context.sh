@@ -492,8 +492,8 @@ static sbuf \*extsb;.*?
 1;2??!219reg led.c:617:m102sc %? %@2142sc!0?
 '\''11,#+1c 				is->lsug = is->sug_pt >= 0 ? is->sug_pt : led_lastword(sb->s);
 				if (suggestsb && search(sb, is->lsug, pre)) {
-??!219reg led.c:631:m112sc %? %@2142sc!vis 2b0w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'led.c' "$P2VIF"
+??!219reg led.c:631:m112sc %? %@2142sc!b0wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'led.c' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -505,7 +505,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/led.c b/led.c
-index 4893a07e5..e6832d98c 100644
+index 4893a07e..e6832d98 100644
 --- a/led.c
 +++ b/led.c
 @@ -2,25 +2,30 @@ static sbuf *suggestsb;

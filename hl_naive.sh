@@ -657,8 +657,8 @@ static int led_lastchar\(char \*s\)1??0?
 '\''8s/ bound/ NULL/??!219reg led.c:311:m82sc %? %@2142sc!0?
 '\''9d??!219reg led.c:318:m92sc %? %@2142sc!0?
 '\''10i 	free(att);
-??!219reg led.c:328:m102sc %? %@2142sc!vis 2b0w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'led.c' "$P2VIF"
+??!219reg led.c:328:m102sc %? %@2142sc!b0wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'led.c' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -670,7 +670,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/led.c b/led.c
-index 4893a07e5..b7c95a4df 100644
+index 4893a07e..b7c95a4d 100644
 --- a/led.c
 +++ b/led.c
 @@ -209,7 +209,7 @@ for (i = 0; i < cterm;) { \

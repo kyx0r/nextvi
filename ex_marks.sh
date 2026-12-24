@@ -180,8 +180,8 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 ??!219reg ex.c:260:m22sc %? %@2142sc!0?
 '\''3c 		} else if (*src == '\''\'\'''\'' && uc_isalpha(src[1]))
 			sbuf_chr(sb, *src++)
-??!219reg ex.c:1909:m32sc %? %@2142sc!vis 2b0w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'ex.c' "$P2VIF"
+??!219reg ex.c:1909:m32sc %? %@2142sc!b0wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'ex.c' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -193,7 +193,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/ex.c b/ex.c
-index d13974a65..16f641ba2 100644
+index 2d8518dd..64b988f2 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -254,11 +254,13 @@ static int ex_range(char *ploc, char **num, int n, int *row)

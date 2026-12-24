@@ -792,8 +792,8 @@ void lbuf_smark\(struct lbuf \*lb, struct lopt \*lo, int beg, int o1\);9??0?
 1;2;3;4;5;6;7;8;9??!219reg vi.h:2012sc %? %@2132sc!0?
 '\''1c int _lbuf_rd(struct lbuf *lb, int fd, int beg, int end, int init);
 #define lbuf_rd(lb, fd, beg, end) _lbuf_rd(lb, fd, beg, end, 0)
-??!219reg vi.h:201:m12sc %? %@2142sc!vis 2b0wb1wb2w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'ex.c' 'lbuf.c' 'vi.h' "$P2VIF"
+??!219reg vi.h:201:m12sc %? %@2142sc!b0wb1wb2wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'ex.c' 'lbuf.c' 'vi.h' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -805,7 +805,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/ex.c b/ex.c
-index d13974a65..44f65d5b3 100644
+index 2d8518dd..a8e6e229 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -393,10 +393,10 @@ static int ex_read(sbuf *sb, char *msg, ins_state *is, int ps, int flg)
@@ -840,7 +840,7 @@ index d13974a65..44f65d5b3 100644
  		ex_bufpostfix(ex_buf, arg[0]);
  		syn_setft(xb_ft);
 diff --git a/lbuf.c b/lbuf.c
-index 56cb42c63..dba0a56c0 100644
+index 56cb42c6..dba0a56c 100644
 --- a/lbuf.c
 +++ b/lbuf.c
 @@ -229,48 +229,129 @@ void lbuf_edit(struct lbuf *lb, char *buf, int beg, int end, int o1, int o2)
@@ -1003,7 +1003,7 @@ index 56cb42c63..dba0a56c0 100644
  }
  
 diff --git a/vi.h b/vi.h
-index c23da5950..e29e11a1c 100644
+index c23da595..e29e11a1 100644
 --- a/vi.h
 +++ b/vi.h
 @@ -198,7 +198,8 @@ struct lbuf {

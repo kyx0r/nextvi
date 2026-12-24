@@ -35,7 +35,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 fr 98211reg fr 230f> 1??!? %@221fr 980?
 b5%ya 972sc %? %@972sc!b41211reg ? %@2210?
 2sc %? %@2312sc!b21211reg ? %@2210?
-2sc %? %@2322sc!vis 2b0wb1wb2wb3wb4w2q' > "$P2VIF".d
+2sc %? %@2322sc!b0wb1wb2wb3wb4wvis 22q' > "$P2VIF".d
 printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 %f> \(\?:'\''\[0-9]\+\)\|\(\[\.%\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\[0-9]\+\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\)\[ \\t]\*\\
 \(\?:\(\[,;]#\?\)\[ \\t]\*\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\
@@ -644,19 +644,19 @@ int xidt = 500;			/* auto-detect indent on file open */
 		}
 		sbufn_str\(sb, ln\)
 		lbuf_edit\(xb, sb->s, i, i \+ 1, 0, 0\);2??0?
-2??m 1220reg p OK vi.c:899:a22sc %? %@2152sc!1q0?
+2??m 1220reg p OK vi.c:903:a22sc %? %@2152sc!1q0?
 %f> 				ln\+\+;
 			} else if \(\*ln != '\''\\n'\'' \|\| r1 == r2\)
 				sbuf_chr\(sb, '\''\\t'\''\)3??0?
-3??m 1220reg p OK vi.c:899:a32sc %? %@2152sc!1q0?
+3??m 1220reg p OK vi.c:903:a32sc %? %@2152sc!1q0?
 %f> 			if \(dir < 0\) \{
 				if \(\*ln != '\'' '\'' && \*ln != '\''\\t'\''\)
 					break;4??0?
-4??+3m 1220reg p OK vi.c:899:a42sc %? %@2152sc!1q0?
+4??+3m 1220reg p OK vi.c:903:a42sc %? %@2152sc!1q0?
 %f> 		}
 		sbufn_str\(sb, ln\)
 		lbuf_edit\(xb, sb->s, i, i \+ 1, 0, 0\);5??0?
-5??-3m 1220reg p OK vi.c:899:a52sc %? %@2152sc!1q0?
+5??-3m 1220reg p OK vi.c:903:a52sc %? %@2152sc!1q0?
 %f> ..	i. ..i... .\)..
 ..	... \(... !......&. .l. ........
 .	........;
@@ -666,25 +666,25 @@ int xidt = 500;			/* auto-detect indent on file open */
 .	.
 .........tr.......\)
 .	.b...e.i..x.....-.s,.i,.i.. ....,..\).6??0?
-6??+3m 1220reg p OK vi.c:899:a62sc %? %@2152sc!1q0?
+6??+3m 1220reg p OK vi.c:903:a62sc %? %@2152sc!1q0?
 grp 1%f> 			if \(dir < 0\) \{.*?
 				if \(\*ln != '\'' '\'' && \*ln != '\''\\t'\''\).*?
 					break;.*?
 (				ln\+\+;)7??0?
-grp 07??m 1220reg p OK vi.c:899:a72sc %? %@2152sc!1q0?
+grp 07??m 1220reg p OK vi.c:903:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		if \(!\(ln = lbuf_get\(xb, i\)\)\)
 			continue;
 		for \(c = 0; c < count; c\+\+\) \{.*(		sbuf_cut\(sb, 0\))
 	}
 	xoff = lbuf_indents\(xb, r1\);8??0?
-grp 08??-6m 1220reg p OK vi.c:899:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 1220reg p OK vi.c:903:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	char \*ln;
 	int i, c;
 	for \(i = r1; i <= r2; i\+\+\) \{.*(static int vc_motion\(int cmd\))
 \{
 	int r1 = xrow, r2 = xrow;	/\* region rows \*/9??0?
-grp 09??-12m 1220reg p OK vi.c:899:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg vi.c:8992sc %? %@2132sc!0?
+grp 09??-12m 1220reg p OK vi.c:903:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg vi.c:9032sc %? %@2132sc!0?
 '\''1,#+2c 				if (xet && *ln == '\'' '\'') {
 					int k;
 					for (k = 0; k < xsw && *ln == '\'' '\''; k++)
@@ -698,7 +698,7 @@ int xidt = 500;			/* auto-detect indent on file open */
 				} else
 					sbuf_chr(sb, '\''\t'\'')
 			}
-??!219reg vi.c:899:m12sc %? %@2142sc!b4m!%ya 98?0?
+??!219reg vi.c:903:m12sc %? %@2142sc!b4m!%ya 98?0?
 %f> 	int plen, row, off, top;
 	long mtime;			/\* modification time \*/
 	signed char td;			/\* text direction \*/
@@ -941,7 +941,7 @@ printf '%s\n' '2sc!fr 98b2m!%ya 98?0?
 					sbuf_chr(sb, '\'' '\'')
 			} else if ((cs = led_read(kmap, c)))
 ??!219reg led.c:743:r232:m22sc %? %@2142sc!p compat 232 applied: src=incsearch.sh' > "$P2VIF".232
-EXINIT='%ya 97:? %@97' $VI -e 'conf.c' 'ex.c' 'led.c' 'vi.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".d
+EXINIT='%ya 97:? %@97' $VI -em 'conf.c' 'ex.c' 'led.c' 'vi.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".d
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -952,7 +952,6 @@ fi
 
 exit 0
 === PATCH2VI COMPAT 231 src=splits.sh ===
-=== COMPAT PATCH ===
 --- a/vi.h
 +++ b/vi.h
 @@ -563,9 +563,9 @@
@@ -968,10 +967,8 @@ exit 0
  
  #define exbuf_save(buf) \
  	buf->row = xrow; \
-=== END ===
-=== END COMPAT ===
+=== END COMPAT 231 ===
 === PATCH2VI COMPAT 232 src=incsearch.sh ===
-=== COMPAT PATCH ===
 --- a/led.c
 +++ b/led.c
 @@ -554,13 +554,6 @@
@@ -1000,11 +997,10 @@ exit 0
  				sbuf_str(sb, cs)
  		}
  		is->sug = NULL;
-=== END ===
-=== END COMPAT ===
+=== END COMPAT 232 ===
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
-index 2888d7c60..725df7dcf 100644
+index 2888d7c6..725df7dc 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -297,7 +297,7 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
@@ -1017,7 +1013,7 @@ index 2888d7c60..725df7dcf 100644
  (?:g!?|s)[ \t]?(.)?|q!?|reg?\\+?|rd?|w(?:q!|[q!])?|u[czbd]|x!?|ya[!+]?|cm!?|cd?)?",
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
 diff --git a/ex.c b/ex.c
-index d13974a65..f8120c8bd 100644
+index 2d8518dd..e3ccefb3 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -12,6 +12,9 @@ int xtd = +1;			/* current text direction */
@@ -1147,7 +1143,7 @@ index d13974a65..f8120c8bd 100644
  	{"x!", ec_write},
  	{"x", ec_write},
 diff --git a/led.c b/led.c
-index 4893a07e5..a7728a7b2 100644
+index 4893a07e..a7728a7b 100644
 --- a/led.c
 +++ b/led.c
 @@ -525,18 +525,37 @@ static int led_line(sbuf *sb, int pre, int ps, char **post, int postn, char **po
@@ -1192,10 +1188,10 @@ index 4893a07e5..a7728a7b2 100644
  		case TK_CTL('\\'):
  			if (c == TK_CTL(']')) {
 diff --git a/vi.c b/vi.c
-index b1f9a16f1..f520864ce 100644
+index 4ced92f0..373e61f3 100644
 --- a/vi.c
 +++ b/vi.c
-@@ -896,9 +896,19 @@ static void vi_shift(int r1, int r2, int dir, int count)
+@@ -900,9 +900,19 @@ static void vi_shift(int r1, int r2, int dir, int count)
  			if (dir < 0) {
  				if (*ln != ' ' && *ln != '\t')
  					break;
@@ -1219,7 +1215,7 @@ index b1f9a16f1..f520864ce 100644
  		sbufn_str(sb, ln)
  		lbuf_edit(xb, sb->s, i, i + 1, 0, 0);
 diff --git a/vi.h b/vi.h
-index c23da5950..b2ca5ff23 100644
+index c23da595..b2ca5ff2 100644
 --- a/vi.h
 +++ b/vi.h
 @@ -475,6 +475,9 @@ struct buf {

@@ -198,8 +198,8 @@ static void ext_hlr\(led_ext \*p, led_ctx \*x\)
 ??!219reg ex.c:1675:m12sc %? %@2142sc!0?
 '\''2i 	{"cx!", ec_closebuf},
 	{"cx", ec_closebuf},
-??!219reg ex.c:1818:m22sc %? %@2142sc!vis 2b0wb1w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'conf.c' 'ex.c' "$P2VIF"
+??!219reg ex.c:1818:m22sc %? %@2142sc!b0wb1wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'conf.c' 'ex.c' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -211,7 +211,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
-index 2888d7c60..a0dddb72a 100644
+index 2888d7c6..a0dddb72 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -299,7 +299,7 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
@@ -224,7 +224,7 @@ index 2888d7c60..a0dddb72a 100644
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
  	{ex_ft, "!(?:[^!\\\\]|\\\\.?)*!?|%(?:#|[0-9]+|@([0-9]+))?", A(WH1 | SYN_BD, CY1)},
 diff --git a/ex.c b/ex.c
-index d13974a65..3c608eeda 100644
+index 2d8518dd..55dc14c3 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -1673,6 +1673,67 @@ static void *ec_krsset(char *loc, char *cmd, char *arg)

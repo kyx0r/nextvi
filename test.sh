@@ -2115,6 +2115,91 @@ out=$(printf ':%%s/a/MOD/\n:e! %s\n:ud\n:%%p\n:q!\n' "$TMPFILE" |
 check 'GG4 ud after e! path restores the discarded changes' 'MOD' "$out"
 rm -f "$EFILE"
 
+# ── vi_regput: <0> and <1-9> rotation ────────────────────────────────────────
+# On each vi yank/delete/change into the default register, its previous value
+# moves to <0> when atomic (no <Newline>) or to <1> (shifting <1-8> to <2-9>)
+# when not. Named registers do not feed the rotation. Register state is printed
+# via %@ expansion, captured with pr into register 200 and piped out.
+# $1 file content, $2 ex setup, $3 vi keys, $4 %@ probe line
+run_reg() {
+	rm -f "$OUTFILE"
+	printf "$1" > "$TMPFILE"
+	EXINIT="$2:& $3:led 0:pr 200:p $4:pr 0:led:pu 200 \\!cat > $OUTFILE:q!" \
+		"$VI" -e "$TMPFILE" </dev/null >/dev/null 2>&1
+	cat "$OUTFILE" 2>/dev/null
+}
+RP='D[%@0]0[%@48]1[%@49]2[%@50]'
+
+out=$(run_reg 'abc\n' '' 'xx' "$RP")
+check 'RG1 x x — atomic previous default goes to <0>' 'D[b]0[a]1[]2[]' "$out"
+
+out=$(run_reg 'abc\n' ':48reg Z:49reg Y' 'x' "$RP")
+check 'RG2 x with no default set — <0>/<1> untouched' 'D[a]0[Z]1[Y]2[]' "$out"
+
+out=$(run_reg 'abc\ndef\nghi\n' '' 'dddd' "$RP")
+check 'RG3 dd dd — nonatomic previous default goes to <1>' \
+	"$(printf 'D[def\n]0[]1[abc\n]2[]')" "$out"
+
+out=$(run_reg 'abc\ndef\n' '' 'ddx' "$RP")
+check 'RG4 dd x — multiline previous default never reaches <0>' \
+	"$(printf 'D[d]0[]1[abc\n]2[]')" "$out"
+
+out=$(run_reg 'abc\ndef\n' '' 'xdd' "$RP")
+check 'RG5 x dd — atomic previous default goes to <0>, not <1>' \
+	"$(printf 'D[bc\n]0[a]1[]2[]')" "$out"
+
+out=$(run_reg 'a\nb\n\nc\n' '' 'd[dd' "$RP")
+check 'RG6 d[ dd — multiline d[ region kept in <1>, not lost' \
+	"$(printf 'D[\n]0[]1[a\nb\n]2[]')" "$out"
+
+out=$(run_reg 'ab\n' '' 'd$dd' "$RP")
+check 'RG6b d$ dd — atomic char region goes to <0> on a line op' \
+	"$(printf 'D[\n]0[ab]1[]2[]')" "$out"
+
+out=$(run_reg 'abc def\nghi\n' '' "$(printf 'd/h\nx')" "$RP")
+check 'RG7 newline not at end still counts as nonatomic' \
+	"$(printf 'D[h]0[]1[abc def\ng]2[]')" "$out"
+
+out=$(run_reg 'abc\n' ':0reg q:48reg Z:s/q//0' 'x' "$RP")
+check 'RG8 empty previous default is atomic: <0> emptied, no rotation' \
+	'D[a]0[]1[]2[]' "$out"
+
+out=$(run_reg 'abc\n' ':49reg P:50reg Q' 'yyyy' "$RP")
+check 'RG9 yy yy — rotation shifts <1> to <2>' \
+	"$(printf 'D[abc\n]0[]1[abc\n]2[P]')" "$out"
+
+out=$(run_reg 'abc\n' ':49reg P' 'dd' "$RP")
+check 'RG10 dd with no default set — no rotation' 'D[abc
+]0[]1[P]2[]' "$out"
+
+out=$(run_reg 'a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\n' ':57reg NINE' \
+	'dddddddddddddddddddddd' '1[%@49]2[%@50]9[%@57]')
+check 'RG11 rotation drops the oldest past <9>' \
+	"$(printf '1[j\n]2[i\n]9[b\n]')" "$out"
+
+out=$(run_reg 'abc def\n' '' "$(printf 'cwX\033x')" "$RP")
+check 'RG12 cw — change feeds the rotation too' 'D[X]0[abc ]1[]2[]' "$out"
+
+out=$(run_reg 'abc\n' ':97reg Q' 'x"ax' 'D[%@0]0[%@48]a[%@97]')
+check 'RG13 "ax — named register does not touch <0>' 'D[a]0[]a[b]' "$out"
+
+out=$(run_reg 'abc\ndef\n' ':97reg Q' '"add"add' '1[%@49]a[%@97]')
+check 'RG14 "add "add — named register does not rotate <1-9>' \
+	"$(printf '1[]a[def\n]')" "$out"
+
+out=$(run_reg 'abc\ndef\n' ':97reg Q:48reg Z' '"Ayyj"Ayy' '0[%@48]1[%@49]a[%@97]A[%@65]')
+check 'RG15 "A appends to <a>, not <A>, without rotation' \
+	"$(printf '0[Z]1[]a[Qabc\ndef\n]A[]')" "$out"
+
+out=$(run_reg 'abc\n' ':66reg' 'xx' 'B[%@66]b[%@98]0[%@48]')
+check 'RG16 uppercase default (:66reg) used as-is, not lowered' \
+	'B[b]b[]0[a]' "$out"
+
+out=$(run_reg 'abc\ndef\n' ':66reg' 'dddd' 'B[%@66]b[%@98]1[%@49]')
+check 'RG17 uppercase default overwrites, does not append' \
+	"$(printf 'B[def\n]b[]1[abc\n]')" "$out"
+
+
 printf '\n%s\n' '─── Summary ──────────────────────────────────────────────────────────────────'
 
 printf '\nResults: %d passed, %d failed\n' "$PASS" "$FAIL"

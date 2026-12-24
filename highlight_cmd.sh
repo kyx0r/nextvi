@@ -637,8 +637,8 @@ static void *ec_hi(char *loc, char *cmd, char *arg)
 
 ??!219reg ex.c:1322:m12sc %? %@2142sc!0?
 '\''2i 	{"hi", ec_hi},
-??!219reg ex.c:1828:m22sc %? %@2142sc!vis 2b0wb1w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'conf.c' 'ex.c' "$P2VIF"
+??!219reg ex.c:1828:m22sc %? %@2142sc!b0wb1wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'conf.c' 'ex.c' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -650,7 +650,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
-index 2888d7c60..f95025e85 100644
+index 2888d7c6..f95025e8 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -63,6 +63,10 @@ const int ftslen = LEN(fts);
@@ -774,7 +774,7 @@ index 2888d7c60..f95025e85 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index d13974a65..d58cc06a0 100644
+index 2d8518dd..76a929aa 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -1320,6 +1320,70 @@ static void *ec_ft(char *loc, char *cmd, char *arg)

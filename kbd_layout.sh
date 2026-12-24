@@ -82,8 +82,8 @@ char \*term_att\(int att\)
 1;4;7;8;9??!219reg term.c:1742sc %? %@2132sc!0?
 '\''1i 		if (*tibuf > 0 && conf_kmap(0)[*tibuf])
 			*tibuf = *conf_kmap(0)[*tibuf];
-??!219reg term.c:174:m12sc %? %@2142sc!vis 2b0wb1w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'kmap.h' 'term.c' "$P2VIF"
+??!219reg term.c:174:m12sc %? %@2142sc!b0wb1wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'kmap.h' 'term.c' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -95,7 +95,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/kmap.h b/kmap.h
-index d025f5f10..e549d13ba 100644
+index d025f5f1..e549d13b 100644
 --- a/kmap.h
 +++ b/kmap.h
 @@ -1,5 +1,13 @@
@@ -113,7 +113,7 @@ index d025f5f10..e549d13ba 100644
  
  static char *kmap_fa[256] = {
 diff --git a/term.c b/term.c
-index 4e11ec2f9..7d4f39945 100644
+index 4e11ec2f..7d4f3994 100644
 --- a/term.c
 +++ b/term.c
 @@ -172,6 +172,8 @@ int term_read(int winch)

@@ -40,12 +40,12 @@ check() {
 	./patch2vi $flags "$TMPDIR/test.patch" > "$TMPDIR/apply.sh" 2>&1
 	chmod +x "$TMPDIR/apply.sh"
 	cp "$TMPDIR/orig.txt" "$TMPDIR/result.txt"
-	# Redirect $VI -e arg from expected.txt to result.txt
-	sed -i "s|\$VI -e '[^']*'|\$VI -e '$TMPDIR/result.txt'|" "$TMPDIR/apply.sh"
+	# Redirect $VI -em arg from expected.txt to result.txt
+	sed -i "s|\$VI -em '[^']*'|\$VI -em '$TMPDIR/result.txt'|" "$TMPDIR/apply.sh"
 	# same script without a shell (-e), on its own copy: both paths must
 	# produce the same bytes and the same status
 	cp "$TMPDIR/orig.txt" "$TMPDIR/result2.txt"
-	sed "s|\$VI -e '[^']*'|\$VI -e '$TMPDIR/result2.txt'|" \
+	sed "s|\$VI -em '[^']*'|\$VI -em '$TMPDIR/result2.txt'|" \
 		"$TMPDIR/apply.sh" > "$TMPDIR/apply2.sh"
 	local sh_rc=0 e_rc=0
 	VI="$VI" "$TMPDIR/apply.sh" >/dev/null 2>&1 || sh_rc=$?
@@ -107,9 +107,9 @@ check_drift() {
 	chmod +x "$TMPDIR/apply.sh"
 	printf '%s' "$4" > "$TMPDIR/result.txt"
 	printf '%s' "$5" > "$TMPDIR/drifted.txt"
-	sed -i "s|\$VI -e '[^']*'|\$VI -e '$TMPDIR/result.txt'|" "$TMPDIR/apply.sh"
+	sed -i "s|\$VI -em '[^']*'|\$VI -em '$TMPDIR/result.txt'|" "$TMPDIR/apply.sh"
 	printf '%s' "$4" > "$TMPDIR/result2.txt"
-	sed "s|\$VI -e '[^']*'|\$VI -e '$TMPDIR/result2.txt'|" \
+	sed "s|\$VI -em '[^']*'|\$VI -em '$TMPDIR/result2.txt'|" \
 		"$TMPDIR/apply.sh" > "$TMPDIR/apply2.sh"
 	local sh_rc=0 e_rc=0
 	VI="$VI" "$TMPDIR/apply.sh" >/dev/null 2>&1 || sh_rc=$?
@@ -129,9 +129,12 @@ check_drift() {
 	fi
 }
 
-# build via the script: it renames vi.c's main() around the compile
-./build_patch2vi.sh clean >/dev/null
-./build_patch2vi.sh build >/dev/null
+# build via the script: it renames vi.c's main() around the compile.
+# P2VI_NOBUILD=1 tests the ./patch2vi already there (pgobuild's training run).
+if [ -z "$P2VI_NOBUILD" ]; then
+	./build_patch2vi.sh clean >/dev/null
+	./build_patch2vi.sh build >/dev/null
+fi
 
 echo "=== Script content tests ==="
 
@@ -1278,6 +1281,32 @@ else
 fi
 
 echo ""
+
+echo "=== plain output tests ==="
+# The writes run in raw ex mode and the loads under -m, so a run prints the
+# "[w]" lines and nothing else: no color escapes, no read messages.
+mkdir -p "$TMPDIR/po"
+po_p2vi="$PWD/patch2vi"
+printf 'a\nb\nc\n' > "$TMPDIR/po/orig"
+printf 'a\nB\nc\n' > "$TMPDIR/po/want"
+diff -u "$TMPDIR/po/orig" "$TMPDIR/po/want" |
+	sed '1s|.*|--- a/f.txt|;2s|.*|+++ b/f.txt|' > "$TMPDIR/po/d.diff" || true
+"$po_p2vi" -r "$TMPDIR/po/d.diff" > "$TMPDIR/po/p.sh"
+for po_run in shell -e; do
+	cp "$TMPDIR/po/orig" "$TMPDIR/po/f.txt"
+	case $po_run in
+	shell) po_out=$(cd "$TMPDIR/po" && VI="$VI" sh ./p.sh 2>&1 </dev/null) || true ;;
+	-e) po_out=$(cd "$TMPDIR/po" && "$po_p2vi" -e p.sh 2>&1 </dev/null) || true ;;
+	esac
+	po_out=$(printf "%s" "$po_out" | tr -d "\r")
+	if [ "$po_out" = '"f.txt" 3L [w]' ] &&
+	   cmp -s "$TMPDIR/po/f.txt" "$TMPDIR/po/want"; then
+		ok "plain output: $po_run"
+	else
+		fail "plain output: $po_run"
+		printf '%s\n' "$po_out" | cat -v | sed 's/^/    /'
+	fi
+done
 echo "=== -e multi-block tests ==="
 
 # Two blocks in one script: the shell spawns a $VI per block, so block 2
@@ -1426,7 +1455,7 @@ printf 'x\nY\nz\n' > "$R/f2.want"
 	diff -u "$R/f2.orig" "$R/f2.want" | sed '1s|.*|--- a/f2.txt|;2s|.*|+++ b/f2.txt|'
 } > "$R/d.diff" || true
 "$R_P2VI" -r "$R/d.diff" > "$R/real.sh"
-sed -i "s|\$VI -e '[^']*' '[^']*'|\$VI -e 'f1.txt' 'f2.txt'|" "$R/real.sh"
+sed -i "s|\$VI -em '[^']*' '[^']*'|\$VI -em 'f1.txt' 'f2.txt'|" "$R/real.sh"
 rm -f "$R/out0" "$R/out1"
 run_pr real.sh "b0:w! $R/out0:b1:w! $R/out1:q!"
 if diff -q "$R/out0" "$R/f1.want" >/dev/null 2>&1 &&
@@ -1613,7 +1642,7 @@ mm_break
 pty 'P2VI_EX=q!' \
 	"sh -c 'cd $R && QF2=1 $R_P2VI -E mmnew.sh 231 > $R/mmE.sh 2>$R/mmEerr'" \
 	> /dev/null 2>&1
-mm_blk="$(sed -n '/=== COMPAT PATCH ===/,/=== END ===/p' "$R/mmE.sh")"
+mm_blk="$(sed -n '/^=== PATCH2VI COMPAT /,/^=== END COMPAT [0-9.]* ===$/p' "$R/mmE.sh")"
 if tr -d '\r' < "$R/mmEerr" | grep -q '1 failed hunk put back' &&
    printf '%s\n' "$mm_blk" | grep -q '^+NEW18$' &&
    printf '%s\n' "$mm_blk" | grep -q '^ Q18$' &&
@@ -1733,6 +1762,36 @@ if [ "$(cat "$R/pb.c")" = "$(printf 'A1\nA2\nA3\nA4\nA5\nA6x')" ]; then
 else
 	fail "compat: pre-applied diff still self-skips on a clean tree"
 	sed 's/^/    /' "$R/pb.c"
+fi
+
+# A region's terminator repeats its header's name, so a body line can never
+# close it. Give new.sh's block a preamble holding its plain terminator, the
+# host's own tag and the .1 one, and rename the block <reg>.5: the reader takes
+# the body whole, the regen re-picks the least free suffix (.2), and the block
+# still applies.
+awk '/^=== PATCH2VI COMPAT / { r = $4; sub(/ src=/, ".5 src="); print
+	print "=== END COMPAT " r " ==="; print "=== PATCH2VI PATCH ==="
+	print "=== END COMPAT " r ".1 ==="; next }
+r && $0 == "=== END COMPAT " r " ===" { print "=== END COMPAT " r ".5 ==="; next }
+{ print }' "$R/new.sh" > "$R/ctag.sh"
+"$R_P2VI" "$R/ctag.sh" > "$R/ctag2.sh" 2>"$R/ctagerr"
+ctag_body() {	# <script>: its first compat region's body, up to its terminator
+	awk '!t && /^=== PATCH2VI COMPAT / { t = "=== END COMPAT " $4 " ==="; next }
+	t && $0 == t { exit } t' "$1"
+}
+cp "$R/pb.orig" "$R/pb.c"
+chmod +x "$R/ctag2.sh"
+stack b1.sh ctag2.sh
+if grep -q '^=== PATCH2VI COMPAT [0-9]*\.2 src=b1.sh ===$' "$R/ctag2.sh" &&
+   [ "$(grep -c '^=== END COMPAT [0-9]*\.2 ===$' "$R/ctag2.sh")" = 1 ] &&
+   [ "$(ctag_body "$R/ctag.sh")" = "$(ctag_body "$R/ctag2.sh")" ] &&
+   "$R_P2VI" "$R/ctag2.sh" | cmp -s - "$R/ctag2.sh" &&
+   [ "$(cat "$R/pb.c")" = "$(printf 'A1\nPROBE\nA2\nA3c\nA4\nA5\nA6x')" ]; then
+	ok "compat: a numbered terminator fences a body holding lookalikes"
+else
+	fail "compat: a numbered terminator fences a body holding lookalikes"
+	grep -n '^=== ' "$R/ctag2.sh" | sed 's/^/    /'
+	sed 's/^/    /' "$R/ctagerr" "$R/pb.c"
 fi
 
 # -m must hold across replay blocks: the body run clears bit 4 (the body's
@@ -1890,7 +1949,7 @@ fi
 
 # A compat patch is one unified diff, however many files it spans: one
 # invocation reshaping two buffers must yield ONE block - one metadata region,
-# one gate, one staged body - whose === COMPAT PATCH === carries both files.
+# one gate, one staged body - whose stored diff carries both files.
 printf 'H1\nH2\nH3\n' > "$R/ph.orig"
 printf 'I1\nI2\nI3\n' > "$R/pi.orig"
 printf -- '--- a/ph.c\n+++ b/ph.c\n@@ -1,3 +1,4 @@\n H1\n+HPROBE\n H2\n H3\n' > "$R/g1.diff"
@@ -1901,15 +1960,14 @@ cp "$R/ph.orig" "$R/ph.c"
 cp "$R/pi.orig" "$R/pi.c"
 coderive g1.sh g2.sh ':e ph.c:%s/^H3$/H3c/:e pi.c:%s/^I3$/I3c/:q!'
 nreg="$(grep -c '^=== PATCH2VI COMPAT [0-9]* src=' "$R/new.sh" 2>/dev/null || true)"
-ngate="$(grep -c '^=== GATE ' "$R/new.sh" 2>/dev/null || true)"
 nbody="$(grep -c '^# Compat [0-9]* src=g1.sh' "$R/new.sh" 2>/dev/null || true)"
-nfile="$(sed -n '/^=== COMPAT PATCH ===$/,/^=== END /p' "$R/new.sh" |
+nfile="$(sed -n '/^=== PATCH2VI COMPAT /,/^=== END COMPAT [0-9.]* ===$/p' "$R/new.sh" |
 	 grep -c '^--- ' || true)"
-if [ "$nreg" = 1 ] && [ "$ngate" = 0 ] && [ "$nbody" = 1 ] && [ "$nfile" = 2 ]; then
+if [ "$nreg" = 1 ] && [ "$nbody" = 1 ] && [ "$nfile" = 2 ]; then
 	ok "compat: a two-file compat patch is one block, one diff"
 else
 	fail "compat: a two-file compat patch is one block, one diff"
-	echo "    regions=$nreg gates=$ngate bodies=$nbody files=$nfile"
+	echo "    regions=$nreg bodies=$nbody files=$nfile"
 	tr -d '\r' < "$R/nerr" | sed 's/^/    /' | head -3
 fi
 
@@ -2066,13 +2124,13 @@ printf -- '--- a/big.c\n+++ b/big.c\n@@ -1099,3 +1099,3 @@\n L1099\n-L1100\n+L11
 "$R_P2VI" -r "$R/k2.diff" > "$R/k2.sh"
 cp "$R/big.orig" "$R/big.c"
 coderive k1.sh k2.sh '%s/^L0005$/L0005c/:%s/^L2100$/L2100c/:q!'
-chg="$(sed -n '/^=== COMPAT PATCH ===$/,/^=== END /p' "$R/new.sh" |
+chg="$(sed -n '/^=== PATCH2VI COMPAT /,/^=== END COMPAT [0-9.]* ===$/p' "$R/new.sh" |
        grep -c '^[-+][^-+]' || true)"
 if [ "$chg" -ge 4 ] && [ "$chg" -le 12 ]; then
 	ok "compat: the differ splits a huge span instead of rewriting it"
 else
 	fail "compat: the differ splits a huge span instead of rewriting it"
-	echo "    changed lines in COMPAT PATCH=$chg (expected 4)"
+	echo "    changed lines in the compat diff=$chg (expected 4)"
 	tr -d '\r' < "$R/nerr" | sed 's/^/    /' | head -3
 fi
 
@@ -2235,6 +2293,41 @@ if [ "$(grep -c '^=== PATCH2VI COMPAT [0-9]*' "$R/two.sh")" = 2 ]; then
 else
 	fail "compat: a regen reproduces a two-block script byte-identically"
 	echo "    could not build a two-block script"
+fi
+
+# The suffix is picked per block. Give two.sh's second block a body holding its
+# own plain and .1 terminators plus the first block's tag, and rename it .7: the
+# first block keeps its plain name, the second re-picks .2, the bodies read back
+# whole, the regen is a fixpoint and the script still applies as two.sh does.
+awk '/^=== PATCH2VI COMPAT / && ++k == 1 { r1 = $4 }
+/^=== PATCH2VI COMPAT / && k == 2 { r = $4; sub(/ src=/, ".7 src="); print
+	print "=== END COMPAT " r " ==="; print "=== END COMPAT " r1 " ==="
+	print "=== END COMPAT " r ".1 ==="; next }
+r && $0 == "=== END COMPAT " r " ===" { print "=== END COMPAT " r ".7 ==="; next }
+{ print }' "$R/two.sh" > "$R/coll.sh"
+"$R_P2VI" "$R/coll.sh" > "$R/coll2.sh" 2>"$R/collerr"
+cbody() {	# <script> <k>: the body of its k-th compat region
+	awk -v k="$2" '/^=== PATCH2VI COMPAT / && ++n == k { t = "=== END COMPAT " $4 " ==="; next }
+	t && $0 == t { exit } t' "$1"
+}
+cp "$R/draw.orig" "$R/draw.c"
+stack x1.sh two.sh
+want=$(cat "$R/draw.c")
+cp "$R/draw.orig" "$R/draw.c"
+chmod +x "$R/coll2.sh"
+stack x1.sh coll2.sh
+if [ "$(grep '^=== PATCH2VI COMPAT ' "$R/coll2.sh" | awk '{ print $4 }' | tr '\n' ' ')" = \
+     "$(grep '^=== PATCH2VI COMPAT ' "$R/two.sh" | awk 'NR == 1 { print $4 } NR == 2 { print $4 ".2" }' | tr '\n' ' ')" ] &&
+   [ "$(grep -c '^=== END COMPAT [0-9]*\.2 ===$' "$R/coll2.sh")" = 1 ] &&
+   [ "$(cbody "$R/coll.sh" 1)" = "$(cbody "$R/coll2.sh" 1)" ] &&
+   [ "$(cbody "$R/coll.sh" 2)" = "$(cbody "$R/coll2.sh" 2)" ] &&
+   "$R_P2VI" "$R/coll2.sh" | cmp -s - "$R/coll2.sh" &&
+   [ "$(cat "$R/draw.c")" = "$want" ]; then
+	ok "compat: the terminator suffix is picked per block"
+else
+	fail "compat: the terminator suffix is picked per block"
+	grep -n '^=== ' "$R/coll2.sh" | sed 's/^/    /'
+	sed 's/^/    /' "$R/collerr" "$R/draw.c"
 fi
 
 # Mixed origins, the subset matrix. Two independent origins over one file: A
@@ -2547,7 +2640,7 @@ cp "$R/e.orig" "$R/e.c"
 rm -f "$R/eup.sh"
 pty 'P2VI_EX=%s/^EPROBE$/EDITED/:q!' \
 	"sh -c 'cd $R && $R_P2VI -E ec.sh 231 > $R/eup.sh 2>$R/eerr'" >/dev/null 2>&1
-if sed -n '/=== COMPAT PATCH ===/,/=== END ===/p' "$R/eup.sh" | grep -q '^+EDITED$' &&
+if sed -n '/^=== PATCH2VI COMPAT /,/^=== END COMPAT [0-9.]* ===$/p' "$R/eup.sh" | grep -q '^+EDITED$' &&
    [ "$(sed -n '/=== PATCH2VI PATCH ===/,$p' "$R/eup.sh")" = \
      "$(sed -n '/=== PATCH2VI PATCH ===/,$p' "$R/ec.sh")" ]; then
 	ok "compat: -E reg rebuilds one block and leaves the host patch alone"
@@ -2858,34 +2951,6 @@ if [ "$pl_tree" = 'N1|N1a|N2|N3|N3a|' ]; then
 else
 	fail "applied-set: a no-compat chain applies every script exactly once"
 	echo "    got=[$pl_tree]"
-fi
-
-# A script written by a patch2vi old enough to gate on stored probes still
-# parses: its === GATE === regions are read past and dropped, never re-emitted.
-# Splice one into cn.sh's storage the shape those scripts wrote it (right after
-# the region header, before === COMPAT PATCH ===) and regenerate: the result is
-# the unspliced script byte for byte, and it still fires on names alone.
-awk '/^=== COMPAT PATCH ===$/ && !d {
-	print "=== GATE 1 present tag 1000 probe cn.c ==="
-	print "S1"
-	print "=== END ==="
-	d = 1
-} { print }' "$R/cn.sh" > "$R/cg.sh"
-cp "$R/cn.orig" "$R/cn.c"
-dregen cg.sh
-cp "$R/dregen.sh" "$R/cg2.sh"
-cp "$R/cn.orig" "$R/cn.c"
-stack ca.sh cb.sh cg2.sh
-cg_tree="$(tr '\n' '|' < "$R/cn.c")"
-if grep -q '^=== GATE ' "$R/cg.sh" && [ -s "$R/cg2.sh" ] &&
-   ! grep -q '^=== GATE ' "$R/cg2.sh" && cmp -s "$R/cn.sh" "$R/cg2.sh" &&
-   [ "$cg_tree" = 'S1|CA|S2x|S3|CB|S4c|' ]; then
-	ok "applied-set: a stored gate region is dropped, not carried, on regen"
-else
-	fail "applied-set: a stored gate region is dropped, not carried, on regen"
-	echo "    tree=[$cg_tree]"
-	diff "$R/cn.sh" "$R/cg2.sh" | sed 's/^/    /' | head
-	tr -d '\r' < "$R/derr" | sed 's/^/    /' | head -3
 fi
 
 # The gate is the editor's, not the shell's: the script hands $P2VI_PATCH to

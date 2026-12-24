@@ -35,7 +35,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 fr 98211reg fr 230f> 1??!? %@221fr 980?
 b4%ya 972sc %? %@972sc!b21232??211reg232??!211reg ? %@2210?
 2sc %? %@2312sc!b21211reg ? %@2210?
-2sc %? %@2322sc!vis 2b0wb1wb2wb3w2q' > "$P2VIF".d
+2sc %? %@2322sc!b0wb1wb2wb3wvis 22q' > "$P2VIF".d
 printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 %f> /\* how to highlight text in the reverse direction \*/
 const int conf_hlrev = SYN_BGMK\(8\);
@@ -648,7 +648,7 @@ printf '%s\n' '2sc!fr 98b2m!%ya 98?0?
 '\''3c 		win_save();
 		vi_redraw();
 ??!219reg vi.c:438:r232:m32sc %? %@2142sc!p compat 232 applied: src=splits.sh' > "$P2VIF".232
-EXINIT='%ya 97:? %@97' $VI -e 'conf.c' 'led.c' 'vi.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".d
+EXINIT='%ya 97:? %@97' $VI -em 'conf.c' 'led.c' 'vi.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".d
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -659,7 +659,6 @@ fi
 
 exit 0
 === PATCH2VI COMPAT 231 src=rstr.sh ===
-=== COMPAT PATCH ===
 --- a/vi.c
 +++ b/vi.c
 @@ -267,7 +267,7 @@
@@ -699,10 +698,8 @@ exit 0
  		xkwdrs = NULL;
  	}
  	free(okwd);
-=== END ===
-=== END COMPAT ===
+=== END COMPAT 231 ===
 === PATCH2VI COMPAT 232 src=splits.sh ===
-=== COMPAT PATCH ===
 --- a/vi.c
 +++ b/vi.c
 @@ -351,7 +351,7 @@
@@ -732,11 +729,10 @@ exit 0
  		term_commit();
  		drawn = 1;
  	}
-=== END ===
-=== END COMPAT ===
+=== END COMPAT 232 ===
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
-index 2888d7c60..8b188e976 100644
+index 2888d7c6..8b188e97 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -332,6 +332,12 @@ const int hloptslen = LEN(hlopts);
@@ -753,7 +749,7 @@ index 2888d7c60..8b188e976 100644
  #define CR2L		"ء-يپچژکگی‌-‍؛،»«؟ً-ْٔ"
  /* neutral characters */
 diff --git a/led.c b/led.c
-index 4893a07e5..993365051 100644
+index 4893a07e..99336505 100644
 --- a/led.c
 +++ b/led.c
 @@ -505,6 +505,11 @@ static int led_line(sbuf *sb, int pre, int ps, char **post, int postn, char **po
@@ -777,7 +773,7 @@ index 4893a07e5..993365051 100644
  				sbuf_str(sb, cs)
  		}
 diff --git a/vi.c b/vi.c
-index b1f9a16f1..08321f2e0 100644
+index 4ced92f0..560623f9 100644
 --- a/vi.c
 +++ b/vi.c
 @@ -262,13 +262,130 @@ static int vi_col2off(struct lbuf *lb, int row, int col)
@@ -924,7 +920,7 @@ index b1f9a16f1..08321f2e0 100644
  				msg ? dir : -1, 1, row, off)) {
  			if (msg) {
 diff --git a/vi.h b/vi.h
-index c23da5950..584f526ff 100644
+index c23da595..584f526f 100644
 --- a/vi.h
 +++ b/vi.h
 @@ -609,6 +609,8 @@ extern struct placeholder _ph[];

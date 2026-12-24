@@ -265,8 +265,8 @@ void led_render\(char \*s0, int cbeg, int cend\)
 		}
 ??!219reg led.c:276:m42sc %? %@2142sc!0?
 '\''5s/ c/ fc/??!219reg led.c:298:m52sc %? %@2142sc!0?
-'\''6s/ c/ fc/??!219reg led.c:300:m62sc %? %@2142sc!vis 2b0w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'led.c' "$P2VIF"
+'\''6s/ c/ fc/??!219reg led.c:300:m62sc %? %@2142sc!b0wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'led.c' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -278,7 +278,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/led.c b/led.c
-index 4893a07e5..cf99ecf57 100644
+index 4893a07e..cf99ecf5 100644
 --- a/led.c
 +++ b/led.c
 @@ -1,4 +1,7 @@

@@ -33,7 +33,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 f> [ /]visual[.]sh 20??b220?? %ya 231230reg 1231??0?
 fr 98211reg fr 230f> 1??!? %@221fr 980?
 b1%ya 972sc %? %@972sc!b01211reg ? %@2210?
-2sc %? %@2312sc!vis 2b0w2q' > "$P2VIF".d
+2sc %? %@2312sc!b0wvis 22q' > "$P2VIF".d
 printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 %f> 			xoff, col\);
 	} else \{
@@ -43,39 +43,39 @@ printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 1??+3m 11q0?
 %f> 			"\\"%s\\"%s%dL %d%% L%d C%d B%td",
 			xb_path\[0] \? xb_path : "unnamed",2??0?
-2??m 1220reg p OK vi.c:469:a22sc %? %@2152sc!1q0?
+2??m 1220reg p OK vi.c:473:a22sc %? %@2152sc!1q0?
 ;0fr.,$f> ^			"\\"%s\\"%s%dL %d%% L%d C%d B%td",$3??0?
-3??m 1220reg p OK vi.c:469:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 1220reg p OK vi.c:473:a32sc %? %@2152sc!fr 981qfr 980?
 %f> 			xoff, col\);
 	} else \{
 		snprintf\(vi_msg, sizeof\(vi_msg\),4??0?
-4??+3m 1220reg p OK vi.c:469:a42sc %? %@2152sc!1q0?
+4??+3m 1220reg p OK vi.c:473:a42sc %? %@2152sc!1q0?
 ;0fr.,$f> ^			xb_path\[0] \? xb_path : "unnamed",$5??0?
-5??-1m 1220reg p OK vi.c:469:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 1220reg p OK vi.c:473:a52sc %? %@2152sc!fr 981qfr 980?
 %f> .	....f.....\).
 ....l....
 ........t..v.....,...z.o........\).
 .......s\\.%.......%....d.....B%...,
 	...._p...\[........p..h ...u..a.ed..6??0?
-6??+3m 1220reg p OK vi.c:469:a62sc %? %@2152sc!1q0?
+6??+3m 1220reg p OK vi.c:473:a62sc %? %@2152sc!1q0?
 grp 1%f> 			xoff, col\);.*?
 	} else \{.*?
 		snprintf\(vi_msg, sizeof\(vi_msg\),.*?
 (			"\\"%s\\"%s%dL %d%% L%d C%d B%td",)7??0?
-grp 07??m 1220reg p OK vi.c:469:a72sc %? %@2152sc!1q0?
+grp 07??m 1220reg p OK vi.c:473:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		memcpy\(cbuf, c, l\);
 		snprintf\(vi_msg, sizeof\(vi_msg\), "<%s> 0x%x 0%o %u %dL %dW S%td O%d C%d",
 			cbuf, cp, cp, cp, l, rstate->wid\[xoff], c - lbuf_get\(xb, xrow\),.*(static int vi_region\(int cmd, int \*row, int \*off\))
 \{
 	static sbuf \*savepath\[5];8??0?
-grp 08??-9m 1220reg p OK vi.c:469:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-9m 1220reg p OK vi.c:473:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	if \(type && lbuf_get\(xb, xrow\)\) \{
 		c = rstate->chrs\[xoff];
 		uc_code\(cp, c, l\).*(	static rset \*bre;)
 	static int srow\[5], soff\[5], lkwdcnt;
 	static int cadir = 1;9??0?
-grp 09??-12m 1220reg p OK vi.c:469:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg vi.c:4692sc %? %@2132sc!0?
+grp 09??-12m 1220reg p OK vi.c:473:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg vi.c:4732sc %? %@2132sc!0?
 ?0?
 %f+ 			xb_path\[0] \? xb_path : "unnamed",
 			xb->modified \? "\* " : " ", lbuf_len\(xb\),
@@ -89,45 +89,45 @@ printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 			istempbuf\(ex_buf\) \? tempbufs - ex_buf - 1 : ex_buf - bufs\);
 	}
 	vi_drawmsg_mpt\(vi_msg\)2??0?
-2??m 2220reg p OK vi.c:471:a22sc %? %@2152sc!1q0?
+2??m 2220reg p OK vi.c:475:a22sc %? %@2152sc!1q0?
 %f+ 			xb->modified \? "\* " : " ", lbuf_len\(xb\),
 			xrow \* 100 / MAX\(1, lbuf_len\(xb\)-1\), xrow\+1, col,3??0?
-3??m 2220reg p OK vi.c:471:a32sc %? %@2152sc!1q0?
+3??m 2220reg p OK vi.c:475:a32sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^			xb_path\[0] \? xb_path : "unnamed",$4??0?
-4??+1m 2220reg p OK vi.c:471:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 2220reg p OK vi.c:475:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ 			istempbuf\(ex_buf\) \? tempbufs - ex_buf - 1 : ex_buf - bufs\);
 	}
 	vi_drawmsg_mpt\(vi_msg\)5??0?
-5??-2m 2220reg p OK vi.c:471:a52sc %? %@2152sc!1q0?
+5??-2m 2220reg p OK vi.c:475:a52sc %? %@2152sc!1q0?
 %f+ ......p..h\[0.....b..a...:.....a..d.,
 ...x....o.....d....\* ...." ",....f_l...x...
 .....ow . 1.0.. .AX.1..l..f..e....\).... ..o.\+1..c...
 ...i....p.u......u.....te...u......._... . . ..e._.uf ........
 .}
 .......w.sg.m..\(.......6??0?
-6??+1m 2220reg p OK vi.c:471:a62sc %? %@2152sc!1q0?
+6??+1m 2220reg p OK vi.c:475:a62sc %? %@2152sc!1q0?
 grp 1%f+ 			xb_path\[0] \? xb_path : "unnamed",.*?
 (			xb->modified \? "\* " : " ", lbuf_len\(xb\),)7??0?
-grp 07??m 2220reg p OK vi.c:471:a72sc %? %@2152sc!1q0?
+grp 07??m 2220reg p OK vi.c:475:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		memcpy\(cbuf, c, l\);
 		snprintf\(vi_msg, sizeof\(vi_msg\), "<%s> 0x%x 0%o %u %dL %dW S%td O%d C%d",
 			cbuf, cp, cp, cp, l, rstate->wid\[xoff], c - lbuf_get\(xb, xrow\),.*(static int vi_region\(int cmd, int \*row, int \*off\))
 \{
 	static sbuf \*savepath\[5];8??0?
-grp 08??-7m 2220reg p OK vi.c:471:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 2220reg p OK vi.c:475:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	if \(type && lbuf_get\(xb, xrow\)\) \{
 		c = rstate->chrs\[xoff];
 		uc_code\(cp, c, l\).*(	static rset \*bre;)
 	static int srow\[5], soff\[5], lkwdcnt;
 	static int cadir = 1;9??0?
-grp 09??-10m 2220reg p OK vi.c:471:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg vi.c:4712sc %? %@2132sc!0?
+grp 09??-10m 2220reg p OK vi.c:475:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg vi.c:4752sc %? %@2132sc!0?
 '\''1c 			"%s: %s: line %d of %d (%d%%) col %d [b%td]",
-??!219reg vi.c:469:m12sc %? %@2142sc!0?
+??!219reg vi.c:473:m12sc %? %@2142sc!0?
 '\''2,#+1c 			xb->modified ? "modified" : "unmodified",
 			xrow+1, lbuf_len(xb),
 			xrow * 100 / MAX(1, lbuf_len(xb)-1), col,
-??!219reg vi.c:471:m22sc %? %@2142sc!' > "$P2VIF".0
+??!219reg vi.c:475:m22sc %? %@2142sc!' > "$P2VIF".0
 # Compat 231 src=visual.sh
 printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 %f> 			xoff, col, vs\);
@@ -142,20 +142,20 @@ printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 			xb_path\[0] \? xb_path : "unnamed",
 			xb->modified \? "modified" : "unmodified",
 			xrow\+1, lbuf_len\(xb\),2??0?
-2??m 1220reg p OK vi.c:612:a22sc %? %@2152sc!1q0?
+2??m 1220reg p OK vi.c:616:a22sc %? %@2152sc!1q0?
 ;0fr.,$f> ^			"%s: %s: line %d of %d \(%d%%\) col %d \[b%td]",$3??0?
-3??m 1220reg p OK vi.c:612:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 1220reg p OK vi.c:616:a32sc %? %@2152sc!fr 981qfr 980?
 %f> 			xoff, col, vs\);
 	} else \{
 		snprintf\(vi_msg, sizeof\(vi_msg\),4??0?
-4??+3m 1220reg p OK vi.c:612:a42sc %? %@2152sc!1q0?
+4??+3m 1220reg p OK vi.c:616:a42sc %? %@2152sc!1q0?
 %f> 			xb_path\[0] \? xb_path : "unnamed",
 			xb->modified \? "modified" : "unmodified",
 			xrow\+1, lbuf_len\(xb\),5??0?
-5??-1m 1220reg p OK vi.c:612:a52sc %? %@2152sc!0?
-1;2;3;4;5??!219reg vi.c:612:r2312sc %? %@2132sc!0?
-'\''1s/]"/] %s"/??!219reg vi.c:612:r231:m12sc %? %@2142sc!p compat 231 applied: src=visual.sh' > "$P2VIF".231
-EXINIT='%ya 97:? %@97' $VI -e 'vi.c' "$P2VIF".0 "$P2VIF".231 "$P2VIF".d
+5??-1m 1220reg p OK vi.c:616:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg vi.c:616:r2312sc %? %@2132sc!0?
+'\''1s/]"/] %s"/??!219reg vi.c:616:r231:m12sc %? %@2142sc!p compat 231 applied: src=visual.sh' > "$P2VIF".231
+EXINIT='%ya 97:? %@97' $VI -em 'vi.c' "$P2VIF".0 "$P2VIF".231 "$P2VIF".d
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -166,10 +166,9 @@ fi
 
 exit 0
 === PATCH2VI COMPAT 231 src=visual.sh ===
-=== COMPAT PATCH ===
 --- a/vi.c
 +++ b/vi.c
-@@ -609,7 +609,7 @@
+@@ -613,7 +613,7 @@
  			xoff, col, vs);
  	} else {
  		snprintf(vi_msg, sizeof(vi_msg),
@@ -178,14 +177,13 @@ exit 0
  			xb_path[0] ? xb_path : "unnamed",
  			xb->modified ? "modified" : "unmodified",
  			xrow+1, lbuf_len(xb),
-=== END ===
-=== END COMPAT ===
+=== END COMPAT 231 ===
 === PATCH2VI PATCH ===
 diff --git a/vi.c b/vi.c
-index b1f9a16f1..f9fdcc816 100644
+index 4ced92f0..81db3b19 100644
 --- a/vi.c
 +++ b/vi.c
-@@ -466,10 +466,11 @@ static void vc_status(int type)
+@@ -470,10 +470,11 @@ static void vc_status(int type)
  			xoff, col);
  	} else {
  		snprintf(vi_msg, sizeof(vi_msg),

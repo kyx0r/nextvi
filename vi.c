@@ -323,17 +323,21 @@ static char *vi_curword(struct lbuf *lb, int row, int off, int n, int ex)
 	sbufn_ret(sb, sb->s)
 }
 
-static void vi_regput(int c, const char *s, int lnmode)
+static void vi_regput(const char *s)
 {
-	sbuf *i_s;
-	if (lnmode) {
-		for (int i = 8; i > 0; i--)
-			if ((i_s = ex_regget('0'+i)))
-				ex_regput('0' + i + 1, i_s->s, 0);
-		ex_regput('1', s, 0);
-	} else if ((i_s = ex_regget(c)))
-		ex_regput('0', i_s->s, 0);
-	ex_regput(tolower(c), s, uc_isupper(c));
+	int c = vi_ybuf < 0 ? xdefreg : tolower(vi_ybuf);
+	int app = vi_ybuf >= 0 && uc_isupper(vi_ybuf);
+	sbuf *dr = vi_ybuf < 0 ? ex_regget(c) : NULL, *reg;
+	if (dr) {
+		if (dr->s_n > 0 && (dr->s[dr->s_n-1] == '\n' || strchr(dr->s, '\n'))) {
+			for (int i = 8; i > 0; i--)
+				if ((reg = ex_regget('0'+i)))
+					ex_regput('0' + i + 1, reg->s, 0);
+			ex_regput('1', dr->s, 0);
+		} else
+			ex_regput('0', dr->s, 0);
+	}
+	ex_regput(c, s, app);
 }
 
 rset *fsincl;
@@ -763,7 +767,7 @@ static void vi_yank(int r1, int o1, int r2, int o2, int lnmode)
 {
 	sbuf rsb;
 	lbuf_region(xb, &rsb, r1, lnmode ? 0 : o1, r2, lnmode ? -1 : o2);
-	vi_regput(vi_ybuf < 0 ? xdefreg : vi_ybuf, rsb.s, lnmode);
+	vi_regput(rsb.s);
 	free(rsb.s);
 	xrow = r1;
 	xoff = lnmode ? xoff : o1;
@@ -773,7 +777,7 @@ static void vi_delete(int r1, int o1, int r2, int o2, int lnmode)
 {
 	sbuf rsb;
 	lbuf_region(xb, &rsb, r1, lnmode ? 0 : o1, r2, lnmode ? -1 : o2);
-	vi_regput(vi_ybuf < 0 ? xdefreg : vi_ybuf, rsb.s, lnmode);
+	vi_regput(rsb.s);
 	free(rsb.s);
 	if (lnmode)
 		lbuf_edit(xb, NULL, r1, r2 + 1, 0, 0);
@@ -815,7 +819,7 @@ static int vi_change(int r1, int o1, int r2, int o2, int lnmode)
 		tlen = lbuf_s(ln)->len+1;
 		lbuf_region(xb, &rsb, r1, o1, r2, o2);
 	}
-	vi_regput(vi_ybuf < 0 ? xdefreg : vi_ybuf, rsb.s, lnmode);
+	vi_regput(rsb.s);
 	free(rsb.s);
 	term_pos(r1 - xtop < 0 ? 0 : r1 - xtop, 0);
 	term_room(r1 < xtop ? xtop - xrow : r1 - r2 -
@@ -1847,7 +1851,7 @@ int main(int argc, char *argv[])
 				xvis = 0;
 			else {
 				fprintf(stderr, "Unknown option: -%c\n", argv[i][j]);
-				fprintf(stderr, "Nextvi-7.9 Usage: %s [-aemsv] [file ...]\n", argv[0]);
+				fprintf(stderr, "Nextvi-7.10 Usage: %s [-aemsv] [file ...]\n", argv[0]);
 				return EXIT_FAILURE;
 			}
 		}

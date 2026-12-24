@@ -39,7 +39,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 2sc %? %@2312sc!b21233;234??211reg233;234??!211reg ? %@2210?
 2sc %? %@2322sc!b21234??211reg234??!211reg ? %@2210?
 2sc %? %@2332sc!b21211reg ? %@2210?
-2sc %? %@2342sc!vis 2b0wb1wb2wb3w2q' > "$P2VIF".d
+2sc %? %@2342sc!b0wb1wb2wb3wvis 22q' > "$P2VIF".d
 printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 %f> \(\?:'\''\[0-9]\+\)\|\(\[\.%\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\[0-9]\+\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\)\[ \\t]\*\\
 \(\?:\(\[,;]#\?\)\[ \\t]\*\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\
@@ -880,7 +880,7 @@ printf '%s\n' '2sc!fr 98b2m!%ya 98?0?
 			if (flg & 2)    /* the caller steps the search match */
 				break;
 ??!219reg led.c:819:r234:m22sc %? %@2142sc!p compat 234 applied: src=incsearch.sh src=detect_indent.sh' > "$P2VIF".234
-EXINIT='%ya 97:? %@97' $VI -e 'conf.c' 'ex.c' 'led.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".233 "$P2VIF".234 "$P2VIF".d
+EXINIT='%ya 97:? %@97' $VI -em 'conf.c' 'ex.c' 'led.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".233 "$P2VIF".234 "$P2VIF".d
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -891,7 +891,6 @@ fi
 
 exit 0
 === PATCH2VI COMPAT 231 src=detect_indent.sh ===
-=== COMPAT PATCH ===
 --- a/led.c
 +++ b/led.c
 @@ -641,7 +641,33 @@
@@ -962,10 +961,8 @@ exit 0
  		default:
  			if (c == '\n' || TK_INT(c))
  				return c;
-=== END ===
-=== END COMPAT ===
+=== END COMPAT 231 ===
 === PATCH2VI COMPAT 232 src=incsearch.sh ===
-=== COMPAT PATCH ===
 --- a/led.c
 +++ b/led.c
 @@ -597,11 +597,6 @@
@@ -997,10 +994,8 @@ exit 0
  			if ((cs = led_read(kmap, c)))
  				sbuf_str(sb, cs)
  		}
-=== END ===
-=== END COMPAT ===
+=== END COMPAT 232 ===
 === PATCH2VI COMPAT 233 src=arrowkeys_insert.sh ===
-=== COMPAT PATCH ===
 --- a/led.c
 +++ b/led.c
 @@ -896,7 +896,7 @@
@@ -1012,10 +1007,8 @@ exit 0
  						c = term_read(TK_CTL('l'));
  					} while (page && (c == '\t' || c == TK_CTL('_')));
  					term_clean();
-=== END ===
-=== END COMPAT ===
+=== END COMPAT 233 ===
 === PATCH2VI COMPAT 234 src=incsearch.sh src=detect_indent.sh ===
-=== COMPAT PATCH ===
 --- a/led.c
 +++ b/led.c
 @@ -641,7 +641,6 @@
@@ -1037,11 +1030,10 @@ exit 0
  			if (xtc && ai_max < 0 && sb->s[ps] == ':') {
  				int typed, full = c == TK_CTL('_') || xtc > 1;
  				if (!compsb)
-=== END ===
-=== END COMPAT ===
+=== END COMPAT 234 ===
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
-index 2888d7c60..05cebec43 100644
+index 2888d7c6..05cebec4 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -297,7 +297,7 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
@@ -1054,7 +1046,7 @@ index 2888d7c60..05cebec43 100644
  (?:g!?|s)[ \t]?(.)?|q!?|reg?\\+?|rd?|w(?:q!|[q!])?|u[czbd]|x!?|ya[!+]?|cm!?|cd?)?",
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
 diff --git a/ex.c b/ex.c
-index d13974a65..51ad30dba 100644
+index 2d8518dd..4f9dda9d 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -15,6 +15,7 @@ int xts = 8;			/* number of spaces for tab */
@@ -1083,7 +1075,7 @@ index d13974a65..51ad30dba 100644
  	EO(hll),
  	EO(hlw),
 diff --git a/led.c b/led.c
-index 4893a07e5..fa76e104c 100644
+index 4893a07e..fa76e104 100644
 --- a/led.c
 +++ b/led.c
 @@ -1,5 +1,6 @@
@@ -1260,7 +1252,7 @@ index 4893a07e5..fa76e104c 100644
 +	}
  }
 diff --git a/vi.h b/vi.h
-index c23da5950..18b3682e4 100644
+index c23da595..18b3682e 100644
 --- a/vi.h
 +++ b/vi.h
 @@ -494,6 +494,7 @@ extern int xts;

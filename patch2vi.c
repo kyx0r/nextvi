@@ -71,8 +71,6 @@ static int absolute_opt;	/* -a seen: -E leaves the re-emitted host
 				* it; stored blocks stay search anchored */
 /* patch (or previously generated script) path, NULL = stdin */
 static const char *input_file;
-static const char *end_tag_rd = "=== END ===";
-static const char *end_tag_wr = "=== END ===";
 
 /* The emit layer builds everything in memory. Function (not macro) wrappers
  * around the sbuf appenders let call sites sit in unbraced if/else bodies. */
@@ -3130,14 +3128,14 @@ static void emit_reg_switches(sbuf *out, int applied)
 	sb_str(out, "}");
 }
 
-/* The tail a $VI body ends with: leave raw ex mode, write each of the nbufs
- * real files (b0..bN-1, the order the call opened them in) and quit. skip, when
+/* The tail a $VI body ends with: write each of the nbufs real files (b0..bN-1,
+ * the order the call opened them in), leave raw ex mode and quit. The writes
+ * come first because a message printed outside raw ex mode carries color
+ * escapes, noise to whatever reads the script's output. skip, when
  * given, marks buffers a section body writes itself (a compat-only file, which
  * must not be created when its identity gate misses) - the tail skips them. */
 static void emit_write_tail(sbuf *out, int nbufs, const char *skip)
 {
-	sb_str(out, "vis 2");
-	EMIT_SEP(out);
 	for (int i = 0; i < nbufs; i++) {
 		if (skip && skip[i])
 			continue;
@@ -3146,6 +3144,8 @@ static void emit_write_tail(sbuf *out, int nbufs, const char *skip)
 		sb_str(out, "w");
 		EMIT_SEP(out);
 	}
+	sb_str(out, "vis 2");
+	EMIT_SEP(out);
 	sb_str(out, "2q");
 }
 
@@ -3197,8 +3197,8 @@ static void emit_body_head(sbuf *osb, int regs, int applied)
 	sbuf_cut(osb, 0)
 }
 
-/* One "$VI -e" invocation: the printf body (|sc! prologue, per-file
- * b<k>/%ya 98/groups, vis 2, the writes, the 2q) staged into $P2VIF, then the
+/* One "$VI -em" invocation: the printf body (|sc! prologue, per-file
+ * b<k>/%ya 98/groups, the writes, vis 2, the 2q) staged into $P2VIF, then the
  * EXINIT $VI line naming the files in b<k> order. Buffer indices are the
  * position in active[], which is what vi opens. */
 static void emit_vi_block(file_patch_t **active, int nactive)
@@ -3217,7 +3217,7 @@ static void emit_vi_block(file_patch_t **active, int nactive)
 			       relative_mode && !active[k]->is_new);
 	emit_write_tail(osb, nactive, NULL);
 	sq_write(osb->s, osb->s_n);
-	fputs("' > \"$P2VIF\"\n" P2VI_VICALL " $VI -e", stdout);
+	fputs("' > \"$P2VIF\"\n" P2VI_VICALL " $VI -em", stdout);
 	for (int k = 0; k < nactive; k++) {
 		fputc(' ', stdout);
 		sq_path(active[k]->path);
@@ -3238,7 +3238,7 @@ static int uf_index(file_patch_t **uf, int nuf, file_patch_t *fp)
 }
 
 /* One section's edit body - no prologue, no register defaults, no identity
- * gate, no vis 2/w/2q tail: the per-file buffer select, its register cache and
+ * gate, no w/vis 2/2q tail: the per-file buffer select, its register cache and
  * its groups. Buffer indices are global (uf_index), since one $VI call opens
  * every file. The body is staged as its own buffer and run verbatim through %@,
  * which inserts the yanked bytes without rescanning them, so its top-level
@@ -3272,26 +3272,17 @@ static void emit_section_body(sbuf *out, file_patch_t **files, int nf,
 static void emit_section_writes(sbuf *out, file_patch_t **files, int nf,
 				file_patch_t **uf, int nuf, const char *own)
 {
-	int k, gi, n = 0;
+	int k, gi;
 	for (k = 0; k < nf; k++) {
 		gi = uf_index(uf, nuf, files[k]);
 		if (gi < 0 || !own[gi])
 			continue;
-		/* Leave raw ex mode for the writes, the way the driver's write
-		 * tail does: the '"file" 100L [w]' message is only syntax
-		 * highlighted outside vis 3. Re-entered right after. */
-		if (!n++) {
-			EMIT_SEP(out);
-			sb_str(out, "vis 2");
-		}
+		/* Still in raw ex mode, as the driver's write tail is: the
+		 * '"file" 100L [w]' message prints without color escapes. */
 		EMIT_SEP(out);
 		sb_printf(out, "b%d", gi);
 		EMIT_SEP(out);
 		sb_str(out, "w");
-	}
-	if (n) {
-		EMIT_SEP(out);
-		sb_str(out, "vis 3");
 	}
 }
 
@@ -3776,7 +3767,7 @@ static void emit_one_call(file_patch_t **active, int nactive)
 
 	/* real files, section bodies, driver last - so it is current at EXINIT
 	 * and "%ya 97" yanks it */
-	fputs(P2VI_VICALL " $VI -e", stdout);
+	fputs(P2VI_VICALL " $VI -em", stdout);
 	for (int i = 0; i < nuf; i++) {
 		fputc(' ', stdout);
 		sq_path(uf[i]->path);
@@ -3798,24 +3789,56 @@ static void emit_one_call(file_patch_t **active, int nactive)
 /* Every compat block as a terminator-fenced tail region after exit 0 and before
  * the host === PATCH2VI PATCH === (which stays last, to EOF). One region per
  * compat patch, self-contained - its whole unified diff - so a regen carries it
- * over without re-running the origin. === COMPAT PATCH === is that diff and
- * nothing else, stored verbatim, so a -C second positional comes back out as
- * the patch its author handed in. The sub-section closes with === END === like
- * the host's, so the reader reaches === END COMPAT === with no section open.
+ * over without re-running the origin. The region body is that diff and nothing
+ * else, stored verbatim, so a -C second positional comes back out as the patch
+ * its author handed in.
+ *
+ * The header names the block by its section register, === PATCH2VI COMPAT
+ * <reg> src=... ===, and the terminator repeats that name: === END COMPAT
+ * <reg> ===. Should a body line read as that terminator, the name gains the
+ * least suffix .N (N >= 1) no body line collides with, in the header and the
+ * terminator alike. The reader takes its terminator from the header, so the
+ * body is opaque and a reordered block still closes.
  *
  * A block's identity gate is the applied set, so nothing of it is stored here:
  * it is derived from $P2VI_PATCH at run time. */
+static void compat_name(char *buf, size_t sz, int reg, int n)
+{
+	if (n)
+		snprintf(buf, sz, "%d.%d", reg, n);
+	else
+		snprintf(buf, sz, "%d", reg);
+}
+
+/* Does a stored line (newline kept or not) read as tag? */
+static int line_is(const char *line, const char *tag)
+{
+	size_t n = strlen(tag);
+	return !strncmp(line, tag, n) && (!line[n] || !strcmp(line + n, "\n"));
+}
+
 static void emit_compat_storage(void)
 {
+	char name[32], tag[64];
 	for (int c = 0; c < ncompat; c++) {
 		compat_block_t *cb = &compat_blocks[c];
-		printf("=== PATCH2VI COMPAT %d src=%s ===\n",
-		       REG_SEC_BASE + c, cb->origin ? cb->origin : "");
-		printf("=== COMPAT PATCH ===\n");
-		for (int i = 0; i < cb->raw.n; i++)
+		int n = 0, i;
+		/* at most raw.n tags can collide, so this ends by raw.n + 1 */
+		for (;;) {
+			compat_name(name, sizeof(name), REG_SEC_BASE + c, n);
+			snprintf(tag, sizeof(tag), "=== END COMPAT %s ===", name);
+			for (i = 0; i < cb->raw.n; i++)
+				if (line_is(cb->raw.v[i], tag))
+					break;
+			if (i == cb->raw.n)
+				break;
+			n++;
+		}
+		printf("=== PATCH2VI COMPAT %s src=%s ===\n", name,
+		       cb->origin ? cb->origin : "");
+		for (i = 0; i < cb->raw.n; i++)
 			fputs(cb->raw.v[i], stdout);
-		printf("%s\n", end_tag_wr);
-		printf("=== END COMPAT ===\n");
+		printf("%s\n", tag);
 	}
 }
 
@@ -3861,7 +3884,7 @@ static void add_op(int type, int oline, const char *text)
 /*
  * -e: run a generated script through the embedded editor, no shell involved.
  * The grammar is closed and self-generated - header assignments, one printf'd
- * ex body per editor invocation, the "$VI -e <files> $P2VIF" line that runs it -
+ * ex body per editor invocation, the "$VI -em <files> $P2VIF" line that runs it -
  * so it is parsed exactly and anything outside it is an error, not a
  * best-effort guess. Each block gets its own editor lifetime, mirroring the
  * separate $VI process the shell would spawn.
@@ -4067,6 +4090,7 @@ static int sh_assign(const char *s)
 	if (*s == '"') {
 		int n = strlen(s);
 		if (n < 2 || s[n - 1] != '"') {
+			free(name);
 			free(val->s);
 			return sh_err("assignment", s);
 		}
@@ -4079,6 +4103,7 @@ static int sh_assign(const char *s)
 		sbuf_nul(out)
 		sh_set(name, out->s);
 	}
+	free(name);
 	free(out->s);
 	free(val->s);
 	return ret;
@@ -4095,6 +4120,7 @@ typedef struct {
 	int *secregs;	/* the staged sections' registers, in the same order:
 			 * 0 = host body, REG_SEC_BASE+k = a compat block */
 	int nsecregs;
+	int quiet;	/* the call passed -m: no load messages */
 } p2vi_block_t;
 
 /* One editor lifetime: the real files as b0..bN-1, then one in-RAM buffer per
@@ -4109,7 +4135,7 @@ static int run_body(p2vi_block_t *blk)
 	int st;
 	if (ed_init(0) < 0)
 		return -1;
-	xvis |= 2;
+	xvis |= blk->quiet ? 2 | 4 : 2;
 	xbufsalloc = MAX(blk->npaths + blk->nsects + 1, MAX(64, xbufsalloc));
 	ec_setbufsmax(NULL, NULL, "");
 	for (int i = 0; i < blk->npaths; i++) {
@@ -4164,7 +4190,7 @@ static int body_sepbyte(const char *body)
 	return -1;
 }
 
-/* EXINIT='<init>' $VI -e 'file' ... "$P2VIF": the init is the fixed one the
+/* EXINIT='<init>' $VI -em 'file' ... "$P2VIF": the init is the fixed one the
  * emitter writes and -e supplies its effect itself, so it is only checked */
 static int parse_vi_call(const char *s, p2vi_block_t *blk)
 {
@@ -4179,7 +4205,11 @@ static int parse_vi_call(const char *s, p2vi_block_t *blk)
 		free(w->s);
 		return sh_err("vi call", s);
 	}
-	for (s += 7; *s; ) {
+	s += 7;
+	/* scripts from older versions pass a plain -e */
+	if ((blk->quiet = *s == 'm'))
+		s++;
+	while (*s) {
 		if (*s == ' ') {
 			s++;
 			continue;
@@ -4594,18 +4624,25 @@ static int exec_p2vi_script(FILE *in)
 
 #define BODY_DELIM(c) ((c) == sep || (c) == '\n')
 
-/* Drop the body's trailing writes ("b<N> SEP w" per file, then "2q"), parsed
- * from the end: "vis 2", which stays, also occurs inside the quit and interrupt
- * chains and so anchors nothing. */
+/* Drop the body's trailing writes ("b<N> SEP w" per file) and the "2q", parsed
+ * from the end: "vis 2" also occurs inside the quit and interrupt chains and so
+ * anchors nothing. The tail's own "vis 2" stays, as the body's last command: it
+ * sits after the writes, or ahead of them in scripts from older versions. */
 static int strip_body_tail(char *body, int sep)
 {
-	int n = strlen(body), s;
+	int n = strlen(body), s, vis = 0;
 	while (n && (body[n - 1] == '\n' || body[n - 1] == sep))
 		n--;
 	for (s = n; s && !BODY_DELIM(body[s - 1]); s--);
 	if (n - s != 2 || strncmp(body + s, "2q", 2))
 		return sh_err("body", "no trailing quit");
-	for (n = s ? s - 1 : 0; n > 0; ) {
+	n = s ? s - 1 : 0;
+	for (s = n; s && !BODY_DELIM(body[s - 1]); s--);
+	if (n - s == 5 && !strncmp(body + s, "vis 2", 5)) {
+		vis = 1;
+		n = s ? s - 1 : 0;
+	}
+	while (n > 0) {
 		for (s = n; s && !BODY_DELIM(body[s - 1]); s--);
 		if (n - s != 1 || body[s] != 'w')
 			break;
@@ -4614,6 +4651,13 @@ static int strip_body_tail(char *body, int sep)
 		if (n - s < 2 || body[s] != 'b')
 			return sh_err("body", "write without a buffer");
 		n = s ? s - 1 : 0;
+	}
+	/* back over what was just dropped, so it always fits */
+	if (vis) {
+		if (n)
+			body[n++] = sep;
+		memcpy(body + n, "vis 2", 5);
+		n += 5;
 	}
 	body[n] = '\0';
 	return 0;
@@ -5937,7 +5981,7 @@ static int compat_apply_file(file_patch_t *fp)
 	struct lbuf *lb;
 	char **lines, **out = NULL, **old = NULL, **new = NULL, *text;
 	int nlines, nout = 0, ocap = 0, ncap = 0, cap = 0;
-	int nold, nnew, cur = 0, i, k, lo, hi, pos, hint, st = 0;
+	int nold = 0, nnew = 0, cur = 0, i, k, lo, hi, pos, hint, st = 0;
 	if (!(lb = compat_openbuf(fp->path))) {
 		fprintf(stderr, "%s: cannot open %s\n", compat_pre, fp->path);
 		return -1;
@@ -6099,7 +6143,7 @@ static int derive_diff(sbuf *diff)
 				  fin, nfin);
 		nchanged++;
 		free(fintext); free(bdup); free(fdup);
-		free(base); free(fin);
+		free_lines(base, nbase); free_lines(fin, nfin);
 		free_lines(pre, npre);
 	}
 	return nchanged;
@@ -6549,11 +6593,11 @@ static void parse_diff_text(const char *text)
 
 /*
  * A generated script's tail metadata in one left-to-right pass: every
- * === PATCH2VI COMPAT === region and the === COMPAT PATCH === diff it carries.
- * Regions nest one deep and are fenced by === END COMPAT ===, never by a line
- * count, so a hand-edit that adds or drops a line still parses. Stops at
- * === PATCH2VI PATCH ===, leaving the host diff to the caller. Anything else
- * stored back there is skipped, so a script an older patch2vi wrote reads too.
+ * === PATCH2VI COMPAT === region and the diff it carries. Regions do not nest
+ * and are fenced by the terminator their header names (=== END COMPAT <name>
+ * === for the header's <reg>[.N]), never by a line count, so a hand-edit that
+ * adds or drops a line still parses. Stops at === PATCH2VI PATCH ===, leaving
+ * the host diff to the caller.
  */
 static int read_stored_sections(FILE *in)
 {
@@ -6576,69 +6620,60 @@ static int read_stored_sections(FILE *in)
 			input_file ? input_file : "<stdin>");
 		return -1;
 	}
-	/* Compat tail-region state, depth 1: in_compat_patch routes the
-	 * block's diff into its own files[] range and raw sink. It is closed by
-	 * === END ===, the region by === END COMPAT ===. */
+	/* cur_cb is the open region; its body is raw diff lines up to the
+	 * terminator its header named, which the writer made sure no body
+	 * line is, so the body is opaque: nothing in it is taken for a tag.
+	 * A lost terminator runs the region to EOF and is reported there. */
 	compat_block_t *cur_cb = NULL;
-	int in_compat_patch = 0;
+	char end_tag[64];
 	while (read_line(in, lb)) {
 		line = chomp_sb(lb);
-		/* === COMPAT PATCH === body: raw diff lines, so a source
-		 * line that looks like a section tag is harmless and only
-		 * a column-0 === END === closes it. */
-		if (in_compat_patch) {
-			if (strcmp(line, end_tag_rd) == 0) {
-				cur_cb->count = nfiles - cur_cb->first;
-				raw_sink = NULL;
-				in_compat_patch = 0;
-			} else {
-				sbufn_chr(lb, '\n')
-				add_raw(lb->s);
-				sbufn_cut(lb, lb->s_n - 1)
-				parse_diff_line(lb->s);
-			}
+		if (cur_cb && strcmp(line, end_tag) == 0) {
+			cur_cb->count = nfiles - cur_cb->first;
+			raw_sink = NULL;
+			cur_cb = NULL;
+			continue;
+		}
+		if (cur_cb) {
+			sbufn_chr(lb, '\n')
+			add_raw(lb->s);
+			sbufn_cut(lb, lb->s_n - 1)
+			parse_diff_line(lb->s);
 			continue;
 		}
 		if (strncmp(line, "=== PATCH2VI COMPAT ", 20) == 0) {
-			if (cur_cb) {
-				fprintf(stderr, "nested COMPAT region\n");
-				return -1;
-			}
 			ARR_PUSH(compat_blocks, ncompat, compat_cap)
 			cur_cb = &compat_blocks[ncompat++];
-			/* "=== PATCH2VI COMPAT <reg> [src=<origin>...] ==="
-			 * One src= field per origin, so the label of a
+			/* "=== PATCH2VI COMPAT <reg>[.N] [src=<origin>...] ==="
+			 * The name is the first word; the terminator repeats
+			 * it. One src= field per origin, so the label of a
 			 * multi-origin block is everything from the first one
-			 * to the terminator, inner "src=" included: it is kept
-			 * whole and only ever printed back. */
+			 * to the closing " ===", inner "src=" included: it is
+			 * kept whole and only ever printed back. */
+			char *nm = line + 20;
+			int nl = strcspn(nm, " ");
+			snprintf(end_tag, sizeof(end_tag),
+				 "=== END COMPAT %.*s ===", nl < 24 ? nl : 24, nm);
 			char *src = strstr(line + 20, " src=");
 			char *e = src ? strstr(src, " ===") : NULL;
 			if (e)
 				*e = '\0';
 			const char *origin = src ? src + 5 : "";
 			cur_cb->origin = sdup(origin, strlen(origin));
-			continue;
-		}
-		if (cur_cb && strcmp(line, "=== END COMPAT ===") == 0) {
-			cur_cb = NULL;
-			continue;
-		}
-		if (cur_cb && strcmp(line, "=== COMPAT PATCH ===") == 0) {
-			in_compat_patch = 1;
 			raw_sink = &cur_cb->raw;
 			parse_diff_reset();
 			cur_cb->first = nfiles;
 			continue;
 		}
-		if (strncmp(line, "=== PATCH2VI PATCH ===", 22) == 0) {
-			if (cur_cb) {
-				fprintf(stderr, "unterminated COMPAT region\n");
-				return -1;
-			}
+		if (strncmp(line, "=== PATCH2VI PATCH ===", 22) == 0)
 			break;
-		}
 	}
 	free(lb->s);
+	/* an open region ran to EOF and took the host diff with it */
+	if (cur_cb) {
+		fprintf(stderr, "unterminated COMPAT region\n");
+		return -1;
+	}
 	return 0;
 }
 
@@ -6676,8 +6711,8 @@ static void emit_compat_tail(void)
 static void usage(const char *prog, int err)
 {
 	FILE *f = err ? stderr : stdout;
-	fprintf(f, "Patch2vi-1.2 Usage:\n\n"
-		"%s [-arh] [-o FILE] [-er TAG] [-ew TAG] [input.patch]\n"
+	fprintf(f, "Patch2vi-2.0 Usage:\n\n"
+		"%s [-arh] [-o FILE] [input.patch]\n"
 		"%s -e script.sh [script2.sh...]\n"
 		"%s [-ar]I [nextvi-opts...]\n"
 		"%s [-aro]E script.sh [reg|''] [nextvi-opts...]\n"
@@ -6694,9 +6729,6 @@ static void usage(const char *prog, int err)
 	      "        and updates that option's own script in place\n"
 	      "  -e    Execute a script with the built-in nextvi, no shell involved\n"
 	      "        Several scripts run in order, stopping at the first failure\n", f);
-	fprintf(f, "  -er   Read section end tag (default: \"%s\")\n"
-		"  -ew   Write section end tag (default: \"%s\")\n",
-		end_tag_rd, end_tag_wr);
 	fputs("  -E    Update a script: replay it, edit, re-emit its base patch\n"
 	      "        Stored compat blocks are carried over from their stored\n"
 	      "        patches, unverified\n"
@@ -6717,9 +6749,9 @@ static void usage(const char *prog, int err)
 	exit(err ? 1 : 0);
 }
 
-/* A multi-letter option's argument, attached (-erTAG) or separate (-er TAG);
+/* A multi-letter option's argument, attached (-Cx.sh) or separate (-C x.sh);
  * n is where the attached form starts, i.e. one past the option's last
- * letter (3 for -er/-ew, 2 for -C and 3 for the clustered -oC). */
+ * letter (2 for -C and 3 for the clustered -oC). */
 static const char *opt_arg(int argc, char **argv, int *i, int n)
 {
 	if (argv[*i][n])
@@ -6756,14 +6788,6 @@ int main(int argc, char **argv)
 		if (argv[i][1] == '-' && !argv[i][2]) {
 			i++;
 			break;
-		}
-		if (argv[i][1] == 'e' && argv[i][2] == 'r') {
-			end_tag_rd = opt_arg(argc, argv, &i, 3);
-			continue;
-		}
-		if (argv[i][1] == 'e' && argv[i][2] == 'w') {
-			end_tag_wr = opt_arg(argc, argv, &i, 3);
-			continue;
 		}
 		/* -C origin.sh: derive a compatibility patch against that
 		 * script, applied AFTER the target (the ordinary positional
@@ -6802,8 +6826,7 @@ int main(int argc, char **argv)
 			}
 			continue;
 		}
-		/* bare -e: execute the script; tested after -er/-ew so it
-		 * cannot shadow them, and kept out of the cluster loop
+		/* bare -e: execute the script, kept out of the cluster loop
 		 * whose letters are a r h E I */
 		if (argv[i][1] == 'e' && !argv[i][2]) {
 			exec_mode = 1;
@@ -7020,7 +7043,7 @@ int main(int argc, char **argv)
 			fclose(in);
 		in = NULL;
 		/* The stored compat blocks stand: each is re-emitted from its
-		 * own === COMPAT PATCH === with its register, label and
+		 * own stored diff with its register, label and
 		 * position, exactly as a plain regen re-emits them, while the
 		 * base patch is the part this run replaces. That is the layout
 		 * a regen already produces - blocks at the head of files[], the

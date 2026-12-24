@@ -1,46 +1,242 @@
 #!/bin/sh
 
-p2v_usage() {
-	cat <<'EOF'
-Patch2vi utility functions
+help() {
+	case $1 in
+	"")	cat <<'EOF'
+Patch2vi utility functions. Source on demand: . ./patch2vi.sh
+Run "help <function>" or "./patch2vi.sh <function>" for details.
 
-Source on demand:   . ./patch2vi.sh
-Then call:          patch2vi_wrapper [flag] input.patch [output.sh]
-                    gitdiff2vi [flags] [output.sh]
-                    regen input.sh
-                    rebuild target.sh
-                    extract_patches [file.sh]
-                    extract_compats [file.sh]
-                    dump_patch file.sh
-                    view_patch file.sh
-                    dump_head [N] [file.sh ...]
-                    view_head [N] [file.sh ...]
-                    compat_order [README]
-                    compat_check [max]
-                    recompat target.sh [origin.sh]
-                    reindex [file.sh | 1]
-                    discard_compats [file.sh]
-                    run_patches [1]
-                    regen_all [1]
-                    rebuild_all [1]
+Functions:
+patch2vi_wrapper [flag] input.patch [output.sh]
+gitdiff2vi [flags] [output.sh]
+regen input.sh
+rebuild target.sh
+extract_patches [file.sh]
+extract_compats [file.sh]
+dump_patch file.sh
+view_patch file.sh
+dump_commit [commit] [file.sh ...]
+view_commit [commit] [file.sh ...]
+compat_order [README]
+compat_check [max]
+compat_fix
+recompat target.sh [origin.sh]
+base_fix
+reindex [file.sh | 1]
+discard_compats [file.sh]
+run_patches [1]
+regen_all [1]
+rebuild_all [1]
+commit_chain script.sh...
+commit_drop [N]
+reanchor target.sh [commit...]
 
-Set $P2VI to point to patch2vi binary.
-Functions look for the binary as ./patch2vi, then as patch2vi on $PATH.
+Workflow for adding a compat patch:
+commit_chain origin.sh... target.sh; edit sources; compat_fix
+Workflow for editing a script's base patch:
+commit_chain origin.sh... target.sh; edit sources; base_fix
+
+Environment:
+P2VI        patch2vi binary (default ./patch2vi, else patch2vi on $PATH)
+P2VI_EX     editor commands for -C/-E/-I runs (batch default "led 0:q")
+P2VI_PATCH  scripts applied so far in a chain (gates compat blocks)
+QF2=1       a script reports missed hunks and carries on
+QF1, DBG1, DBG2, INTR, VI  see a generated script's header
 EOF
+		;;
+	patch2vi_wrapper) cat <<'EOF'
+patch2vi_wrapper [flag] input.patch [output.sh]
+Convert a .patch to a script. output defaults to input with .patch
+replaced by .sh (or .sh appended). flag is passed to patch2vi.
+EOF
+		;;
+	gitdiff2vi) cat <<'EOF'
+gitdiff2vi [flags] [output.sh]
+Convert "git diff" to a script; to stdout with no output. An existing
+script keeps its compat blocks, only its patch is replaced, then it is
+regenerated with the sources stashed back to HEAD. A new script is
+made executable. flags are passed to patch2vi.
+EOF
+		;;
+	regen) cat <<'EOF'
+regen input.sh
+Regenerate a script from the whole working tree, untracked files
+included (the script itself excluded). Keeps compat blocks.
+EOF
+		;;
+	rebuild) cat <<'EOF'
+rebuild target.sh
+Regenerate a script and re-derive its compat blocks against the new
+base. A clean tree runs the script for the body; a dirty tree is the
+body. The script is restored on failure. DBG1=1 shows missed anchors.
+EOF
+		;;
+	extract_patches) cat <<'EOF'
+extract_patches [file.sh]
+Write each script's (default: all) embedded patch to <script>.patch.
+EOF
+		;;
+	extract_compats) cat <<'EOF'
+extract_compats [file.sh]
+Write each compat block to compat/<script>-<n>-<origins>.patch and
+convert it to a .sh next to it. Default: all scripts.
+EOF
+		;;
+	dump_patch) cat <<'EOF'
+dump_patch file.sh
+Print the embedded patch, then each compat diff in storage order, to
+stdout, separated by "# ===" banners. Works on dirty trees and on
+scripts that do not apply.
+EOF
+		;;
+	view_patch) cat <<'EOF'
+view_patch file.sh
+Write dump_patch's output to /tmp/<base>.patch (./<base>.patch if /tmp
+is not writable) and open it in $EDITOR, else ./vi, else vi.
+EOF
+		;;
+	dump_commit|view_commit) cat <<'EOF'
+dump_commit [commit] [file.sh ...]
+view_commit [commit] [file.sh ...]
+Like "git diff <commit>^ <commit>" (commit defaults to HEAD, files
+default *.sh), restricted to the stored patches and compat diffs.
+dump_commit prints without a pager, view_commit uses Git's pager.
+EOF
+		;;
+	compat_order) cat <<'EOF'
+compat_order [README]
+For each script with compat blocks, find by running and building an
+order of it and its origins that works. Prints the chains, or with
+README replaces its chain list (the lines after "Every line below is
+one full chain" up to the "patch2vi.sh" line). Needs a clean tree.
+EOF
+		;;
+	compat_check) cat <<'EOF'
+compat_check [max]
+Build every combination of each target's origins, smallest first, and
+report those no order applies or builds in. max caps the combinations
+per target. Returns 1 if any failed. Needs a clean tree.
+EOF
+		;;
+	base_fix) cat <<'EOF'
+base_fix
+After "commit_chain origin.sh... target.sh" and hand edits to the
+sources that change target's own patch:
+1. reads the chain from the run of "tmp:" commits at HEAD (the newest
+   is the target); refuses if nothing was edited since;
+   then runs "*build.sh b" if there is one; if it fails, stops with the
+   tree as it was;
+2. takes the target's patch plus the edits and new files as its new
+   base patch (scripts, *.patch and compat/ excluded) and reverts them;
+3. commit_drop's the tmp: commits;
+4. replaces the target's base patch and re-emits it from its pre-image.
+Compat blocks and scripts depending on the target are left as they
+are, stale by design. Does not commit. On failure the target is
+restored and the patch is kept in /tmp and its path printed.
+EOF
+		;;
+	compat_fix) cat <<'EOF'
+compat_fix
+After "commit_chain origin.sh... target.sh" and hand edits to the
+sources that fix target's compat:
+1. reads the chain from the run of "tmp:" commits at HEAD (at least 2;
+   the newest is the target);
+   then runs "*build.sh b" if there is one; if it fails, stops with the
+   tree as it was;
+2. saves the source edits and new files as the fix (generated scripts,
+   patch2vi.sh, *.patch and compat/ excluded; cbuild.sh is a source)
+   and reverts them;
+3. commit_drop's the tmp: commits;
+4. stacks the fix on the target as a new compat block gated on the
+   origins (a matching existing label is reused verbatim), then
+   reanchors the target.
+Does not commit. On failure the fix is kept in /tmp and its path printed.
+EOF
+		;;
+	recompat) cat <<'EOF'
+recompat target.sh [origin.sh]
+Collapse target's compat blocks from one origin into one, re-derived
+via -C from the tree diff without and with them. With no origin, every
+origin with more than one block. Does not commit.
+EOF
+		;;
+	reindex) cat <<'EOF'
+reindex [file.sh | 1]
+Run a script (default: all) and store the diff it produces as its
+embedded patch, staging it. 1: all scripts, building after each.
+EOF
+		;;
+	discard_compats) cat <<'EOF'
+discard_compats [file.sh]
+DESTRUCTIVE: drop every compat block from a script (default: all) and
+re-emit it. Run extract_compats first to keep them.
+EOF
+		;;
+	run_patches) cat <<'EOF'
+run_patches [1]
+Run every generated script, restoring the tree after each.
+1: also build after each.
+EOF
+		;;
+	regen_all) cat <<'EOF'
+regen_all [1]
+Run and gitdiff2vi every generated script, committing each as
+"<s>: regen". The commits are then squashed into one staged change,
+unless the argument is 1.
+EOF
+		;;
+	rebuild_all) cat <<'EOF'
+rebuild_all [1]
+rebuild every generated script, committing each as "<s>: rebuild";
+stops at the first failure. Needs a clean tree. The commits are then
+squashed into one staged change, unless the argument is 1.
+EOF
+		;;
+	commit_chain) cat <<'EOF'
+commit_chain script.sh...
+Run the scripts in order on the current branch, committing each as
+"tmp: <name>" (./ stripped). P2VI_PATCH carries the names applied so
+far, as in a chain. Needs a clean tree. Runs with QF2=1 and batch
+P2VI_EX: missed hunks are reported and committed anyway, so the chain
+always runs to the end.
+EOF
+		;;
+	commit_drop) cat <<'EOF'
+commit_drop [N]
+Undo the last N (default 1) commit_chain commits: restore the files
+they touched to their state before them and delete files they added.
+Other changes, staged or untracked, are kept. Refuses unless all N are
+"tmp:", or if a touched file has uncommitted changes.
+EOF
+		;;
+	reanchor) cat <<'EOF'
+reanchor target.sh [commit...]
+Re-emit a script with its base patch's pre-image files checked out, so
+its file-validated anchors survive. Run after -C/-E, never before. The
+pre-image is found from the patch's index lines, else among commits.
+Without one it returns 1 and leaves the script alone.
+EOF
+		;;
+	*)	help >&2
+		printf "%s\n" "NO HELP: $1" >&2
+		return 1
+		;;
+	esac
 }
 
-# $0 is this file's path only when it was run, never when it was sourced.
+p2v_usage() { help; }
+
+# run directly rather than sourced
 case "$0" in
-*patch2vi.sh)	p2v_usage >&2; exit 1 ;;
+*patch2vi.sh)	help "$@" >&2; exit ;;
 esac
 
 P2VI=${P2VI:-./patch2vi}
 P2VITMP=/tmp/p2vi.tmp.$$
-# Whitespace IFS: a sourced shell may have set IFS to anything, so every
-# subshell below that splits a list restores this first.
+# restored in subshells that split lists
 P2VIFS=' 	
 '
-# awk prelude: lbl() joins the src= fields of a compat header into its label.
+# awk: lbl() joins a compat header's src= fields into its label
 P2VLBL='
 function lbl(  i, s) {
 	for (i = 1; i <= NF; i++)
@@ -62,8 +258,7 @@ p2v_scripts() {
 	done
 	return 0
 }
-
-# What a bulk command works on: $1 alone, or every script when $1 is empty.
+# $1 if ours, else every script when $1 is empty.
 # A named file that is not ours fails.
 p2v_list() {
 	case "$1" in
@@ -72,11 +267,10 @@ p2v_list() {
 	esac
 }
 
-# -C, -E and -I all open the editor: led keeps it from drawing, :q from
-# stopping in it. A caller's own P2VI_EX wins.
+# Keep the editor from drawing or stopping (-C, -E, -I).
 p2v_batch() { export P2VI_EX="${P2VI_EX:-led 0:q}"; }
 
-# Replace a script's embedded patch (everything past the marker) with $2.
+# Replace a script's embedded patch with file $2.
 # Its own temp file, since $2 is often $P2VITMP.
 p2v_splice() {
 	sed '/^=== PATCH2VI PATCH ===$/q' "$1" > "$P2VITMP.splice"
@@ -86,8 +280,7 @@ p2v_splice() {
 	chmod +x "$1"	# written by sed, not by patch2vi's own -o
 }
 
-# Untracked files are invisible to git diff, so they are staged as
-# intent-to-add before a diff and dropped again after it.
+# Untracked files: list, stage as intent-to-add, drop.
 p2v_newfiles() { git ls-files --others --exclude-standard; }
 p2v_addnew() {
 	[ -n "$1" ] && printf '%s\n' "$1" | xargs git add -N
@@ -101,25 +294,33 @@ p2v_dropnew() {
 	return 0
 }
 
-# git $@ over the sources a patch may touch: everything but our own scripts and
-# the files extracted from them. The pathspec is spelled out as real arguments
-# rather than word-split out of a variable, which needs a space in IFS and
-# quietly collapses into one nonsense pathspec where there is none.
-p2v_git_src() {
-	git "$@" -- ':!*.sh' ':!*.patch' ':!compat'
-}
+# git "$@" limited to sources: not generated scripts, this file or
+# extracted files. Other *.sh (cbuild.sh) are sources.
+p2v_git_src() (
+	# list the scripts before set -f: p2v_scripts globs *.sh
+	ours=$(p2v_scripts)
+	set -f
+	IFS='
+'
+	ps=".
+:!*.patch
+:!compat
+:!patch2vi.sh"
+	for s in $ours
+	do
+		ps="$ps
+:!$s"
+	done
+	git "$@" -- $ps
+)
 
-# The tree back to HEAD with the scripts in scope, sparing $1 and everything
-# extracted out of them.
+# Checkout everything except $1 and extracted files.
 p2v_checkout_but() {
 	git checkout -- . ":!$1" ':!*.patch' ':!compat' >/dev/null 2>&1
 }
 
-# Undo a script run: sources back to HEAD, leavings dropped. With $1 the
-# scripts go back too, all but $1 itself - a patch may edit a .sh of its own,
-# cbuild.sh say, and a run that leaves one behind hands the next caller a dirty
-# tree, which rebuild reads as a body. Without it every script is spared, so
-# one this very run rewrote is not reverted along with the sources.
+# Reset sources to HEAD and drop new files. With $1, also reset scripts
+# except $1.
 p2v_restore() {
 	new=$(p2v_newfiles | grep -v '^compat/' || true)
 	if [ -n "$1" ]; then
@@ -130,24 +331,22 @@ p2v_restore() {
 	p2v_dropnew "$new"
 }
 
-# patch2vi opens /dev/tty for its editor, which a pipeline or a CI job does not
-# have; script(1) then supplies one. Paths with spaces do not survive this.
+# Run "$@" with a tty, via script(1) if none (status passed through a file).
 p2v_tty() {
-	# The probe runs in a subshell: a redirection that fails is fatal to a
-	# non-interactive POSIX shell, and a bare "{ : >/dev/tty; }" then takes
-	# the whole script down instead of falling through to the fallback.
+	# subshell: a failed redirection would kill a non-interactive shell
 	if ( : >/dev/tty ) 2>/dev/null; then
 		"$@"
-	else	# "$*" joins on the first character of IFS, a space only if the
-		# shell this was sourced into left IFS alone
-		( IFS=' '; script -qec "$*" /dev/null )
+	else	# "$*" needs IFS=' '
+		p2v_ttyst=$P2VITMP.ttyst
+		rm -f "$p2v_ttyst"
+		( IFS=' '; script -qc "$*; echo \$? > $p2v_ttyst" /dev/null )
+		p2v_ttyrc=$(cat "$p2v_ttyst" 2>/dev/null)
+		rm -f "$p2v_ttyst"
+		return "${p2v_ttyrc:-1}"
 	fi
 }
 
-# The binary: one already here wins, one installed in $PATH is the fallback -
-# command -v does the looking, which is what makes this script usable from a
-# tree with no patch2vi of its own. No subshell: the $P2VI resolved here has to
-# reach the caller, export only runs downhill.
+# Resolve $P2VI: ./patch2vi, else $PATH. Not a subshell: sets P2VI.
 p2v_getbin() {
 	[ -x $P2VI ] && return 0
 	if p2v_bin=$(command -v "${P2VI##*/}") && [ -x "$p2v_bin" ]
@@ -158,9 +357,7 @@ p2v_getbin() {
 	return 1
 }
 
-# Write the working tree's sources to a tree object, the index left alone.
-# Snapshots taken this way diff with git diff-tree, so files a run adds or
-# removes come out right, unlike a diff of two copied directories.
+# Write the working tree's sources to a git tree object; prints its hash.
 p2v_snaptree() (
 	export GIT_INDEX_FILE="$P2VITMP.idx"
 	rm -f "$GIT_INDEX_FILE"
@@ -180,24 +377,23 @@ p2v_snapdiff() {
 
 # --- compat blocks -----------------------------------------------------------
 
-# A block records one src= field per origin, so its label is those fields in
-# storage order, space joined: no origin path may hold a space, here or in any
-# parser a block passes through, or the label cannot be taken apart again. It
-# is otherwise kept whole - it names the stack a block was derived against, and
-# two blocks belong together only when their whole stacks match.
-
+# A label is the block's src= origins, space-joined (no spaces in paths).
 # The label of every compat block $1 carries, one per line, in storage order.
 p2v_compatsrc() {
 	awk "$P2VLBL"'
-	/^=== PATCH2VI COMPAT /	{ print lbl() }
+	!inb && /^=== PATCH2VI COMPAT / {
+		print lbl()
+		end = "=== END COMPAT " $4 " ==="
+		inb = 1
+		next
+	}
+	inb && $0 == end	{ inb = 0 }
 	' "$1"
 }
 
 # Every distinct origin the compat blocks of $1 name, one per line.
 p2v_origins() { p2v_compatsrc "$1" | tr ' ' '\n' | grep -v '^$' | sort -u; }
-
-# First origin of label $1 into p2v_one, the rest into p2v_rest. Split by hand,
-# since word splitting needs a space in IFS and a sourced shell may have any.
+# Split label $1 into p2v_one and p2v_rest (no reliance on IFS).
 p2v_shift() {
 	p2v_one=${1%% *}
 	case $1 in
@@ -206,8 +402,7 @@ p2v_shift() {
 	esac
 }
 
-# Run "$2..." once per origin of label $1, the origin appended, in stored
-# order; the first failure is the result.
+# Run "$2..." with each origin of label $1 appended; stop at first failure.
 p2v_eachorigin() {
 	p2v_lbl="$1"
 	shift
@@ -220,15 +415,7 @@ p2v_eachorigin() {
 	done
 }
 
-# Run the origins of label $1 and then script $2, as one chain: the first is
-# invoked and the rest are its arguments, so each hands the next its own name in
-# $P2VI_PATCH and $2 sees exactly the origins that ran before it.
-#
-# One script at a time would not do. The set would stay empty at $2, so not only
-# would its compat blocks stay cold - the host body's quit chain is relaxed only
-# when an origin is present, so $2 would assert at its first collision and write
-# nothing at all. An argument naming a script outside the tree has to be
-# absolute, which is where $P2VITMP puts one.
+# Run label $1's origins then $2 as one chain, so $2 sees them in $P2VI_PATCH.
 p2v_runchain() (
 	IFS=$P2VIFS
 	set -- $1 "$2"
@@ -240,11 +427,9 @@ p2v_runchain() (
 	esac
 )
 
-# Derive a compat block for label $1 onto target $2 from patch $3: one -C per
-# origin, in stored order, since that is the order its probes were derived in.
-# The first carries the -o, exactly as a single origin always did.
+# Derive a compat block for label $1 onto $2 from patch $3 (one -C per origin).
 p2v_co() {
-	p2v_rest="$1"		# saved before set -- clears the positionals
+	p2v_rest="$1"
 	p2v_tgt="$2"
 	p2v_pat="$3"
 	set --
@@ -259,57 +444,127 @@ p2v_co() {
 	p2v_tty $P2VI "$@" "$p2v_tgt" "$p2v_pat"
 }
 
-# $1 without the stored compat blocks whose label is $2, on stdout; with no $2,
-# without any of them. A block is only the record of a resolution: the ex
-# commands that carry it out sit in the emitted body, so a stripped script has
-# to be re-emitted (p2v_reemit) before it runs as one that never had them.
+# Print $1 without compat blocks labeled $2 (all if empty). Re-emit after.
 p2v_stripcompat() {
 	awk -v src="$2" "$P2VLBL"'
-	/^=== PATCH2VI COMPAT /	{ if (src == "" || lbl() == src) skip = 1 }
+	!inb && /^=== PATCH2VI COMPAT / {
+		inb = 1
+		end = "=== END COMPAT " $4 " ==="
+		skip = src == "" || lbl() == src
+	}
 	!skip			{ print }
-	/^=== END COMPAT ===$/	{ skip = 0 }
+	inb && $0 == end	{ inb = 0; skip = 0 }
 	' "$1"
 }
 
-# Split the compat blocks of $1 into directory $2: block N's verbatim
-# === COMPAT PATCH === diff lands in $2/N.patch, and one "N <reg> <label>" line
-# per block goes to stdout, in storage order. The register is the section the
-# block owns in the emitted script, the name the script's own messages call it
-# by, so a caller can report a block as the reader will meet it again. A block
-# with an empty diff still gets its (empty) file, so the numbering never drifts
-# from the stored order. Read the listing whole before opening a file: a block
-# is announced before it is filled.
+# Split $1's compat blocks into $2/N.patch; print "N reg label" per block.
+# A block's header names its register, with a .N suffix when the plain
+# terminator would collide with a body line; the terminator repeats it.
 p2v_splitcompat() {
 	awk -v dir="$2" "$P2VLBL"'
-	/^=== PATCH2VI COMPAT /	{
+	/^=== PATCH2VI COMPAT / && !incb {
 		n++
 		out = dir "/" n ".patch"
 		printf "" > out
-		print n " " $4 " " lbl()
+		reg = $4
+		sub(/\..*/, "", reg)
+		print n " " reg " " lbl()
+		end = "=== END COMPAT " $4 " ==="
 		incb = 1
-		inpat = 0
 		next
 	}
-	incb && $0 == "=== COMPAT PATCH ===" { inpat = 1; next }
-	incb && inpat && $0 == "=== END ===" { inpat = 0; next }
-	incb && $0 == "=== END COMPAT ===" { incb = 0; next }
-	inpat			{ print > out }
+	incb && $0 == end	{ incb = 0; next }
+	incb			{ print > out }
 	' "$1"
 }
 
 # --- conversion --------------------------------------------------------------
 
-# Re-emit $1 in place from what it already carries: its embedded patch and its
-# stored compat blocks both, no editor and no tree state involved. The write is
-# atomic, so patch2vi reading the file it is about to replace is safe. This is
-# what a script stripped of blocks (p2v_stripcompat) needs before it runs as
-# one that never had them.
-p2v_reemit() { $P2VI -o "$1" "$1"; }
+# Re-emit $1 in place with its base patch's pre-image files on disk, so the
+# anchors patch2vi checks against them (a6-a9) survive; they are restored
+# after. Pre-image from the index lines, else from the first commit of $3...
+# the patch applies to. None found: $2=1 fails, else re-emits without it.
+p2v_anchored() (
+	IFS=$P2VIFS
+	s=$1
+	strict=$2
+	shift 2
+	w=$P2VITMP.anchored
+	rm -rf "$w"
+	mkdir -p "$w/save"
+	sed '1,/^=== PATCH2VI PATCH ===$/d' "$s" > "$w/diff"
+	# only files the patch edits; new ones need no pre-image
+	files=$(git apply --numstat "$w/diff" 2>/dev/null | cut -f3 | grep -vxF "${s#./}" | sort -u)
+	if [ -z "$files" ]; then
+		rm -rf "$w"
+		$P2VI -o "$s" "$s"
+		return
+	fi
+	export GIT_INDEX_FILE="$w/idx"
+	ok=
+	if git apply --build-fake-ancestor="$w/idx" "$w/diff" 2>/dev/null; then
+		ok=1
+	else
+		for c in "$@"
+		do
+			rm -f "$w/idx"
+			if git read-tree "$c" 2>/dev/null &&
+				git apply --cached --check "$w/diff" 2>/dev/null; then
+				ok=1
+				break
+			fi
+		done
+	fi
+	pre=
+	[ -n "$ok" ] && pre=$(git ls-files -- $files)
+	unset GIT_INDEX_FILE
+	if [ -z "$ok" ]; then
+		if [ -n "$strict" ]; then
+			rm -rf "$w"
+			printf "%s\n" "NO PREIMAGE: $s left as it was, anchors a6-a9 may be lost" >&2
+			return 1
+		fi
+		printf "%s\n" "NO PREIMAGE: $s re-emitted from the tree, anchors a6-a9 may be lost" >&2
+	fi
+	for f in $pre
+	do
+		[ -e "$f" ] || continue
+		mkdir -p "$(dirname "$w/save/$f")"
+		cp -p "$f" "$w/save/$f"
+	done
+	[ -z "$pre" ] || GIT_INDEX_FILE="$w/idx" git checkout-index -f -- $pre
+	st=0
+	$P2VI -o "$s" "$s" || st=$?
+	for f in $pre
+	do
+		if [ -e "$w/save/$f" ]; then
+			cp -p "$w/save/$f" "$f"
+		else
+			rm -f "$f"
+			case $f in */*) rmdir -p "${f%/*}" 2>/dev/null || true ;; esac
+		fi
+	done
+	rm -rf "$w"
+	return $st
+)
 
-# Convert a .patch file to a nextvi shell script. The leading flag is
-# optional (relative anchors are patch2vi's default; -a buys absolute line
-# numbers) and is forwarded untouched.
-# Usage: patch2vi_wrapper [flag] input.patch [output.sh]
+# Re-emit $1 in place from its embedded patch and compat blocks.
+p2v_reemit() { p2v_anchored "$1" "" ; }
+
+# Strict p2v_anchored. Only after -C/-E: the replay must see the real tree.
+reanchor() {
+	if [ -z "$1" ]; then
+		echo "Usage: reanchor target.sh [commit...]" >&2
+		return 1
+	fi
+	p2v_ours "$1" || return 1
+	p2v_getbin || return 1
+	p2v_ra=$1
+	shift
+	p2v_anchored "$p2v_ra" 1 "$@" || return 1
+	printf "%s\n" "REANCHORED: $p2v_ra" >&2
+}
+
 patch2vi_wrapper() {
 	p2v_fl=
 	case $1 in
@@ -330,18 +585,14 @@ patch2vi_wrapper() {
 		*)		output="$1.sh" ;;
 		esac
 	fi
-	$P2VI $p2v_fl -o "$output" "$1"	# -o already makes it executable
+	$P2VI $p2v_fl -o "$output" "$1"
 	echo "Generated: $output"
 }
 
-# Run "$@" (from $2 on) with the tree back at HEAD, so patch2vi validates its
-# fuzz against the original sources rather than against an already patched tree.
-# New files (which have no pre-patch original) and $1 itself stay. Intent-to-add
-# (git add -N) entries break both stash push and pop, so they are unstaged
-# around the stash. The tree is restored even when the command fails, whose
-# status is what this returns.
+# Run "$@" with sources stashed back to HEAD, sparing $1 and new files.
+# git add -N entries are unstaged around the stash, which they break.
 p2v_stashed_run() (
-	IFS=$P2VIFS	# $ita and $stashed below are split on it
+	IFS=$P2VIFS
 	keep="$1"
 	shift
 	ita=$(git diff --name-only --diff-filter=A -- ":!$keep")
@@ -355,9 +606,7 @@ p2v_stashed_run() (
 	return $st
 )
 
-# Regenerate a script from the patch it already carries, with only that patch
-# applied. -o rewrites it in place, atomically. The leading flag is optional
-# and forwarded untouched (relative anchors are patch2vi's default).
+# Regenerate a script in place from its embedded patch.
 patch2vi_stashed() {
 	p2v_fl=
 	case $1 in
@@ -369,14 +618,7 @@ patch2vi_stashed() {
 	echo "Generated: $1" >&2
 }
 
-# Convert the current git diff to a nextvi shell script, to stdout when the
-# output file is omitted.
-#
-# An output that is already one of our scripts keeps everything it stores - its
-# compat blocks above all - and only its embedded patch is replaced; anything
-# else is written from the bare diff and converted from that. Dropping the
-# blocks is discard_compats' job, never a side effect of a regeneration.
-# Usage: gitdiff2vi [flags] [output.sh]
+# An existing script keeps its compat blocks; only its patch is spliced.
 gitdiff2vi() {
 	p2v_getbin || return 1
 	p2v_fl=
@@ -392,8 +634,7 @@ gitdiff2vi() {
 	git diff -- ":!$1" > "$P2VITMP"
 	if [ -f "$1" ] && p2v_ours "$1"; then
 		p2v_splice "$1" "$P2VITMP"
-	else	# -o keeps the mode of a file that already exists, so the
-		# executable bit has to be set here
+	else	# new file: set +x here
 		cp "$P2VITMP" "$1"
 		chmod +x "$1"
 	fi
@@ -401,10 +642,6 @@ gitdiff2vi() {
 	patch2vi_stashed $p2v_fl "$1"
 }
 
-# Regenerate a script from the whole working tree, in place. Everything is
-# staged first, so files the tree gained are in the diff too: that is what this
-# has over gitdiff2vi, whose plain git diff cannot see an untracked file.
-# Usage: regen input.sh
 regen() {
 	if [ -z "$1" ]; then
 		echo "Usage: regen input.sh" >&2
@@ -412,7 +649,7 @@ regen() {
 	fi
 	p2v_getbin || return 1
 	git add .
-	# the script's own diff is not part of the patch it carries
+	# exclude the script itself
 	git diff --staged -- ":!$1" > "$P2VITMP"
 	git reset -q
 	p2v_splice "$1" "$P2VITMP"
@@ -420,31 +657,13 @@ regen() {
 	patch2vi_stashed "$1"
 }
 
-# The -C pass of rebuild: every saved block back onto the script, in storage
-# order, one call each (a block is one diff, and one call stores one block, so
-# the count comes out as it went in; a block gated on a stack of origins takes
-# one -C per origin within that one call). Run with the tree at HEAD.
-#
-# Deriving a block replays the origin, and a replay writes the sections it edits
-# out, so the tree does not come back clean on its own. The sources go back to
-# HEAD afterwards and the files the pass brought into being are dropped - only
-# those, the ones already there are the caller's. This has to happen before the
-# caller's stash comes home, or it lands on the replay's leavings.
-#
-# The derivation runs with DBG1=1. A block that will not go back on misses in
-# phase 1, on anchor text the base has since rewritten, and the phase-2 error
-# that follows is only the aftermath; the origins and the target also name the
-# fallback anchor that resolved each of their groups, which is the trail back
-# to whatever moved. The binary numbers the blocks of its own replay - origins,
-# then target, then fix - so its "replay: block N failed" is not the block
-# number this pass is on: the message here is.
+# Re-derive each saved compat block onto $2 via -C, in order, then clean up
+# the replay's leftovers. DBG1=1 to show where anchors miss.
 # Usage: p2v_reapply workdir target.sh
 p2v_reapply() {
 	p2v_newfiles | sort > "$1/pre"
 	p2v_st=0
-	# The listing is read off its own descriptor, since a -C call inherits
-	# this loop's stdin and the editor it hands over to reads the rest of
-	# the blocks away - they would then never be re-applied, silently.
+	# fd 3: the editor would otherwise eat stdin
 	while read -r line <&3
 	do
 		n=${line%% *}
@@ -463,25 +682,16 @@ p2v_reapply() {
 			continue
 		fi
 		printf "%s\n" "COMPAT: $2 <- $origin (block $n, reg $reg)" >&2
-		# The stored diff goes back as a script, not as a diff: -C
-		# matches a pre-applied diff's image exactly, context and all,
-		# and an origin that drifted under context the block only
-		# borrowed then kills a block that still applies perfectly well.
-		# A generated script's anchors search for their text instead, so
-		# the same drift is absorbed and what -C stores is the diff of
-		# where the block actually landed.
+		# replay as a script, so anchors absorb drift in the origins
 		$P2VI "$1/$n.patch" > "$1/$n.sh"
 		chmod +x "$1/$n.sh"
-		# DBG1 in a subshell of its own: it is this call's, and
-		# p2v_co exports nothing back to a caller that did not ask
 		if ! ( export DBG1=1; p2v_co "$origin" "$2" "$1/$n.sh" ); then
 			printf "%s\n" "COMPAT FAILED: $blk from $origin" >&2
 			p2v_st=1
 			break
 		fi
 	done 3< "$1/blocks"
-	# the scripts are in scope too, a replayed patch may edit one; the
-	# target is not, it is what this pass is rewriting
+	# undo the replay's leftovers, except the target
 	p2v_checkout_but "$2"
 	p2v_newfiles | sort > "$1/post"
 	left=$(comm -13 "$1/pre" "$1/post")
@@ -489,29 +699,6 @@ p2v_reapply() {
 	return $p2v_st
 }
 
-# Regenerate a script whole: its base patch and its compat blocks both.
-#
-# regen refreshes the base patch and re-emits the body, but the compat blocks
-# come back out of storage as they went in, and a block's diff was taken against
-# the base as it read then: its context, and the anchors emitted from it, name
-# text the base may since have moved or rewritten. So the blocks come off, the
-# base is regenerated without them, and each block's stored === COMPAT PATCH ===
-# diff goes back to -C, which re-derives it against the base that now exists.
-# The stored diff is verbatim, which is what lets it come back out as the patch
-# its author handed in.
-#
-# A block that will not replay at all is a hard error, and then the script is
-# put back the way it was: resolve that collision by hand and hand the result
-# to -C instead.
-#
-# The working tree is the script's body, as it is for regen, and both states it
-# can be in mean something. A clean tree has none to offer, so the script
-# supplies its own: it is run, read back, and put back afterwards, and out comes
-# the same script re-aimed at today's sources. A dirty tree is taken as it
-# stands - the caller's edits become the body - and is left alone at the end.
-# Only the target's own effect belongs there: an origin applied to the tree, or
-# a block that fired in it, lands in the base patch as if the script had made it.
-# Usage: rebuild target.sh
 rebuild() (
 	if [ -z "$1" ]; then
 		echo "Usage: rebuild target.sh" >&2
@@ -525,12 +712,9 @@ rebuild() (
 	rm -rf "$work"
 	mkdir -p "$work"
 	cp "$target" "$work/orig.sh"
-	# untracked files count: regen stages everything before it diffs
+	# clean tree: run the script to produce the body
 	own=
 	if [ -z "$(git status --porcelain)" ]; then
-		# the tree regen reads the base out of, made here and dropped
-		# here; a target that cannot even apply to a clean tree would
-		# hand it a partial one
 		own=1
 		if ! "./$target"; then
 			p2v_restore "$target"
@@ -542,11 +726,11 @@ rebuild() (
 	p2v_splitcompat "$target" "$work" > "$work/blocks"
 	p2v_stripcompat "$target" > "$work/bare.sh"
 	cp "$work/bare.sh" "$target"
-	chmod +x "$target"		# written by awk, not by -o
-	regen "$target"			# base only: the blocks are off
+	chmod +x "$target"
+	regen "$target"			# base only
 	p2v_stashed_run "$target" p2v_reapply "$work" "$target"
 	st=$?
-	# only a body this run made itself goes back; the caller's is theirs
+	# restore only a tree we dirtied
 	[ -n "$own" ] && p2v_restore "$target"
 	if [ "$st" -ne 0 ]; then
 		cp "$work/orig.sh" "$target"
@@ -561,11 +745,6 @@ rebuild() (
 
 # --- bulk operations ---------------------------------------------------------
 
-# Write each generated script's embedded patch out as <script>.patch. Nothing is
-# run and no file but the .patch is touched, so this works on a dirty tree and
-# on scripts that no longer apply. For patches that reflect what the scripts
-# really do, reindex first: it refreshes every embedded patch from a real run.
-# Usage: extract_patches [file.sh]
 extract_patches() (
 	set -e
 	IFS=$P2VIFS
@@ -583,16 +762,6 @@ extract_patches() (
 	done
 )
 
-# Write every compat block a generated script carries out as a standalone
-# .patch (its === COMPAT PATCH === diff, verbatim, exactly what its author
-# handed to -C) and convert each one into its own runnable script. Both land
-# in ./compat/ so the results stay out of p2v_scripts: they are generated
-# scripts too, and reindex/run_patches must not pick them up as patches of
-# their own. A block whose diff no longer applies to the tree still converts,
-# with whatever fuzz patch2vi needs; a block with an empty diff is skipped.
-# Naming: compat/<script>-<n>-<origins>.patch, numbered in storage order, since
-# one script may carry several blocks from the same origin.
-# Usage: extract_compats [file.sh]
 extract_compats() (
 	set -e
 	IFS=$P2VIFS
@@ -610,12 +779,11 @@ extract_compats() (
 				printf "%s\n" "EMPTY: $s block $n" >&2
 				continue
 			fi
-			# the whole stack names the file: every origin of
-			# the label, .sh dropped, joined by -
+			# name: <script>-<n>-<origins>, ./ and .sh dropped, joined by -
 			p="compat/${s%.sh}-$n"
 			case $src in
 			?*)	p="$p-$(printf '%s' "$src" |
-				sed 's/\.sh$//; s/\.sh /-/g')" ;;
+				sed 's|^\./||; s| \./| |g; s/\.sh$//; s/\.sh /-/g')" ;;
 			esac
 			mv "$work/$n.patch" "$p.patch"
 			printf "%s\n" "EXTRACTED: $p.patch"
@@ -626,9 +794,6 @@ extract_compats() (
 	rm -rf "$work"
 )
 
-# Print the embedded patch, then compat diffs in storage order, to stdout.
-# Comment banners separate sections. Works on dirty trees and unappliable scripts.
-# Usage: dump_patch file.sh
 dump_patch() (
 	set -e
 	IFS=$P2VIFS
@@ -650,9 +815,6 @@ dump_patch() (
 	done 3< "$work/blocks"
 )
 
-# Open dump_patch's output in an editor. The file lands in /tmp, falling back
-# to the current directory when /tmp is not writable.
-# Usage: view_patch file.sh
 view_patch() (
 	set -e
 	if [ "$#" -ne 1 ] || [ -z "$1" ]; then
@@ -673,27 +835,30 @@ view_patch() (
 	p2v_tty "${EDITOR:-$editor}" "$out"
 )
 
-# Like git diff HEAD~N, restricted to stored patches and compat diffs.
-# Usage: p2v_head pager-option [N] [file.sh ...] (N defaults to 1)
-p2v_head() (
+# Like git diff <commit>^ <commit>, restricted to stored patches and compat diffs.
+# Usage: p2v_commit pager-option [commit] [file.sh ...] (commit defaults to HEAD)
+p2v_commit() (
 	set -e
 	pager=$1
 	shift
-	rev=$(git rev-parse --verify "HEAD~${1:-1}^{commit}")
+	commit=$(git rev-parse --verify "${1:-HEAD}^{commit}")
 	[ "$#" -eq 0 ] || shift
 	[ "$#" -gt 0 ] || set -- '*.sh'
+	parent=$(git rev-parse --verify -q "$commit~1^{commit}" 2>/dev/null || true)
 	work=$(mktemp -d "${TMPDIR:-/tmp}/p2vi.diff.XXXXXX")
 	trap 'rm -rf "$work"' EXIT
 	trap 'exit 1' HUP INT TERM
-	git diff --name-only --no-renames --no-relative "$rev" -- "$@" > "$work/files"
+	if [ -n "$parent" ]; then
+		git diff --name-only --no-renames --no-relative "$parent" "$commit" -- "$@" > "$work/files"
+	else
+		git diff --name-only --root "$commit" -- "$@" > "$work/files"
+	fi
 	cat > "$work/extract.awk" <<'EOF'
 /^=== PATCH2VI PATCH ===$/ { patch = 1 }
 patch { print; next }
-/^=== PATCH2VI COMPAT / { compat = 1; print; next }
-compat && /^=== COMPAT PATCH ===$/ { diff = 1; next }
-compat && /^=== END ===$/ { diff = 0; next }
-compat && /^=== END COMPAT ===$/ { compat = 0; next }
-compat && diff { print }
+!compat && /^=== PATCH2VI COMPAT / { compat = 1; end = "=== END COMPAT " $4 " ==="; print; next }
+compat && $0 == end { compat = 0; next }
+compat { print }
 EOF
 	root=$(git rev-parse --show-toplevel)
 	command cd "$root"
@@ -702,14 +867,15 @@ EOF
 	do
 		mkdir -p "$work/a/$(dirname "$s")" "$work/b/$(dirname "$s")"
 		: > "$work/old"
-		if git cat-file -e "$rev:$s" 2>/dev/null; then
-			git show "$rev:$s" > "$work/old"
+		if [ -n "$parent" ] && git cat-file -e "$parent:$s" 2>/dev/null; then
+			git show "$parent:$s" > "$work/old"
 		fi
 		awk -f "$work/extract.awk" "$work/old" > "$work/a/$s"
-		: > "$work/b/$s"
-		if [ -f "$s" ]; then
-			awk -f "$work/extract.awk" "$s" > "$work/b/$s"
+		: > "$work/new"
+		if git cat-file -e "$commit:$s" 2>/dev/null; then
+			git show "$commit:$s" > "$work/new"
 		fi
+		awk -f "$work/extract.awk" "$work/new" > "$work/b/$s"
 	done < "$work/files"
 	command cd "$work"
 	status=0
@@ -717,55 +883,33 @@ EOF
 	[ "$status" -le 1 ]
 )
 
-# Print stored-patch changes without a pager.
-# Usage: dump_head [N] [file.sh ...] (N defaults to 1)
-dump_head() { p2v_head --no-pager "$@"; }
+dump_commit() { p2v_commit --no-pager "$@"; }
 
-# Review stored-patch changes with Git's pager.
-# Usage: view_head [N] [file.sh ...] (N defaults to 1)
-view_head() { p2v_head --paginate "$@"; }
+view_commit() { p2v_commit --paginate "$@"; }
 
 # The origins script $1 depends on, out of the edge list compat_order builds.
 p2v_deps() { awk -v s="$1" '$1 == s && NF > 1 { print $2 }' "$P2VITMP.edges"; }
 
-# The chain $1 as the command a reader types: the first script is invoked, the
-# rest are its arguments. Each one applies itself, appends its own basename to
-# $P2VI_PATCH and hands the remainder to the next, so a whole stack is one
-# command and every script sees exactly the origins that ran before it. This
-# replaced the "./a.sh && ./b.sh" form, which had no channel for that set.
+# Chain $1 as a command line: ./first rest... (each passes on $P2VI_PATCH).
 p2v_cmdline() (
 	IFS=$P2VIFS
 	line=
 	for c in $1
 	do
-		[ -z "$line" ] && line="./$c" || line="$line $c"
+		case $c in ./*) ;; *) [ -z "$line" ] && c="./$c" ;; esac
+		line="${line:+$line }$c"
 	done
 	printf "%s\n" "$line"
 )
 
-# Run each script of the list $1, in order, output dropped; the first failure is
-# the result. Meant to be run on a tree that already holds the applied set
-# the list names: HEAD for a whole chain, a snapshot for the search's next
-# script, $P2VI_PATCH naming what the tree carries.
-#
-# The whole list goes to the binary's own -e, which runs the scripts exactly as
-# the shell would - in order, each in its own editor lifetime, stopping at the
-# first failure, and reporting the status that failure had. One process does
-# what was a shell, a grep and a nextvi per script, and the editor that applies
-# them is the one patch2vi carries rather than whatever the PATH calls vi, so a
-# search measures the scripts and not the machine it runs on.
+# Run the scripts in list $1 in order via patch2vi -e; first failure wins.
 p2v_runlist() (
 	IFS=$P2VIFS
 	[ -n "$1" ] || return 0
 	$P2VI -e $1 >/dev/null 2>&1
 )
 
-# What the caller has of their own and a run here must not carry off: the
-# scripts they edited or wrote (untracked ones are in git at all only as far as
-# status sees them), the README, and $1, the file the listing is written to.
-# Copied aside into $P2VITMP.keep, flat, since all of them sit in the top
-# directory. Not compat/, whose scripts are extract_compats' output and are
-# never run here.
+# Save the caller's modified scripts, README and $1 into $P2VITMP.keep.
 p2v_keepsh() (
 	IFS=$P2VIFS
 	rm -rf "$P2VITMP.keep"
@@ -781,10 +925,7 @@ p2v_keepsh() (
 	return 0
 )
 
-# p2v_restore with the scripts in scope as well: a patch may edit one -
-# cbuild.sh, say - and the run after it in a search would then read that edit as
-# the caller's and carry it. What p2v_keepsh put aside goes back on top, since
-# the checkout and the untracked sweep would both undo it.
+# p2v_restore, scripts included, then put p2v_keepsh's copies back.
 p2v_restore_sh() (
 	IFS=$P2VIFS
 	p2v_restore
@@ -797,24 +938,15 @@ p2v_restore_sh() (
 )
 
 # The tree a search node hands its children, saved as a snapshot: every
-# tracked file but compat/, plus everything untracked but compat/ - runs
-# create sources of their own (lsp.sh stages lsp.c, say) that later scripts
-# in the chain read and edit, so what a run leaves behind is as much state
-# as what it edits. Each candidate of a node loads the snapshot its parent
-# saved and applies just itself on top, so a step that failed or stepped
-# back never leaks its tree into the next try.
-# Usage: p2v_state_save DIR
+# Snapshot tracked and untracked files (except compat/) into DIR.
 p2v_state_save() {
 	rm -rf "$1"
 	mkdir -p "$1"
-	# -c and -o in the one call, -z and -0: one git, one cp, paths kept
 	git ls-files -z -c -o --exclude-standard -- ':!compat' |
 		xargs -0 cp --parents --target-directory="$1"
 }
 
-# A snapshot back over the tree. Files a run added are not in the snapshot
-# and go first; edits and deletions a run made are undone by the copy that
-# follows. One cp: the snapshot is small, the sources are kilobytes.
+# Restore snapshot DIR over the tree, removing files added since.
 # Usage: p2v_state_load DIR
 p2v_state_load() {
 	git ls-files -z --others --exclude-standard -- ':!compat' |
@@ -822,9 +954,7 @@ p2v_state_load() {
 	cp -a "$1/." .
 }
 
-# The candidates of $1 whose origins the chain does not still wait for, in
-# the order $1 holds them. One awk over the edge list for the whole level,
-# where p2v_deps spent one per candidate.
+# Candidates in $1 with no unapplied origins left in $1.
 # Usage: p2v_ready CANDIDATES
 p2v_ready() {
 	awk -v rest=" $1 " '
@@ -842,49 +972,28 @@ p2v_ready() {
 		}
 	}' "$P2VITMP.edges" 2>/dev/null
 }
-
-# Depth first over the orders a chain can be applied in: $1 is the chain so
-# far, $2 the candidates left. A candidate is only stepped into once the
-# chain up to and including it has really applied, and a step that leads
-# nowhere is taken back and the next candidate tried - a script that applies
-# here may still leave one further along with nothing to apply to. The first
-# order that takes every candidate is printed; without one, nothing is, and
-# the status says so. A subshell so its variables are its own: this calls
-# itself, and a plain function shares one set with every level below it.
-#
-# The tree is carried in snapshots, not in git: the caller of a node saved
-# $P2VITMP.state.<depth> for the chain this level holds, every candidate
-# loads it and applies just itself on top, and a step that took saves the
-# snapshot the level below loads. $P2VI_PATCH is what tells the script which
-# origins the snapshot already carries - the same word the shell chain would
-# have handed it, read by -e and written into REG_APPLIED - so the prefix
-# never runs twice and a depth-d node costs one script, not d. What a failed
-# step left behind is dropped by the next load.
+# DFS over apply orders: $1 is the chain so far, $2 the candidates left.
+# Prints the first complete order that applies. Each level restores its
+# parent's snapshot ($P2VITMP.state.<depth>) and applies one script on top.
 p2v_search() (
 	IFS=$P2VIFS
 	if [ -z "$2" ]; then
-		# an order the build already turned down is stepped over and
-		# the walk goes on, so the next one out is the next order that
-		# applies - never one that did not
+		# skip orders whose build already failed
 		p2v_n=$(cat "$P2VITMP.skip" 2>/dev/null || echo 0)
 		[ "$p2v_n" -le 0 ] && { printf "%s\n" "$1"; return 0; }
 		printf "%s\n" "$((p2v_n - 1))" > "$P2VITMP.skip"
 		return 1
 	fi
-	# the applied set this level's candidates apply on top of: what the
-	# shell chain would have carried into the script
+	# origins already applied in the snapshot
 	P2VI_PATCH=$1
 	export P2VI_PATCH
-	# the depth is the chain's length: this level loads state.<d>, a
-	# candidate that took saves state.<d+1> for the level below
+	# depth = chain length; loads state.<d>, saves state.<d+1>
 	p2v_d=0
 	for p2v_w in $1
 	do
 		p2v_d=$((p2v_d + 1))
 	done
-	# the first candidate needs no load: the tree is as the caller left
-	# it, which is just the snapshot this level loads - only a candidate
-	# after a failed or stepped-back one has debris to sweep
+	# the first candidate runs on the tree as left; later ones reload
 	p2v_fresh=1
 	for c in $(p2v_ready "$2")
 	do
@@ -896,27 +1005,19 @@ p2v_search() (
 		do
 			[ "$o" = "$c" ] || rest="$rest $o"
 		done
-		# a leaf has nobody to hand its tree to
+		# a leaf needs no snapshot
 		[ -n "$rest" ] && p2v_state_save "$P2VITMP.state.$((p2v_d + 1))"
 		p2v_search "$1 $c" "$rest" && return 0
 	done
 	return 1
 )
 
-# What a run of searches needs standing before the first script is run: the
-# caller's own work put aside, a source tree with nothing else of theirs in it,
-# and the edge list the walks read. $1 is the file a listing is written to,
-# spared along with the rest. Nothing is set up and nonzero comes back when the
-# tree is dirty.
-# Usage: p2v_search_begin [README]
+# Set up for searches: save the caller's work, refuse dirty sources, build
+# the edge list.
 p2v_search_begin() (
 	IFS=$P2VIFS
 	p2v_keepsh "$1"
-	# The sources alone are the tree this measures: they are what a run
-	# dirties and what the restore between runs puts back. What p2v_keepsh
-	# just put aside is exempt - it goes back after every run - so an edited
-	# script or README is no reason to refuse. Anything else of the caller's
-	# would be taken for a script's work and reverted with it.
+	# refuse dirty sources, except what p2v_keepsh saved
 	dirty=$(p2v_git_src status --porcelain | while read -r st f
 		do
 			[ -e "$P2VITMP.keep/${f##*/}" ] || printf "%s\n" "$f"
@@ -926,12 +1027,8 @@ p2v_search_begin() (
 		rm -rf "$P2VITMP.keep"
 		return 1
 	fi
-	# Every apply goes through the binary, so a missing one is not a slow
-	# search but no search at all; built here, where the tree is known to be
-	# clean, rather than in the middle of one.
 	p2v_getbin || return 1
-	# One "script" line per script, so a script with no blocks is a node
-	# too, plus one "script origin" line per origin it carries.
+	# edge list: "script" per script, "script origin" per origin
 	for s in $(p2v_scripts)
 	do
 		printf "%s\n" "$s"
@@ -943,16 +1040,14 @@ p2v_search_begin() (
 	done > "$P2VITMP.edges"
 )
 
-# What p2v_search_begin and the searches after it left behind, dropped.
+# Clean up after p2v_search_begin.
 p2v_search_end() {
 	rm -rf "$P2VITMP.keep"
 	rm -f "$P2VITMP.edges" "$P2VITMP.skip" "$P2VITMP.build"
 	rm -rf "$P2VITMP".state.*
 }
 
-# The closure of $1's origins with $1 itself, an origin ahead of what names it
-# and $1 last of all: the candidates a search is given, in the order the edges
-# ask for.
+# $1 and its origins, transitively, dependencies first.
 p2v_closure() {
 	awk -v target="$1" '
 	function walk(s, i) {
@@ -971,24 +1066,8 @@ p2v_closure() {
 	' "$P2VITMP.edges"
 }
 
-# The order the candidates $1 apply and build in, printed as the shell command
-# that runs them - the scripts joined by &&, one chain to a line however long it
-# runs - and meant to be copied out and run as it stands.
-#
-# p2v_search walks the orders the edges allow and runs every one it considers,
-# so what comes out really applied, whole, on a tree at HEAD. Applying is not
-# enough on its own - two orders can both apply and only one of them compile -
-# so that chain, and only that chain, is built, and a chain the build turns down
-# sends the search back for the next order that applies. Nothing the search
-# threw away is built: an order it ruled out has a script in it that would not
-# apply, and the tree that leaves behind teaches nothing.
-#
-# Nothing is printed and 1 comes back once no order is left, the errors of the
-# last build turned down going to stderr, that build being the one that explains
-# the refusal. The status lines are stderr as well, the chain itself being
-# stdout; so is the output of the build that settled the chain, warnings and
-# all, unless $2 asks for quiet - a caller with a hundred chains to get through
-# hears the same warnings out of every one of them.
+# Print the first order of candidates $1 that applies and builds, as a command
+# line; 1 if none. $2 silences build output.
 # Usage: p2v_chain candidates [quiet]
 p2v_chain() (
 	IFS=$P2VIFS
@@ -996,18 +1075,13 @@ p2v_chain() (
 	while :
 	do
 		printf "%s\n" "$skip" > "$P2VITMP.skip"
-		# the root snapshot the walk loads at depth 0: the tree as this
-		# loop holds it - HEAD, the caller's own scripts on top
+		# root snapshot for the search
 		p2v_state_save "$P2VITMP.state.0"
 		chain=$(p2v_search "" "$1")
 		searched=$?
 		p2v_restore_sh
 		if [ "$searched" -ne 0 ]; then
-			# nothing was emitted for the last build, and it is the
-			# one that explains why no order is left, so its output
-			# is let out here - named, since no build ran between
-			# the failure and this and the errors would otherwise
-			# read as a fresh one
+			# show the last failed build's output
 			if [ "$skip" -gt 0 ]; then
 				printf "%s\n" "LAST BUILD: $line" >&2
 				cat "$P2VITMP.build" >&2
@@ -1015,9 +1089,6 @@ p2v_chain() (
 			return 1
 		fi
 		line=$(p2v_cmdline "$chain")
-		# the chain as it will be printed, and only it, built: -O0, since
-		# nothing here runs the binary, and the warnings go by where they
-		# can be read against the chain that raised them
 		printf "%s\n" "BUILDING: $line" >&2
 		p2v_runlist "$chain"
 		CFLAGS=-O0 ./cbuild.sh build > "$P2VITMP.build" 2>&1
@@ -1033,32 +1104,8 @@ p2v_chain() (
 	done
 )
 
-# The compat order: for every script that carries compat blocks, the scripts it
-# needs and itself, in an order that applies.
-#
-# A block only applies to a tree its origin has already patched, so every src=
-# is an edge origin -> script, and a script's chain is that script with every
-# origin it depends on, directly or through an origin's own blocks. Scripts no
-# block names are left out: nothing orders them and they apply whenever.
-#
-# The edges are not the whole story. Two scripts with no block between them can
-# still only go one way round - one of them absorbs the other's drift and not
-# the reverse - and no stored block says so. So the order is not derived, it is
-# found: p2v_chain runs and builds the orders the edges allow and hands back the
-# first that holds whole. Candidates are tried in edge order, so the order the
-# blocks ask for is the one that comes out wherever it works. A chain no order
-# applies in, or none whose orders build, is reported and left out.
-#
-# A chain is the whole closure of a target's origins, so what it settles is the
-# one tree that has all of them in; the smaller trees the same blocks have to
-# work in are compat_check's.
-#
-# This runs the scripts, so it wants a tree with nothing of its own in it; the
-# tree is put back at HEAD afterwards.
-#
-# With no argument the chains go to stdout. With one, that file - the README -
-# has its list of chains rewritten in place, replacing the one already there.
-# Usage: compat_order [README]
+# Targets come from the edge list; README's chain list is matched by its
+# "Every line below is one full chain" header up to the "patch2vi.sh" line.
 compat_order() (
 	IFS=$P2VIFS
 	p2v_search_begin "$1" || return 1
@@ -1081,10 +1128,7 @@ compat_order() (
 		rm -f "$P2VITMP.order"
 		return $st
 	fi
-	# The list closes the opening section, and runs from its own first line
-	# to the first catalog entry. Both fences are rewritten along with what
-	# they hold, so a rerun is idempotent; a README with no list yet trips
-	# only the closing fence and has one inserted above it.
+	# replace the chain list in README (idempotent)
 	awk -v order="$P2VITMP.order" '
 	/^Every line below is one full chain/	{ skip = 1 }
 	/^patch2vi\.sh$/			{
@@ -1106,11 +1150,7 @@ compat_order() (
 	return $st
 )
 
-# Every combination the candidate list $1 stands for, one to a line and in the
-# order of $1: its last name - the target, which the walk prints after the
-# origins it needs - is in all of them, the others are dropped in every mix. A
-# list of n names makes 2^(n-1) lines, the target on its own first and the whole
-# list last, so a search works its way out from the smallest tree.
+# All 2^(n-1) subsets of list $1 that keep its last name, smallest first.
 p2v_subsets() {
 	printf "%s\n" "$1" | awk '
 	{ a[++n] = $1 }
@@ -1126,31 +1166,7 @@ p2v_subsets() {
 	'
 }
 
-# Every tree a stored compat block can be asked to work in, tried.
-#
-# compat_order settles one chain per target, the closure of its origins all of
-# it in. But a block only fires when the origin it names is present, so a target
-# whose blocks name several origins has as many trees to survive as those
-# origins have combinations, and the closure is one of them: linewrap_v2.sh
-# carries four blocks, one derived against lsp.sh, visual.sh and splits.sh
-# together, and only that one is on the chain compat_order builds. The rest, and
-# every target's smaller trees down to the target on its own, are what this
-# walks - each combination searched and built exactly as a chain is.
-#
-# A combination no order applies in, or none whose orders build, is a real
-# failure: a tree somebody can put together does not take its patches. Those
-# combinations go to stdout as the shell command that runs them, and the count
-# to stderr; a combination that holds says nothing beyond its progress lines.
-# The order one came out in is not printed - compat_order is where orders are
-# read. Combinations reaching outside a target's closure are not tried: no
-# stored block ties those scripts together, so there is nothing there to check.
-#
-# Like compat_order this runs the scripts and wants a tree with nothing of its
-# own in it. It builds once per combination, so it runs as long as the closures
-# are wide. With a number as $1, at most that many combinations are tried for
-# each target - a cap on the walk, not on the whole run, so a wide closure
-# cannot eat the time of every target after it.
-# Usage: compat_check [max]
+# Subsets via p2v_subsets; each one is a full p2v_chain search, so cap with $1.
 compat_check() (
 	IFS=$P2VIFS
 	max=$1
@@ -1191,22 +1207,7 @@ compat_check() (
 	[ "$bad" -eq 0 ]
 )
 
-# Collapse the compat blocks a script carries from one origin into a single one.
-#
-# A compat fix grows by addition: run origin.sh and target.sh, edit the sources
-# until the collision is resolved again, and hand that edit to -C, which stacks
-# another block on the target. Blocks stay stacked, so the stack is the history
-# of the fix, and this turns it back into the one block it is meant to be.
-#
-# Nothing is read out of the old blocks, only the two trees the scripts really
-# produce: A, the collision with every block from origin.sh stripped out, and B,
-# the same run with all of them in. Their diff is the whole resolution as it
-# stands today, and -C re-derives the block from that, which is what makes a
-# collapse survive a patch2vi whose patterns now collide differently.
-#
-# The tree is restored, target.sh is rewritten in place: commit it afterwards.
-# With no origin, every origin the target has more than one block from.
-# Usage: recompat target.sh [origin.sh]
+# A is re-emitted bare, B is the script as is; their tree diff is the block.
 recompat() (
 	set -e
 	if [ -z "$1" ]; then
@@ -1226,17 +1227,10 @@ recompat() (
 		fi
 	fi
 	p2v_batch
-	# A is the collision itself, so the target is meant to miss hunks there:
-	# without this it quits at the first one and A is a half-applied tree,
-	# which the -C replay - it keeps going by the same rule - never
-	# reproduces, so the diff taken against it does not apply. B misses the
-	# same hunks before its blocks repair them and is held to the same rule.
+	# keep going past missed hunks, so A is a full tree
 	export QF2=1
 	work="$P2VITMP.recompat"
-	# A label derived against a stack of origins holds spaces, so the labels
-	# are read a line at a time rather than word split - and off fd 3, since
-	# the body runs whole scripts, which own stdin. IFS is left alone: the
-	# helpers this calls do split on it.
+	# labels may hold spaces: read by line, off fd 3 (scripts own stdin)
 	while read -r origin <&3
 	do
 		[ -n "$origin" ] || continue
@@ -1250,17 +1244,14 @@ recompat() (
 		mkdir -p "$work"
 		cp "$target" "$work/orig.sh"
 		p2v_restore
-		# A: the collision on its own. Every origin of the label runs
-		# ahead of it, in stored order and in one chain: the collision a
-		# stacked block resolves is the one the whole stack makes, and
-		# only that tree shows it.
+		# A: the collision without this origin's blocks
 		p2v_stripcompat "$target" "$origin" > "$work/bare.sh"
 		chmod +x "$work/bare.sh"
 		p2v_reemit "$work/bare.sh"
 		p2v_runchain "$origin" "$work/bare.sh"
 		a=$(p2v_snaptree)
 		p2v_restore
-		# B: the collision with every block from this origin resolving it
+		# B: with this origin's blocks
 		p2v_runchain "$origin" "$target"
 		b=$(p2v_snaptree)
 		git diff-tree -p "$a" "$b" > "$work/compat.patch"
@@ -1271,10 +1262,8 @@ recompat() (
 		fi
 		p2v_stripcompat "$target" "$origin" > "$work/new.sh"
 		cp "$work/new.sh" "$target"
-		chmod +x "$target"		# written by awk, not by -o
-		p2v_reemit "$target"		# re-emit without the old blocks
-		# the blocks came off the target before this call: a derivation
-		# that fails now would leave the script stripped of them
+		chmod +x "$target"
+		p2v_reemit "$target"
 		if ! p2v_co "$origin" "$target" "$work/compat.patch"; then
 			cp "$work/orig.sh" "$target"
 			chmod +x "$target"
@@ -1283,6 +1272,8 @@ recompat() (
 			return 1
 		fi
 		p2v_restore
+		# -C checked the base's anchors against this tree: redo them
+		reanchor "$target" || true
 		printf "%s\n" "COLLAPSED: $target <- $origin, $n blocks into 1"
 	done 3<<EOF
 $list
@@ -1290,10 +1281,6 @@ EOF
 	rm -rf "$work"
 )
 
-# Re-run patch2vi-generated script(s) and refresh their embedded patch from the
-# resulting diff. With a file arg, only that script; otherwise all of them
-# (pass 1 to also build via ./cbuild.sh after each).
-# Usage: reindex [file.sh | 1]
 reindex() (
 	set -e
 	IFS=$P2VIFS
@@ -1316,13 +1303,6 @@ reindex() (
 	rm -f tmp *.orig *.rej
 )
 
-# DESTRUCTIVE. Drops every compat block a generated script carries: the stored
-# === PATCH2VI COMPAT === regions go, then the script is re-emitted from what
-# is left, which is what takes the blocks' bodies out of it. The embedded patch
-# is untouched, so only the compat side is lost - extract_compats first if the
-# diffs are worth keeping. With a file arg, only that script; otherwise all of
-# them.
-# Usage: discard_compats [file.sh]
 discard_compats() (
 	set -e
 	IFS=$P2VIFS
@@ -1334,17 +1314,252 @@ discard_compats() (
 		p2v_stripcompat "$s" > "$P2VITMP.compat"
 		cp "$P2VITMP.compat" "$s"
 		rm -f "$P2VITMP.compat"
-		chmod +x "$s"	# written by awk, not by patch2vi's own -o
+		chmod +x "$s"
 		p2v_reemit "$s"
 		printf "%s\n" "DISCARDED: $s"
 	done
 )
 
-# Run every patch2vi-generated script, restoring the tree after each one. Pass 1
-# to also rebuild via ./cbuild.sh after each, which is what turns this into a
-# smoke test of the patch set. Writing the .patch files is not its job:
-# "reindex && extract_patches" refreshes them from what the scripts actually do.
-# Usage: run_patches [1]
+# Each script runs alone (not chained), so P2VI_PATCH is threaded by hand.
+commit_chain() (
+	set -e
+	IFS=$P2VIFS
+	if [ "$#" -eq 0 ]; then
+		echo "Usage: commit_chain script.sh..." >&2
+		return 1
+	fi
+	for s in "$@"
+	do
+		if [ ! -f "$s" ] || ! p2v_ours "$s"; then
+			printf "%s\n" "NOT A PATCH2VI SCRIPT: $s" >&2
+			return 1
+		fi
+	done
+	if [ -n "$(git status --porcelain)" ]; then
+		echo "DIRTY TREE: commit or stash first" >&2
+		return 1
+	fi
+	p2v_batch
+	# keep going past missed hunks; never fail early
+	QF2=1
+	P2VI_PATCH=
+	export QF2 P2VI_PATCH
+	for s in "$@"
+	do
+		s=${s#./}
+		printf "%s\n" "RUNNING: $s" >&2
+		"./$s" || printf "%s\n" "FAILED: $s, committing anyway" >&2
+		git add -A
+		git commit -q --allow-empty -m "tmp: $s"
+		P2VI_PATCH="$P2VI_PATCH $s"
+	done
+	printf "%s\n" "DONE: $# commits" >&2
+)
+
+# Soft reset, then per-file restore: a hard reset would clobber unrelated work.
+commit_drop() (
+	set -e
+	IFS=$P2VIFS
+	n=${1:-1}
+	case $n in
+	''|*[!0-9]*|0)
+		echo "Usage: commit_drop [N]" >&2
+		return 1
+		;;
+	esac
+	subj=$(git log -n "$n" --format=%s)
+	if [ "$(printf '%s\n' "$subj" | grep -c '^tmp: ')" -ne "$n" ]; then
+		printf "%s\n" "NOT ALL tmp: COMMITS in the last $n:" "$subj" >&2
+		return 1
+	fi
+	base=$(git rev-parse "HEAD~$n")
+	git -c core.quotepath=off diff --name-only --no-renames "$base" HEAD \
+		> "$P2VITMP.drop"
+	# never clobber uncommitted work in a file the commits touched
+	busy=$(git -c core.quotepath=off status --porcelain --no-renames |
+		cut -c4- | grep -Fxf "$P2VITMP.drop" || true)
+	if [ -n "$busy" ]; then
+		printf "%s\n" "UNCOMMITTED CHANGES in files to drop, commit or stash:" "$busy" >&2
+		rm -f "$P2VITMP.drop"
+		return 1
+	fi
+	git reset -q --soft "$base"
+	while IFS= read -r f
+	do
+		if git cat-file -e "$base:$f" 2>/dev/null; then
+			git checkout -q "$base" -- "$f"
+		else	# added by the commits
+			git rm -q --cached --ignore-unmatch -- "$f"
+			rm -f "$f"
+			case $f in */*) rmdir -p "${f%/*}" 2>/dev/null || true ;; esac
+		fi
+	done < "$P2VITMP.drop"
+	c=$(wc -l < "$P2VITMP.drop" | tr -d ' ')
+	rm -f "$P2VITMP.drop"
+	printf "%s\n" "DROPPED: $n commits, $c files, now at $(git log -1 --format='%h %s')" >&2
+)
+
+# Build the tree with the project's *build.sh (cbuild.sh, build.sh, ...), the
+# first one that is not a generated script. None there: nothing to do.
+# A subshell: callers have globbing off.
+p2v_prebuild() (
+	set +f
+	for s in ./*build.sh
+	do
+		[ -f "$s" ] && [ -x "$s" ] && ! p2v_ours "$s" || continue
+		"$s" b >&2
+		return
+	done
+	return 0
+)
+
+# Order matters: the fix is saved and the tree reverted before commit_drop,
+# and -C runs on the dropped tree, so reanchor needs the tmp: commits.
+compat_fix() (
+	set -e
+	IFS=$P2VIFS
+	# the run of tmp: commits at HEAD, oldest first
+	chain=$(git log --format=%s | sed -n '/^tmp: /!q; s/^tmp: //p' | sed -n '1!G;h;$p')
+	n=$(printf '%s' "$chain" | grep -c '' || true)
+	if [ "$n" -lt 2 ]; then
+		echo "NO CHAIN: need at least 2 tmp: commits at HEAD (origins + target)" >&2
+		return 1
+	fi
+	tgt=$(printf '%s\n' "$chain" | tail -n 1)
+	origins=$(printf '%s\n' "$chain" | sed '$d' | tr '\n' ' ' | sed 's/ $//')
+	if [ ! -f "$tgt" ] || ! p2v_ours "$tgt"; then
+		printf "%s\n" "NOT A PATCH2VI SCRIPT: $tgt" >&2
+		return 1
+	fi
+	label=$(p2v_compatsrc "$tgt" | sort -u | while IFS= read -r l
+		do
+			[ "$(printf '%s\n' $l | sed 's|^\./||' | tr '\n' ' ' | sed 's/ $//')" = "$origins" ] &&
+				{ printf '%s\n' "$l"; break; }
+		done)
+	label=${label:-$origins}
+	printf "%s\n" "CHAIN: $label -> $tgt" >&2
+	# sources only: our scripts are generated, but other *.sh (cbuild.sh)
+	# are sources a fix may edit
+	p2v_scripts > "$P2VITMP.ours"
+	echo patch2vi.sh >> "$P2VITMP.ours"
+	set -f
+	ps=". :!*.patch :!compat"
+	while IFS= read -r s
+	do
+		ps="$ps :!$s"
+	done < "$P2VITMP.ours"
+	new=$(p2v_newfiles | grep -v -e '^compat/' -e '\.patch$' | grep -vxF -f "$P2VITMP.ours" || true)
+	rm -f "$P2VITMP.ours"
+	p2v_addnew "$new"
+	rc=0
+	git diff --binary HEAD -- $ps > "$P2VITMP.fix" || rc=$?
+	# undo intent-to-add
+	[ -z "$new" ] || printf '%s\n' "$new" | xargs git reset -q HEAD --
+	if [ "$rc" -ne 0 ] || [ ! -s "$P2VITMP.fix" ]; then
+		echo "NO FIX: no source edits in the tree" >&2
+		rm -f "$P2VITMP.fix"
+		return 1
+	fi
+	# build the edited tree before reverting it; on failure leave it all as is
+	if ! p2v_prebuild; then
+		echo "BUILD FAILED: edits left in the tree" >&2
+		rm -f "$P2VITMP.fix"
+		return 1
+	fi
+	# pre-image candidates for reanchor: the tmp: commits and their base
+	cands=$(git rev-list --reverse -n "$((n + 1))" HEAD)
+	keep=/tmp/compat_fix.$$.patch
+	cp "$P2VITMP.fix" "$keep"
+	git checkout -q HEAD -- $ps
+	p2v_dropnew "$new"
+	set +f
+	if ! commit_drop "$n" || ! p2v_getbin; then
+		printf "%s\n" "FAILED, fix kept: $keep" >&2
+		rm -f "$P2VITMP.fix"
+		return 1
+	fi
+	p2v_batch
+	if ! p2v_co "$label" "$tgt" "$P2VITMP.fix"; then
+		printf "%s\n" "FAILED: $tgt compat, fix kept: $keep" >&2
+		rm -f "$P2VITMP.fix"
+		return 1
+	fi
+	# -C checked the base's anchors against the dropped tree: redo them
+	reanchor "$tgt" $cands || true
+	rm -f "$P2VITMP.fix" "$keep"
+	printf "%s\n" "FIXED: $tgt compat on $label" >&2
+)
+
+# Like compat_fix, but the edits become the target's new base patch:
+# the diff from the commit before the target's tmp: commit to the tree.
+base_fix() (
+	set -e
+	IFS=$P2VIFS
+	chain=$(git log --format=%s | sed -n '/^tmp: /!q; s/^tmp: //p' | sed -n '1!G;h;$p')
+	n=$(printf '%s' "$chain" | grep -c '' || true)
+	if [ "$n" -lt 1 ]; then
+		echo "NO CHAIN: need tmp: commits at HEAD (origins + target)" >&2
+		return 1
+	fi
+	tgt=$(printf '%s\n' "$chain" | tail -n 1)
+	if [ ! -f "$tgt" ] || ! p2v_ours "$tgt"; then
+		printf "%s\n" "NOT A PATCH2VI SCRIPT: $tgt" >&2
+		return 1
+	fi
+	printf "%s\n" "CHAIN: $(printf '%s\n' "$chain" | tr '\n' ' ')" >&2
+	# the base patch applies on top of the origins: HEAD~1
+	pre=$(git rev-parse HEAD~1)
+	# sources only: not generated scripts, this file or extracted files
+	p2v_scripts > "$P2VITMP.ours"
+	echo patch2vi.sh >> "$P2VITMP.ours"
+	set -f
+	ps=". :!*.patch :!compat"
+	while IFS= read -r s
+	do
+		ps="$ps :!$s"
+	done < "$P2VITMP.ours"
+	new=$(p2v_newfiles | grep -v -e '^compat/' -e '\.patch$' | grep -vxF -f "$P2VITMP.ours" || true)
+	rm -f "$P2VITMP.ours"
+	p2v_addnew "$new"
+	rc=0 edits=0
+	git diff "$pre" -- $ps > "$P2VITMP.base" || rc=$?
+	git diff --quiet HEAD -- $ps || edits=1
+	[ -z "$new" ] || printf '%s\n' "$new" | xargs git reset -q HEAD --
+	if [ "$rc" -ne 0 ] || [ "$edits" -eq 0 ]; then
+		echo "NO FIX: no edits since the chain" >&2
+		rm -f "$P2VITMP.base"
+		return 1
+	fi
+	# build the edited tree before reverting it; on failure leave it all as is
+	if ! p2v_prebuild; then
+		echo "BUILD FAILED: edits left in the tree" >&2
+		rm -f "$P2VITMP.base"
+		return 1
+	fi
+	keep=/tmp/base_fix.$$.patch
+	cp "$P2VITMP.base" "$keep"
+	git checkout -q HEAD -- $ps
+	set +f
+	p2v_dropnew "$new"
+	if ! commit_drop "$n" || ! p2v_getbin; then
+		printf "%s\n" "FAILED, base patch kept: $keep" >&2
+		rm -f "$P2VITMP.base"
+		return 1
+	fi
+	cp "$tgt" "$P2VITMP.orig"
+	p2v_splice "$tgt" "$P2VITMP.base"
+	# the stored patch's index lines name $pre's blobs: anchors see them
+	if ! p2v_anchored "$tgt" 1 "$pre"; then
+		cp "$P2VITMP.orig" "$tgt"
+		chmod +x "$tgt"
+		printf "%s\n" "FAILED: $tgt left as it was, base patch kept: $keep" >&2
+		rm -f "$P2VITMP.base" "$P2VITMP.orig"
+		return 1
+	fi
+	rm -f "$P2VITMP.base" "$P2VITMP.orig" "$keep"
+	printf "%s\n" "BASE UPDATED: $tgt" >&2
+)
+
 run_patches() (
 	set -e
 	IFS=$P2VIFS
@@ -1361,14 +1576,6 @@ run_patches() (
 	done
 )
 
-# regen over every generated script, each one committed. A deeper reindex:
-# reindex only splices a fresh diff into the patch section and leaves the body
-# alone, this re-emits the body from that diff as well. Compat blocks ride along
-# as stored, they are not re-derived - that is recompat's job. No editor is
-# involved: a regeneration is a pure re-emission.
-# By default the commits are squashed back into a single staged change at the
-# end; with arg 1 the per-script commits are kept.
-# Usage: regen_all [1]
 regen_all() (
 	set -e
 	IFS=$P2VIFS
@@ -1393,21 +1600,6 @@ regen_all() (
 	fi
 )
 
-# rebuild over every generated script, each one committed. Deeper still than
-# regen_all: that re-emits a body out of the diff a script already carries and
-# rides its compat blocks along as stored, this re-derives every block's diff
-# against the base it has just regenerated.
-#
-# One script at a time with a commit between, because rebuild wants a clean tree
-# and the script it just rewrote has to leave the working tree before the next
-# one is measured. A script rebuild refuses is left as it was and stops the run
-# there, rather than leaving half the set rebuilt and half of it committed.
-# The script it stops on is named along with the count already committed, so a
-# run can be taken up again from there.
-# By default, do not stop in the editor or let it draw, and squash all commits
-# back into a single staged change at the end. With arg 1, stop in the editor
-# and keep the per-script commits.
-# Usage: rebuild_all [1]
 rebuild_all() (
 	IFS=$P2VIFS
 	n=0
@@ -1427,10 +1619,7 @@ rebuild_all() (
 			git commit -m "$s: rebuild" || return 1
 			n=$((n + 1))
 		fi
-		# The tree was clean when this started and the target is
-		# committed by now, so anything still modified is the run's own
-		# and goes back whole. rebuild reads a tree it did not dirty as
-		# the next script's body, so nothing may be left lying here.
+		# leave a clean tree for the next rebuild
 		git checkout -- .
 		p2v_dropnew "$(p2v_newfiles)"
 	done

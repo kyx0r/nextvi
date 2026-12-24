@@ -76,8 +76,8 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 			xb_ft = syn_setft(lfts[hl].ft);
 		rset_free(rs);
 	}
-??!219reg ex.c:447:m12sc %? %@2142sc!vis 2b0w2q' > "$P2VIF"
-EXINIT='%ya 97:? %@97' $VI -e 'ex.c' "$P2VIF"
+??!219reg ex.c:447:m12sc %? %@2142sc!b0wvis 22q' > "$P2VIF"
+EXINIT='%ya 97:? %@97' $VI -em 'ex.c' "$P2VIF"
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -89,7 +89,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/ex.c b/ex.c
-index d13974a65..e7f57b307 100644
+index 2d8518dd..35fe415f 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -445,6 +445,23 @@ static void *ec_edit(char *loc, char *cmd, char *arg)
