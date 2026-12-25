@@ -5131,6 +5131,9 @@ static int replay_blocks(p2vi_block_t *blks, int nblks, int handover,
 		 * not the session's to silence) and it must be back before
 		 * the next block loads its files and scaffolds */
 		xvis = (hand_vis >= 0 ? hand_vis : xvis) | 2;
+		/* the block's own "$VI -em" silences its loads as under -e */
+		if (blks[i].quiet)
+			xvis |= 4;
 		/* the staged section bodies load as scaffolding buffers above
 		 * the real files and the driver references both by index, so
 		 * the map must cover the whole span */

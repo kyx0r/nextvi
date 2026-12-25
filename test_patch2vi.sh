@@ -1813,12 +1813,25 @@ fi
 # own chatter is not the session's to silence), and it used to stay cleared,
 # so deriving on top of a target that carries compat blocks printed its
 # *p2vi-sec-N* scaffold loads from every block after the first
+# A script whose own $VI call lacks -m is loud, one that has it is quiet with
+# no trailing flags at all
+sed 's/\$VI -em /$VI -e /' "$R/new.sh" > "$R/newloud.sh"
 cp "$R/pb.orig" "$R/pb.c"
 p2v_out=$(pty "P2VI_EX=q" \
-	"sh -c 'cd $R && $R_P2VI -C b1.sh new.sh "" > /dev/null 2>&1'")
+	"sh -c 'cd $R && $R_P2VI -C b1.sh newloud.sh "" > /dev/null 2>&1'")
 printf '%s' "$p2v_out" | grep -q 'p2vi-sec' &&
 	ok "compat: a target's scaffold loads announce themselves" ||
 	fail "compat: a target's scaffold loads announce themselves"
+cp "$R/pb.orig" "$R/pb.c"
+p2v_out=$(pty "P2VI_EX=q" \
+	"sh -c 'cd $R && $R_P2VI -C b1.sh new.sh "" > /dev/null 2>&1'")
+if printf '%s' "$p2v_out" | grep -q 'applied: src=b1.sh' &&
+   ! printf '%s' "$p2v_out" | grep -q 'p2vi-sec\|pb\.c'; then
+	ok "compat: a script's own -m silences its replay loads"
+else
+	fail "compat: a script's own -m silences its replay loads"
+	printf '%s\n' "$p2v_out" | sed 's/^/    /'
+fi
 cp "$R/pb.orig" "$R/pb.c"
 p2v_out=$(pty "P2VI_EX=q" \
 	"sh -c 'cd $R && $R_P2VI -C b1.sh new.sh "" -em > /dev/null 2>&1'")
