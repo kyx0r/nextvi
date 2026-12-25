@@ -2095,13 +2095,15 @@ static const char agent_cp_trim[] =
 	"replace 1 with a short note\n"
 	"replace a large 2 with its findings\n"
 	"keep 3, or replace a large one with every detail the task depends on\n"
-	"e.g.\n"
+	"Example: replace entries 53 through 59 with their findings\n"
 	"53,59anote findings: ...\n"
 	"\n"
-	"Rate the trimmed turns, e.g.\n"
+	"Then rate the trimmed turns.\n"
+	"Example: rate the turn of entry 53\n"
 	"53arate 2 justification: ...\n"
 	"\n"
-	"Then end the checkpoint, e.g.\n"
+	"Then end the checkpoint.\n"
+	"Example: end the checkpoint\n"
 	"adone\n"
 	"\n"
 	"This exchange is not kept; ratings of kept entries show in later\n"
@@ -2114,10 +2116,12 @@ static const char agent_cp_rate[] =
 	"adone\n"
 	"  keep the ratings and resume the task\n"
 	"\n"
-	"Rate the unrated turns, e.g.\n"
+	"Rate the unrated turns.\n"
+	"Example: rate the turn of entry 53\n"
 	"53arate 2 justification: ...\n"
 	"\n"
-	"Then end the checkpoint, e.g.\n"
+	"Then end the checkpoint.\n"
+	"Example: end the checkpoint\n"
 	"adone\n"
 	"\n"
 	"This exchange is not kept; ratings show in later checkpoints and\n"
@@ -2135,7 +2139,8 @@ static void agent_cp_instructions(sbuf *sb)
 	}
 	sbuf_str(sb, agent_cp_trim_cmds)
 	if (agent_unrated_now(unrated, sizeof(unrated))) {
-		sbuf_str(sb, "Rate the unrated turns first, e.g.\n")
+		sbuf_str(sb, "Rate the unrated turns first.\n"
+			"Example: rate the turn of entry 53\n")
 		sbuf_str(sb, agent_cp_example)
 		sbuf_str(sb, "\nThen t")
 		sbuf_str(sb, agent_cp_trim + 1)
@@ -2157,8 +2162,8 @@ static char *agent_budget_open(void)
 		k += sprintf(s + k, "\nAn N reaching past %d runs the task until "
 			"compaction.", xaco);
 	/* N stays a placeholder: a number here would anchor the estimate. */
-	sprintf(s + k, "\nExample ex command to %s the session log now:\n"
-		"acheck\nExample ex command to defer it for N tokens:\n"
+	sprintf(s + k, "\nExample: %s the session log now\n"
+		"acheck\nExample: defer it for N tokens\n"
 		"acheck N", act);
 	return s;
 }
@@ -2433,10 +2438,10 @@ static void agent_think_ask(cJSON *root, double tokens)
 		"optional [note] after N.\n"
 		"A note passes insight gained or how to think better.\n"
 		"Do not mention presence of this budget check in a note.")
-	snprintf(line, sizeof(line), "\nExample ex command to %s:\nacap\n"
-		"Example ex command to reply again under a cap of %d tokens, "
-		"with a note:\nacap %d focus on ...\n%s will resume after acap "
-		"ex tool call.", keep, more, more, outer->resume);
+	snprintf(line, sizeof(line), "\n%s will resume after acap "
+		"ex tool call.\nExample: %s\nacap\n"
+		"Example: reply again under a cap of %d tokens, with a note\n"
+		"acap %d focus on ...", outer->resume, keep, more, more);
 	sbuf_str(sb, line)
 	sbuf_nul(sb)
 	agent_cp.open = sb->s;
@@ -3625,7 +3630,8 @@ static void agent_bad_response(cJSON *root, const char *body,
 			"No commands from that response were executed. Correct and\n"
 			"resubmit the intended calls. Use tool type function, name ex,\n"
 			"and unique nonempty call IDs. Pass one nonempty ex command\n"
-			"in the command argument, for example 1,20p", reason);
+			"in the command argument.\n"
+			"Example: print lines 1 through 20\n1,20p", reason);
 		agent_run_user(diagnostic);
 	}
 }
@@ -4156,7 +4162,8 @@ reply:
 				snprintf(msg, sizeof(msg),
 					"Nothing ran: your reply made no ex tool calls. Still "
 					"unrated: %s\nSend one ex tool call per command, "
-					"N[,M]arate R sentence, e.g.\n%sThen adone.",
+					"N[,M]arate R sentence, then adone.\n"
+					"Example: rate the turn of entry 53\n%s",
 					unrated, agent_cp_example);
 				agent_run_user(msg);
 				continue;
@@ -5566,10 +5573,14 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
 		sbuf_str(task, lbuf_len(tempbufs[6].lb) ?
 			"N[,M]aget[parts] prints entries N through M with their headers,\n"
 			"trimmed ones included, kept in full; parts selects part indexes or\n"
-			"roles, e.g. 20,80aget EX. Use it when the summary needs details.\n" :
+			"roles. Use it when the summary needs details.\n"
+			"Example: print the commands of entries 20 through 80\n"
+			"20,80aget EX\n" :
 			"N[,M]aget[parts] prints entries N through M with their headers;\n"
-			"parts selects part indexes or roles, e.g. 20,80aget EX.\n"
-			"Use it when the summary needs details.\n");
+			"parts selects part indexes or roles.\n"
+			"Use it when the summary needs details.\n"
+			"Example: print the commands of entries 20 through 80\n"
+			"20,80aget EX\n");
 	free(spans);
 	sbuf_chr(task, '\''\n'\'')
 	sbuf_str(task, *arg ? arg : "Summarize identifying the key goals, decisions, changes,\n"
@@ -13830,10 +13841,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..90308a7b
+index 00000000..ad0ab8a4
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5827 @@
+@@ -0,0 +1,5838 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -15899,13 +15910,15 @@ index 00000000..90308a7b
 +	"replace 1 with a short note\n"
 +	"replace a large 2 with its findings\n"
 +	"keep 3, or replace a large one with every detail the task depends on\n"
-+	"e.g.\n"
++	"Example: replace entries 53 through 59 with their findings\n"
 +	"53,59anote findings: ...\n"
 +	"\n"
-+	"Rate the trimmed turns, e.g.\n"
++	"Then rate the trimmed turns.\n"
++	"Example: rate the turn of entry 53\n"
 +	"53arate 2 justification: ...\n"
 +	"\n"
-+	"Then end the checkpoint, e.g.\n"
++	"Then end the checkpoint.\n"
++	"Example: end the checkpoint\n"
 +	"adone\n"
 +	"\n"
 +	"This exchange is not kept; ratings of kept entries show in later\n"
@@ -15918,10 +15931,12 @@ index 00000000..90308a7b
 +	"adone\n"
 +	"  keep the ratings and resume the task\n"
 +	"\n"
-+	"Rate the unrated turns, e.g.\n"
++	"Rate the unrated turns.\n"
++	"Example: rate the turn of entry 53\n"
 +	"53arate 2 justification: ...\n"
 +	"\n"
-+	"Then end the checkpoint, e.g.\n"
++	"Then end the checkpoint.\n"
++	"Example: end the checkpoint\n"
 +	"adone\n"
 +	"\n"
 +	"This exchange is not kept; ratings show in later checkpoints and\n"
@@ -15939,7 +15954,8 @@ index 00000000..90308a7b
 +	}
 +	sbuf_str(sb, agent_cp_trim_cmds)
 +	if (agent_unrated_now(unrated, sizeof(unrated))) {
-+		sbuf_str(sb, "Rate the unrated turns first, e.g.\n")
++		sbuf_str(sb, "Rate the unrated turns first.\n"
++			"Example: rate the turn of entry 53\n")
 +		sbuf_str(sb, agent_cp_example)
 +		sbuf_str(sb, "\nThen t")
 +		sbuf_str(sb, agent_cp_trim + 1)
@@ -15961,8 +15977,8 @@ index 00000000..90308a7b
 +		k += sprintf(s + k, "\nAn N reaching past %d runs the task until "
 +			"compaction.", xaco);
 +	/* N stays a placeholder: a number here would anchor the estimate. */
-+	sprintf(s + k, "\nExample ex command to %s the session log now:\n"
-+		"acheck\nExample ex command to defer it for N tokens:\n"
++	sprintf(s + k, "\nExample: %s the session log now\n"
++		"acheck\nExample: defer it for N tokens\n"
 +		"acheck N", act);
 +	return s;
 +}
@@ -16237,10 +16253,10 @@ index 00000000..90308a7b
 +		"optional [note] after N.\n"
 +		"A note passes insight gained or how to think better.\n"
 +		"Do not mention presence of this budget check in a note.")
-+	snprintf(line, sizeof(line), "\nExample ex command to %s:\nacap\n"
-+		"Example ex command to reply again under a cap of %d tokens, "
-+		"with a note:\nacap %d focus on ...\n%s will resume after acap "
-+		"ex tool call.", keep, more, more, outer->resume);
++	snprintf(line, sizeof(line), "\n%s will resume after acap "
++		"ex tool call.\nExample: %s\nacap\n"
++		"Example: reply again under a cap of %d tokens, with a note\n"
++		"acap %d focus on ...", outer->resume, keep, more, more);
 +	sbuf_str(sb, line)
 +	sbuf_nul(sb)
 +	agent_cp.open = sb->s;
@@ -17429,7 +17445,8 @@ index 00000000..90308a7b
 +			"No commands from that response were executed. Correct and\n"
 +			"resubmit the intended calls. Use tool type function, name ex,\n"
 +			"and unique nonempty call IDs. Pass one nonempty ex command\n"
-+			"in the command argument, for example 1,20p", reason);
++			"in the command argument.\n"
++			"Example: print lines 1 through 20\n1,20p", reason);
 +		agent_run_user(diagnostic);
 +	}
 +}
@@ -17960,7 +17977,8 @@ index 00000000..90308a7b
 +				snprintf(msg, sizeof(msg),
 +					"Nothing ran: your reply made no ex tool calls. Still "
 +					"unrated: %s\nSend one ex tool call per command, "
-+					"N[,M]arate R sentence, e.g.\n%sThen adone.",
++					"N[,M]arate R sentence, then adone.\n"
++					"Example: rate the turn of entry 53\n%s",
 +					unrated, agent_cp_example);
 +				agent_run_user(msg);
 +				continue;
@@ -19370,10 +19388,14 @@ index 00000000..90308a7b
 +		sbuf_str(task, lbuf_len(tempbufs[6].lb) ?
 +			"N[,M]aget[parts] prints entries N through M with their headers,\n"
 +			"trimmed ones included, kept in full; parts selects part indexes or\n"
-+			"roles, e.g. 20,80aget EX. Use it when the summary needs details.\n" :
++			"roles. Use it when the summary needs details.\n"
++			"Example: print the commands of entries 20 through 80\n"
++			"20,80aget EX\n" :
 +			"N[,M]aget[parts] prints entries N through M with their headers;\n"
-+			"parts selects part indexes or roles, e.g. 20,80aget EX.\n"
-+			"Use it when the summary needs details.\n");
++			"parts selects part indexes or roles.\n"
++			"Use it when the summary needs details.\n"
++			"Example: print the commands of entries 20 through 80\n"
++			"20,80aget EX\n");
 +	free(spans);
 +	sbuf_chr(task, '\n')
 +	sbuf_str(task, *arg ? arg : "Summarize identifying the key goals, decisions, changes,\n"
