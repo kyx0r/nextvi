@@ -1831,8 +1831,8 @@ static int agent_cp_hold(char *unrated, int size)
 	return n && agent_cp.refused++ < AGENT_CP_TRIES;
 }
 
-/* A literal rating example; a fixed turn so it is not copied as is. */
-static char agent_cp_example[] = "53arate 2 justification: ...\n";
+/* The rating example; placeholders, as real numbers would bias the rating. */
+static char agent_cp_example[] = "Narate R justification: ...\n";
 
 /* Whether b-6 line l rates an entry no longer among spans; sets its number. */
 static int agent_note_trimmed(char *l, struct agent_span *spans, int cnt,
@@ -2094,12 +2094,12 @@ static const char agent_cp_trim[] =
 	"replace 1 with a short note\n"
 	"replace a large 2 with its findings\n"
 	"keep 3, or replace a large one with every detail the task depends on\n"
-	"Example: replace entries 53 through 59 with their findings\n"
-	"53,59anote findings: ...\n"
+	"Example: replace entries N through M with their findings\n"
+	"N,Manote findings: ...\n"
 	"\n"
 	"Then rate the trimmed turns.\n"
-	"Example: rate the turn of entry 53\n"
-	"53arate 2 justification: ...\n"
+	"Example: rate the turn of entry N\n"
+	"Narate R justification: ...\n"
 	"\n"
 	"Then end the checkpoint.\n"
 	"Example: end the checkpoint\n"
@@ -2116,8 +2116,8 @@ static const char agent_cp_rate[] =
 	"  keep the ratings and resume the task\n"
 	"\n"
 	"Rate the unrated turns.\n"
-	"Example: rate the turn of entry 53\n"
-	"53arate 2 justification: ...\n"
+	"Example: rate the turn of entry N\n"
+	"Narate R justification: ...\n"
 	"\n"
 	"Then end the checkpoint.\n"
 	"Example: end the checkpoint\n"
@@ -2139,7 +2139,7 @@ static void agent_cp_instructions(sbuf *sb)
 	sbuf_str(sb, agent_cp_trim_cmds)
 	if (agent_unrated_now(unrated, sizeof(unrated))) {
 		sbuf_str(sb, "Rate the unrated turns first.\n"
-			"Example: rate the turn of entry 53\n")
+			"Example: rate the turn of entry N\n")
 		sbuf_str(sb, agent_cp_example)
 		sbuf_str(sb, "\nThen t")
 		sbuf_str(sb, agent_cp_trim + 1)
@@ -2378,8 +2378,6 @@ static void agent_think_ask(cJSON *root, double tokens)
 	char *reasoning = agent_reasoning(message, &rkey);
 	char line[320], *keep;
 	int cap = agent_think_was, cnt = cJSON_GetArraySize(calls);
-	/* the example cap: twice the cut one, within the ceiling */
-	int more = cap > 0 && cap < agent_think_max / 2 ? cap * 2 : agent_think_max;
 	sbuf_smake(sb, 1024)
 	struct agent_phase *outer = agent_phase(agent_cp.kind);
 	agent_think_held = root;
@@ -2437,10 +2435,11 @@ static void agent_think_ask(cJSON *root, double tokens)
 		"optional [note] after N.\n"
 		"A note passes insight gained or how to think better.\n"
 		"Do not mention presence of this budget check in a note.")
+	/* N stays a placeholder: a number here would anchor the cap. */
 	snprintf(line, sizeof(line), "\n%s will resume after acap "
 		"ex tool call.\nExample: %s\nacap\n"
-		"Example: reply again under a cap of %d tokens, with a note\n"
-		"acap %d focus on ...", outer->resume, keep, more, more);
+		"Example: reply again under a cap of N tokens, with a note\n"
+		"acap N focus on ...", outer->resume, keep);
 	sbuf_str(sb, line)
 	sbuf_nul(sb)
 	agent_cp.open = sb->s;
@@ -4162,7 +4161,7 @@ reply:
 					"Nothing ran: your reply made no ex tool calls. Still "
 					"unrated: %s\nSend one ex tool call per command, "
 					"N[,M]arate R sentence, then adone.\n"
-					"Example: rate the turn of entry 53\n%s",
+					"Example: rate the turn of entry N\n%s",
 					unrated, agent_cp_example);
 				agent_run_user(msg);
 				continue;
@@ -13840,10 +13839,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..b4b0e936
+index 00000000..3cbc78bb
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5837 @@
+@@ -0,0 +1,5836 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -15645,8 +15644,8 @@ index 00000000..b4b0e936
 +	return n && agent_cp.refused++ < AGENT_CP_TRIES;
 +}
 +
-+/* A literal rating example; a fixed turn so it is not copied as is. */
-+static char agent_cp_example[] = "53arate 2 justification: ...\n";
++/* The rating example; placeholders, as real numbers would bias the rating. */
++static char agent_cp_example[] = "Narate R justification: ...\n";
 +
 +/* Whether b-6 line l rates an entry no longer among spans; sets its number. */
 +static int agent_note_trimmed(char *l, struct agent_span *spans, int cnt,
@@ -15908,12 +15907,12 @@ index 00000000..b4b0e936
 +	"replace 1 with a short note\n"
 +	"replace a large 2 with its findings\n"
 +	"keep 3, or replace a large one with every detail the task depends on\n"
-+	"Example: replace entries 53 through 59 with their findings\n"
-+	"53,59anote findings: ...\n"
++	"Example: replace entries N through M with their findings\n"
++	"N,Manote findings: ...\n"
 +	"\n"
 +	"Then rate the trimmed turns.\n"
-+	"Example: rate the turn of entry 53\n"
-+	"53arate 2 justification: ...\n"
++	"Example: rate the turn of entry N\n"
++	"Narate R justification: ...\n"
 +	"\n"
 +	"Then end the checkpoint.\n"
 +	"Example: end the checkpoint\n"
@@ -15930,8 +15929,8 @@ index 00000000..b4b0e936
 +	"  keep the ratings and resume the task\n"
 +	"\n"
 +	"Rate the unrated turns.\n"
-+	"Example: rate the turn of entry 53\n"
-+	"53arate 2 justification: ...\n"
++	"Example: rate the turn of entry N\n"
++	"Narate R justification: ...\n"
 +	"\n"
 +	"Then end the checkpoint.\n"
 +	"Example: end the checkpoint\n"
@@ -15953,7 +15952,7 @@ index 00000000..b4b0e936
 +	sbuf_str(sb, agent_cp_trim_cmds)
 +	if (agent_unrated_now(unrated, sizeof(unrated))) {
 +		sbuf_str(sb, "Rate the unrated turns first.\n"
-+			"Example: rate the turn of entry 53\n")
++			"Example: rate the turn of entry N\n")
 +		sbuf_str(sb, agent_cp_example)
 +		sbuf_str(sb, "\nThen t")
 +		sbuf_str(sb, agent_cp_trim + 1)
@@ -16192,8 +16191,6 @@ index 00000000..b4b0e936
 +	char *reasoning = agent_reasoning(message, &rkey);
 +	char line[320], *keep;
 +	int cap = agent_think_was, cnt = cJSON_GetArraySize(calls);
-+	/* the example cap: twice the cut one, within the ceiling */
-+	int more = cap > 0 && cap < agent_think_max / 2 ? cap * 2 : agent_think_max;
 +	sbuf_smake(sb, 1024)
 +	struct agent_phase *outer = agent_phase(agent_cp.kind);
 +	agent_think_held = root;
@@ -16251,10 +16248,11 @@ index 00000000..b4b0e936
 +		"optional [note] after N.\n"
 +		"A note passes insight gained or how to think better.\n"
 +		"Do not mention presence of this budget check in a note.")
++	/* N stays a placeholder: a number here would anchor the cap. */
 +	snprintf(line, sizeof(line), "\n%s will resume after acap "
 +		"ex tool call.\nExample: %s\nacap\n"
-+		"Example: reply again under a cap of %d tokens, with a note\n"
-+		"acap %d focus on ...", outer->resume, keep, more, more);
++		"Example: reply again under a cap of N tokens, with a note\n"
++		"acap N focus on ...", outer->resume, keep);
 +	sbuf_str(sb, line)
 +	sbuf_nul(sb)
 +	agent_cp.open = sb->s;
@@ -17976,7 +17974,7 @@ index 00000000..b4b0e936
 +					"Nothing ran: your reply made no ex tool calls. Still "
 +					"unrated: %s\nSend one ex tool call per command, "
 +					"N[,M]arate R sentence, then adone.\n"
-+					"Example: rate the turn of entry 53\n%s",
++					"Example: rate the turn of entry N\n%s",
 +					unrated, agent_cp_example);
 +				agent_run_user(msg);
 +				continue;
