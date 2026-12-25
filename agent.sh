@@ -2077,14 +2077,14 @@ static const char agent_cp_turns[] =
 	"Only these ex commands run during the checkpoint, so decide from your\n"
 	"context. Each command is its own ex tool call; a reply can hold several\n"
 	"calls. Commands written as text do not run. N,M is a range from N\n"
-	"through M; three or more numbers, N,M,K, are a list of turns.\n"
+	"through M; three or more numbers, N,M,K, are a list of entries.\n"
 	"N[,M]arate R sentence\n";
 
 static const char agent_cp_trim_cmds[] =
-	"  rate the TURN entries; the sentence says what the turn did and\n"
-	"  found; 0 rating removes the turn\n"
+	"  R rates the entries; sentence says what they did and found\n"
+	"  0 rating removes the entries\n"
 	"N[,M]anote [text]\n"
-	"  text replaces the entries as one note; no text removes them;\n"
+	"  text replaces the entries as one note; no text removes them\n"
 	"adone\n"
 	"  resume the task\n"
 	"\n";
@@ -2098,8 +2098,8 @@ static const char agent_cp_trim[] =
 	"N,Manote findings: ...\n"
 	"\n"
 	"Then rate the trimmed turns.\n"
-	"Example: rate the turn of entry N\n"
-	"Narate R justification: ...\n"
+	"Example: rate the turns of entries N through M\n"
+	"N,Marate R justification: ...\n"
 	"\n"
 	"Then end the checkpoint.\n"
 	"Example: end the checkpoint\n"
@@ -2110,8 +2110,8 @@ static const char agent_cp_trim[] =
 	"Notes of entries replaced show up in current session log.\n";
 
 static const char agent_cp_rate[] =
-	"  rate the TURN entries; the sentence says what the turn did and\n"
-	"  found; no entry is removed\n"
+	"  R rates the entries; sentence says what they did and found\n"
+	"  no entry is removed\n"
 	"adone\n"
 	"  keep the ratings and resume the task\n"
 	"\n"
@@ -13839,7 +13839,7 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..6a0b1cc3
+index 00000000..b776bce5
 --- /dev/null
 +++ b/agent.c
 @@ -0,0 +1,5836 @@
@@ -15890,14 +15890,14 @@ index 00000000..6a0b1cc3
 +	"Only these ex commands run during the checkpoint, so decide from your\n"
 +	"context. Each command is its own ex tool call; a reply can hold several\n"
 +	"calls. Commands written as text do not run. N,M is a range from N\n"
-+	"through M; three or more numbers, N,M,K, are a list of turns.\n"
++	"through M; three or more numbers, N,M,K, are a list of entries.\n"
 +	"N[,M]arate R sentence\n";
 +
 +static const char agent_cp_trim_cmds[] =
-+	"  rate the TURN entries; the sentence says what the turn did and\n"
-+	"  found; 0 rating removes the turn\n"
++	"  R rates the entries; sentence says what they did and found\n"
++	"  0 rating removes the entries\n"
 +	"N[,M]anote [text]\n"
-+	"  text replaces the entries as one note; no text removes them;\n"
++	"  text replaces the entries as one note; no text removes them\n"
 +	"adone\n"
 +	"  resume the task\n"
 +	"\n";
@@ -15911,8 +15911,8 @@ index 00000000..6a0b1cc3
 +	"N,Manote findings: ...\n"
 +	"\n"
 +	"Then rate the trimmed turns.\n"
-+	"Example: rate the turn of entry N\n"
-+	"Narate R justification: ...\n"
++	"Example: rate the turns of entries N through M\n"
++	"N,Marate R justification: ...\n"
 +	"\n"
 +	"Then end the checkpoint.\n"
 +	"Example: end the checkpoint\n"
@@ -15923,8 +15923,8 @@ index 00000000..6a0b1cc3
 +	"Notes of entries replaced show up in current session log.\n";
 +
 +static const char agent_cp_rate[] =
-+	"  rate the TURN entries; the sentence says what the turn did and\n"
-+	"  found; no entry is removed\n"
++	"  R rates the entries; sentence says what they did and found\n"
++	"  no entry is removed\n"
 +	"adone\n"
 +	"  keep the ratings and resume the task\n"
 +	"\n"
