@@ -2082,7 +2082,7 @@ static const char agent_cp_turns[] =
 
 static const char agent_cp_trim_cmds[] =
 	"  rate the TURN entries; the sentence says what the turn did and\n"
-	"  found; 0 also removes the turn\n"
+	"  found; 0 rating removes the turn\n"
 	"N[,M]anote [text]\n"
 	"  text replaces the entries as one note; no text removes them;\n"
 	"adone\n"
@@ -13839,7 +13839,7 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..72032aad
+index 00000000..6a0b1cc3
 --- /dev/null
 +++ b/agent.c
 @@ -0,0 +1,5836 @@
@@ -15895,7 +15895,7 @@ index 00000000..72032aad
 +
 +static const char agent_cp_trim_cmds[] =
 +	"  rate the TURN entries; the sentence says what the turn did and\n"
-+	"  found; 0 also removes the turn\n"
++	"  found; 0 rating removes the turn\n"
 +	"N[,M]anote [text]\n"
 +	"  text replaces the entries as one note; no text removes them;\n"
 +	"adone\n"
