@@ -30,10 +30,12 @@ ${QF1:+210reg vis 2q!1}\
 ${QF2:+ya!221}\
 ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! |:vis 3q1}"\
 '230reg 0fr 2290?
-f> [ /]linewrap_v2[.]sh 20??b720?? %ya 231230reg 1231??0?
+f> [ /]linewrap_v2[.]sh 20??b820?? %ya 231230reg 1231??0?
+f> [ /]agent[.]sh 20??b920?? %ya 232230reg 1232??0?
 fr 98211reg fr 230f> 1??!? %@221fr 980?
-b6%ya 972sc %? %@972sc!b41211reg ? %@2210?
-2sc %? %@2312sc!b0wb1wb2wb3wb4wb5wvis 22q' > "$P2VIF".d
+b7%ya 972sc %? %@972sc!b41211reg ? %@2210?
+2sc %? %@2312sc!err 0b61err 1211reg ? %@2210?
+2sc %? %@2322sc!b0wb1wb2wb3wb4wb5wvis 22q' > "$P2VIF".d
 printf '%s\n' '2sc!fr 98b0m!%ya 98?0?
 %f> \(\?:'\''\[0-9]\+\)\|\(\[\.%\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\[0-9]\+\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\)\[ \\t]\*\\
 \(\?:\(\[,;]#\?\)\[ \\t]\*\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\
@@ -695,7 +697,23 @@ printf '%s\n' '2sc!fr 98b4m!%ya 98?0?
 				p += MIN(k, h - 1) * ren_wrapw(vi_lncol);
 			}
 ??!219reg vi.c:806:r231:m22sc %? %@2142sc!p compat 231 applied: src=linewrap_v2.sh' > "$P2VIF".231
-EXINIT='%ya 97:? %@97' $VI -em 'conf.c' 'ex.c' 'led.c' 'term.c' 'vi.c' 'vi.h' "$P2VIF".0 "$P2VIF".231 "$P2VIF".d
+# Compat 232 src=agent.sh
+printf '%s\n' '2sc!fr 98b6m!%ya 98?0?
+%f> 	preserve\(int, xexp, xexp = '\''%'\'';\)
+	preserve\(int, xexe, xexe = '\''!'\'';\)
+	led_modeswap\(\);
+	restore\(xexe\)
+	restore\(xexp\)
+	restore\(xsep\)1??0?
+1??+2m 11q0?
+%f> 	preserve\(int, xexp, xexp = '\''%'\'';\)
+	preserve\(int, xexe, xexe = '\''!'\'';\)
+	led_modeswap\(\);4??0?
+4??+2m 1220reg p OK agent.c:3391:a42sc %? %@2152sc!0?
+1;4??!219reg agent.c:3391:r2322sc %? %@2132sc!0?
+'\''1i 	term_mouse_off();	/* a resumed turn takes the wheel'\''s ESC as a cancel */
+??!219reg agent.c:3391:r232:m12sc %? %@2142sc!b6wp compat 232 applied: src=agent.sh' > "$P2VIF".232
+EXINIT='%ya 97:? %@97' $VI -em 'conf.c' 'ex.c' 'led.c' 'term.c' 'vi.c' 'vi.h' 'agent.c' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".d
 
 if [ $# -gt 0 ]; then
     export P2VI_PATCH="$P2VI_PATCH ${0##*/}"
@@ -742,6 +760,18 @@ exit 0
  			return mv;
  		}
 === END COMPAT 231 ===
+=== PATCH2VI COMPAT 232 src=agent.sh ===
+--- /dev/null
++++ b/agent.c
+@@ -3389,6 +3389,7 @@
+ 	preserve(int, xexp, xexp = '%';)
+ 	preserve(int, xexe, xexe = '!';)
+ 	led_modeswap();
++	term_mouse_off();	/* a resumed turn takes the wheel's ESC as a cancel */
+ 	restore(xexe)
+ 	restore(xexp)
+ 	restore(xsep)
+=== END COMPAT 232 ===
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
 index 2ca2790d..af5723b0 100644
