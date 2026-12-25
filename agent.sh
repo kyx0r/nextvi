@@ -2028,12 +2028,12 @@ static void agent_cp_status(sbuf *sb, int cp)
 		total += agent_span_tokens(spans + k);
 	if (cp) {
 		snprintf(ln, sizeof(ln), "Context checkpoint. Your context is "
-			"rebuilt from the session log entries\nbelow, about %.0f "
+			"rebuilt from the session log entries\nbelow, ~%.0f "
 			"tokens. %s\n\n", total, agent_cp_ronly ? "Rate them, then resume." :
 			"Rate them, trim them, then resume.");
 		sbuf_str(sb, ln)
 	} else {
-		snprintf(ln, sizeof(ln), "The session log holds about %.0f "
+		snprintf(ln, sizeof(ln), "The session log holds ~%.0f "
 			"tokens in these entries:\n", total);
 		sbuf_str(sb, ln)
 	}
@@ -13872,7 +13872,7 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..f5200ba1
+index 00000000..7fa601b4
 --- /dev/null
 +++ b/agent.c
 @@ -0,0 +1,5867 @@
@@ -15874,12 +15874,12 @@ index 00000000..f5200ba1
 +		total += agent_span_tokens(spans + k);
 +	if (cp) {
 +		snprintf(ln, sizeof(ln), "Context checkpoint. Your context is "
-+			"rebuilt from the session log entries\nbelow, about %.0f "
++			"rebuilt from the session log entries\nbelow, ~%.0f "
 +			"tokens. %s\n\n", total, agent_cp_ronly ? "Rate them, then resume." :
 +			"Rate them, trim them, then resume.");
 +		sbuf_str(sb, ln)
 +	} else {
-+		snprintf(ln, sizeof(ln), "The session log holds about %.0f "
++		snprintf(ln, sizeof(ln), "The session log holds ~%.0f "
 +			"tokens in these entries:\n", total);
 +		sbuf_str(sb, ln)
 +	}
