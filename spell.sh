@@ -473,7 +473,7 @@ return\|select\|switch\|type\|var\)\)\\\\>", A\(GR1, BL1 \| SYN_BD, YE1\)},.*(	\
 grp 08??-4m 16220reg p OK conf.c:276:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		CY \| SYN_BD \| SYN_BLK, SYN_BE \| SYN_BED\)},
 	\{FT\(md\), "`\[\^`]\*`", A\(CY\)},
-	\{FT\(md\), "\^\(---\+\|\\\\\*\\\\\*\\\\\*\+\|___\+\)\\n\$", A\(BL\)},.*(	\{n_ft, "\[0lewEW]", A\(CY1 \| SYN_BD\)},)
+	\{FT\(md\), "\^\(\?:---\+\|\\\\\*\\\\\*\\\\\*\+\|___\+\)\\n\$", A\(BL\)},.*(	\{n_ft, "\[0lewEW]", A\(CY1 \| SYN_BD\)},)
 	\{n_ft, "1\(\[ \\t]\*\[1-9]\[ \\t]\*\)9", A\(RE1, MA1 \| SYN_BD\)},
 	\{n_ft, "9\[ \\t]\*\(\[1-9]\[ \\t]\*\)1", A\(RE1, MA1 \| SYN_BD\)},9??0?
 grp 09??-8m 16220reg p OK conf.c:276:a92sc %? %@2152sc!'\''00?
@@ -1093,7 +1093,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
-index 2888d7c6..13b7bf2b 100644
+index 2ca2790d..633dacbf 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -2,6 +2,10 @@

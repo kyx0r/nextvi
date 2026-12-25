@@ -4333,7 +4333,7 @@ index c836c94c..76851789 100755
          pgobuild || {
              log "$R" "Failed during step: \"Build \"${BASE##*/}\" using \"$CC\" and PGO\""
 diff --git a/conf.c b/conf.c
-index 2888d7c6..8f6237ef 100644
+index 2ca2790d..beb15f8d 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -377,3 +377,41 @@ char *conf_digraph(int c1, int c2)

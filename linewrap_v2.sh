@@ -7112,7 +7112,7 @@ exit 0
 === END COMPAT 235 ===
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
-index 2888d7c6..3d160ca6 100644
+index 2ca2790d..50012328 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -297,8 +297,8 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},

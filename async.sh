@@ -595,7 +595,7 @@ index c836c94c..9fc634b4 100755
  
  case "$OS" in
 diff --git a/conf.c b/conf.c
-index 2888d7c6..60bc3c41 100644
+index 2ca2790d..3e0cb4a0 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -298,7 +298,7 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
