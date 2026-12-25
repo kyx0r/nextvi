@@ -153,7 +153,6 @@ static struct excmd \{
 '\''2i _EO(ms,
 	term_mouse_off();		/* writes only if it was on */
 	xms = !*arg ? !xms : eo_val(arg);
-	term_mouse_on();
 	return NULL;
 )
 
@@ -186,121 +185,34 @@ int led_attidx\(led_ctx \*x, int off\)
 grp 09??-7m 1220reg p OK led.c:93:a92sc %? %@2152sc!'\''00?
 1;4;8;9??!219reg led.c:932sc %? %@2132sc!0?
 ?0?
-%f+ 	}
-	preserve\(int, xleft, xleft = 0;\)
-	preserve\(int, xtd, xtd = 2;\)
-	key = led_line\(sb, n, ps, &post, 0, &postref, -1,
-			&off, kmap, is, 0, xrow, xtop, flg\);
-	restore\(xtd\)1??0?
+%f+ 	do \{
+		led_printparts\(sb, pre, ps, \*post, postn, poff\);
+		len = sb->s_n;
+		c = term_read\(TK_CTL\('\''l'\''\)\);
+		noredraw:
+		switch \(c\) \{1??0?
 1??+2m 21q0?
-%f+ 	}
-	preserve\(int, xleft, xleft = 0;\)
-	preserve\(int, xtd, xtd = 2;\)4??0?
-4??+2m 2220reg p OK led.c:746:a42sc %? %@2152sc!1q0?
-grp 1%f+ 	}.*?
-	preserve\(int, xleft, xleft = 0;\).*?
-(	preserve\(int, xtd, xtd = 2;\))7??0?
-grp 07??m 2220reg p OK led.c:746:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> 	if \(!is\) \{
-		ins_init\(_is\)
-		is = &_is;.*(		temp_write\(0, sb->s \+ n\);)
-	}
-	return key;8??0?
-grp 08??-8m 2220reg p OK led.c:746:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> 		n = sb->s_n;
-	if \(insert\)
-		sbuf_str\(sb, insert\).*(int led_input\(sbuf \*sb, char \*post, int postn, int row, int flg, int \*pren\))
-\{
-	int ai_max = 128 \* xai;9??0?
-grp 09??-13m 2220reg p OK led.c:746:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg led.c:7462sc %? %@2132sc!0?
-?0?
-%f+ 			&off, kmap, is, 0, xrow, xtop, flg\);
-	restore\(xtd\)
-	restore\(xleft\)
-	if \(key == '\''\\n'\'' && flg & 1\) \{
-		lbuf_dedup\(tempbufs\[0]\.lb, sb->s \+ n, sb->s_n - n\)
-		temp_pos\(0, -1, 0, 0\);1??0?
-1??+2m 31q0?
-%f+ 			&off, kmap, is, 0, xrow, xtop, flg\);
-	restore\(xtd\)
-	restore\(xleft\)4??0?
-4??+2m 3220reg p OK led.c:750:a42sc %? %@2152sc!1q0?
-grp 1%f+ 			&off, kmap, is, 0, xrow, xtop, flg\);.*?
-	restore\(xtd\).*?
-(	restore\(xleft\))7??0?
-grp 07??m 3220reg p OK led.c:750:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> 	if \(!is\) \{
-		ins_init\(_is\)
-		is = &_is;.*(		temp_write\(0, sb->s \+ n\);)
-	}
-	return key;8??0?
-grp 08??-4m 3220reg p OK led.c:750:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> 		n = sb->s_n;
-	if \(insert\)
-		sbuf_str\(sb, insert\).*(int led_input\(sbuf \*sb, char \*post, int postn, int row, int flg, int \*pren\))
-\{
-	int ai_max = 128 \* xai;9??0?
-grp 09??-9m 3220reg p OK led.c:750:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg led.c:7502sc %? %@2132sc!0?
-?0?
-%f+ 	int n, key, ps = 0, crow = xrow, ctop = xtop;
-	char \*postref = NULL;
-	ins_state is;
-	while \(1\) \{
-		ins_init\(is\)
-		key = led_line\(sb, sb->s_n, ps, &post, postn, &postref,1??0?
-1??+2m 41q0?
-%f+ 	int n, key, ps = 0, crow = xrow, ctop = xtop;
-	char \*postref = NULL;
-	ins_state is;4??0?
-4??+2m 4220reg p OK led.c:764:a42sc %? %@2152sc!1q0?
-grp 1%f+ 	int n, key, ps = 0, crow = xrow, ctop = xtop;.*?
-	char \*postref = NULL;.*?
-(	ins_state is;)7??0?
-grp 07??m 4220reg p OK led.c:764:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> int led_input\(sbuf \*sb, char \*post, int postn, int row, int flg, int \*pren\)
-\{
-	int ai_max = 128 \* xai;.*(			ai_max, &xoff, &xkmap, &is, row, crow, ctop, flg\);)
-		if \(key != '\''\\n'\''\) \{
-			\*pren = sb->s_n;8??0?
-grp 08??-4m 4220reg p OK led.c:764:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> 	}
-	return key;
-}.*(			if \(!xled\) \{)
-				xoff = uc_slen\(sb->s\+ps\);
-				sbufn_str\(sb, post\)9??0?
-grp 09??-7m 4220reg p OK led.c:764:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg led.c:7642sc %? %@2132sc!0?
-?0?
-%f+ 				sb->s\[\*pren] = \*post;
-			free\(postref\);
-			xrow = crow;
-			return key;
-		}
-		sbuf_chr\(sb, key\)1??0?
-1??+2m 51q0?
-%f+ 				sb->s\[\*pren] = \*post;
-			free\(postref\);
-			xrow = crow;4??0?
-4??+2m 5220reg p OK led.c:777:a42sc %? %@2152sc!1q0?
-grp 1%f+ 				sb->s\[\*pren] = \*post;.*?
-			free\(postref\);.*?
-(			xrow = crow;)7??0?
-grp 07??m 5220reg p OK led.c:777:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> 				xoff = uc_slen\(sb->s\+ps\);
-				sbufn_str\(sb, post\)
-			} else.*(		led_printparts\(sb, -1, ps, "", 0, &xoff\);)
-		term_chr\('\''\\n'\''\);
-		term_room\(1\);8??0?
-grp 08??-4m 5220reg p OK led.c:777:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> 		if \(key != '\''\\n'\''\) \{
-			\*pren = sb->s_n;
-			if \(!xled\) \{.*(		crow\+\+;)
-		n = ps;
-		ps = sb->s_n;9??0?
-grp 09??-7m 5220reg p OK led.c:777:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg led.c:7772sc %? %@2132sc!0?
+%f+ 	do \{
+		led_printparts\(sb, pre, ps, \*post, postn, poff\);
+		len = sb->s_n;4??0?
+4??+2m 2220reg p OK led.c:504:a42sc %? %@2152sc!1q0?
+grp 1%f+ 	do \{.*?
+		led_printparts\(sb, pre, ps, \*post, postn, poff\);.*?
+(		len = sb->s_n;)7??0?
+grp 07??m 2220reg p OK led.c:504:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> 	char \*cs;
+	int len, c, i;
+	sbuf \*reg;.*(		case TK_CTL\('\''h'\''\):)
+			c = 127;
+		case 127:8??0?
+grp 08??-4m 2220reg p OK led.c:504:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f> static int led_line\(sbuf \*sb, int pre, int ps, char \*\*post, int postn, char \*\*postref,
+	int ai_max, int \*poff, int \*kmap, ins_state \*is, int orow, int crow, int ctop, int flg\)
+\{.*(				sbuf_cut\(sb, led_lastchar\(sb->s \+ pre\) \+ pre\))
+			else
+				return c;9??0?
+grp 09??-8m 2220reg p OK led.c:504:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg led.c:5042sc %? %@2132sc!0?
 '\''1i /* map terminal column number to cursor horizontal position (inverse of led_pos) */
 int led_col(char *s, int col)
 {
@@ -310,14 +222,8 @@ int led_col(char *s, int col)
 }
 
 ??!219reg led.c:93:m12sc %? %@2142sc!0?
-'\''2i 	term_mouse_off();
-??!219reg led.c:746:m22sc %? %@2142sc!0?
-'\''3i 	term_mouse_on();
-??!219reg led.c:750:m32sc %? %@2142sc!0?
-'\''4i 	term_mouse_off();
-??!219reg led.c:764:m42sc %? %@2142sc!0?
-'\''5i 			term_mouse_on();
-??!219reg led.c:777:m52sc %? %@2142sc!b3m!%ya 98?0?
+'\''2i 		term_mouse_off();	/* the wheel is the terminal'\''s at any prompt */
+??!219reg led.c:504:m22sc %? %@2142sc!b3m!%ya 98?0?
 %f> static struct termios termios;
 struct pollfd term_ufd = \{STDIN_FILENO, POLLIN};
 sbuf \*term_sbuf;1??0?
@@ -326,62 +232,33 @@ sbuf \*term_sbuf;1??0?
 4??m 1220reg p OK term.c:0:a42sc %? %@2152sc!fr 98fr 980?
 1;4??!219reg term.c:02sc %? %@2132sc!0?
 ?0?
-%f+ 	}
-	xcols = xcols \? xcols : 80;
-	xrows = xrows \? xrows : 25;
-}
-
-void term_done\(void\)1??0?
-1??+2m 21q0?
-%f+ 	}
-	xcols = xcols \? xcols : 80;
-	xrows = xrows \? xrows : 25;4??0?
-4??+2m 2220reg p OK term.c:34:a42sc %? %@2152sc!1q0?
-grp 1%f+ 	}.*?
-	xcols = xcols \? xcols : 80;.*?
-(	xrows = xrows \? xrows : 25;)7??0?
-grp 07??m 2220reg p OK term.c:34:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> 			xrows = atoi\(s\);
-		if \(\(s = getenv\("COLUMNS"\)\)\)
-			xcols = atoi\(s\);.*(void term_clean\(void\))
-\{
-	term_write\("\\x1b\[2J", 4\)	/\* clear screen \*/8??0?
-grp 08??-12m 2220reg p OK term.c:34:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> 		xrows = win\.ws_row;
-	} else \{
-		if \(\(s = getenv\("LINES"\)\)\).*(void term_suspend\(void\))
-\{
-	if \(xvis & 8\)9??0?
-grp 09??-18m 2220reg p OK term.c:34:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg term.c:342sc %? %@2132sc!0?
-?0?
 %f+ \{
 	if \(!term_sbuf\)
 		return;
 	term_commit\(\);
 	sbuf_free\(term_sbuf\)
 	tcsetattr\(term_ufd\.fd, 0, &termios\);1??0?
-1??+2m 31q0?
+1??+2m 21q0?
 %f+ \{
 	if \(!term_sbuf\)
 		return;4??0?
-4??+2m 3220reg p OK term.c:40:a42sc %? %@2152sc!1q0?
+4??+2m 2220reg p OK term.c:40:a42sc %? %@2152sc!1q0?
 grp 1%f+ \{.*?
 	if \(!term_sbuf\).*?
 (		return;)7??0?
-grp 07??m 3220reg p OK term.c:40:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> 			xrows = atoi\(s\);
-		if \(\(s = getenv\("COLUMNS"\)\)\)
-			xcols = atoi\(s\);.*(void term_clean\(void\))
+grp 07??m 2220reg p OK term.c:40:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> 	xcols = xcols \? xcols : 80;
+	xrows = xrows \? xrows : 25;
+}.*(void term_clean\(void\))
 \{
 	term_write\("\\x1b\[2J", 4\)	/\* clear screen \*/8??0?
-grp 08??-6m 3220reg p OK term.c:40:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> 		xrows = win\.ws_row;
-	} else \{
-		if \(\(s = getenv\("LINES"\)\)\).*(void term_suspend\(void\))
+grp 08??-6m 2220reg p OK term.c:40:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f> 		if \(\(s = getenv\("COLUMNS"\)\)\)
+			xcols = atoi\(s\);
+	}.*(void term_suspend\(void\))
 \{
 	if \(xvis & 8\)9??0?
-grp 09??-12m 3220reg p OK term.c:40:a92sc %? %@2152sc!'\''00?
+grp 09??-12m 2220reg p OK term.c:40:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg term.c:402sc %? %@2132sc!0?
 ?0?
 %f+ 	tibuf_cnt \+= n;
@@ -390,46 +267,49 @@ void term_done\(void\)1??0?
 int term_read\(int winch\)
 \{
 	int cw;1??0?
-1??+2m 41q0?
+1??+2m 31q0?
 %f+ 	tibuf_cnt \+= n;
 }
 
 4??0?
-4??+2m 4220reg p OK term.c:141:a42sc %? %@2152sc!1q0?
+4??+2m 3220reg p OK term.c:141:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		tibuf_prev = tibuf_pos;
 	} else
 		memcpy\(tibuf \+ tibuf_cnt, s, n\);.*(	if \(tibuf_pos >= tibuf_cnt\) \{)
 		if \(texec\) \{
 			xquit = !xquit \? 1 : xquit;8??0?
-grp 08??-4m 4220reg p OK term.c:141:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 3220reg p OK term.c:141:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			tibuf_cnt - tibuf_pos - texec_n\);
 		memcpy\(tibuf \+ tibuf_pos \+ texec_n, s, n\);
 		texec_n \+= n;.*(			if \(texec == '\''&'\''\))
 				goto err;
 		}9??0?
-grp 09??-7m 4220reg p OK term.c:141:a92sc %? %@2152sc!'\''00?
+grp 09??-7m 3220reg p OK term.c:141:a92sc %? %@2152sc!'\''00?
 1;4;8;9??!219reg term.c:1412sc %? %@2132sc!0?
 '\''1-1i int xmouse_col, xmouse_row;
+static int mouse_on;		/* the terminal is tracking the mouse */
 /* mouse tracking is a normal mode feature and its escapes are written
  * straight to stdout, so ex mode, whose stdout is often a pipe, is out */
 void term_mouse_on(void)
 {
-	if (xms && !(xvis & 2))
+	if (xms && !mouse_on && !(xvis & 2)) {
 		write(1, "\x1b[?1000h\x1b[?1006h", 16);
+		mouse_on = 1;
+	}
 }
 
 void term_mouse_off(void)
 {
-	if (xms && !(xvis & 2))
+	if (mouse_on) {
 		write(1, "\x1b[?1000l\x1b[?1006l", 16);
+		mouse_on = 0;
+	}
 }
 
 ??!219reg term.c:0:m12sc %? %@2142sc!0?
-'\''2i 	term_mouse_on();
-??!219reg term.c:34:m22sc %? %@2142sc!0?
-'\''3i 	term_mouse_off();
-??!219reg term.c:40:m32sc %? %@2142sc!0?
-'\''4i /* Fill tibuf up to index i, pulling from the terminal without ever blocking.
+'\''2i 	term_mouse_off();
+??!219reg term.c:40:m22sc %? %@2142sc!0?
+'\''3i /* Fill tibuf up to index i, pulling from the terminal without ever blocking.
  * The loop guard is term_pending() for that byte: it is already in tibuf
  * (pushback included) or the fd has one ready now. Returns 0 otherwise. */
 static int mouse_pull(unsigned int i)
@@ -511,7 +391,7 @@ int term_try_mouse(void)
 	return 0;
 }
 
-??!219reg term.c:141:m42sc %? %@2142sc!b4m!%ya 98?0?
+??!219reg term.c:141:m32sc %? %@2142sc!b4m!%ya 98?0?
 %f> 	vi_drawmsg_mpt\(vi_msg\)
 }
 
@@ -566,6 +446,35 @@ static int vi_region\(int cmd, int \*row, int \*off\)
 		else9??0?
 grp 09??-7m 2220reg p OK vi.c:492:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg vi.c:4922sc %? %@2132sc!0?
+?0?
+%f+ 		int oleft = xleft;
+		ticmd_pos = 0;
+		vi_mod = 0;
+		vi_ybuf = vi_yankbuf\(TK_CTL\('\''l'\''\)\);
+		vi_arg = vi_prefix\(\);
+		term_dec\(\)1??0?
+1??+2m 31q0?
+%f+ 		int oleft = xleft;
+		ticmd_pos = 0;
+		vi_mod = 0;4??0?
+4??+2m 3220reg p OK vi.c:1152:a42sc %? %@2152sc!1q0?
+grp 1%f+ 		int oleft = xleft;.*?
+		ticmd_pos = 0;.*?
+(		vi_mod = 0;)7??0?
+grp 07??m 3220reg p OK vi.c:1152:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> 		int orow = nrow;
+		int ooff = noff;
+		int otop = xtop;.*(		if \(vi_lnnum == 1\) \{)
+			vi_lnnum = 0;
+			vi_lncol = 0;8??0?
+grp 08??-4m 3220reg p OK vi.c:1152:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f> 	while \(!xquit\) \{
+		int nrow = xrow;
+		int noff = xoff;.*(		if \(xmpt == 1\) \{)
+			xmpt = 0;
+			if \(syn_scdirl > 0\)9??0?
+grp 09??-9m 3220reg p OK vi.c:1152:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg vi.c:11522sc %? %@2132sc!0?
 '\''1i static void vi_scrollforward(int cnt);
 static void vi_scrollbackward(int cnt);
 
@@ -595,7 +504,9 @@ static void vi_scrollbackward(int cnt);
 		} else if (r == 2)	/* stray release from a prior click; restart */
 			return -1;
 	}
-??!219reg vi.c:492:m22sc %? %@2142sc!b5m!%ya 98?0?
+??!219reg vi.c:492:m22sc %? %@2142sc!0?
+'\''3i 		term_mouse_on();
+??!219reg vi.c:1152:m32sc %? %@2142sc!b5m!%ya 98?0?
 %f> void term_kill\(void\);
 void term_room\(int n\);
 int term_read\(int winch\);
@@ -833,7 +744,7 @@ exit 0
 === END COMPAT 231 ===
 === PATCH2VI PATCH ===
 diff --git a/conf.c b/conf.c
-index 2888d7c6..129d1629 100644
+index 2ca2790d..af5723b0 100644
 --- a/conf.c
 +++ b/conf.c
 @@ -297,7 +297,7 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
@@ -846,7 +757,7 @@ index 2888d7c6..129d1629 100644
  (?:g!?|s)[ \t]?(.)?|q!?|reg?\\+?|rd?|w(?:q!|[q!])?|u[czbd]|x!?|ya[!+]?|cm!?|cd?)?",
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
 diff --git a/ex.c b/ex.c
-index 2d8518dd..00a9d0cd 100644
+index 2d8518dd..1ff343e9 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -1,3 +1,4 @@
@@ -854,21 +765,20 @@ index 2d8518dd..00a9d0cd 100644
  int xleft;			/* the first visible column */
  int xvis;			/* startup flags */
  int xai = 1;			/* autoindent option */
-@@ -1732,6 +1733,13 @@ _EO(left,
+@@ -1732,6 +1733,12 @@ _EO(left,
  	return NULL;
  )
  
 +_EO(ms,
 +	term_mouse_off();		/* writes only if it was on */
 +	xms = !*arg ? !xms : eo_val(arg);
-+	term_mouse_on();
 +	return NULL;
 +)
 +
  #undef EO
  #define EO(opt) {#opt, eo_##opt}
  
-@@ -1785,6 +1793,7 @@ static struct excmd {
+@@ -1785,6 +1792,7 @@ static struct excmd {
  	{"g!", ec_glob},
  	{"g", ec_glob},
  	EO(mpt),
@@ -877,7 +787,7 @@ index 2d8518dd..00a9d0cd 100644
  	{"m", ec_mark},
  	{"q!", ec_quit},
 diff --git a/led.c b/led.c
-index 4893a07e..be5f6387 100644
+index 4893a07e..e7412afa 100644
 --- a/led.c
 +++ b/led.c
 @@ -91,6 +91,14 @@ int led_pos(char *s, int pos)
@@ -895,66 +805,43 @@ index 4893a07e..be5f6387 100644
  /* map a character offset in x->s0 to its x->att index; -1 if not visible */
  int led_attidx(led_ctx *x, int off)
  {
-@@ -744,10 +752,12 @@ int led_prompt(sbuf *sb, char *insert, int *kmap, ins_state *is, int ps, int flg
- 	}
- 	preserve(int, xleft, xleft = 0;)
- 	preserve(int, xtd, xtd = 2;)
-+	term_mouse_off();
- 	key = led_line(sb, n, ps, &post, 0, &postref, -1,
- 			&off, kmap, is, 0, xrow, xtop, flg);
- 	restore(xtd)
- 	restore(xleft)
-+	term_mouse_on();
- 	if (key == '\n' && flg & 1) {
- 		lbuf_dedup(tempbufs[0].lb, sb->s + n, sb->s_n - n)
- 		temp_pos(0, -1, 0, 0);
-@@ -762,6 +772,7 @@ int led_input(sbuf *sb, char *post, int postn, int row, int flg, int *pren)
- 	int n, key, ps = 0, crow = xrow, ctop = xtop;
- 	char *postref = NULL;
- 	ins_state is;
-+	term_mouse_off();
- 	while (1) {
- 		ins_init(is)
- 		key = led_line(sb, sb->s_n, ps, &post, postn, &postref,
-@@ -775,6 +786,7 @@ int led_input(sbuf *sb, char *post, int postn, int row, int flg, int *pren)
- 				sb->s[*pren] = *post;
- 			free(postref);
- 			xrow = crow;
-+			term_mouse_on();
- 			return key;
- 		}
- 		sbuf_chr(sb, key)
+@@ -502,6 +510,7 @@ static int led_line(sbuf *sb, int pre, int ps, char **post, int postn, char **po
+ 	do {
+ 		led_printparts(sb, pre, ps, *post, postn, poff);
+ 		len = sb->s_n;
++		term_mouse_off();	/* the wheel is the terminal's at any prompt */
+ 		c = term_read(TK_CTL('l'));
+ 		noredraw:
+ 		switch (c) {
 diff --git a/term.c b/term.c
-index 4e11ec2f..1716b30f 100644
+index 4e11ec2f..01da0de5 100644
 --- a/term.c
 +++ b/term.c
-@@ -1,3 +1,18 @@
+@@ -1,3 +1,23 @@
 +int xmouse_col, xmouse_row;
++static int mouse_on;		/* the terminal is tracking the mouse */
 +/* mouse tracking is a normal mode feature and its escapes are written
 + * straight to stdout, so ex mode, whose stdout is often a pipe, is out */
 +void term_mouse_on(void)
 +{
-+	if (xms && !(xvis & 2))
++	if (xms && !mouse_on && !(xvis & 2)) {
 +		write(1, "\x1b[?1000h\x1b[?1006h", 16);
++		mouse_on = 1;
++	}
 +}
 +
 +void term_mouse_off(void)
 +{
-+	if (xms && !(xvis & 2))
++	if (mouse_on) {
 +		write(1, "\x1b[?1000l\x1b[?1006l", 16);
++		mouse_on = 0;
++	}
 +}
 +
  static struct termios termios;
  struct pollfd term_ufd = {STDIN_FILENO, POLLIN};
  sbuf *term_sbuf;
-@@ -32,12 +47,14 @@ void term_init(void)
- 	}
- 	xcols = xcols ? xcols : 80;
- 	xrows = xrows ? xrows : 25;
-+	term_mouse_on();
- }
- 
- void term_done(void)
+@@ -38,6 +58,7 @@ void term_done(void)
  {
  	if (!term_sbuf)
  		return;
@@ -962,7 +849,7 @@ index 4e11ec2f..1716b30f 100644
  	term_commit();
  	sbuf_free(term_sbuf)
  	tcsetattr(term_ufd.fd, 0, &termios);
-@@ -139,6 +156,88 @@ void term_push(char *s, unsigned int n)
+@@ -139,6 +160,88 @@ void term_push(char *s, unsigned int n)
  	tibuf_cnt += n;
  }
  
@@ -1052,7 +939,7 @@ index 4e11ec2f..1716b30f 100644
  {
  	int cw;
 diff --git a/vi.c b/vi.c
-index 4ced92f0..209e7238 100644
+index 4ced92f0..e477874d 100644
 --- a/vi.c
 +++ b/vi.c
 @@ -479,6 +479,9 @@ static void vc_status(int type)
@@ -1097,6 +984,14 @@ index 4ced92f0..209e7238 100644
  	switch (mv) {
  	case ',':
  	case ';':
+@@ -1150,6 +1178,7 @@ void vi(int init)
+ 		int oleft = xleft;
+ 		ticmd_pos = 0;
+ 		vi_mod = 0;
++		term_mouse_on();
+ 		vi_ybuf = vi_yankbuf(TK_CTL('l'));
+ 		vi_arg = vi_prefix();
+ 		term_dec()
 diff --git a/vi.h b/vi.h
 index c23da595..9fa3b21d 100644
 --- a/vi.h
