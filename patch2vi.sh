@@ -16,6 +16,7 @@ extract_compats [file.sh]
 dump_patch file.sh
 view_patch file.sh
 dump_commit [commit] [file.sh ...]
+dump_changes [commit] [file.sh ...]
 view_commit [commit] [file.sh ...]
 compat_order [README]
 compat_check [max]
@@ -93,6 +94,14 @@ EOF
 view_patch file.sh
 Write dump_patch's output to /tmp/<base>.patch (./<base>.patch if /tmp
 is not writable) and open it in $EDITOR, else ./vi, else vi.
+EOF
+		;;
+	dump_changes) cat <<'EOF'
+dump_changes [commit] [file.sh ...]
+Like dump_commit, but shows only changes to what the stored patches add
+or remove. Shifted hunk headers, index lines and reworded context are
+not marked as changes; the new text is shown as context. The header of
+a hunk that was dropped is kept, to tell where it was.
 EOF
 		;;
 	dump_commit|view_commit) cat <<'EOF'
@@ -837,11 +846,13 @@ view_patch() (
 )
 
 # Like git diff <commit>^ <commit>, restricted to stored patches and compat diffs.
-# Usage: p2v_commit pager-option [commit] [file.sh ...] (commit defaults to HEAD)
+# Usage: p2v_commit pager-option quiet [commit] [file.sh ...] (commit defaults to HEAD)
+# quiet non-empty: hide changes to the patches' context, @@ and index lines
 p2v_commit() (
 	set -e
 	pager=$1
-	shift
+	quiet=$2
+	shift 2
 	commit=$(git rev-parse --verify "${1:-HEAD}^{commit}")
 	[ "$#" -eq 0 ] || shift
 	[ "$#" -gt 0 ] || set -- '*.sh'
@@ -861,6 +872,19 @@ patch { print; next }
 compat && $0 == end { compat = 0; next }
 compat { print }
 EOF
+	# Reads a full-context diff of two extracts and prints the old one with
+	# the new one's text wherever only noise differs, so that diffing it
+	# against the new one leaves the real changes.
+	cat > "$work/quiet.awk" <<'EOF'
+!body { if (/^@@ /) body = 1; next }
+/^\\/ { next }
+{ op = substr($0, 1, 1); l = substr($0, 2); noise = l ~ /^( |@@ |index |$)/ }
+op != "-" { hdr = "" }
+op == "-" && noise { if (l ~ /^@@ /) hdr = l; next }
+op == "+" && !noise { next }
+hdr != "" { print hdr; hdr = "" }	# a dropped hunk: keep where it was
+{ print l }
+EOF
 	root=$(git rev-parse --show-toplevel)
 	command cd "$root"
 	mkdir "$work/a" "$work/b"
@@ -877,6 +901,11 @@ EOF
 			git show "$commit:$s" > "$work/new"
 		fi
 		awk -f "$work/extract.awk" "$work/new" > "$work/b/$s"
+		[ -n "$quiet" ] || continue
+		git --no-pager diff --no-index --no-color --no-ext-diff -U1000000 \
+			-- "$work/a/$s" "$work/b/$s" > "$work/full" || [ "$?" -eq 1 ]
+		[ -s "$work/full" ] || continue
+		awk -f "$work/quiet.awk" "$work/full" > "$work/a/$s"
 	done < "$work/files"
 	command cd "$work"
 	status=0
@@ -884,9 +913,11 @@ EOF
 	[ "$status" -le 1 ]
 )
 
-dump_commit() { p2v_commit --no-pager "$@"; }
+dump_commit() { p2v_commit --no-pager "" "$@"; }
 
-view_commit() { p2v_commit --paginate "$@"; }
+dump_changes() { p2v_commit --no-pager 1 "$@"; }
+
+view_commit() { p2v_commit --paginate "" "$@"; }
 
 # The origins script $1 depends on, out of the edge list compat_order builds.
 p2v_deps() { awk -v s="$1" '$1 == s && NF > 1 { print $2 }' "$P2VITMP.edges"; }
