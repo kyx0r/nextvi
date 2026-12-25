@@ -188,8 +188,9 @@ EOF
 	rebuild_all) cat <<'EOF'
 rebuild_all [1]
 rebuild every generated script, committing each as "<s>: rebuild";
-stops at the first failure. Needs a clean tree. The commits are then
-squashed into one staged change, unless the argument is 1.
+stops at the first failure, except SKIPPED scripts in a
+nextvi tree. Needs a clean tree. The commits are then squashed
+into one staged change, unless the argument is 1.
 EOF
 		;;
 	commit_chain) cat <<'EOF'
@@ -1603,6 +1604,11 @@ regen_all() (
 rebuild_all() (
 	IFS=$P2VIFS
 	n=0
+	skipped=
+	chain_only=
+	if head -n 1 README 2>/dev/null | grep -q '^NEXTVI PATCHES$'; then
+		chain_only="advagent.sh bgagent.sh bgagent_epoch.sh ep_swap.sh subagent.sh"
+	fi
 	if [ -n "$(git status --porcelain)" ]; then
 		echo "DIRTY TREE: commit or stash first" >&2
 		return 1
@@ -1611,6 +1617,13 @@ rebuild_all() (
 	for s in $(p2v_scripts)
 	do
 		if ! rebuild "$s"; then
+			case " $chain_only " in
+			*" $s "*)	printf "%s\n" "SKIPPED: $s, needs other scripts first" >&2
+					skipped="$skipped $s"
+					git checkout -- .
+					p2v_dropnew "$(p2v_newfiles)"
+					continue ;;
+			esac
 			printf "%s\n" "STOPPED: $s, $n rebuilt before it" >&2
 			return 1
 		fi
@@ -1627,4 +1640,5 @@ rebuild_all() (
 		git reset HEAD~$n
 		git add .
 	fi
+	[ -n "$skipped" ] && printf "%s\n" "SKIPPED:$skipped" >&2
 )
