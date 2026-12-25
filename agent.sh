@@ -86,14 +86,14 @@ static char agent_pack_retry[] =
 	"You returned control, but no summary was recorded.\n"
 	"Record it with asum in one ex call. Text after \"asum \" is\n"
 	"literal; newlines separate lines; no terminator.\n"
-	"Example: a three-line summary\n"
+	"Example: record a summary\n"
 	"asum Goal: ...\nDone: ...\nNext: ...";
 /* Pack prompts carry the asum usage because its spec is not deferred. */
 static char agent_pack_example[] =
 	"\nRecord the summary with asum in one ex call. Text after \"asum \" is\n"
 	"literal; newlines separate lines; no terminator. A later asum replaces\n"
 	"the summary.\n"
-	"Example: a three-line summary\n"
+	"Example: record a summary\n"
 	"asum Goal: ...\nDone: ...\nNext: ...\n\n";
 /* Messages JSON of the last request, and its bytes shared with the one before. */
 static char *agent_prev;
@@ -5572,13 +5572,13 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
 			"N[,M]aget[parts] prints entries N through M with their headers,\n"
 			"trimmed ones included, kept in full; parts selects part indexes or\n"
 			"roles. Use it when the summary needs details.\n"
-			"Example: print the commands of entries 20 through 80\n"
-			"20,80aget EX\n" :
+			"Example: print the commands of entries N through M\n"
+			"N,Maget EX\n" :
 			"N[,M]aget[parts] prints entries N through M with their headers;\n"
 			"parts selects part indexes or roles.\n"
 			"Use it when the summary needs details.\n"
-			"Example: print the commands of entries 20 through 80\n"
-			"20,80aget EX\n");
+			"Example: print the commands of entries N through M\n"
+			"N,Maget EX\n");
 	free(spans);
 	sbuf_chr(task, '\''\n'\'')
 	sbuf_str(task, *arg ? arg : "Summarize identifying the key goals, decisions, changes,\n"
@@ -13839,7 +13839,7 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..3cbc78bb
+index 00000000..37057fee
 --- /dev/null
 +++ b/agent.c
 @@ -0,0 +1,5836 @@
@@ -13899,14 +13899,14 @@ index 00000000..3cbc78bb
 +	"You returned control, but no summary was recorded.\n"
 +	"Record it with asum in one ex call. Text after \"asum \" is\n"
 +	"literal; newlines separate lines; no terminator.\n"
-+	"Example: a three-line summary\n"
++	"Example: record a summary\n"
 +	"asum Goal: ...\nDone: ...\nNext: ...";
 +/* Pack prompts carry the asum usage because its spec is not deferred. */
 +static char agent_pack_example[] =
 +	"\nRecord the summary with asum in one ex call. Text after \"asum \" is\n"
 +	"literal; newlines separate lines; no terminator. A later asum replaces\n"
 +	"the summary.\n"
-+	"Example: a three-line summary\n"
++	"Example: record a summary\n"
 +	"asum Goal: ...\nDone: ...\nNext: ...\n\n";
 +/* Messages JSON of the last request, and its bytes shared with the one before. */
 +static char *agent_prev;
@@ -19385,13 +19385,13 @@ index 00000000..3cbc78bb
 +			"N[,M]aget[parts] prints entries N through M with their headers,\n"
 +			"trimmed ones included, kept in full; parts selects part indexes or\n"
 +			"roles. Use it when the summary needs details.\n"
-+			"Example: print the commands of entries 20 through 80\n"
-+			"20,80aget EX\n" :
++			"Example: print the commands of entries N through M\n"
++			"N,Maget EX\n" :
 +			"N[,M]aget[parts] prints entries N through M with their headers;\n"
 +			"parts selects part indexes or roles.\n"
 +			"Use it when the summary needs details.\n"
-+			"Example: print the commands of entries 20 through 80\n"
-+			"20,80aget EX\n");
++			"Example: print the commands of entries N through M\n"
++			"N,Maget EX\n");
 +	free(spans);
 +	sbuf_chr(task, '\n')
 +	sbuf_str(task, *arg ? arg : "Summarize identifying the key goals, decisions, changes,\n"
