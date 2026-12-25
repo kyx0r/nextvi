@@ -2505,13 +2505,12 @@ static char *agent_fork_open(void)
 		"fork question.\n~%.0f", agent_tokens_at(agent_cp.bytes));
 	if (xaco)
 		k += sprintf(s + k, "/%d", xaco);
-	sprintf(s + k, " tokens.\nYou may hand the rest of the work to a "
-		"subagent: it runs on the same model and endpoint with a fresh "
-		"context, logs to b-9, and its last message is joined back here.\n"
+	sprintf(s + k, " tokens.\nYou may hand the rest of the work to a subagent.\n"
+		"It runs with a fresh context, logs to b-9, and its last message is joined back here.\n"
 		"Call the ex tool: command afork [instructions] to fork now, or "
 		"apass N to defer the question for N tokens.\n"
-		"Example ex command to fork now:\nafork instructions\n"
-		"Example ex command to defer it for 5000 tokens:\napass 5000");
+		"Example: fork now\nafork instructions\n"
+		"Example: defer it for 5000 tokens\napass 5000");
 	return s;
 }
 
@@ -4891,7 +4890,7 @@ exit 0
 === END COMPAT 231 ===
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 90308a7b..0a510bdb 100644
+index 90308a7b..719ac373 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -4,14 +4,14 @@ static unsigned long agent_epoch, agent_serial;
@@ -5174,7 +5173,7 @@ index 90308a7b..0a510bdb 100644
  }
  
  /* Whether to refuse ending the checkpoint for unrated turns: up to twice in
-@@ -2131,11 +2189,34 @@ static char *agent_budget_open(void)
+@@ -2131,11 +2189,33 @@ static char *agent_budget_open(void)
  	return s;
  }
  
@@ -5189,13 +5188,12 @@ index 90308a7b..0a510bdb 100644
 +		"fork question.\n~%.0f", agent_tokens_at(agent_cp.bytes));
 +	if (xaco)
 +		k += sprintf(s + k, "/%d", xaco);
-+	sprintf(s + k, " tokens.\nYou may hand the rest of the work to a "
-+		"subagent: it runs on the same model and endpoint with a fresh "
-+		"context, logs to b-9, and its last message is joined back here.\n"
++	sprintf(s + k, " tokens.\nYou may hand the rest of the work to a subagent.\n"
++		"It runs with a fresh context, logs to b-9, and its last message is joined back here.\n"
 +		"Call the ex tool: command afork [instructions] to fork now, or "
 +		"apass N to defer the question for N tokens.\n"
-+		"Example ex command to fork now:\nafork instructions\n"
-+		"Example ex command to defer it for 5000 tokens:\napass 5000");
++		"Example: fork now\nafork instructions\n"
++		"Example: defer it for 5000 tokens\napass 5000");
 +	return s;
 +}
 +
@@ -5212,7 +5210,7 @@ index 90308a7b..0a510bdb 100644
  	char note[64];
  	agent_cp_outer = agent_cp;
  	agent_cp = (struct agent_cp){.kind = kind, .base = -1, .left = INT_MAX,
-@@ -2146,11 +2227,14 @@ static void agent_checkpoint_begin(double tokens, int kind)
+@@ -2146,11 +2226,14 @@ static void agent_checkpoint_begin(double tokens, int kind)
  	if (agent_cp.logbuf == 3)
  		agent_entries[0] = agent_turn[0] = 0;
  	/* The opening message explains these; do not defer them for specs. */
@@ -5228,7 +5226,7 @@ index 90308a7b..0a510bdb 100644
  	else
  		snprintf(note, sizeof(note), "[%s %s ~%.0f tokens]\n",
  			agent_cp_ronly ? "aclr" : "acl",
-@@ -2383,12 +2467,14 @@ static void agent_think_ask(cJSON *root, double tokens)
+@@ -2383,12 +2466,14 @@ static void agent_think_ask(cJSON *root, double tokens)
  		sbuf_str(sb, "\n\"\"\"\n")
  	}
  	if (!agent_think_empty)
@@ -5245,7 +5243,7 @@ index 90308a7b..0a510bdb 100644
  		agent_think_empty ? "reply again under the same cap" :
  		"keep the reply as it is";
  	snprintf(line, sizeof(line), "Call the ex tool with "
-@@ -2444,6 +2530,9 @@ static void agent_cp_build(void)
+@@ -2444,6 +2529,9 @@ static void agent_cp_build(void)
  	if (!agent_cp.open && agent_cp.kind == PH_BUDGET) {
  		agent_cp.open = agent_budget_open();
  		agent_log("USER", agent_cp.open);
@@ -5255,7 +5253,7 @@ index 90308a7b..0a510bdb 100644
  	} else if (!agent_cp.open) {
  		sbuf_smake(sb, 1024)
  		agent_cp_status(sb, 1);
-@@ -2459,8 +2548,11 @@ static void agent_cp_build(void)
+@@ -2459,8 +2547,11 @@ static void agent_cp_build(void)
  		cJSON_AddItemToArray(agent_messages,
  			cJSON_Duplicate(agent_cp.lead, 1));
  		cJSON_ArrayForEach(m, calls) {
@@ -5269,7 +5267,7 @@ index 90308a7b..0a510bdb 100644
  			cJSON_AddStringToObject(result, "tool_call_id",
  				cJSON_GetStringValue(cJSON_GetObjectItem(m, "id")));
  			cJSON_AddItemToArray(agent_messages, result);
-@@ -2511,6 +2603,33 @@ static void agent_checkpoint_end(void)
+@@ -2511,6 +2602,33 @@ static void agent_checkpoint_end(void)
  		agent_output(note);
  		return;
  	}
@@ -5303,7 +5301,7 @@ index 90308a7b..0a510bdb 100644
  	agent_acl_budget[r] = 0;
  	/* Only trims edit b-4: a rate-only checkpoint keeps the context as
  	 * sent, so the server cache continues from it. */
-@@ -2826,9 +2945,14 @@ static void agent_key(int c)
+@@ -2826,9 +2944,14 @@ static void agent_key(int c)
  	if (c == TK_CTL('c'))
  		agent_cancel = 1;
  	if (c == 27 && !agent_cancel) {
@@ -5318,7 +5316,7 @@ index 90308a7b..0a510bdb 100644
  	}
  	if (c == TK_CTL('o'))
  		agent_pause = 1;
-@@ -3707,12 +3831,15 @@ static void agent_run_calls(cJSON *calls)
+@@ -3707,12 +3830,15 @@ static void agent_run_calls(cJSON *calls)
  		agent_turn_part(2 + 2 * index, cJSON_IsString(command) ?
  			command->valuestring : "invalid tool call");
  		if (!index)
@@ -5335,7 +5333,7 @@ index 90308a7b..0a510bdb 100644
  		else if (!cJSON_IsString(name) ||
  				strcmp(name->valuestring, "ex"))
  			err = "unknown tool (expected ex)";
-@@ -3807,7 +3934,7 @@ static void agent_run_loop(const char *input)
+@@ -3807,7 +3933,7 @@ static void agent_run_loop(const char *input)
  			agent_reparse();
  		/* All of these come before aco, and wait for the reply that
  		 * replaces a withheld one: its cap and note are not for them. */
@@ -5344,7 +5342,7 @@ index 90308a7b..0a510bdb 100644
  			agent_acl_run();
  		agent_cp_asked = 0;
  		/* aco: only complete tool batches get here. Pack agents never
-@@ -3816,7 +3943,8 @@ static void agent_run_loop(const char *input)
+@@ -3816,7 +3942,8 @@ static void agent_run_loop(const char *input)
  		if (compacted && agent_tokens() < xaco)
  			compacted = 0;
  		if (xaco && !compacted && !agent_pack.on && agent_logbuf == 3 &&
@@ -5354,7 +5352,7 @@ index 90308a7b..0a510bdb 100644
  			if (!agent_autocompact() || epoch != agent_epoch || xquit)
  				return;
  			/* The pack conversation is gone; the resumed request gets a
-@@ -3828,6 +3956,32 @@ static void agent_run_loop(const char *input)
+@@ -3828,6 +3955,32 @@ static void agent_run_loop(const char *input)
  			agent_rounds = 0;
  			serial = agent_serial;
  		}
@@ -5387,7 +5385,7 @@ index 90308a7b..0a510bdb 100644
  		/* The goal question waits out a checkpoint or budget check:
  		 * their opening would follow it as a second user message. */
  		if (goal_due && !agent_cp.kind) {
-@@ -3967,9 +4121,11 @@ static void agent_run_loop(const char *input)
+@@ -3967,9 +4120,11 @@ static void agent_run_loop(const char *input)
  		if (noted)
  			agent_think_unnote();
  		/* A raised cap lasts for one reply. */
@@ -5402,7 +5400,7 @@ index 90308a7b..0a510bdb 100644
  			asked = 0;
  		}
  		if (cut) {
-@@ -4018,6 +4174,23 @@ reply:
+@@ -4018,6 +4173,23 @@ reply:
  		agent_run_calls(calls);
  		agent_turn_close();
  		int has_calls = cJSON_GetArraySize(calls);
@@ -5426,7 +5424,7 @@ index 90308a7b..0a510bdb 100644
  		/* Read now: a pause below may run a nested session. */
  		int summed = agent_summed;
  		char *finish = agent_finish(root);
-@@ -4102,6 +4275,7 @@ reply:
+@@ -4102,6 +4274,7 @@ reply:
  						"ex tool with command %s%s", textcall ? ": your reply "
  						"wrote a tool call as text, or called a tool that does "
  						"not exist. The only tool is ex" : "",
@@ -5434,7 +5432,7 @@ index 90308a7b..0a510bdb 100644
  						think ? "acap N [note] or acap" : "acheck N or acheck",
  						agent_think_retry());
  					agent_run_user(msg);
-@@ -4274,6 +4448,21 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
+@@ -4274,6 +4447,21 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
  		AST("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
  			agent_notes_live(0), removed, epochs, n);
  	}
@@ -5456,7 +5454,7 @@ index 90308a7b..0a510bdb 100644
  	if (agent_goal) {
  		char lefts[64];
  		long left = agent_goal_left();
-@@ -4452,6 +4641,66 @@ static void *ec_agoal(char *loc, char *cmd, char *arg)
+@@ -4452,6 +4640,66 @@ static void *ec_agoal(char *loc, char *cmd, char *arg)
  	return NULL;
  }
  
@@ -5523,7 +5521,7 @@ index 90308a7b..0a510bdb 100644
  /* Split url u into scheme with "://", host, ":port" (or empty) and path
   * (or empty); each output holds 256 bytes. */
  static void agent_ep_split(const char *u, char *sch, char *host,
-@@ -5274,6 +5523,11 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5274,6 +5522,11 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  	int key, savedvis = xvis, term_owned = !term_sbuf, spec = 0;
  	cJSON *config;
  	unsigned long epoch;
@@ -5535,7 +5533,7 @@ index 90308a7b..0a510bdb 100644
  	if (strchr(cmd, '!'))
  		exspec_reset();
  	/* The session files are created on the first message, not here, so a
-@@ -5305,6 +5559,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5305,6 +5558,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  		 * commit opens one in agent_epoch_commit. */
  		if (!compact)
  			agent_acl_count[0] = agent_acl_count[1] = 0;
@@ -5543,7 +5541,7 @@ index 90308a7b..0a510bdb 100644
  		if (cmd[1] == '!') {
  			agent_temp_clear(3);
  			agent_entries[1] = agent_turn[1] = 0;
-@@ -5314,7 +5569,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5314,7 +5568,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  		agent_history(cmd[1] == '~');
  	}
  	epoch = agent_epoch;
@@ -5552,7 +5550,7 @@ index 90308a7b..0a510bdb 100644
  	if (compact == 1)
  		agent_entries[0] = agent_turn[0] = 0;
  	if (term_owned)
-@@ -5342,8 +5597,12 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5342,8 +5596,12 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  		key = led_prompt(line, NULL, &xkmap, &is, 0, 2|LED_AGENT);
  		restore(xvis)
  		restore(ftidx)
@@ -5566,7 +5564,7 @@ index 90308a7b..0a510bdb 100644
  		if (key == TK_CTL('o')) {
  			agent_editor();
  			if (epoch != agent_epoch)
-@@ -5375,12 +5634,18 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5375,12 +5633,18 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  					ex_print(agent_init_error, msg_ft)
  				else {
  					agent_status(1);
@@ -5585,7 +5583,7 @@ index 90308a7b..0a510bdb 100644
  				/* Only agent_pack_ended ends it; ESC leaves agent_cancel 2,
  				 * so the pack stays live and the next message steers it.
  				 * A refused summary is asked for again, up to
-@@ -5791,6 +6056,195 @@ static int agent_autocompact(void)
+@@ -5791,6 +6055,195 @@ static int agent_autocompact(void)
  	return ok;
  }
  
