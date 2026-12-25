@@ -1390,6 +1390,21 @@ else
 	fail "-e stops at the first script that fails (status $ms_rc)"
 fi
 
+# Vi-call flags are agnostic: any spelling runs, dash or not.
+ms_write flag.sh f1.txt "b0:1s/alpha/ALPHA/:w:2q"
+for shape in '-em' '-e' '-e m' '-me' '-m e' '-e -m' '-m -e' \
+	    '-ea' '-ae' '-e -a' '-e a' '-emv' '-sme' '-ez' '-e -z' \
+	    '-e -a -s -v' '-e1' '-e a m' '' '-m' '-a' '-s'; do
+	ms_fresh
+	sed "s|\$VI -e '|\$VI $shape '|" "$TMPDIR/ms/flag.sh" > "$TMPDIR/ms/shape.sh"
+	flag_rc=0
+	( cd "$TMPDIR/ms" && "$ms_p2vi" -e shape.sh ) >/dev/null 2>&1 || flag_rc=$?
+	if [ "$flag_rc" = 0 ] && grep -q ALPHA "$TMPDIR/ms/f1.txt"; then
+		ok "-e accepts the vi-call spelling $shape"
+	else
+		fail "-e accepts the vi-call spelling $shape (status $flag_rc)"
+	fi
+done
 echo ""
 echo "=== replay (-C) tests ==="
 

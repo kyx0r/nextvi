@@ -4190,8 +4190,9 @@ static int body_sepbyte(const char *body)
 	return -1;
 }
 
-/* EXINIT='<init>' $VI -em 'file' ... "$P2VIF": the init is the fixed one the
- * emitter writes and -e supplies its effect itself, so it is only checked */
+/* EXINIT='<init>' $VI [flags] 'file' ... "$P2VIF": the init is the fixed
+ * one the emitter writes and -e supplies its effect itself, so it is only
+ * checked */
 static int parse_vi_call(const char *s, p2vi_block_t *blk)
 {
 	int closed;
@@ -4201,14 +4202,18 @@ static int parse_vi_call(const char *s, p2vi_block_t *blk)
 		return sh_err("vi call", s);
 	}
 	s += strlen(P2VI_VICALL);
-	if (strncmp(s, " $VI -e", 7)) {
+	/* Dash or no dash: $VI, then any flag run. */
+	if (strncmp(s, " $VI", 4) || (s[4] && s[4] != ' ' && s[4] != '-')) {
 		free(w->s);
 		return sh_err("vi call", s);
 	}
-	s += 7;
-	/* scripts from older versions pass a plain -e */
-	if ((blk->quiet = *s == 'm'))
-		s++;
+	s += 4;
+	/* Flags are agnostic: consume the run, record only 'm' (quiet);
+	 * ignore the rest. */
+	blk->quiet = 0;
+	for (; *s == ' ' || *s == '-' || uc_isalpha(*s) || uc_isdigit(*s); s++)
+		if (*s == 'm')
+			blk->quiet = 1;
 	while (*s) {
 		if (*s == ' ') {
 			s++;
@@ -6711,7 +6716,7 @@ static void emit_compat_tail(void)
 static void usage(const char *prog, int err)
 {
 	FILE *f = err ? stderr : stdout;
-	fprintf(f, "Patch2vi-2.0 Usage:\n\n"
+	fprintf(f, "Patch2vi-2.1 Usage:\n\n"
 		"%s [-arh] [-o FILE] [input.patch]\n"
 		"%s -e script.sh [script2.sh...]\n"
 		"%s [-ar]I [nextvi-opts...]\n"
