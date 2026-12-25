@@ -84,17 +84,16 @@ static int agent_merging;
 static int agent_summed;
 static char agent_pack_retry[] =
 	"You returned control, but no summary was recorded.\n"
-	"Record it with asum in one ex call. Text after \"asum \" is\n"
-	"literal; newlines separate lines; no terminator.\n"
+	"Record it with asum in one ex call. Everything after\n"
+	"\"asum \" is the summary, and it can span multiple lines.\n"
 	"Example: record a summary\n"
 	"asum Goal: ...\nDone: ...\nNext: ...";
 /* Pack prompts carry the asum usage because its spec is not deferred. */
 static char agent_pack_example[] =
-	"\nRecord the summary with asum in one ex call. Text after \"asum \" is\n"
-	"literal; newlines separate lines; no terminator. A later asum replaces\n"
-	"the summary.\n"
+	"\nRecord the summary with asum in one ex call. Everything after\n"
+	"\"asum \" is the summary, and it can span multiple lines.\n"
 	"Example: record a summary\n"
-	"asum Goal: ...\nDone: ...\nNext: ...\n\n";
+	"asum Goal: ...\nDone: ...\nNext: ...\n";
 /* Messages JSON of the last request, and its bytes shared with the one before. */
 static char *agent_prev;
 static size_t agent_reused, agent_sent;
@@ -5568,14 +5567,13 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
 	/* A loaded log is all in context; only a browsing pack reads entries. */
 	if (browse && (cnt || trimmed))
 		sbuf_str(task, lbuf_len(tempbufs[6].lb) ?
-			"N[,M]aget[parts] prints entries N through M with their headers,\n"
-			"trimmed ones included, kept in full; parts selects part indexes or\n"
-			"roles. Use it when the summary needs details.\n"
+			"N[,M]aget[parts] prints entries N through M with their headers.\n"
+			"Trimmed entries are printed in full too.\n"
+			"parts is a list of part indexes or role names to print.\n"
 			"Example: print the commands of entries N through M\n"
 			"N,Maget EX\n" :
-			"N[,M]aget[parts] prints entries N through M with their headers;\n"
-			"parts selects part indexes or roles.\n"
-			"Use it when the summary needs details.\n"
+			"N[,M]aget[parts] prints entries N through M with their headers.\n"
+			"parts is a list of part indexes or role names to print.\n"
 			"Example: print the commands of entries N through M\n"
 			"N,Maget EX\n");
 	free(spans);
@@ -5584,9 +5582,9 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
 	"constraints, and unfinished work.\n")
 	sbuf_str(task, agent_pack_example)
 	if (automatic)
-		sbuf_str(task, "This is automatic compaction, not a new user task.\n")
+		sbuf_str(task, "\nThis is automatic compaction, not a new user task.\n")
 	else
-		sbuf_str(task, "Return control to the user once complete.\n\033")
+		sbuf_chr(task, '\''\033'\'')	/* submits the prompt */
 	sbufn_ret(task, task->s)
 }
 
@@ -13838,10 +13836,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..c82b7b4d
+index 00000000..e5690a24
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5835 @@
+@@ -0,0 +1,5833 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -13896,17 +13894,16 @@ index 00000000..c82b7b4d
 +static int agent_summed;
 +static char agent_pack_retry[] =
 +	"You returned control, but no summary was recorded.\n"
-+	"Record it with asum in one ex call. Text after \"asum \" is\n"
-+	"literal; newlines separate lines; no terminator.\n"
++	"Record it with asum in one ex call. Everything after\n"
++	"\"asum \" is the summary, and it can span multiple lines.\n"
 +	"Example: record a summary\n"
 +	"asum Goal: ...\nDone: ...\nNext: ...";
 +/* Pack prompts carry the asum usage because its spec is not deferred. */
 +static char agent_pack_example[] =
-+	"\nRecord the summary with asum in one ex call. Text after \"asum \" is\n"
-+	"literal; newlines separate lines; no terminator. A later asum replaces\n"
-+	"the summary.\n"
++	"\nRecord the summary with asum in one ex call. Everything after\n"
++	"\"asum \" is the summary, and it can span multiple lines.\n"
 +	"Example: record a summary\n"
-+	"asum Goal: ...\nDone: ...\nNext: ...\n\n";
++	"asum Goal: ...\nDone: ...\nNext: ...\n";
 +/* Messages JSON of the last request, and its bytes shared with the one before. */
 +static char *agent_prev;
 +static size_t agent_reused, agent_sent;
@@ -19380,14 +19377,13 @@ index 00000000..c82b7b4d
 +	/* A loaded log is all in context; only a browsing pack reads entries. */
 +	if (browse && (cnt || trimmed))
 +		sbuf_str(task, lbuf_len(tempbufs[6].lb) ?
-+			"N[,M]aget[parts] prints entries N through M with their headers,\n"
-+			"trimmed ones included, kept in full; parts selects part indexes or\n"
-+			"roles. Use it when the summary needs details.\n"
++			"N[,M]aget[parts] prints entries N through M with their headers.\n"
++			"Trimmed entries are printed in full too.\n"
++			"parts is a list of part indexes or role names to print.\n"
 +			"Example: print the commands of entries N through M\n"
 +			"N,Maget EX\n" :
-+			"N[,M]aget[parts] prints entries N through M with their headers;\n"
-+			"parts selects part indexes or roles.\n"
-+			"Use it when the summary needs details.\n"
++			"N[,M]aget[parts] prints entries N through M with their headers.\n"
++			"parts is a list of part indexes or role names to print.\n"
 +			"Example: print the commands of entries N through M\n"
 +			"N,Maget EX\n");
 +	free(spans);
@@ -19396,9 +19392,9 @@ index 00000000..c82b7b4d
 +	"constraints, and unfinished work.\n")
 +	sbuf_str(task, agent_pack_example)
 +	if (automatic)
-+		sbuf_str(task, "This is automatic compaction, not a new user task.\n")
++		sbuf_str(task, "\nThis is automatic compaction, not a new user task.\n")
 +	else
-+		sbuf_str(task, "Return control to the user once complete.\n\033")
++		sbuf_chr(task, '\033')	/* submits the prompt */
 +	sbufn_ret(task, task->s)
 +}
 +
