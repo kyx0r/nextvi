@@ -2111,7 +2111,6 @@ static const char agent_cp_trim[] =
 
 static const char agent_cp_rate[] =
 	"  R rates the entries; sentence says what they did and found\n"
-	"  no entry is removed\n"
 	"adone\n"
 	"  keep the ratings and resume the task\n"
 	"\n"
@@ -2123,8 +2122,8 @@ static const char agent_cp_rate[] =
 	"Example: end the checkpoint\n"
 	"adone\n"
 	"\n"
-	"This exchange is not kept; ratings show in later checkpoints and\n"
-	"compaction.\n";
+	"This exchange is not kept.\n"
+	"Ratings show up in later checkpoints and compaction.\n";
 
 /* The checkpoint guide: the commands, then the steps in order; for acl rate
  * and trim, for aclr rate only. */
@@ -13839,10 +13838,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..b776bce5
+index 00000000..c82b7b4d
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5836 @@
+@@ -0,0 +1,5835 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -15924,7 +15923,6 @@ index 00000000..b776bce5
 +
 +static const char agent_cp_rate[] =
 +	"  R rates the entries; sentence says what they did and found\n"
-+	"  no entry is removed\n"
 +	"adone\n"
 +	"  keep the ratings and resume the task\n"
 +	"\n"
@@ -15936,8 +15934,8 @@ index 00000000..b776bce5
 +	"Example: end the checkpoint\n"
 +	"adone\n"
 +	"\n"
-+	"This exchange is not kept; ratings show in later checkpoints and\n"
-+	"compaction.\n";
++	"This exchange is not kept.\n"
++	"Ratings show up in later checkpoints and compaction.\n";
 +
 +/* The checkpoint guide: the commands, then the steps in order; for acl rate
 + * and trim, for aclr rate only. */
