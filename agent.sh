@@ -1452,7 +1452,7 @@ static char *agent_span_role(struct agent_span *s)
 
 /* b-6 rates turns: one line "N R sentence" per TURN entry N of b-4, with R
  * from 0 (dead weight) to 3 (essential). It also holds records, never
- * digit-led: "REMOVED N R sentence" for an entry removed for good and
+ * digit-led: "REMOVED N R sentence" for a removed entry and
  * "EPOCH N" for a compaction. The sentence of a live note s, or NULL. */
 static char *agent_note_line(char *s, unsigned long *n, int *rate)
 {
@@ -1669,7 +1669,7 @@ static void agent_note_rehome(unsigned long n, struct agent_span *spans,
 	free(old);
 }
 
-/* Before entry n leaves the log for good, make its live note a final
+/* Before entry n leaves the log, make its live note a final
  * record "REMOVED N R sentence": first move its text to the notes that
  * name it, then resolve its own reference, so no live note depends on it
  * and the record reads alone. Called last first, as arate rehomes. */
@@ -2082,9 +2082,9 @@ static const char agent_cp_turns[] =
 
 static const char agent_cp_trim_cmds[] =
 	"  rate the TURN entries; the sentence says what the turn did and\n"
-	"  found; 0 also removes the turn for good\n"
+	"  found; 0 also removes the turn\n"
 	"N[,M]anote [text]\n"
-	"  text replaces the entries as one note; no text removes them for good;\n"
+	"  text replaces the entries as one note; no text removes them;\n"
 	"adone\n"
 	"  resume the task\n"
 	"\n";
@@ -5440,7 +5440,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
 					if (compact == 2)
 						break;
 					exspec_pack(spec);
-					/* Out of pack mode for good, so the log to append to
+					/* Out of pack mode, so the log to append to
 					 * is b-4 again; the preserve above is too late. */
 					agent_pack.on = agent_pack.browse = 0;
 					compact = 0;
@@ -13839,7 +13839,7 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..37057fee
+index 00000000..72032aad
 --- /dev/null
 +++ b/agent.c
 @@ -0,0 +1,5836 @@
@@ -15265,7 +15265,7 @@ index 00000000..37057fee
 +
 +/* b-6 rates turns: one line "N R sentence" per TURN entry N of b-4, with R
 + * from 0 (dead weight) to 3 (essential). It also holds records, never
-+ * digit-led: "REMOVED N R sentence" for an entry removed for good and
++ * digit-led: "REMOVED N R sentence" for a removed entry and
 + * "EPOCH N" for a compaction. The sentence of a live note s, or NULL. */
 +static char *agent_note_line(char *s, unsigned long *n, int *rate)
 +{
@@ -15482,7 +15482,7 @@ index 00000000..37057fee
 +	free(old);
 +}
 +
-+/* Before entry n leaves the log for good, make its live note a final
++/* Before entry n leaves the log, make its live note a final
 + * record "REMOVED N R sentence": first move its text to the notes that
 + * name it, then resolve its own reference, so no live note depends on it
 + * and the record reads alone. Called last first, as arate rehomes. */
@@ -15895,9 +15895,9 @@ index 00000000..37057fee
 +
 +static const char agent_cp_trim_cmds[] =
 +	"  rate the TURN entries; the sentence says what the turn did and\n"
-+	"  found; 0 also removes the turn for good\n"
++	"  found; 0 also removes the turn\n"
 +	"N[,M]anote [text]\n"
-+	"  text replaces the entries as one note; no text removes them for good;\n"
++	"  text replaces the entries as one note; no text removes them;\n"
 +	"adone\n"
 +	"  resume the task\n"
 +	"\n";
@@ -19253,7 +19253,7 @@ index 00000000..37057fee
 +					if (compact == 2)
 +						break;
 +					exspec_pack(spec);
-+					/* Out of pack mode for good, so the log to append to
++					/* Out of pack mode, so the log to append to
 +					 * is b-4 again; the preserve above is too late. */
 +					agent_pack.on = agent_pack.browse = 0;
 +					compact = 0;
