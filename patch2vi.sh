@@ -16,8 +16,9 @@ extract_compats [file.sh]
 dump_patch file.sh
 view_patch file.sh
 dump_commit [commit] [file.sh ...]
-dump_changes [commit] [file.sh ...]
 view_commit [commit] [file.sh ...]
+dump_changes [commit] [file.sh ...]
+view_changes [commit] [file.sh ...]
 compat_order [README]
 compat_check [max]
 compat_fix
@@ -96,12 +97,14 @@ Write dump_patch's output to /tmp/<base>.patch (./<base>.patch if /tmp
 is not writable) and open it in $EDITOR, else ./vi, else vi.
 EOF
 		;;
-	dump_changes) cat <<'EOF'
+	dump_changes|view_changes) cat <<'EOF'
 dump_changes [commit] [file.sh ...]
+view_changes [commit] [file.sh ...]
 Like dump_commit, but shows only changes to what the stored patches add
 or remove. Shifted hunk headers, index lines and reworded context are
 not marked as changes; the new text is shown as context. The header of
 a hunk that was dropped is kept, to tell where it was.
+dump_changes prints without a pager, view_changes uses Git's pager.
 EOF
 		;;
 	dump_commit|view_commit) cat <<'EOF'
@@ -110,6 +113,8 @@ view_commit [commit] [file.sh ...]
 Like "git diff <commit>^ <commit>" (commit defaults to HEAD, files
 default *.sh), restricted to the stored patches and compat diffs.
 dump_commit prints without a pager, view_commit uses Git's pager.
+A commit of -N means HEAD~N; -N-M is the combined diff of HEAD~M
+through HEAD~N, both included: -0-5 is the last 6 commits.
 EOF
 		;;
 	compat_order) cat <<'EOF'
@@ -847,16 +852,26 @@ view_patch() (
 
 # Like git diff <commit>^ <commit>, restricted to stored patches and compat diffs.
 # Usage: p2v_commit pager-option quiet [commit] [file.sh ...] (commit defaults to HEAD)
+# commit may be -N (HEAD~N) or -N-M (HEAD~M through HEAD~N, combined)
 # quiet non-empty: hide changes to the patches' context, @@ and index lines
 p2v_commit() (
 	set -e
 	pager=$1
 	quiet=$2
 	shift 2
-	commit=$(git rev-parse --verify "${1:-HEAD}^{commit}")
+	new=${1:-HEAD}
+	case $new in
+	-[0-9]|-[0-9]*[0-9])
+		new=${new#-}
+		old=HEAD~${new#*-}
+		new=HEAD~${new%%-*} ;;
+	*) old=$new ;;
+	esac
+	commit=$(git rev-parse --verify "$new^{commit}")
+	old=$(git rev-parse --verify "$old^{commit}")
 	[ "$#" -eq 0 ] || shift
 	[ "$#" -gt 0 ] || set -- '*.sh'
-	parent=$(git rev-parse --verify -q "$commit~1^{commit}" 2>/dev/null || true)
+	parent=$(git rev-parse --verify -q "$old~1^{commit}" 2>/dev/null || true)
 	work=$(mktemp -d "${TMPDIR:-/tmp}/p2vi.diff.XXXXXX")
 	trap 'rm -rf "$work"' EXIT
 	trap 'exit 1' HUP INT TERM
@@ -918,6 +933,8 @@ dump_commit() { p2v_commit --no-pager "" "$@"; }
 dump_changes() { p2v_commit --no-pager 1 "$@"; }
 
 view_commit() { p2v_commit --paginate "" "$@"; }
+
+view_changes() { p2v_commit --paginate 1 "$@"; }
 
 # The origins script $1 depends on, out of the edge list compat_order builds.
 p2v_deps() { awk -v s="$1" '$1 == s && NF > 1 { print $2 }' "$P2VITMP.edges"; }
