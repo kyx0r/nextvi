@@ -4854,19 +4854,31 @@ static void *ec_asum(char *loc, char *cmd, char *arg)
 	return NULL;
 }
 
-/* Print entries N through M of b-4 and b-7 in number order, those of b-7
- * with " trimmed" after each header. Part indexes in arg select parts of
- * turns; role names select entries and parts. */
+/* Whether an entry of cnt spans has number n. */
+static int agent_span_has(struct agent_span *spans, int cnt, unsigned long n)
+{
+	for (int k = 0; k < cnt; k++)
+		if (spans[k].n == n)
+			return 1;
+	return 0;
+}
+
+/* Print entries N through M of b-4 and b-7, or those of a list N,M,K, in
+ * number order, those of b-7 with " trimmed" after each header. Part
+ * indexes in arg select parts of turns; role names select entries and
+ * parts. */
 static void *ec_aget(char *loc, char *cmd, char *arg)
 {
 	static char bad[] = "aget takes part indexes or role names: EPOCH USER TURN "
 		"NOTICE REASONING ASSISTANT EX RESULT";
+	static char err[80];
 	struct lbuf *lbs[2] = {tempbufs[6].lb, tempbufs[3].lb}, *packlb = NULL;
 	struct agent_span *spans[2] = {NULL, NULL}, *sp;
 	struct agent_part *parts;
 	int cnt[2], k[2] = {0, 0}, eroles = 0, proles = 0, nidx = 0, *idxs = NULL;
 	int len, b, i, j, np, found = 0, printed;
-	unsigned long beg, end, last = 0, idx;
+	unsigned long beg = 0, end = 0, last = 0, idx, *nums = NULL;
+	int nnum = 0;
 	char *ret = NULL, *e;
 	/* A pack reads the log it summarizes: b-7 takes its entries only once
 	 * the pack succeeds, so once the summary replaced them in b-4 they
@@ -4917,7 +4929,23 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 		if (cnt[b])
 			last = MAX(last, spans[b][cnt[b]-1].n);
 	}
-	if ((ret = agent_entrynums(loc, last, &beg, &end)))
+	if (agent_islist(loc)) {
+		do {
+			if (agent_entryaddr(&loc, &idx, last) || (*loc && *loc != '\'','\'')) {
+				ret = "invalid entry list";
+				goto done;
+			}
+			if (!agent_span_has(spans[0], cnt[0], idx) &&
+					!agent_span_has(spans[1], cnt[1], idx)) {
+				snprintf(err, sizeof(err), "no entry %lu; "
+					"nothing was printed", idx);
+				ret = err;
+				goto done;
+			}
+			nums = erealloc(nums, (nnum + 1) * sizeof(*nums));
+			nums[nnum++] = idx;
+		} while (*loc++);
+	} else if ((ret = agent_entrynums(loc, last, &beg, &end)))
 		goto done;
 	sbuf_smake(sb, 1024)
 	/* Merge by number; a trimmed original precedes the note numbered
@@ -4926,7 +4954,12 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 		b = k[0] == cnt[0] || (k[1] < cnt[1] &&
 			spans[1][k[1]].n < spans[0][k[0]].n);
 		sp = spans[b] + k[b]++;
-		if (sp->n < beg || sp->n > end)
+		if (nnum) {
+			for (i = 0; i < nnum && nums[i] != sp->n; i++)
+				;
+			if (i == nnum)
+				continue;
+		} else if (sp->n < beg || sp->n > end)
 			continue;
 		found = 1;
 		/* A pinned entry is read once any of it prints. */
@@ -4970,6 +5003,7 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 	free(sb->s);
 done:
 	free(idxs);
+	free(nums);
 	free(spans[0]);
 	free(spans[1]);
 	if (packlb)
@@ -9692,12 +9726,14 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "Prints entries N through M of b-4 and b-7 in number order, with\n" \
                 "their headers. Entries from b-7, those removed or replaced by anote,\n" \
                 "a 0 rating or compaction, have trimmed after each header and precede\n" \
-                "a current entry of the same number. entries is as for anote, with $\n" \
-                "the last number in either buffer. parts is part indexes or role\n" \
-                "names, separated by spaces, not both: 0 reasoning, 1 text, 2+2k and\n" \
-                "3+2k the command and result of call k; EPOCH, USER, TURN and NOTICE\n" \
-                "select entries, REASONING, ASSISTANT, EX and RESULT select parts of\n" \
-                "turns. Output is subject to agr. Unavailable during an acl checkpoint.\n\n" \
+                "a current entry of the same number. $ is the last number in either\n" \
+                "buffer. Three or more numbers, as in 2,4,7, are a list of entries of\n" \
+                "any role; a number with no entry rejects the list. parts is part\n" \
+                "indexes or role names, separated by spaces, not both: 0 reasoning,\n" \
+                "1 text, 2+2k and 3+2k the command and result of call k; EPOCH, USER,\n" \
+                "TURN and NOTICE select entries, REASONING, ASSISTANT, EX and RESULT\n" \
+                "select parts of turns. Output is subject to agr. Unavailable during\n" \
+                "an acl checkpoint.\n\n" \
                 "Example: print the commands of entries 20 through 80\n:20,80aget EX")
             spec("[entries]arate rating sentence", "Rate agent turns in the notes buffer",
                 "Writes one line per TURN or EPOCH entry from N through M of b-4 to\n" \
@@ -13836,10 +13872,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..e5690a24
+index 00000000..f5200ba1
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5833 @@
+@@ -0,0 +1,5867 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -18664,19 +18700,31 @@ index 00000000..e5690a24
 +	return NULL;
 +}
 +
-+/* Print entries N through M of b-4 and b-7 in number order, those of b-7
-+ * with " trimmed" after each header. Part indexes in arg select parts of
-+ * turns; role names select entries and parts. */
++/* Whether an entry of cnt spans has number n. */
++static int agent_span_has(struct agent_span *spans, int cnt, unsigned long n)
++{
++	for (int k = 0; k < cnt; k++)
++		if (spans[k].n == n)
++			return 1;
++	return 0;
++}
++
++/* Print entries N through M of b-4 and b-7, or those of a list N,M,K, in
++ * number order, those of b-7 with " trimmed" after each header. Part
++ * indexes in arg select parts of turns; role names select entries and
++ * parts. */
 +static void *ec_aget(char *loc, char *cmd, char *arg)
 +{
 +	static char bad[] = "aget takes part indexes or role names: EPOCH USER TURN "
 +		"NOTICE REASONING ASSISTANT EX RESULT";
++	static char err[80];
 +	struct lbuf *lbs[2] = {tempbufs[6].lb, tempbufs[3].lb}, *packlb = NULL;
 +	struct agent_span *spans[2] = {NULL, NULL}, *sp;
 +	struct agent_part *parts;
 +	int cnt[2], k[2] = {0, 0}, eroles = 0, proles = 0, nidx = 0, *idxs = NULL;
 +	int len, b, i, j, np, found = 0, printed;
-+	unsigned long beg, end, last = 0, idx;
++	unsigned long beg = 0, end = 0, last = 0, idx, *nums = NULL;
++	int nnum = 0;
 +	char *ret = NULL, *e;
 +	/* A pack reads the log it summarizes: b-7 takes its entries only once
 +	 * the pack succeeds, so once the summary replaced them in b-4 they
@@ -18727,7 +18775,23 @@ index 00000000..e5690a24
 +		if (cnt[b])
 +			last = MAX(last, spans[b][cnt[b]-1].n);
 +	}
-+	if ((ret = agent_entrynums(loc, last, &beg, &end)))
++	if (agent_islist(loc)) {
++		do {
++			if (agent_entryaddr(&loc, &idx, last) || (*loc && *loc != ',')) {
++				ret = "invalid entry list";
++				goto done;
++			}
++			if (!agent_span_has(spans[0], cnt[0], idx) &&
++					!agent_span_has(spans[1], cnt[1], idx)) {
++				snprintf(err, sizeof(err), "no entry %lu; "
++					"nothing was printed", idx);
++				ret = err;
++				goto done;
++			}
++			nums = erealloc(nums, (nnum + 1) * sizeof(*nums));
++			nums[nnum++] = idx;
++		} while (*loc++);
++	} else if ((ret = agent_entrynums(loc, last, &beg, &end)))
 +		goto done;
 +	sbuf_smake(sb, 1024)
 +	/* Merge by number; a trimmed original precedes the note numbered
@@ -18736,7 +18800,12 @@ index 00000000..e5690a24
 +		b = k[0] == cnt[0] || (k[1] < cnt[1] &&
 +			spans[1][k[1]].n < spans[0][k[0]].n);
 +		sp = spans[b] + k[b]++;
-+		if (sp->n < beg || sp->n > end)
++		if (nnum) {
++			for (i = 0; i < nnum && nums[i] != sp->n; i++)
++				;
++			if (i == nnum)
++				continue;
++		} else if (sp->n < beg || sp->n > end)
 +			continue;
 +		found = 1;
 +		/* A pinned entry is read once any of it prints. */
@@ -18780,6 +18849,7 @@ index 00000000..e5690a24
 +	free(sb->s);
 +done:
 +	free(idxs);
++	free(nums);
 +	free(spans[0]);
 +	free(spans[1]);
 +	if (packlb)
@@ -23271,10 +23341,10 @@ index 00000000..cab5feb4
 +
 +#endif
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c..a1942723 100755
+index c836c94c..044412bf 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
-@@ -65,6 +65,337 @@ build() {
+@@ -65,6 +65,339 @@ build() {
      }
  }
  
@@ -23370,12 +23440,14 @@ index c836c94c..a1942723 100755
 +                "Prints entries N through M of b-4 and b-7 in number order, with\n" \
 +                "their headers. Entries from b-7, those removed or replaced by anote,\n" \
 +                "a 0 rating or compaction, have trimmed after each header and precede\n" \
-+                "a current entry of the same number. entries is as for anote, with $\n" \
-+                "the last number in either buffer. parts is part indexes or role\n" \
-+                "names, separated by spaces, not both: 0 reasoning, 1 text, 2+2k and\n" \
-+                "3+2k the command and result of call k; EPOCH, USER, TURN and NOTICE\n" \
-+                "select entries, REASONING, ASSISTANT, EX and RESULT select parts of\n" \
-+                "turns. Output is subject to agr. Unavailable during an acl checkpoint.\n\n" \
++                "a current entry of the same number. $ is the last number in either\n" \
++                "buffer. Three or more numbers, as in 2,4,7, are a list of entries of\n" \
++                "any role; a number with no entry rejects the list. parts is part\n" \
++                "indexes or role names, separated by spaces, not both: 0 reasoning,\n" \
++                "1 text, 2+2k and 3+2k the command and result of call k; EPOCH, USER,\n" \
++                "TURN and NOTICE select entries, REASONING, ASSISTANT, EX and RESULT\n" \
++                "select parts of turns. Output is subject to agr. Unavailable during\n" \
++                "an acl checkpoint.\n\n" \
 +                "Example: print the commands of entries 20 through 80\n:20,80aget EX")
 +            spec("[entries]arate rating sentence", "Rate agent turns in the notes buffer",
 +                "Writes one line per TURN or EPOCH entry from N through M of b-4 to\n" \
@@ -23612,7 +23684,7 @@ index c836c94c..a1942723 100755
  install() {
      run rm -f "$DESTDIR$PREFIX/bin/vi" 2> /dev/null
      command -v "$STRIP" >/dev/null 2>&1 && run "$STRIP" vi
-@@ -74,7 +405,7 @@ install() {
+@@ -74,7 +407,7 @@ install() {
  }
  
  print_usage() {
@@ -23621,7 +23693,7 @@ index c836c94c..a1942723 100755
      echo "Options may be shortened to a prefix"
      exit "$1"
  }
-@@ -82,6 +413,9 @@ print_usage() {
+@@ -82,6 +415,9 @@ print_usage() {
  # Argument processing
  while [ $# -gt 0 ] || [ "$1" = "" ]; do
      case "$1" in
@@ -23631,7 +23703,7 @@ index c836c94c..a1942723 100755
      i*)
          shift
          [ -x ./vi ] && install && exit 0 || build && install && exit 0
-@@ -105,7 +439,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
+@@ -105,7 +441,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
              fi
          fi
          # Start build process
