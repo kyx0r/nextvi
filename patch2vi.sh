@@ -1435,7 +1435,7 @@ compat_fix() (
 		do
 			[ "$(printf '%s\n' $l | sed 's|^\./||' | tr '\n' ' ' | sed 's/ $//')" = "$origins" ] &&
 				{ printf '%s\n' "$l"; break; }
-		done)
+		done) || true
 	label=${label:-$origins}
 	printf "%s\n" "CHAIN: $label -> $tgt" >&2
 	# sources only: our scripts are generated, but other *.sh (cbuild.sh)
