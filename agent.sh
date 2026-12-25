@@ -2085,9 +2085,8 @@ static const char agent_cp_trim_cmds[] =
 	"  found; 0 also removes the turn for good\n"
 	"N[,M]anote [text]\n"
 	"  text replaces the entries as one note; no text removes them for good;\n"
-	"  USER entries too; keep the instructions the remaining work needs\n"
 	"adone\n"
-	"  apply the trims and resume the task\n"
+	"  resume the task\n"
 	"\n";
 
 static const char agent_cp_trim[] =
@@ -2106,9 +2105,9 @@ static const char agent_cp_trim[] =
 	"Example: end the checkpoint\n"
 	"adone\n"
 	"\n"
-	"This exchange is not kept; ratings of kept entries show in later\n"
-	"checkpoints and compaction. A removed entry'\''s rating is dropped; to\n"
-	"keep findings, note them with text.\n";
+	"This exchange is not kept.\n"
+	"Ratings of kept entries show up in later checkpoints and compaction.\n"
+	"Notes of entries replaced show up in current session log.\n";
 
 static const char agent_cp_rate[] =
 	"  rate the TURN entries; the sentence says what the turn did and\n"
@@ -13841,10 +13840,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..ad0ab8a4
+index 00000000..b4b0e936
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5838 @@
+@@ -0,0 +1,5837 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -15900,9 +15899,8 @@ index 00000000..ad0ab8a4
 +	"  found; 0 also removes the turn for good\n"
 +	"N[,M]anote [text]\n"
 +	"  text replaces the entries as one note; no text removes them for good;\n"
-+	"  USER entries too; keep the instructions the remaining work needs\n"
 +	"adone\n"
-+	"  apply the trims and resume the task\n"
++	"  resume the task\n"
 +	"\n";
 +
 +static const char agent_cp_trim[] =
@@ -15921,9 +15919,9 @@ index 00000000..ad0ab8a4
 +	"Example: end the checkpoint\n"
 +	"adone\n"
 +	"\n"
-+	"This exchange is not kept; ratings of kept entries show in later\n"
-+	"checkpoints and compaction. A removed entry's rating is dropped; to\n"
-+	"keep findings, note them with text.\n";
++	"This exchange is not kept.\n"
++	"Ratings of kept entries show up in later checkpoints and compaction.\n"
++	"Notes of entries replaced show up in current session log.\n";
 +
 +static const char agent_cp_rate[] =
 +	"  rate the TURN entries; the sentence says what the turn did and\n"
