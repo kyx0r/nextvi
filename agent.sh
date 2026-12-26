@@ -66,8 +66,8 @@ static struct agent_usage {
 static struct agent_pack {
 	int on, done;
 	/* A browsing pack (apack!, or aco with browsing). Past aco it may only
-	 * finish: agent_pack_over() gates every command but asum, aget and
-	 * aout, and the run loop steers it to record the summary. */
+	 * finish: agent_pack_over() gates every command but asum, and the run
+	 * loop drops the unread pins and steers it to record the summary. */
 	int browse;
 	int accepted;	/* the prompt accepted it and became a normal session */
 	int stop;	/* set by asum; the run loop clears it and stops there */
@@ -4083,14 +4083,13 @@ reply:
 				return;
 			agent_refresh();
 		}
-		/* A browsing pack past aco is told once to finish; the gate
-		 * keeps refusing everything but asum and aget. A turn that
-		 * recorded the summary is not told to do it again. */
+		if (agent_pack_over())
+			agent_pins.cnt = 0;
 		if (has_calls && !summed && !overpack &&
 				agent_pack_over()) {
 			static char steer[] = "The compaction context is past the aco "
 				"limit.\nFinish the compaction now: record the summary with "
-				"asum.\nEvery command but asum and aget is refused.";
+				"asum.\nEvery command but asum is refused.";
 			overpack = 1;
 			agent_run_user(steer);
 		}
@@ -4104,8 +4103,8 @@ reply:
 			agent_run_user(agent_pack_retry);
 			continue;
 		}
-		/* A browsing pack stops only after reading every entry rated 3;
-		 * there is no way around it but reading them. */
+		/* A browsing pack under aco stops only after reading every entry
+		 * rated 3 that fits. */
 		if (!has_calls && agent_pack.on && !agent_cp.kind &&
 				agent_pack.done && agent_pins.cnt) {
 			sbuf_smake(msg, 512)
@@ -4871,14 +4870,16 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 {
 	static char bad[] = "aget takes part indexes or role names: EPOCH USER TURN "
 		"NOTICE REASONING ASSISTANT EX RESULT";
-	static char err[80];
+	static char err[96];
 	struct lbuf *lbs[2] = {tempbufs[6].lb, tempbufs[3].lb}, *packlb = NULL;
 	struct agent_span *spans[2] = {NULL, NULL}, *sp;
 	struct agent_part *parts;
 	int cnt[2], k[2] = {0, 0}, eroles = 0, proles = 0, nidx = 0, *idxs = NULL;
 	int len, b, i, j, np, found = 0, printed;
 	unsigned long beg = 0, end = 0, last = 0, idx, *nums = NULL;
-	int nnum = 0;
+	int nnum = 0, npin = 0;
+	struct { unsigned long n; int len; } *pins = NULL;
+	double room = 0;
 	char *ret = NULL, *e;
 	/* A pack reads the log it summarizes: b-7 takes its entries only once
 	 * the pack succeeds, so once the summary replaced them in b-4 they
@@ -4972,7 +4973,7 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 				for (i = sp->beg + !!sp->role; i < sp->end; i++)
 					sbuf_str(sb, lbs[b]->ln[i])
 				if (b && sb->s_n > printed)
-					agent_pin_read(sp->n);
+					goto pin;
 				continue;
 			}
 		} else if (sp->role != AE_TURN || (!nidx && !proles))
@@ -4993,10 +4994,28 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 				sbuf_str(sb, lbs[b]->ln[i])
 		}
 		free(parts);
-		if (b && sb->s_n > printed)
-			agent_pin_read(sp->n);
+		if (!b || sb->s_n == printed)
+			continue;
+pin:
+		pins = erealloc(pins, (npin + 1) * sizeof(*pins));
+		pins[npin].n = sp->n;
+		pins[npin++].len = sb->s_n - printed;
 	}
-	if (sb->s_n)
+	/* The agent gets only what fits under aco. A pinned entry too long
+	 * for the room left can never be read: it counts as read. */
+	int fits = 1;
+	if (agent_capture && xaco > 0) {
+		room = MAX(0, (xaco - agent_tokens()) * 3 - agent_capture->s_n);
+		fits = sb->s_n <= room;
+	}
+	for (i = 0; i < npin; i++)
+		if (fits || pins[i].len > room)
+			agent_pin_read(pins[i].n);
+	if (!fits) {
+		snprintf(err, sizeof(err), "~%d tokens do not fit, ~%d left under "
+			"aco; nothing was printed", sb->s_n / 3, (int)(room / 3));
+		ret = err;
+	} else if (sb->s_n)
 		agent_print(sb);
 	else if (!found)
 		ret = "no entries in range";
@@ -5004,6 +5023,7 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 done:
 	free(idxs);
 	free(nums);
+	free(pins);
 	free(spans[0]);
 	free(spans[1]);
 	if (packlb)
@@ -9732,8 +9752,8 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "indexes or role names, separated by spaces, not both: 0 reasoning,\n" \
                 "1 text, 2+2k and 3+2k the command and result of call k; EPOCH, USER,\n" \
                 "TURN and NOTICE select entries, REASONING, ASSISTANT, EX and RESULT\n" \
-                "select parts of turns. Output is subject to agr. Unavailable during\n" \
-                "an acl checkpoint.\n\n" \
+                "select parts of turns. Output is subject to agr, and refused if it\n" \
+                "does not fit under aco. Unavailable during an acl checkpoint.\n\n" \
                 "Example: print the commands of entries 20 through 80\n:20,80aget EX")
             spec("[entries]arate rating sentence", "Rate agent turns in the notes buffer",
                 "Writes one line per TURN or EPOCH entry from N through M of b-4 to\n" \
@@ -12372,7 +12392,7 @@ For forward or backward search+print try:\n\
 	else if (agent_cp.kind == PH_THINK && c->ec != ec_acap) {
 		why = "the budget check; only acap N [note] or acap runs";
 		tail = agent_think_retry();
-	} else if (c->ec != ec_asum && c->ec != ec_aget && agent_pack_over())
+	} else if (c->ec != ec_asum && agent_pack_over())
 		why = "compaction past aco; record the summary with asum";
 	if (!why)
 		return NULL;
@@ -13872,10 +13892,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..7fa601b4
+index 00000000..54de3b80
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5867 @@
+@@ -0,0 +1,5887 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -13912,8 +13932,8 @@ index 00000000..7fa601b4
 +static struct agent_pack {
 +	int on, done;
 +	/* A browsing pack (apack!, or aco with browsing). Past aco it may only
-+	 * finish: agent_pack_over() gates every command but asum, aget and
-+	 * aout, and the run loop steers it to record the summary. */
++	 * finish: agent_pack_over() gates every command but asum, and the run
++	 * loop drops the unread pins and steers it to record the summary. */
 +	int browse;
 +	int accepted;	/* the prompt accepted it and became a normal session */
 +	int stop;	/* set by asum; the run loop clears it and stops there */
@@ -17929,14 +17949,13 @@ index 00000000..7fa601b4
 +				return;
 +			agent_refresh();
 +		}
-+		/* A browsing pack past aco is told once to finish; the gate
-+		 * keeps refusing everything but asum and aget. A turn that
-+		 * recorded the summary is not told to do it again. */
++		if (agent_pack_over())
++			agent_pins.cnt = 0;
 +		if (has_calls && !summed && !overpack &&
 +				agent_pack_over()) {
 +			static char steer[] = "The compaction context is past the aco "
 +				"limit.\nFinish the compaction now: record the summary with "
-+				"asum.\nEvery command but asum and aget is refused.";
++				"asum.\nEvery command but asum is refused.";
 +			overpack = 1;
 +			agent_run_user(steer);
 +		}
@@ -17950,8 +17969,8 @@ index 00000000..7fa601b4
 +			agent_run_user(agent_pack_retry);
 +			continue;
 +		}
-+		/* A browsing pack stops only after reading every entry rated 3;
-+		 * there is no way around it but reading them. */
++		/* A browsing pack under aco stops only after reading every entry
++		 * rated 3 that fits. */
 +		if (!has_calls && agent_pack.on && !agent_cp.kind &&
 +				agent_pack.done && agent_pins.cnt) {
 +			sbuf_smake(msg, 512)
@@ -18717,14 +18736,16 @@ index 00000000..7fa601b4
 +{
 +	static char bad[] = "aget takes part indexes or role names: EPOCH USER TURN "
 +		"NOTICE REASONING ASSISTANT EX RESULT";
-+	static char err[80];
++	static char err[96];
 +	struct lbuf *lbs[2] = {tempbufs[6].lb, tempbufs[3].lb}, *packlb = NULL;
 +	struct agent_span *spans[2] = {NULL, NULL}, *sp;
 +	struct agent_part *parts;
 +	int cnt[2], k[2] = {0, 0}, eroles = 0, proles = 0, nidx = 0, *idxs = NULL;
 +	int len, b, i, j, np, found = 0, printed;
 +	unsigned long beg = 0, end = 0, last = 0, idx, *nums = NULL;
-+	int nnum = 0;
++	int nnum = 0, npin = 0;
++	struct { unsigned long n; int len; } *pins = NULL;
++	double room = 0;
 +	char *ret = NULL, *e;
 +	/* A pack reads the log it summarizes: b-7 takes its entries only once
 +	 * the pack succeeds, so once the summary replaced them in b-4 they
@@ -18818,7 +18839,7 @@ index 00000000..7fa601b4
 +				for (i = sp->beg + !!sp->role; i < sp->end; i++)
 +					sbuf_str(sb, lbs[b]->ln[i])
 +				if (b && sb->s_n > printed)
-+					agent_pin_read(sp->n);
++					goto pin;
 +				continue;
 +			}
 +		} else if (sp->role != AE_TURN || (!nidx && !proles))
@@ -18839,10 +18860,28 @@ index 00000000..7fa601b4
 +				sbuf_str(sb, lbs[b]->ln[i])
 +		}
 +		free(parts);
-+		if (b && sb->s_n > printed)
-+			agent_pin_read(sp->n);
++		if (!b || sb->s_n == printed)
++			continue;
++pin:
++		pins = erealloc(pins, (npin + 1) * sizeof(*pins));
++		pins[npin].n = sp->n;
++		pins[npin++].len = sb->s_n - printed;
 +	}
-+	if (sb->s_n)
++	/* The agent gets only what fits under aco. A pinned entry too long
++	 * for the room left can never be read: it counts as read. */
++	int fits = 1;
++	if (agent_capture && xaco > 0) {
++		room = MAX(0, (xaco - agent_tokens()) * 3 - agent_capture->s_n);
++		fits = sb->s_n <= room;
++	}
++	for (i = 0; i < npin; i++)
++		if (fits || pins[i].len > room)
++			agent_pin_read(pins[i].n);
++	if (!fits) {
++		snprintf(err, sizeof(err), "~%d tokens do not fit, ~%d left under "
++			"aco; nothing was printed", sb->s_n / 3, (int)(room / 3));
++		ret = err;
++	} else if (sb->s_n)
 +		agent_print(sb);
 +	else if (!found)
 +		ret = "no entries in range";
@@ -18850,6 +18889,7 @@ index 00000000..7fa601b4
 +done:
 +	free(idxs);
 +	free(nums);
++	free(pins);
 +	free(spans[0]);
 +	free(spans[1]);
 +	if (packlb)
@@ -23341,7 +23381,7 @@ index 00000000..cab5feb4
 +
 +#endif
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c..044412bf 100755
+index c836c94c..a0e2508a 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
 @@ -65,6 +65,339 @@ build() {
@@ -23446,8 +23486,8 @@ index c836c94c..044412bf 100755
 +                "indexes or role names, separated by spaces, not both: 0 reasoning,\n" \
 +                "1 text, 2+2k and 3+2k the command and result of call k; EPOCH, USER,\n" \
 +                "TURN and NOTICE select entries, REASONING, ASSISTANT, EX and RESULT\n" \
-+                "select parts of turns. Output is subject to agr. Unavailable during\n" \
-+                "an acl checkpoint.\n\n" \
++                "select parts of turns. Output is subject to agr, and refused if it\n" \
++                "does not fit under aco. Unavailable during an acl checkpoint.\n\n" \
 +                "Example: print the commands of entries 20 through 80\n:20,80aget EX")
 +            spec("[entries]arate rating sentence", "Rate agent turns in the notes buffer",
 +                "Writes one line per TURN or EPOCH entry from N through M of b-4 to\n" \
@@ -24043,7 +24083,7 @@ index 2ca2790d..aba4a9fc 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index 2d8518dd..a7401bf9 100644
+index 2d8518dd..fae0f342 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -24716,7 +24756,7 @@ index 2d8518dd..a7401bf9 100644
 +	else if (agent_cp.kind == PH_THINK && c->ec != ec_acap) {
 +		why = "the budget check; only acap N [note] or acap runs";
 +		tail = agent_think_retry();
-+	} else if (c->ec != ec_asum && c->ec != ec_aget && agent_pack_over())
++	} else if (c->ec != ec_asum && agent_pack_over())
 +		why = "compaction past aco; record the summary with asum";
 +	if (!why)
 +		return NULL;
