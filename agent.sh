@@ -2418,9 +2418,7 @@ static void agent_think_ask(cJSON *root, double tokens)
 		sbuf_str(sb, cnt ? "These commands may rest on unfinished "
 			"reasoning.\n" : "This text may rest on unfinished "
 			"reasoning.\n")
-	keep = cnt ? "carry on" :
-		agent_think_empty ? "regenerate under the same cap" :
-		"keep the reply as it is";
+	keep = "carry on";
 	snprintf(line, sizeof(line), "Call the ex tool with command acap "
 		"to continue or acap N [note] to regenerate\n"
 		"with a thinking cap of N tokens, above %d and up to %d.", cap,
@@ -13887,10 +13885,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..c0d7ee61
+index 00000000..996e9209
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5882 @@
+@@ -0,0 +1,5880 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -16279,9 +16277,7 @@ index 00000000..c0d7ee61
 +		sbuf_str(sb, cnt ? "These commands may rest on unfinished "
 +			"reasoning.\n" : "This text may rest on unfinished "
 +			"reasoning.\n")
-+	keep = cnt ? "carry on" :
-+		agent_think_empty ? "regenerate under the same cap" :
-+		"keep the reply as it is";
++	keep = "carry on";
 +	snprintf(line, sizeof(line), "Call the ex tool with command acap "
 +		"to continue or acap N [note] to regenerate\n"
 +		"with a thinking cap of N tokens, above %d and up to %d.", cap,
