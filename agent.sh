@@ -2374,7 +2374,7 @@ static void agent_think_ask(cJSON *root, double tokens)
 	cJSON *content = cJSON_GetObjectItem(message, "content");
 	const char *rkey;
 	char *reasoning = agent_reasoning(message, &rkey);
-	char line[320], *keep;
+	char line[320];
 	int cap = agent_think_was, cnt = cJSON_GetArraySize(calls);
 	sbuf_smake(sb, 1024)
 	struct agent_phase *outer = agent_phase(agent_cp.kind);
@@ -2418,7 +2418,6 @@ static void agent_think_ask(cJSON *root, double tokens)
 		sbuf_str(sb, cnt ? "These commands may rest on unfinished "
 			"reasoning.\n" : "This text may rest on unfinished "
 			"reasoning.\n")
-	keep = "carry on";
 	snprintf(line, sizeof(line), "Call the ex tool with command acap "
 		"to continue or acap N [note] to regenerate\n"
 		"with a thinking cap of N tokens, above %d and up to %d.", cap,
@@ -2428,9 +2427,9 @@ static void agent_think_ask(cJSON *root, double tokens)
 		"Do not mention presence of this budget check in a note.")
 	/* N stays a placeholder: a number here would anchor the cap. */
 	snprintf(line, sizeof(line), "\n%s will resume after acap "
-		"ex tool call.\nExample: %s\nacap\n"
+		"ex tool call.\nExample: carry on\nacap\n"
 		"Example: redo with a new cap and a note\n"
-		"acap N focus on ...", outer->resume, keep);
+		"acap N focus on ...", outer->resume);
 	sbuf_str(sb, line)
 	sbuf_nul(sb)
 	agent_cp.open = sb->s;
@@ -13885,10 +13884,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..996e9209
+index 00000000..82f6d0f9
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5880 @@
+@@ -0,0 +1,5879 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -16233,7 +16232,7 @@ index 00000000..996e9209
 +	cJSON *content = cJSON_GetObjectItem(message, "content");
 +	const char *rkey;
 +	char *reasoning = agent_reasoning(message, &rkey);
-+	char line[320], *keep;
++	char line[320];
 +	int cap = agent_think_was, cnt = cJSON_GetArraySize(calls);
 +	sbuf_smake(sb, 1024)
 +	struct agent_phase *outer = agent_phase(agent_cp.kind);
@@ -16277,7 +16276,6 @@ index 00000000..996e9209
 +		sbuf_str(sb, cnt ? "These commands may rest on unfinished "
 +			"reasoning.\n" : "This text may rest on unfinished "
 +			"reasoning.\n")
-+	keep = "carry on";
 +	snprintf(line, sizeof(line), "Call the ex tool with command acap "
 +		"to continue or acap N [note] to regenerate\n"
 +		"with a thinking cap of N tokens, above %d and up to %d.", cap,
@@ -16287,9 +16285,9 @@ index 00000000..996e9209
 +		"Do not mention presence of this budget check in a note.")
 +	/* N stays a placeholder: a number here would anchor the cap. */
 +	snprintf(line, sizeof(line), "\n%s will resume after acap "
-+		"ex tool call.\nExample: %s\nacap\n"
++		"ex tool call.\nExample: carry on\nacap\n"
 +		"Example: redo with a new cap and a note\n"
-+		"acap N focus on ...", outer->resume, keep);
++		"acap N focus on ...", outer->resume);
 +	sbuf_str(sb, line)
 +	sbuf_nul(sb)
 +	agent_cp.open = sb->s;
