@@ -2389,7 +2389,7 @@ static void agent_think_ask(cJSON *root, double tokens)
 	if (cJSON_IsString(content) && *content->valuestring)
 		agent_turn_part(1, content->valuestring);
 	snprintf(line, sizeof(line), "Stop working on %s and "
-		"complete this budget check.\nThe thinking of your last "
+		"complete this transitory budget check.\nThe thinking of your last "
 		"reply was cut off after ~%.0f tokens at the cap of %d tokens.\n"
 		"%s\n", outer->stop, tokens, cap,
 		cnt ? "Its ex tool calls were withheld and did not run:" :
@@ -2416,27 +2416,22 @@ static void agent_think_ask(cJSON *root, double tokens)
 	}
 	if (!agent_think_empty)
 		sbuf_str(sb, cnt ? "These commands may rest on unfinished "
-			"reasoning; run them only if your thinking had already "
-			"settled them.\n" : "Its text may rest on unfinished "
-			"reasoning; keep it only if your thinking had already "
-			"settled it.\n")
-	keep = cnt ? "run the reply as it is" :
-		agent_think_empty ? "reply again under the same cap" :
+			"reasoning.\n" : "This text may rest on unfinished "
+			"reasoning.\n")
+	keep = cnt ? "carry on" :
+		agent_think_empty ? "regenerate under the same cap" :
 		"keep the reply as it is";
-	snprintf(line, sizeof(line), "Call the ex tool with "
-		"command acap to %s,\nor with acap N [note] to %sreply again with a "
-		"thinking cap of N tokens,\nabove %d and up to %d.", keep,
-		agent_think_empty ? "" : "discard it and ", cap, agent_think_max);
+	snprintf(line, sizeof(line), "Call the ex tool with command acap "
+		"to continue or acap N [note] to regenerate\n"
+		"with a thinking cap of N tokens, above %d and up to %d.", cap,
+		agent_think_max);
 	sbuf_str(sb, line)
-	sbuf_str(sb, "\nTokens the new reply leaves of N carry over to later caps.\n"
-		"The new reply sees nothing of this exchange except the "
-		"optional [note] after N.\n"
-		"A note passes insight gained or how to think better.\n"
+	sbuf_str(sb, "\nA note passes insight gained or how to think better.\n"
 		"Do not mention presence of this budget check in a note.")
 	/* N stays a placeholder: a number here would anchor the cap. */
 	snprintf(line, sizeof(line), "\n%s will resume after acap "
 		"ex tool call.\nExample: %s\nacap\n"
-		"Example: reply again under a cap of N tokens, with a note\n"
+		"Example: redo with a new cap and a note\n"
 		"acap N focus on ...", outer->resume, keep);
 	sbuf_str(sb, line)
 	sbuf_nul(sb)
@@ -13892,10 +13887,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..54de3b80
+index 00000000..c0d7ee61
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5887 @@
+@@ -0,0 +1,5882 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -16255,7 +16250,7 @@ index 00000000..54de3b80
 +	if (cJSON_IsString(content) && *content->valuestring)
 +		agent_turn_part(1, content->valuestring);
 +	snprintf(line, sizeof(line), "Stop working on %s and "
-+		"complete this budget check.\nThe thinking of your last "
++		"complete this transitory budget check.\nThe thinking of your last "
 +		"reply was cut off after ~%.0f tokens at the cap of %d tokens.\n"
 +		"%s\n", outer->stop, tokens, cap,
 +		cnt ? "Its ex tool calls were withheld and did not run:" :
@@ -16282,27 +16277,22 @@ index 00000000..54de3b80
 +	}
 +	if (!agent_think_empty)
 +		sbuf_str(sb, cnt ? "These commands may rest on unfinished "
-+			"reasoning; run them only if your thinking had already "
-+			"settled them.\n" : "Its text may rest on unfinished "
-+			"reasoning; keep it only if your thinking had already "
-+			"settled it.\n")
-+	keep = cnt ? "run the reply as it is" :
-+		agent_think_empty ? "reply again under the same cap" :
++			"reasoning.\n" : "This text may rest on unfinished "
++			"reasoning.\n")
++	keep = cnt ? "carry on" :
++		agent_think_empty ? "regenerate under the same cap" :
 +		"keep the reply as it is";
-+	snprintf(line, sizeof(line), "Call the ex tool with "
-+		"command acap to %s,\nor with acap N [note] to %sreply again with a "
-+		"thinking cap of N tokens,\nabove %d and up to %d.", keep,
-+		agent_think_empty ? "" : "discard it and ", cap, agent_think_max);
++	snprintf(line, sizeof(line), "Call the ex tool with command acap "
++		"to continue or acap N [note] to regenerate\n"
++		"with a thinking cap of N tokens, above %d and up to %d.", cap,
++		agent_think_max);
 +	sbuf_str(sb, line)
-+	sbuf_str(sb, "\nTokens the new reply leaves of N carry over to later caps.\n"
-+		"The new reply sees nothing of this exchange except the "
-+		"optional [note] after N.\n"
-+		"A note passes insight gained or how to think better.\n"
++	sbuf_str(sb, "\nA note passes insight gained or how to think better.\n"
 +		"Do not mention presence of this budget check in a note.")
 +	/* N stays a placeholder: a number here would anchor the cap. */
 +	snprintf(line, sizeof(line), "\n%s will resume after acap "
 +		"ex tool call.\nExample: %s\nacap\n"
-+		"Example: reply again under a cap of N tokens, with a note\n"
++		"Example: redo with a new cap and a note\n"
 +		"acap N focus on ...", outer->resume, keep);
 +	sbuf_str(sb, line)
 +	sbuf_nul(sb)
