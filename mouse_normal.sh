@@ -709,10 +709,10 @@ printf '%s\n' '2sc!fr 98b6m!%ya 98?0?
 %f> 	preserve\(int, xexp, xexp = '\''%'\'';\)
 	preserve\(int, xexe, xexe = '\''!'\'';\)
 	led_modeswap\(\);4??0?
-4??+2m 1220reg p OK agent.c:3391:a42sc %? %@2152sc!0?
-1;4??!219reg agent.c:3391:r2322sc %? %@2132sc!0?
+4??+2m 1220reg p OK agent.c:3384:a42sc %? %@2152sc!0?
+1;4??!219reg agent.c:3384:r2322sc %? %@2132sc!0?
 '\''1i 	term_mouse_off();	/* a resumed turn takes the wheel'\''s ESC as a cancel */
-??!219reg agent.c:3391:r232:m12sc %? %@2142sc!b6wp compat 232 applied: src=agent.sh' > "$P2VIF".232
+??!219reg agent.c:3384:r232:m12sc %? %@2142sc!b6wp compat 232 applied: src=agent.sh' > "$P2VIF".232
 EXINIT='%ya 97:? %@97' $VI -em 'conf.c' 'ex.c' 'led.c' 'term.c' 'vi.c' 'vi.h' 'agent.c' "$P2VIF".0 "$P2VIF".231 "$P2VIF".232 "$P2VIF".d
 
 if [ $# -gt 0 ]; then
@@ -763,7 +763,7 @@ exit 0
 === PATCH2VI COMPAT 232 src=agent.sh ===
 --- /dev/null
 +++ b/agent.c
-@@ -3389,6 +3389,7 @@
+@@ -3382,6 +3382,7 @@
  	preserve(int, xexp, xexp = '%';)
  	preserve(int, xexe, xexe = '!';)
  	led_modeswap();
