@@ -10,12 +10,17 @@ rest of the chain on, which lets a patch carrying a compat block for
 another see it.
 If the scripts did not run as a chain, assert the applied set:
 P2VI_PATCH="lsp.sh visual.sh" ./splits.sh
+A script made by base_fix on top of others is gated.
 Every line below is one full chain, in an order that applies.
 Patches not listed are unconstrained. Combinations are generated
 by compat_order in patch2vi.sh.
 
+./agent.sh bgagent.sh advagent.sh
+./agent.sh bgagent.sh
+./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh
 ./grep.sh lsp.sh rstr.sh visual.sh splits.sh cxref.sh
 ./lsp.sh rstr.sh visual.sh splits.sh incsearch.sh detect_indent.sh
+./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh subagent.sh ep_swap.sh
 ./lsp.sh rstr.sh visual.sh splits.sh incsearch.sh
 ./lsp.sh threaded_redraw.sh visual.sh splits.sh linewrap_v2.sh
 ./agent.sh lsp.sh threaded_redraw.sh visual.sh splits.sh linewrap_v2.sh mouse_normal.sh
