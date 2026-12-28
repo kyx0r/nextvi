@@ -508,12 +508,11 @@ Checkpoint commands:
     to the discarded buffer at an "acl" checkpoint and keeps them in an
     "aclr" one.
   "N[,M]anote [text]" replaces entries with a note or removes them.
-  "ali" prints the session log entry list with sizes and ratings;
-    "auli" prints only the unrated turns; "acp" prints the checkpoint
+  "[N[,M]]ali [ROLE...]" prints the session log entry list with sizes and
+    ratings. With a range or roles it lists entries of all epochs, trimmed
+    ones included: "1,$ali" every entry, "ali USER" the user entries.
+  "auli" prints only the unrated turns; "acp" prints the checkpoint
     instructions.
-  "[N[,M]]ali [ROLE...]" with a range or roles lists log entries of all
-    epochs with their notes, trimmed ones included; "1,$ali" lists every
-    entry, "ali USER" the user entries.
   "adone" ends the checkpoint once all turns with commands are rated,
     refusing up to twice without new ratings.
   "N[,M]aget [ROLE...]" prints log entries, trimmed ones included,
@@ -559,7 +558,8 @@ dropped with it; follow-ups are not in the banner that opens requests, so
 adding one keeps the server cache. A reply without commands before the
 time is up is shown the goal, the follow-ups and the time left, and told
 to finish them or, if all are done, to add a specific follow-up within
-the scope of the goal, rereading old log entries with "aget" for ideas.
+the scope of the goal, for ideas finding old requests with "ali USER" and
+reading them with "aget".
 While a goal is set, a reply without commands does not end the run: once
 any time is up, the agent is shown the goal and its follow-ups and asked
 whether it is finished. The run ends with a reply without commands once
