@@ -578,8 +578,8 @@ so one request is in flight at a time. The worker wakes and stops
 within 250 ms of the agent going idle or busy, and a request in flight
 then is cut short and its entry requeued unrated, unless the answer had
 already come in whole: that is staged all the same, so an entry is not
-paid for twice. An unreachable endpoint is reported once and :adv stays
-off for the rest of the session. At most 8 prompts, 64 KiB of prompt
+paid for twice. An unreachable endpoint is reported once and turns
+:adv off; :adv tries it again. At most 8 prompts, 64 KiB of prompt
 text and 8 answers may wait. The review goes to b-9, the latest 5000
 lines, kept as adversary in the session directory.
 

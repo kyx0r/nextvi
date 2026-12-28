@@ -2005,24 +2005,24 @@ static void agent_run_calls\(cJSON \*calls\)9??0?
 %f+ 					if \(nogr\)
 						restore\(xagr\)
 					nogr = 0;4??0?
-4??+2m 50220reg p OK agent.c:5467:a42sc %? %@2152sc!1q0?
+4??+2m 50220reg p OK agent.c:5469:a42sc %? %@2152sc!1q0?
 grp 1%f+ 					if \(nogr\).*?
 						restore\(xagr\).*?
 (					nogr = 0;)7??0?
-grp 07??m 50220reg p OK agent.c:5467:a72sc %? %@2152sc!1q0?
+grp 07??m 50220reg p OK agent.c:5469:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 					 \* the session log it belongs to\. \*/
 					agent_log\("NOTICE", "compaction complete"\);
 					/\* The pack is over: the guardrail is back\. \*/.*(				})
 				agent_cancel = 0;
 			}8??0?
-grp 08??-4m 50220reg p OK agent.c:5467:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 50220reg p OK agent.c:5469:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 					agent_logbuf = 3;
 					/\* b-8 is b-4 again: this is where the compaction is
 					 \* over, not where asum stopped the run\. Logged to.*(			sbufn_cut\(line, 0\))
 			ins_init\(is\)
 		}9??0?
-grp 09??-7m 50220reg p OK agent.c:5467:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:54672sc %? %@2132sc!0?
+grp 09??-7m 50220reg p OK agent.c:5469:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:54692sc %? %@2132sc!0?
 ?0?
 %f+ 			"2 - useful, informs the remaining work: a summary\\n",
 			"3 - essential, a decision, finding or state the task depends on\\n"};
@@ -2033,24 +2033,24 @@ static void agent_run_calls\(cJSON \*calls\)9??0?
 %f+ 			"2 - useful, informs the remaining work: a summary\\n",
 			"3 - essential, a decision, finding or state the task depends on\\n"};
 		int seen = 0, r, row, unrated = 0;4??0?
-4??+2m 51220reg p OK agent.c:5561:a42sc %? %@2152sc!1q0?
+4??+2m 51220reg p OK agent.c:5563:a42sc %? %@2152sc!1q0?
 grp 1%f+ 			"2 - useful, informs the remaining work: a summary\\n",.*?
 			"3 - essential, a decision, finding or state the task depends on\\n"};.*?
 (		int seen = 0, r, row, unrated = 0;)7??0?
-grp 07??m 51220reg p OK agent.c:5561:a72sc %? %@2152sc!1q0?
+grp 07??m 51220reg p OK agent.c:5563:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		static char \*legend\[] = \{
 			"0 - dead weight: omit\\n",
 			"1 - low, minor, superseded or only mechanics: a phrase at most\\n",.*(		/\* Without a rating to explain, as after a compaction resets)
 		 \* them all, the legend is left out\. \*/
 		if \(seen\) \{8??0?
-grp 08??-8m 51220reg p OK agent.c:5561:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-8m 51220reg p OK agent.c:5563:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	if \(rated\) \{
 		/\* The legend covers only the ratings listed, each with its
 		 \* weighting; every note is listed, current or trimmed\. \*/.*(			sbuf_str\(task, "Ratings:\\n"\))
 			if \(unrated\)
 				sbuf_str\(task, "\? - judge by content\\n"\)9??0?
-grp 09??-11m 51220reg p OK agent.c:5561:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:55612sc %? %@2132sc!0?
+grp 09??-11m 51220reg p OK agent.c:5563:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:55632sc %? %@2132sc!0?
 ?0?
 %f+ 		for \(int i = 0; i < lbuf_len\(notes\); i\+\+\)
 			if \(agent_note_line\(notes->ln\[i], &n, &r\) && \(n >= from \|\|
@@ -2065,17 +2065,17 @@ static void agent_run_calls\(cJSON \*calls\)9??0?
 		for \(int k = 0; k < cnt && !unrated; k\+\+\)
 			unrated = agent_ratable\(spans \+ k\) &&
 				!agent_note\(spans\[k]\.n, &r, &row\);2??0?
-2??m 52220reg p OK agent.c:5564:a22sc %? %@2152sc!1q0?
+2??m 52220reg p OK agent.c:5566:a22sc %? %@2152sc!1q0?
 %f+ 					agent_span_numbered\(spans, cnt, n\)\)\)
 				seen \|= 1 << r;3??0?
-3??m 52220reg p OK agent.c:5564:a32sc %? %@2152sc!1q0?
+3??m 52220reg p OK agent.c:5566:a32sc %? %@2152sc!1q0?
 %f+ 		for \(int i = 0; i < lbuf_len\(notes\); i\+\+\)
 			if \(agent_note_line\(notes->ln\[i], &n, &r\) && \(n >= from \|\|4??0?
-4??+2m 52220reg p OK agent.c:5564:a42sc %? %@2152sc!1q0?
+4??+2m 52220reg p OK agent.c:5566:a42sc %? %@2152sc!1q0?
 %f+ 		for \(int k = 0; k < cnt && !unrated; k\+\+\)
 			unrated = agent_ratable\(spans \+ k\) &&
 				!agent_note\(spans\[k]\.n, &r, &row\);5??0?
-5??-2m 52220reg p OK agent.c:5564:a52sc %? %@2152sc!1q0?
+5??-2m 52220reg p OK agent.c:5566:a52sc %? %@2152sc!1q0?
 %f+ 		f............0. i.....u._.........\)...\+..
 ....f........no.._.....not.s-................&. ............\|
 .	.	...e....pa......e........s...........
@@ -2083,24 +2083,24 @@ static void agent_run_calls\(cJSON \*calls\)9??0?
 ..f.............. ... c.. .. .u.r..e.. .\+..
 .	...rat.. =..g..t........\(....... k\) ..
 .			!a.......t..s..n...]\..,..r,....w\).6??0?
-6??+2m 52220reg p OK agent.c:5564:a62sc %? %@2152sc!1q0?
+6??+2m 52220reg p OK agent.c:5566:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		for \(int i = 0; i < lbuf_len\(notes\); i\+\+\).*?
 			if \(agent_note_line\(notes->ln\[i], &n, &r\) && \(n >= from \|\|.*?
 (					agent_span_numbered\(spans, cnt, n\)\)\))7??0?
-grp 07??m 52220reg p OK agent.c:5564:a72sc %? %@2152sc!1q0?
+grp 07??m 52220reg p OK agent.c:5566:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		static char \*legend\[] = \{
 			"0 - dead weight: omit\\n",
 			"1 - low, minor, superseded or only mechanics: a phrase at most\\n",.*(		/\* Without a rating to explain, as after a compaction resets)
 		 \* them all, the legend is left out\. \*/
 		if \(seen\) \{8??0?
-grp 08??-5m 52220reg p OK agent.c:5564:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 52220reg p OK agent.c:5566:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	if \(rated\) \{
 		/\* The legend covers only the ratings listed, each with its
 		 \* weighting; every note is listed, current or trimmed\. \*/.*(			sbuf_str\(task, "Ratings:\\n"\))
 			if \(unrated\)
 				sbuf_str\(task, "\? - judge by content\\n"\)9??0?
-grp 09??-8m 52220reg p OK agent.c:5564:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:55642sc %? %@2132sc!0?
+grp 09??-8m 52220reg p OK agent.c:5566:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:55662sc %? %@2132sc!0?
 ?0?
 %f+ 	int merge = 0;
 	if \(agent_start\(\)\)
@@ -2112,24 +2112,24 @@ static void agent_run_calls\(cJSON \*calls\)9??0?
 %f+ 	int merge = 0;
 	if \(agent_start\(\)\)
 		return agent_init_error;4??0?
-4??+2m 53220reg p OK agent.c:5638:a42sc %? %@2152sc!1q0?
+4??+2m 53220reg p OK agent.c:5640:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	int merge = 0;.*?
 	if \(agent_start\(\)\).*?
 (		return agent_init_error;)7??0?
-grp 07??m 53220reg p OK agent.c:5638:a72sc %? %@2152sc!1q0?
+grp 07??m 53220reg p OK agent.c:5640:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	void \*ret;
 	int browse = !strcmp\(cmd, "apack!"\);
 	unsigned long epoch = agent_epoch;.*(		return "cannot archive session log";)
 	}
 	/\* Detach the prior conversation so a failed pack can restore it\. \*/8??0?
-grp 08??-8m 53220reg p OK agent.c:5638:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-8m 53220reg p OK agent.c:5640:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	agent_messages = history;
 	agent_usage = usage;
 }.*(	struct agent_pack was = agent_pack;)
 	agent_messages = NULL;
 	agent_pack = \(struct agent_pack\)\{\.on = 1, \.browse = browse, \.log = original};9??0?
-grp 09??-13m 53220reg p OK agent.c:5638:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:56382sc %? %@2132sc!0?
+grp 09??-13m 53220reg p OK agent.c:5640:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:56402sc %? %@2132sc!0?
 ?0?
 %f+ 			agent_save\(3\);
 		cJSON_Delete\(history\);
@@ -2141,24 +2141,24 @@ static void agent_run_calls\(cJSON \*calls\)9??0?
 %f+ 			agent_save\(3\);
 		cJSON_Delete\(history\);
 	}4??0?
-4??+2m 54220reg p OK agent.c:5700:a42sc %? %@2152sc!1q0?
+4??+2m 54220reg p OK agent.c:5702:a42sc %? %@2152sc!1q0?
 grp 1%f+ 			agent_save\(3\);.*?
 		cJSON_Delete\(history\);.*?
 (	})7??0?
-grp 07??m 54220reg p OK agent.c:5700:a72sc %? %@2152sc!1q0?
+grp 07??m 54220reg p OK agent.c:5702:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	} else \{
 		/\* Recursive editing deliberately started a new session\. \*/
 		if \(access\(tempbufs\[3]\.path, F_OK\)\).*(/\* Run the apack task without a prompt\. The live conversation stays detached)
  \* until the pack agent has replaced the log; the exchange is logged to b-8\. \*/
 static int agent_headless_pack\(int browse, char \*arg, char \*what\)8??0?
-grp 08??-11m 54220reg p OK agent.c:5700:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-11m 54220reg p OK agent.c:5702:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	} else if \(agent_epoch == epoch\) \{
 		/\* Configuration or range validation failed before the prompt\. \*/
 		agent_pack_undo\(archive, history, usage\);.*(	struct lbuf \*lb = tempbufs\[3]\.lb;)
 	cJSON \*history = agent_messages;
 	struct agent_usage usage = agent_usage;9??0?
-grp 09??-15m 54220reg p OK agent.c:5700:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:57002sc %? %@2132sc!0?
+grp 09??-15m 54220reg p OK agent.c:5702:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:57022sc %? %@2132sc!0?
 ?0?
 %f+ 	unsigned long rounds = agent_rounds;
 	int logbuf = agent_logbuf;
@@ -2170,24 +2170,24 @@ static int agent_headless_pack\(int browse, char \*arg, char \*what\)8??0?
 %f+ 	unsigned long rounds = agent_rounds;
 	int logbuf = agent_logbuf;
 	char msg\[160];4??0?
-4??+2m 55220reg p OK agent.c:5721:a42sc %? %@2152sc!1q0?
+4??+2m 55220reg p OK agent.c:5723:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	unsigned long rounds = agent_rounds;.*?
 	int logbuf = agent_logbuf;.*?
 (	char msg\[160];)7??0?
-grp 07??m 55220reg p OK agent.c:5721:a72sc %? %@2152sc!1q0?
+grp 07??m 55220reg p OK agent.c:5723:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	cJSON \*history = agent_messages;
 	struct agent_usage usage = agent_usage;
 	unsigned long epoch = agent_epoch, serial = agent_serial;.*(	char \*task = agent_compact_task\(browse, arg, 1\);)
 	char \*archive = agent_rotate_log\(\);
 	int ok = 0;8??0?
-grp 08??-4m 55220reg p OK agent.c:5721:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 55220reg p OK agent.c:5723:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> static int agent_headless_pack\(int browse, char \*arg, char \*what\)
 \{
 	struct lbuf \*lb = tempbufs\[3]\.lb;.*(		free\(original\);)
 		free\(task\);
 		snprintf\(msg, sizeof\(msg\), "%s failed: cannot archive session log", what\);9??0?
-grp 09??-8m 55220reg p OK agent.c:5721:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:57212sc %? %@2132sc!0?
+grp 09??-8m 55220reg p OK agent.c:5723:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:57232sc %? %@2132sc!0?
 ?0?
 %f+ 	agent_buf_return\(savedbuf\);
 	agent_rounds = rounds;
@@ -2199,24 +2199,24 @@ static int agent_headless_pack\(int browse, char \*arg, char \*what\)8??0?
 %f+ 	agent_buf_return\(savedbuf\);
 	agent_rounds = rounds;
 	agent_logbuf = logbuf;4??0?
-4??+2m 56220reg p OK agent.c:5830:a42sc %? %@2152sc!1q0?
+4??+2m 56220reg p OK agent.c:5832:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	agent_buf_return\(savedbuf\);.*?
 	agent_rounds = rounds;.*?
 (	agent_logbuf = logbuf;)7??0?
-grp 07??m 56220reg p OK agent.c:5830:a72sc %? %@2152sc!1q0?
+grp 07??m 56220reg p OK agent.c:5832:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	/\* A recursive session may have replaced the conversation while packing\. \*/
 	if \(epoch != agent_epoch && access\(tempbufs\[3]\.path, F_OK\)\)
 		agent_save\(3\);.*(/\* Run the apack task without a prompt for aco\. A summary it commits may)
  \* push the stacked EPOCH entries over aepo, which starts a merge\. \*/
 static int agent_autocompact\(void\)8??0?
-grp 08??-6m 56220reg p OK agent.c:5830:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 56220reg p OK agent.c:5832:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		agent_log\("NOTICE", msg\);
 	}
 done:.*(	int ok = agent_headless_pack\(xaco_browse, "", "autocompact"\);)
 	if \(ok\)
 		agent_epoch_merge\(\);9??0?
-grp 09??-10m 56220reg p OK agent.c:5830:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:58302sc %? %@2132sc!0?
+grp 09??-10m 56220reg p OK agent.c:5832:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:58322sc %? %@2132sc!0?
 '\''1i /* The directory holding the session files b-4 to b-9. The sleeper renames it
  * to lead with the topic the session is about; see agent_adv_name_apply. */
 static char *agent_sessdir;
@@ -2406,7 +2406,7 @@ static volatile sig_atomic_t agent_adv_free;
 
 static struct {
 	int on;			/* :adv is on */
-	int disabled;		/* endpoint unreachable: off for the session */
+	int disabled;		/* endpoint unreachable: off until :adv */
 	/* the worker thread owns all of these, under mtx */
 	pthread_mutex_t mtx;
 	int quit;		/* process exit */
@@ -3116,7 +3116,7 @@ static void agent_adv_name_reply(char *text, int st, int attempt)
 		/* A stale answer, or one that arrived after a resume of a
 		 * named session: nothing left to name, and asking again would
 		 * only log that the session has no name. */
-		agent_adv_note("session log already named; ignoring the answer");
+		agent_adv_note("session log already named: ignoring the answer");
 		return;
 	}
 	if (!text) {
@@ -3160,15 +3160,15 @@ static void agent_adv_name_reply(char *text, int st, int attempt)
 	else if (agent_adv_named)
 		/* agent_adv_name_apply() found the session already named and
 		 * set agent_adv_named; the name stands, do not give up. */
-		agent_adv_note("the session is already named; keeping \"%s\"",
+		agent_adv_note("the session is already named: keeping \"%s\"",
 			name ? name : "");
 	else if (attempt + 1 >= ADV_ATTEMPTS) {
-		agent_adv_note("no name for the session after %d attempts; "
+		agent_adv_note("no name for the session after %d attempts: "
 			"giving up", ADV_ATTEMPTS);
 		agent_adv_named = 2;
 	}
 	else {
-		agent_adv_note("no name for the session; asking again");
+		agent_adv_note("no name for the session: asking again");
 		agent_adv_name_try = attempt + 1;
 		agent_adv_name_requeue(attempt + 1, prev);
 	}
@@ -3542,7 +3542,7 @@ static void *agent_adv_worker(void *unused)
 		 * thread to read it at collect. */
 		if (lost)
 			snprintf(agent_adv.lost, sizeof(agent_adv.lost),
-				"entry %lu answer %s; it is asked again", w.n,
+				"entry %lu answer %s: it is asked again", w.n,
 				lost == 2 ? "cut mid-reply" :
 				"dropped, too many waiting");
 		if (post) {
@@ -3601,19 +3601,19 @@ static void agent_adv_collect(void)
 		n = js[i].n;
 		st = js[i].st;
 		attempt = js[i].attempt;
+		if (st == 7) {	/* the text, if any, is curl'\''s own error */
+			agent_adv_note("endpoint unreachable: turning adv off");
+			agent_adv.disabled = 1;
+			xadv = 0;	/* so a bare :adv tries again */
+			agent_adv_off();
+			break;	/* the rest are not looked at */
+		}
 		if (n == ADV_NAME) {
 			agent_adv_name_reply(js[i].text, st, attempt);
 			free(js[i].text);
 			continue;
 		}
 		if (!js[i].text) {
-			if (st == 7) {
-				agent_adv_note("endpoint unreachable; "
-					":adv off for this session");
-				agent_adv.disabled = 1;
-				i++;	/* the rest are not looked at */
-				break;
-			}
 			agent_adv_note("no reply for entry %lu, %s", n,
 				agent_adv_why(st));
 			agent_adv_add(&agent_adv_gaveup, &agent_adv_ngaveup, n);
@@ -3647,8 +3647,7 @@ static void agent_adv_collect(void)
 		if (wanted && had)
 			agent_adv_flush();
 		if (!wanted)
-			agent_adv_note("entry %lu already rated or gone; "
-				"nothing noted", n);
+			agent_adv_note("entry %lu already rated or gone", n);
 		else if (!had) {
 			agent_adv_note("entry %lu reply held nothing to note",
 				n);
@@ -3718,7 +3717,7 @@ static void agent_adv_parse(unsigned long want, const char *reply)
 		goto done;
 	}
 	if (prose) {
-		agent_adv_note("entry %lu: no rating on the reply; staged as ?",
+		agent_adv_note("entry %lu: no rating on the reply, staged as ?",
 			want);
 		agent_adv_stage(want, -1, prose);
 	}
@@ -3851,8 +3850,21 @@ int agent_adv_start(void)
 	if (agent_adv.notify[1] < 0 && pipe(agent_adv.notify))
 		return 0;
 	agent_adv_nb(agent_adv.notify[0]);
-	if (!agent_adv.thread) {
+	if (agent_adv.disabled) {
+		/* Asked for again: a failure left from before must not turn
+		 * it straight off. */
+		int k = 0;
+		pthread_mutex_lock(&agent_adv.mtx);
+		for (int i = 0; i < agent_adv.nout; i++)
+			if (agent_adv.out[i].st == 7)
+				free(agent_adv.out[i].text);
+			else
+				agent_adv.out[k++] = agent_adv.out[i];
+		agent_adv.nout = k;
+		pthread_mutex_unlock(&agent_adv.mtx);
 		agent_adv.disabled = 0;
+	}
+	if (!agent_adv.thread) {
 		agent_adv.quit = 0;	/* halt left it set: the thread would exit */
 		pthread_mutex_lock(&agent_adv.mtx);
 		/* a kill left over from the last run would blacken the first
@@ -4026,34 +4038,34 @@ static void agent_adv_forget(void)
 		agent_adv_service();
 ??!219reg agent.c:3784:m492sc %? %@2142sc!0?
 '\''50i 					agent_adv_flush();
-??!219reg agent.c:5467:m502sc %? %@2142sc!0?
+??!219reg agent.c:5469:m502sc %? %@2142sc!0?
 '\''51i 		/* ? stands for no note and a note without a rating, among the
 		 * entries and the trimmed notes listed; kept summaries (aepo)
 		 * predate the floor but are listed, with their notes. */
-??!219reg agent.c:5561:m512sc %? %@2142sc!0?
+??!219reg agent.c:5563:m512sc %? %@2142sc!0?
 '\''52,#+1c 					agent_span_numbered(spans, cnt, n))) {
 				if (r >= 0)
 					seen |= 1 << r;
 				else
 					unrated = 1;
 			}
-??!219reg agent.c:5564:m522sc %? %@2142sc!0?
+??!219reg agent.c:5566:m522sc %? %@2142sc!0?
 '\''53i 	/* The adversary'\''s staged ratings belong in b-6 before the log is
 	 * summarized: with acl 0 no checkpoint merges them. */
 	agent_adv_preempt();
 	agent_adv_collect();
 	agent_adv_merge();
-??!219reg agent.c:5638:m532sc %? %@2142sc!0?
+??!219reg agent.c:5640:m532sc %? %@2142sc!0?
 '\''54i 	agent_adv_resync();	/* the pack held b-6 */
-??!219reg agent.c:5700:m542sc %? %@2142sc!0?
+??!219reg agent.c:5702:m542sc %? %@2142sc!0?
 '\''55i 	/* The adversary'\''s staged ratings belong in b-6 before the log is
 	 * summarized: with acl 0 no checkpoint merges them. */
 	agent_adv_preempt();
 	agent_adv_collect();
 	agent_adv_merge();
-??!219reg agent.c:5721:m552sc %? %@2142sc!0?
+??!219reg agent.c:5723:m552sc %? %@2142sc!0?
 '\''56i 	agent_adv_resync();	/* the pack held b-6 */
-??!219reg agent.c:5830:m562sc %? %@2142sc!b1m!%ya 98?0?
+??!219reg agent.c:5832:m562sc %? %@2142sc!b1m!%ya 98?0?
 %f> static int agent_resume\(const char \*dir\);
 static char \*agent_init_error;
 static void agent_sync\(struct lbuf \*lb\);
@@ -4579,7 +4591,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 82f6d0f9..e16f2e9f 100644
+index 5c8687b5..137fad49 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -17,6 +17,16 @@ static unsigned long agent_tool_calls;	/* ex tool calls executed, cumulative */
@@ -4994,7 +5006,7 @@ index 82f6d0f9..e16f2e9f 100644
  	char hdrpath[] = "/tmp/nextvi-header-XXXXXX", timeout[32], hdrarg[80];
  	int fd = mkstemp(hdrpath);
  	sbuf *out = NULL;
-@@ -3287,6 +3346,1655 @@ ret:
+@@ -3287,6 +3346,1667 @@ ret:
  	free(out);
  	return s;
  }
@@ -5036,7 +5048,7 @@ index 82f6d0f9..e16f2e9f 100644
 +
 +static struct {
 +	int on;			/* :adv is on */
-+	int disabled;		/* endpoint unreachable: off for the session */
++	int disabled;		/* endpoint unreachable: off until :adv */
 +	/* the worker thread owns all of these, under mtx */
 +	pthread_mutex_t mtx;
 +	int quit;		/* process exit */
@@ -5746,7 +5758,7 @@ index 82f6d0f9..e16f2e9f 100644
 +		/* A stale answer, or one that arrived after a resume of a
 +		 * named session: nothing left to name, and asking again would
 +		 * only log that the session has no name. */
-+		agent_adv_note("session log already named; ignoring the answer");
++		agent_adv_note("session log already named: ignoring the answer");
 +		return;
 +	}
 +	if (!text) {
@@ -5790,15 +5802,15 @@ index 82f6d0f9..e16f2e9f 100644
 +	else if (agent_adv_named)
 +		/* agent_adv_name_apply() found the session already named and
 +		 * set agent_adv_named; the name stands, do not give up. */
-+		agent_adv_note("the session is already named; keeping \"%s\"",
++		agent_adv_note("the session is already named: keeping \"%s\"",
 +			name ? name : "");
 +	else if (attempt + 1 >= ADV_ATTEMPTS) {
-+		agent_adv_note("no name for the session after %d attempts; "
++		agent_adv_note("no name for the session after %d attempts: "
 +			"giving up", ADV_ATTEMPTS);
 +		agent_adv_named = 2;
 +	}
 +	else {
-+		agent_adv_note("no name for the session; asking again");
++		agent_adv_note("no name for the session: asking again");
 +		agent_adv_name_try = attempt + 1;
 +		agent_adv_name_requeue(attempt + 1, prev);
 +	}
@@ -6172,7 +6184,7 @@ index 82f6d0f9..e16f2e9f 100644
 +		 * thread to read it at collect. */
 +		if (lost)
 +			snprintf(agent_adv.lost, sizeof(agent_adv.lost),
-+				"entry %lu answer %s; it is asked again", w.n,
++				"entry %lu answer %s: it is asked again", w.n,
 +				lost == 2 ? "cut mid-reply" :
 +				"dropped, too many waiting");
 +		if (post) {
@@ -6231,19 +6243,19 @@ index 82f6d0f9..e16f2e9f 100644
 +		n = js[i].n;
 +		st = js[i].st;
 +		attempt = js[i].attempt;
++		if (st == 7) {	/* the text, if any, is curl's own error */
++			agent_adv_note("endpoint unreachable: turning adv off");
++			agent_adv.disabled = 1;
++			xadv = 0;	/* so a bare :adv tries again */
++			agent_adv_off();
++			break;	/* the rest are not looked at */
++		}
 +		if (n == ADV_NAME) {
 +			agent_adv_name_reply(js[i].text, st, attempt);
 +			free(js[i].text);
 +			continue;
 +		}
 +		if (!js[i].text) {
-+			if (st == 7) {
-+				agent_adv_note("endpoint unreachable; "
-+					":adv off for this session");
-+				agent_adv.disabled = 1;
-+				i++;	/* the rest are not looked at */
-+				break;
-+			}
 +			agent_adv_note("no reply for entry %lu, %s", n,
 +				agent_adv_why(st));
 +			agent_adv_add(&agent_adv_gaveup, &agent_adv_ngaveup, n);
@@ -6277,8 +6289,7 @@ index 82f6d0f9..e16f2e9f 100644
 +		if (wanted && had)
 +			agent_adv_flush();
 +		if (!wanted)
-+			agent_adv_note("entry %lu already rated or gone; "
-+				"nothing noted", n);
++			agent_adv_note("entry %lu already rated or gone", n);
 +		else if (!had) {
 +			agent_adv_note("entry %lu reply held nothing to note",
 +				n);
@@ -6348,7 +6359,7 @@ index 82f6d0f9..e16f2e9f 100644
 +		goto done;
 +	}
 +	if (prose) {
-+		agent_adv_note("entry %lu: no rating on the reply; staged as ?",
++		agent_adv_note("entry %lu: no rating on the reply, staged as ?",
 +			want);
 +		agent_adv_stage(want, -1, prose);
 +	}
@@ -6481,8 +6492,21 @@ index 82f6d0f9..e16f2e9f 100644
 +	if (agent_adv.notify[1] < 0 && pipe(agent_adv.notify))
 +		return 0;
 +	agent_adv_nb(agent_adv.notify[0]);
-+	if (!agent_adv.thread) {
++	if (agent_adv.disabled) {
++		/* Asked for again: a failure left from before must not turn
++		 * it straight off. */
++		int k = 0;
++		pthread_mutex_lock(&agent_adv.mtx);
++		for (int i = 0; i < agent_adv.nout; i++)
++			if (agent_adv.out[i].st == 7)
++				free(agent_adv.out[i].text);
++			else
++				agent_adv.out[k++] = agent_adv.out[i];
++		agent_adv.nout = k;
++		pthread_mutex_unlock(&agent_adv.mtx);
 +		agent_adv.disabled = 0;
++	}
++	if (!agent_adv.thread) {
 +		agent_adv.quit = 0;	/* halt left it set: the thread would exit */
 +		pthread_mutex_lock(&agent_adv.mtx);
 +		/* a kill left over from the last run would blacken the first
@@ -6650,7 +6674,7 @@ index 82f6d0f9..e16f2e9f 100644
  
  static char *agent_snapshot(char *loc)
  {
-@@ -3658,6 +5366,7 @@ static char *agent_exec(const char *command, sbuf *out)
+@@ -3658,6 +5378,7 @@ static char *agent_exec(const char *command, sbuf *out)
  	agent_capture = NULL;
  	agent_tool = 0;
  	agent_sync_pending();
@@ -6658,7 +6682,7 @@ index 82f6d0f9..e16f2e9f 100644
  	if (agent_input_blocked) {
  		xquit = savedquit;
  		xqprop = savedqprop;
-@@ -3782,6 +5491,10 @@ static void agent_run_loop(const char *input)
+@@ -3782,6 +5503,10 @@ static void agent_run_loop(const char *input)
  	agent_add_user(agent_messages, input);
  	agent_log("USER", input);
  	for (int round = 0; ; ) {
@@ -6669,7 +6693,7 @@ index 82f6d0f9..e16f2e9f 100644
  		/* Stop before requesting a reply whose calls could not run. */
  		if (max_tool_rounds && round == max_tool_rounds) {
  			agent_log("NOTICE", "maximum tool rounds reached; "
-@@ -5465,6 +7178,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5467,6 +7192,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  					if (nogr)
  						restore(xagr)
  					nogr = 0;
@@ -6677,7 +6701,7 @@ index 82f6d0f9..e16f2e9f 100644
  					/* Inside the pack's ex_buf state; the merge
  					 * restores the buffer it found. */
  					agent_epoch_merge();
-@@ -5559,10 +7273,17 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
+@@ -5561,10 +7287,17 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
  			"2 - useful, informs the remaining work: a summary\n",
  			"3 - essential, a decision, finding or state the task depends on\n"};
  		int seen = 0, r, row, unrated = 0;
@@ -6697,7 +6721,7 @@ index 82f6d0f9..e16f2e9f 100644
  		for (int k = 0; k < cnt && !unrated; k++)
  			unrated = agent_ratable(spans + k) &&
  				!agent_note(spans[k].n, &r, &row);
-@@ -5636,6 +7357,11 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
+@@ -5638,6 +7371,11 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
  	int merge = 0;
  	if (agent_start())
  		return agent_init_error;
@@ -6709,7 +6733,7 @@ index 82f6d0f9..e16f2e9f 100644
  	char *task = agent_compact_task(browse, arg, 0);
  	int savedbuf = agent_buf_mark();
  	char *original = agent_text(tempbufs[3].lb);
-@@ -5698,6 +7424,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
+@@ -5700,6 +7438,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
  			agent_save(3);
  		cJSON_Delete(history);
  	}
@@ -6717,7 +6741,7 @@ index 82f6d0f9..e16f2e9f 100644
  	agent_buf_return(savedbuf);
  	if (merge)
  		agent_epoch_merge();
-@@ -5719,6 +7446,11 @@ static int agent_headless_pack(int browse, char *arg, char *what)
+@@ -5721,6 +7460,11 @@ static int agent_headless_pack(int browse, char *arg, char *what)
  	unsigned long rounds = agent_rounds;
  	int logbuf = agent_logbuf;
  	char msg[160];
@@ -6729,7 +6753,7 @@ index 82f6d0f9..e16f2e9f 100644
  	int savedbuf = agent_buf_mark();
  	exbuf_save(ex_buf)
  	char *original = agent_text(lb);
-@@ -5828,6 +7560,7 @@ done:
+@@ -5830,6 +7574,7 @@ done:
  	agent_buf_return(savedbuf);
  	agent_rounds = rounds;
  	agent_logbuf = logbuf;
