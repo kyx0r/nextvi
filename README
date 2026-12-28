@@ -27,6 +27,7 @@ by compat_order in patch2vi.sh.
 ./lsp.sh visual.sh nvi_status.sh
 ./lsp.sh visual.sh splits.sh
 ./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh subagent.sh
+./agent.sh agoal_timed.sh
 ./lsp.sh rstr.sh visual.sh splits.sh arrowkeys_insert.sh incsearch.sh detect_indent.sh tab_complete.sh
 ./rstr.sh threaded_search.sh
 ./lsp.sh visual.sh
@@ -541,6 +542,25 @@ the session k before the latest, 0 being the latest; "-r" alone is
 
 Example: ask about the whole buffer
 :%a Explain this code
+
+agoal_timed.sh
+--------------
+Gives the agent goal a time: the timed agoal, split out of agent.sh.
+Apply it on top of agent.sh alone, ./agent.sh agoal_timed.sh.
+
+"[N]agoal [text]" sets the agent goal; "agoal" alone clears it. A count
+N, which needs goal text, gives the goal N minutes: until they pass the
+agent can neither clear nor replace it, though the user can. "agoal text"
+from the agent then adds a follow-up goal, kept apart from the goal and
+dropped with it; follow-ups are not in the banner that opens requests, so
+adding one keeps the server cache. A reply without commands before the
+time is up is shown the goal, the follow-ups and the time left, and told
+to finish them or, if all are done, to add a specific follow-up within
+the scope of the goal, rereading old log entries with "aget" for ideas.
+While a goal is set, a reply without commands does not end the run: once
+any time is up, the agent is shown the goal and its follow-ups and asked
+whether it is finished. The run ends with a reply without commands once
+the goal is cleared, or by ^C or the tool round limit.
 
 bgagent.sh
 --------------
