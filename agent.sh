@@ -4397,7 +4397,7 @@ static void *ec_acap(char *loc, char *cmd, char *arg)
 {
 	static char msg[128];
 	int cap = -1, ask = agent_cp.kind == PH_THINK;
-	char *s;
+	char *s, *why = NULL;
 	if (!agent_think_max)
 		return "acap needs a ceiling set by the user with ath N,M";
 	arg += strspn(arg, " \t\n");
@@ -4411,10 +4411,19 @@ static void *ec_acap(char *loc, char *cmd, char *arg)
 		s = NULL;
 	if (s)
 		s += strspn(s, " \t\n");
-	if (*loc || !s || (*s && !ask) || cap < 1) {
-		snprintf(msg, sizeof(msg), "acap takes no range, only a positive "
-			"token count: acap N%s%s", ask ? " [note], or nothing" : "",
-			agent_think_retry());
+	if (*loc)
+		why = "acap takes no range";
+	else if (!*arg)
+		why = "acap needs a token count";
+	else if (!s)
+		why = "acap token count must be 1 to 9 digits only";
+	else if (cap < 1)
+		why = "acap token count must be above 0";
+	else if (*s && !ask)
+		why = "acap takes a note only in a thinking question";
+	if (why) {
+		snprintf(msg, sizeof(msg), "%s: acap N%s%s", why,
+			ask ? " [note], or acap alone" : "", agent_think_retry());
 		return msg;
 	}
 	if (ask && cap <= agent_think_was) {
@@ -13886,10 +13895,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..5c8687b5
+index 00000000..9756cede
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5881 @@
+@@ -0,0 +1,5890 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -18257,7 +18266,7 @@ index 00000000..5c8687b5
 +{
 +	static char msg[128];
 +	int cap = -1, ask = agent_cp.kind == PH_THINK;
-+	char *s;
++	char *s, *why = NULL;
 +	if (!agent_think_max)
 +		return "acap needs a ceiling set by the user with ath N,M";
 +	arg += strspn(arg, " \t\n");
@@ -18271,10 +18280,19 @@ index 00000000..5c8687b5
 +		s = NULL;
 +	if (s)
 +		s += strspn(s, " \t\n");
-+	if (*loc || !s || (*s && !ask) || cap < 1) {
-+		snprintf(msg, sizeof(msg), "acap takes no range, only a positive "
-+			"token count: acap N%s%s", ask ? " [note], or nothing" : "",
-+			agent_think_retry());
++	if (*loc)
++		why = "acap takes no range";
++	else if (!*arg)
++		why = "acap needs a token count";
++	else if (!s)
++		why = "acap token count must be 1 to 9 digits only";
++	else if (cap < 1)
++		why = "acap token count must be above 0";
++	else if (*s && !ask)
++		why = "acap takes a note only in a thinking question";
++	if (why) {
++		snprintf(msg, sizeof(msg), "%s: acap N%s%s", why,
++			ask ? " [note], or acap alone" : "", agent_think_retry());
 +		return msg;
 +	}
 +	if (ask && cap <= agent_think_was) {
