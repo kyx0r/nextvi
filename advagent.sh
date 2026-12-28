@@ -4751,24 +4751,24 @@ static void agent_skill\(char \*skill_str, int want\)
 %f+ 	sbuf_smake\(line, 128\)
 	ins_state is;
 	ins_init\(is\)4??0?
-4??+2m 111220reg p OK agent.c:7110:a42sc %? %@2152sc!1q0?
+4??+2m 111220reg p OK agent.c:7119:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	sbuf_smake\(line, 128\).*?
 	ins_state is;.*?
 (	ins_init\(is\))7??0?
-grp 07??m 111220reg p OK agent.c:7110:a72sc %? %@2152sc!1q0?
+grp 07??m 111220reg p OK agent.c:7119:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	int nogr = compact && agent_pack\.browse;
 	preserve\(int, xagr, if \(nogr\) xagr = 0;\)
 	sbuf_smake\(draft, 128\).*(	while \(!xquit && epoch == agent_epoch\) \{)
 		preserve\(int, ftidx,\)
 		preserve\(int, xvis, xvis = \(xvis \| 2\) & ~1;\)8??0?
-grp 08??-4m 111220reg p OK agent.c:7110:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 111220reg p OK agent.c:7119:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	preserve\(int, xsep, xsep = 0;\)
 	preserve\(int, xexp, xexp = 0;\)
 	preserve\(int, xexe, xexe = 0;\).*(		syn_setft\(_ft\);)
 		key = led_prompt\(line, NULL, &xkmap, &is, 0, 2\|LED_AGENT\);
 		restore\(xvis\)9??0?
-grp 09??-7m 111220reg p OK agent.c:7110:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:71102sc %? %@2132sc!0?
+grp 09??-7m 111220reg p OK agent.c:7119:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:71192sc %? %@2132sc!0?
 ?0?
 %f+ 	if \(agent_start\(\)\)
 		return agent_init_error;
@@ -4784,18 +4784,18 @@ static void agent_skill\(char \*skill_str, int want\)
 	agent_adv_collect\(\);
 	agent_adv_merge\(\);
 	char \*task = agent_compact_task\(browse, arg, 0\);2??0?
-2??m 112220reg p OK agent.c:7375:a22sc %? %@2152sc!1q0?
+2??m 112220reg p OK agent.c:7384:a22sc %? %@2152sc!1q0?
 %f+ 	 \* summarized: with acl 0 no checkpoint merges them\. \*/
 	agent_adv_preempt\(\);3??0?
-3??m 112220reg p OK agent.c:7375:a32sc %? %@2152sc!1q0?
+3??m 112220reg p OK agent.c:7384:a32sc %? %@2152sc!1q0?
 %f+ 	if \(agent_start\(\)\)
 		return agent_init_error;
 	/\* The adversary'\''s staged ratings belong in b-6 before the log is4??0?
-4??+3m 112220reg p OK agent.c:7375:a42sc %? %@2152sc!1q0?
+4??+3m 112220reg p OK agent.c:7384:a42sc %? %@2152sc!1q0?
 %f+ 	agent_adv_collect\(\);
 	agent_adv_merge\(\);
 	char \*task = agent_compact_task\(browse, arg, 0\);5??0?
-5??-2m 112220reg p OK agent.c:7375:a52sc %? %@2152sc!1q0?
+5??-2m 112220reg p OK agent.c:7384:a52sc %? %@2152sc!1q0?
 %f+ ..f \(...........\(..
 	...........n....i.....o..
 ....Th...dv..........t.ge..r........el.....n.b-..........h........
@@ -4804,25 +4804,25 @@ static void agent_skill\(char \*skill_str, int want\)
 ..g..t.....c.....t..;
 .a...t..........\(.;
 ....r.......= .g..t..o..a.t.t.....r..s....r.....;6??0?
-6??+3m 112220reg p OK agent.c:7375:a62sc %? %@2152sc!1q0?
+6??+3m 112220reg p OK agent.c:7384:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	if \(agent_start\(\)\).*?
 		return agent_init_error;.*?
 	/\* The adversary'\''s staged ratings belong in b-6 before the log is.*?
 (	 \* summarized: with acl 0 no checkpoint merges them\. \*/)7??0?
-grp 07??m 112220reg p OK agent.c:7375:a72sc %? %@2152sc!1q0?
+grp 07??m 112220reg p OK agent.c:7384:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	int browse = !strcmp\(cmd, "apack!"\);
 	unsigned long epoch = agent_epoch;
 	int merge = 0;.*(	char \*original = agent_text\(tempbufs\[3]\.lb\);)
 	char \*archive = agent_rotate_log\(\);
 	if \(!archive\) \{8??0?
-grp 08??-6m 112220reg p OK agent.c:7375:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 112220reg p OK agent.c:7384:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> static void \*ec_compact\(char \*loc, char \*cmd, char \*arg\)
 \{
 	void \*ret;.*(		return "cannot archive session log";)
 	}
 	/\* Detach the prior conversation so a failed pack can restore it\. \*/9??0?
-grp 09??-11m 112220reg p OK agent.c:7375:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:73752sc %? %@2132sc!0?
+grp 09??-11m 112220reg p OK agent.c:7384:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:73842sc %? %@2132sc!0?
 ?0?
 %f+ 	int logbuf = agent_logbuf;
 	char msg\[160];
@@ -4838,18 +4838,18 @@ static void agent_skill\(char \*skill_str, int want\)
 	agent_adv_collect\(\);
 	agent_adv_merge\(\);
 	int savedbuf = agent_buf_mark\(\);2??0?
-2??m 113220reg p OK agent.c:7464:a22sc %? %@2152sc!1q0?
+2??m 113220reg p OK agent.c:7473:a22sc %? %@2152sc!1q0?
 %f+ 	 \* summarized: with acl 0 no checkpoint merges them\. \*/
 	agent_adv_preempt\(\);3??0?
-3??m 113220reg p OK agent.c:7464:a32sc %? %@2152sc!1q0?
+3??m 113220reg p OK agent.c:7473:a32sc %? %@2152sc!1q0?
 %f+ 	int logbuf = agent_logbuf;
 	char msg\[160];
 	/\* The adversary'\''s staged ratings belong in b-6 before the log is4??0?
-4??+3m 113220reg p OK agent.c:7464:a42sc %? %@2152sc!1q0?
+4??+3m 113220reg p OK agent.c:7473:a42sc %? %@2152sc!1q0?
 %f+ 	agent_adv_collect\(\);
 	agent_adv_merge\(\);
 	int savedbuf = agent_buf_mark\(\);5??0?
-5??-2m 113220reg p OK agent.c:7464:a52sc %? %@2152sc!1q0?
+5??-2m 113220reg p OK agent.c:7473:a52sc %? %@2152sc!1q0?
 %f+ .i.t...g... =.........gb...
 ....r....\[..0..
 ..\*...e .d..r...........e. ....n.. b........ ......fo....h..log i.
@@ -4858,25 +4858,25 @@ static void agent_skill\(char \*skill_str, int want\)
 ....n._.............;
 	..............e...
 .......v..b......ge.t_..._....\(\).6??0?
-6??+3m 113220reg p OK agent.c:7464:a62sc %? %@2152sc!1q0?
+6??+3m 113220reg p OK agent.c:7473:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	int logbuf = agent_logbuf;.*?
 	char msg\[160];.*?
 	/\* The adversary'\''s staged ratings belong in b-6 before the log is.*?
 (	 \* summarized: with acl 0 no checkpoint merges them\. \*/)7??0?
-grp 07??m 113220reg p OK agent.c:7464:a72sc %? %@2152sc!1q0?
+grp 07??m 113220reg p OK agent.c:7473:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	struct agent_usage usage = agent_usage;
 	unsigned long epoch = agent_epoch, serial = agent_serial;
 	unsigned long rounds = agent_rounds;.*(	exbuf_save\(ex_buf\))
 	char \*original = agent_text\(lb\);
 	char \*task = agent_compact_task\(browse, arg, 1\);8??0?
-grp 08??-5m 113220reg p OK agent.c:7464:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 113220reg p OK agent.c:7473:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> \{
 	struct lbuf \*lb = tempbufs\[3]\.lb;
 	cJSON \*history = agent_messages;.*(	char \*archive = agent_rotate_log\(\);)
 	int ok = 0;
 	if \(!archive\) \{9??0?
-grp 09??-8m 113220reg p OK agent.c:7464:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:74642sc %? %@2132sc!0?
+grp 09??-8m 113220reg p OK agent.c:7473:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:74732sc %? %@2132sc!0?
 '\''1i /* The adversary has something new to look at; see agent_adv_pump. */
 static int agent_adv_dirty;
 static void agent_adv_pump(void);
@@ -5503,15 +5503,15 @@ static int agent_async_wait(int resume)
 		agent_status(0);
 		epoch = agent_epoch;
 	}
-??!219reg agent.c:7110:m1112sc %? %@2142sc!0?
+??!219reg agent.c:7119:m1112sc %? %@2142sc!0?
 '\''112,#+1c 	 * summarized: with acl 0 no checkpoint merges them. Its queue and
 	 * request in flight are kept: it goes on rating while the pack runs,
 	 * its answers held off b-6 until the pack is accepted or given up. */
-??!219reg agent.c:7375:m1122sc %? %@2142sc!0?
+??!219reg agent.c:7384:m1122sc %? %@2142sc!0?
 '\''113,#+1c 	 * summarized: with acl 0 no checkpoint merges them. Its queue and
 	 * request in flight are kept: it goes on rating while the pack runs,
 	 * its answers held off b-6 until the pack is accepted or given up. */
-??!219reg agent.c:7464:m1132sc %? %@2142sc!b1m!%ya 98?0?
+??!219reg agent.c:7473:m1132sc %? %@2142sc!b1m!%ya 98?0?
 %f> /\* the adversary: a second model that rates the log; see agent\.c \*/
 /\* called from term\.c, which vi\.c includes after agent\.c \*/
 void agent_adv_toggle\(int on\);	/\* :adv on and off \*/
@@ -5974,7 +5974,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 137fad49..31a23523 100644
+index 7861e0b2..0402ec7f 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -27,6 +27,9 @@ static int agent_adv_name_try;
@@ -7088,7 +7088,7 @@ index 137fad49..31a23523 100644
  	agent_checkpoint_stop();
  	/* A run can end before the reply a raised cap and a note were for. */
  	if (agent_think_max)
-@@ -7108,6 +7457,16 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -7117,6 +7466,16 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  	sbuf_smake(line, 128)
  	ins_state is;
  	ins_init(is)
@@ -7105,7 +7105,7 @@ index 137fad49..31a23523 100644
  	if (*arg)
  		term_push(arg, strlen(arg));
  	int reasks = 0;
-@@ -7372,8 +7731,9 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
+@@ -7381,8 +7740,9 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
  	if (agent_start())
  		return agent_init_error;
  	/* The adversary's staged ratings belong in b-6 before the log is
@@ -7117,7 +7117,7 @@ index 137fad49..31a23523 100644
  	agent_adv_collect();
  	agent_adv_merge();
  	char *task = agent_compact_task(browse, arg, 0);
-@@ -7461,8 +7821,9 @@ static int agent_headless_pack(int browse, char *arg, char *what)
+@@ -7470,8 +7830,9 @@ static int agent_headless_pack(int browse, char *arg, char *what)
  	int logbuf = agent_logbuf;
  	char msg[160];
  	/* The adversary's staged ratings belong in b-6 before the log is

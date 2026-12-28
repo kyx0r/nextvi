@@ -958,24 +958,24 @@ void agent_adv_halt\(void\)
 %f+ 			sbuf_str\(task, " rating note"\)
 		sbuf_chr\(task, '\''\\n'\''\)
 		sbuf_chr\(task, '\''\\n'\''\)4??0?
-4??+2m 25220reg p OK agent.c:7636:a42sc %? %@2152sc!1q0?
+4??+2m 25220reg p OK agent.c:7645:a42sc %? %@2152sc!1q0?
 grp 1%f+ 			sbuf_str\(task, " rating note"\).*?
 		sbuf_chr\(task, '\''\\n'\''\).*?
 (		sbuf_chr\(task, '\''\\n'\''\))7??0?
-grp 07??m 25220reg p OK agent.c:7636:a72sc %? %@2152sc!1q0?
+grp 07??m 25220reg p OK agent.c:7645:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			sbuf_str\(task, "reasoning\+"\)
 		sbuf_str\(task, "text\+commands\+results=tokens"\)
 		if \(rated\).*(		 \* weighting; every note is listed, current or trimmed\. \*/)
 		static char \*legend\[] = \{
 			"0 - dead weight: omit\\n",8??0?
-grp 08??-6m 25220reg p OK agent.c:7636:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 25220reg p OK agent.c:7645:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		sbuf_str\(task, "Legend:\\n"\)
 		sbuf_str\(task, "role entry "\)
 		if \(reasoned\).*(			"1 - low, minor, superseded or only mechanics: a phrase at most\\n",)
 			"2 - useful, informs the remaining work: a summary\\n",
 			"3 - essential, a decision, finding or state the task depends on\\n"};9??0?
-grp 09??-9m 25220reg p OK agent.c:7636:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:76362sc %? %@2132sc!0?
+grp 09??-9m 25220reg p OK agent.c:7645:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:76452sc %? %@2132sc!0?
 ?0?
 %f+ 		agent_entry_list\(task, spans, cnt, 1, rated, trimmed > 0,
 			reasoned, from\);
@@ -985,23 +985,23 @@ void agent_adv_halt\(void\)
 1??+1m 261q0?
 %f+ 		agent_entry_list\(task, spans, cnt, 1, rated, trimmed > 0,
 			reasoned, from\);4??0?
-4??+1m 26220reg p OK agent.c:7638:a42sc %? %@2152sc!1q0?
+4??+1m 26220reg p OK agent.c:7647:a42sc %? %@2152sc!1q0?
 grp 1%f+ 		agent_entry_list\(task, spans, cnt, 1, rated, trimmed > 0,.*?
 (			reasoned, from\);)7??0?
-grp 07??m 26220reg p OK agent.c:7638:a72sc %? %@2152sc!1q0?
+grp 07??m 26220reg p OK agent.c:7647:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			sbuf_str\(task, "reasoning\+"\)
 		sbuf_str\(task, "text\+commands\+results=tokens"\)
 		if \(rated\).*(		 \* weighting; every note is listed, current or trimmed\. \*/)
 		static char \*legend\[] = \{
 			"0 - dead weight: omit\\n",8??0?
-grp 08??-4m 26220reg p OK agent.c:7638:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 26220reg p OK agent.c:7647:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		sbuf_str\(task, "Legend:\\n"\)
 		sbuf_str\(task, "role entry "\)
 		if \(reasoned\).*(			"1 - low, minor, superseded or only mechanics: a phrase at most\\n",)
 			"2 - useful, informs the remaining work: a summary\\n",
 			"3 - essential, a decision, finding or state the task depends on\\n"};9??0?
-grp 09??-7m 26220reg p OK agent.c:7638:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:76382sc %? %@2132sc!0?
+grp 09??-7m 26220reg p OK agent.c:7647:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:76472sc %? %@2132sc!0?
 ?0?
 %f+ }
 
@@ -1015,17 +1015,17 @@ static int agent_autocompact\(void\)
 static int agent_autocompact\(void\)
 \{
 	int ok = agent_headless_pack\(xaco_browse, "", "autocompact"\);2??0?
-2??m 27220reg p OK agent.c:7945:a22sc %? %@2152sc!1q0?
+2??m 27220reg p OK agent.c:7954:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^ \* push the stacked EPOCH entries over aepo, which starts a merge\. \*/$3??0?
-3??m 27220reg p OK agent.c:7945:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 27220reg p OK agent.c:7954:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ }
 
 /\* Run the apack task without a prompt for aco\. A summary it commits may4??0?
-4??+3m 27220reg p OK agent.c:7945:a42sc %? %@2152sc!1q0?
+4??+3m 27220reg p OK agent.c:7954:a42sc %? %@2152sc!1q0?
 %f+ static int agent_autocompact\(void\)
 \{
 	int ok = agent_headless_pack\(xaco_browse, "", "autocompact"\);5??0?
-5??-1m 27220reg p OK agent.c:7945:a52sc %? %@2152sc!1q0?
+5??-1m 27220reg p OK agent.c:7954:a52sc %? %@2152sc!1q0?
 %f+ }
 
 /........e.......t... ...h.ut .........fo. .... A ..m..r.........i......
@@ -1033,25 +1033,25 @@ static int agent_autocompact\(void\)
 .t......n...g.n.....o.o.....\(.....
 \{
 ..n. .........._....le.s..a......................u........t...6??0?
-6??+3m 27220reg p OK agent.c:7945:a62sc %? %@2152sc!1q0?
+6??+3m 27220reg p OK agent.c:7954:a62sc %? %@2152sc!1q0?
 grp 1%f+ }.*?
 .*?
 /\* Run the apack task without a prompt for aco\. A summary it commits may.*?
 ( \* push the stacked EPOCH entries over aepo, which starts a merge\. \*/)7??0?
-grp 07??m 27220reg p OK agent.c:7945:a72sc %? %@2152sc!1q0?
+grp 07??m 27220reg p OK agent.c:7954:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	free\(original\);
 	free\(archive\);
 	return ok;.*(/\* aepo N budgets the EPOCH entries a compaction stacks in b-4 at ~N tokens)
  \* \(bytes / 3, as agent_span_tokens\)\. Over it, a headless apack of the log,
  \* which then holds only those entries, merges them into one and replaces8??0?
-grp 08??-9m 27220reg p OK agent.c:7945:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-9m 27220reg p OK agent.c:7954:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	agent_rounds = rounds;
 	agent_logbuf = logbuf;
 	agent_adv_resync\(\);	/\* the pack held b-6 \*/.*( \* them all, to b-7 where aget still reads them, and never starts another)
  \* merge\. A failed merge leaves them stacked\. \*/
 static void agent_epoch_merge\(void\)9??0?
-grp 09??-12m 27220reg p OK agent.c:7945:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:79452sc %? %@2132sc!0?
+grp 09??-12m 27220reg p OK agent.c:7954:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:79542sc %? %@2132sc!0?
 ?0?
 %f+ static int agent_autocompact\(void\)
 \{
@@ -1063,24 +1063,24 @@ static void agent_epoch_merge\(void\)9??0?
 %f+ static int agent_autocompact\(void\)
 \{
 	int ok = agent_headless_pack\(xaco_browse, "", "autocompact"\);4??0?
-4??+2m 28220reg p OK agent.c:7948:a42sc %? %@2152sc!1q0?
+4??+2m 28220reg p OK agent.c:7957:a42sc %? %@2152sc!1q0?
 grp 1%f+ static int agent_autocompact\(void\).*?
 \{.*?
 (	int ok = agent_headless_pack\(xaco_browse, "", "autocompact"\);)7??0?
-grp 07??m 28220reg p OK agent.c:7948:a72sc %? %@2152sc!1q0?
+grp 07??m 28220reg p OK agent.c:7957:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	free\(original\);
 	free\(archive\);
 	return ok;.*(/\* aepo N budgets the EPOCH entries a compaction stacks in b-4 at ~N tokens)
  \* \(bytes / 3, as agent_span_tokens\)\. Over it, a headless apack of the log,
  \* which then holds only those entries, merges them into one and replaces8??0?
-grp 08??-6m 28220reg p OK agent.c:7948:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 28220reg p OK agent.c:7957:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	agent_rounds = rounds;
 	agent_logbuf = logbuf;
 	agent_adv_resync\(\);	/\* the pack held b-6 \*/.*( \* them all, to b-7 where aget still reads them, and never starts another)
  \* merge\. A failed merge leaves them stacked\. \*/
 static void agent_epoch_merge\(void\)9??0?
-grp 09??-9m 28220reg p OK agent.c:7948:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:79482sc %? %@2132sc!0?
+grp 09??-9m 28220reg p OK agent.c:7957:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:79572sc %? %@2132sc!0?
 '\''1i static void agent_epoch_rate_set(unsigned long n, int rate);
 
 static void agent_adv_note(const char *fmt, ...);
@@ -1566,16 +1566,16 @@ static void agent_adv_collect2(struct agent_adv_job *j)
 '\''25i 		/* Pass 2'\''s epoch ratings filter what the pack is shown;
 		 * b-4, b-6 and b-7 keep it all. */
 		agent_list_filter = 1;
-??!219reg agent.c:7636:m252sc %? %@2142sc!0?
+??!219reg agent.c:7645:m252sc %? %@2142sc!0?
 '\''26i 		agent_list_filter = 0;
-??!219reg agent.c:7638:m262sc %? %@2142sc!0?
+??!219reg agent.c:7647:m262sc %? %@2142sc!0?
 '\''27c  * push the stacked EPOCH entries over aepo, which starts a merge. When the
  * pack leaves the notes over half of aco, agent_epoch_degrade trims them by
  * rating the oldest epochs down to 1. */
-??!219reg agent.c:7945:m272sc %? %@2142sc!0?
+??!219reg agent.c:7954:m272sc %? %@2142sc!0?
 '\''28i 	if (ok && xaco > 0)
 		agent_epoch_degrade(xaco / 2);
-??!219reg agent.c:7948:m282sc %? %@2142sc!b1m!%ya 98?0?
+??!219reg agent.c:7957:m282sc %? %@2142sc!b1m!%ya 98?0?
 %f>                 "replaces them\. b-9 shows the review\. The session directory is named\\n" \\
                 "after its topic unless the user named it\. Its endpoint is set by\\n" \\
                 "adv_endpoint, adv_api_key, adv_request_extra and adv_timeout in\\n" \\
@@ -1696,7 +1696,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 31a23523..99e868dc 100644
+index 0402ec7f..c7be675f 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -161,6 +161,9 @@ static int agent_autocompact(void);
@@ -2324,7 +2324,7 @@ index 31a23523..99e868dc 100644
  			agent_adv_drop(agent_adv_gaveup, &agent_adv_ngaveup,
  				agent_adv_gaveup[i]);
  		else
-@@ -7634,8 +8080,12 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
+@@ -7643,8 +8089,12 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
  			sbuf_str(task, " rating note")
  		sbuf_chr(task, '\n')
  		sbuf_chr(task, '\n')
@@ -2337,7 +2337,7 @@ index 31a23523..99e868dc 100644
  	}
  	if (rated) {
  		/* The legend covers only the ratings listed, each with its
-@@ -7942,10 +8392,14 @@ done:
+@@ -7951,10 +8401,14 @@ done:
  }
  
  /* Run the apack task without a prompt for aco. A summary it commits may
