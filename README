@@ -511,6 +511,9 @@ Checkpoint commands:
   "ali" prints the session log entry list with sizes and ratings;
     "auli" prints only the unrated turns; "acp" prints the checkpoint
     instructions.
+  "[N[,M]]ali [ROLE...]" with a range or roles lists log entries of all
+    epochs with their notes, trimmed ones included; "1,$ali" lists every
+    entry, "ali USER" the user entries.
   "adone" ends the checkpoint once all turns with commands are rated,
     refusing up to twice without new ratings.
   "N[,M]aget [ROLE...]" prints log entries, trimmed ones included,

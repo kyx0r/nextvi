@@ -1810,6 +1810,32 @@ static int agent_note_trimmed(char *l, struct agent_span *spans, int cnt,
 	return agent_note_line(l, n, &r) && !agent_span_rated(spans, cnt, *n);
 }
 
+/* The record b-6 keeps of a trimmed entry n: its "REMOVED N R sentence"
+ * record, else its live or stale note unless live, a current entry holding
+ * that number, whose note it is. NULL if b-6 holds none; *rate is below 0
+ * when unrated. */
+static char *agent_note_gone(unsigned long n, int live, int *rate)
+{
+	struct lbuf *lb = tempbufs[5].lb;
+	int r, row;
+	char *s, *note;
+	unsigned long m;
+	for (int i = 0; i < lbuf_len(lb); i++)
+		if (!strncmp(lb->ln[i], "REMOVED ", 8) &&
+				(s = agent_note_line(lb->ln[i] + 8, &m, &r)) && m == n) {
+			*rate = r;
+			return s;
+		}
+	if (live)
+		return NULL;
+	if ((note = agent_note(n, &r, &row))) {
+		*rate = r;
+		return note;
+	}
+	*rate = -1;
+	return agent_note_stale(n, &row);
+}
+
 /* From b-6 line *row, list the notes of trimmed turns numbered from from
  * up to upto as "TURN N trimmed R note". Following notes with the same
  * rating that name N, or the entry N names, join it as "TURN N-M"; a run
@@ -4784,6 +4810,25 @@ static int agent_span_has(struct agent_span *spans, int cnt, unsigned long n)
 	return 0;
 }
 
+/* The log entries are read from: b-4, or a scratch copy of the log a running
+ * compaction pack summarizes, which *pack frees. A pack reads the log it
+ * summarizes: b-7 takes its entries only once the pack succeeds, so once the
+ * summary replaced them in b-4 they are still read as the pack found them. */
+static struct lbuf *agent_log_read(struct lbuf **pack)
+{
+	struct lbuf *lb = tempbufs[3].lb;
+	if (!agent_pack.on || !agent_pack.log)
+		return lb;
+	*pack = lb = lbuf_make();
+	if (*agent_pack.log) {
+		/* A scratch copy, not an edit the tool call made. */
+		preserve(int, agent_tool, agent_tool = 0;)
+		lbuf_edit(lb, agent_pack.log, 0, 0, 0, 0);
+		restore(agent_tool)
+	}
+	return lb;
+}
+
 /* Print entries N through M of b-4 and b-7, or those of a list N,M,K, in
  * number order, those of b-7 with " trimmed" after each header. Part
  * indexes in arg select parts of turns; role names select entries and
@@ -4793,7 +4838,7 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 	static char bad[] = "aget takes part indexes or role names: EPOCH USER TURN "
 		"NOTICE REASONING ASSISTANT EX RESULT";
 	static char err[96];
-	struct lbuf *lbs[2] = {tempbufs[6].lb, tempbufs[3].lb}, *packlb = NULL;
+	struct lbuf *lbs[2], *packlb = NULL;
 	struct agent_span *spans[2] = {NULL, NULL}, *sp;
 	struct agent_part *parts;
 	int cnt[2], k[2] = {0, 0}, eroles = 0, proles = 0, nidx = 0, *idxs = NULL;
@@ -4803,19 +4848,8 @@ static void *ec_aget(char *loc, char *cmd, char *arg)
 	struct { unsigned long n; int len; } *pins = NULL;
 	double room = 0;
 	char *ret = NULL, *e;
-	/* A pack reads the log it summarizes: b-7 takes its entries only once
-	 * the pack succeeds, so once the summary replaced them in b-4 they
-	 * are still read from the log as the pack found it. */
-	if (agent_pack.on && agent_pack.log) {
-		packlb = lbuf_make();
-		if (*agent_pack.log) {
-			/* A scratch copy, not an edit the tool call made. */
-			preserve(int, agent_tool, agent_tool = 0;)
-			lbuf_edit(packlb, agent_pack.log, 0, 0, 0, 0);
-			restore(agent_tool)
-		}
-		lbs[1] = packlb;
-	}
+	lbs[0] = tempbufs[6].lb;
+	lbs[1] = agent_log_read(&packlb);
 	while (*(arg += strspn(arg, " \t"))) {
 		len = strcspn(arg, " \t");
 		found = 0;
@@ -4945,6 +4979,150 @@ done:
 	free(idxs);
 	free(nums);
 	free(pins);
+	free(spans[0]);
+	free(spans[1]);
+	if (packlb)
+		lbuf_free(packlb);
+	return ret;
+}
+
+/* The rating and note of listed entry sp: the rating b-6 keeps and its
+ * sentence, " ?" for a ratable entry with none. An EPOCH with no rating says
+ * what it replaced. A trimmed entry shows what agent_note_gone finds; live
+ * is whether a current entry has its number. */
+static void agent_ali_note(sbuf *sb, struct agent_span *sp, int trimmed, int live)
+{
+	int r, row;
+	char *note, ln[320];
+	if (trimmed) {
+		if (!(note = agent_note_gone(sp->n, live, &r)))
+			return;
+		if (r >= 0) {
+			snprintf(ln, sizeof(ln), " %d", r);
+			sbuf_str(sb, ln)
+			sbuf_chr(sb, '\'' '\'')
+		} else
+			sbuf_str(sb, " ? ")
+		sbuf_mem(sb, note, (int)strcspn(note, "\n"))
+		return;
+	}
+	if (sp->role == AE_EPOCH && !agent_note(sp->n, &r, &row)) {
+		/* an old summary, rated again, shows its earlier note */
+		if ((note = agent_note_stale(sp->n, &row))) {
+			sbuf_str(sb, " ? ")
+			sbuf_mem(sb, note, (int)strcspn(note, "\n"))
+		} else {
+			snprintf(ln, sizeof(ln),
+				" ? compaction summary that replaced entries 1-%lu",
+				sp->n - 1);
+			sbuf_str(sb, ln)
+		}
+	} else if (agent_ratable(sp) && (note = agent_note(sp->n, &r, &row))) {
+		snprintf(ln, sizeof(ln), " %d", r);
+		sbuf_str(sb, ln)
+		sbuf_chr(sb, '\'' '\'')
+		sbuf_mem(sb, note, (int)strcspn(note, "\n"))
+	} else if (agent_ratable(sp))
+		sbuf_str(sb, " ?")
+}
+
+/* List the entries aget prints: N[,M]ali, a list N,M,K, or ali ROLE... names
+ * the entries of b-4 and b-7 by number or role, one line each, so an entry of
+ * an earlier epoch can be found and then read with aget. No range takes every
+ * entry. Plain ali, with no range and no argument, prints the session log
+ * status. A listing reads no pinned entry. */
+static void *ec_ali(char *loc, char *cmd, char *arg)
+{
+	static char bad[] = "ali takes role names: EPOCH USER TURN NOTICE";
+	static char err[96];
+	struct lbuf *lbs[2], *packlb = NULL;
+	struct agent_span *spans[2] = {NULL, NULL}, *sp;
+	int cnt[2] = {0, 0}, k[2] = {0, 0}, roles = 0, reasoned, listed = 0;
+	int b, i, found, nnum = 0;
+	unsigned long beg = 0, end = 0, last = 0, *nums = NULL, n;
+	char *ret = NULL, ln[320];
+
+	if (!*loc && !*arg)
+		return ec_acp(loc, cmd, arg);
+	while (*(arg += strspn(arg, " \t"))) {
+		int len = strcspn(arg, " \t");
+		found = 0;
+		for (i = 0; i < LEN(agent_entry_roles); i++)
+			if ((int)strlen(agent_entry_roles[i]) == len &&
+					!strncmp(agent_entry_roles[i], arg, len)) {
+				roles |= 1 << (i + 1);
+				found = 1;
+			}
+		arg += len;
+		if (!found) {
+			ret = bad;
+			goto done;
+		}
+	}
+	lbs[0] = tempbufs[6].lb;
+	lbs[1] = agent_log_read(&packlb);
+	for (b = 0; b < 2; b++) {
+		cnt[b] = agent_spans_of(lbs[b], &spans[b]);
+		if (cnt[b])
+			last = MAX(last, spans[b][cnt[b]-1].n);
+	}
+	if (!*loc) {
+		beg = 0;
+		end = last;
+	} else if (agent_islist(loc)) {
+		do {
+			if (agent_entryaddr(&loc, &n, last) || (*loc && *loc != '\'','\'')) {
+				ret = "invalid entry list";
+				goto done;
+			}
+			if (!agent_span_has(spans[0], cnt[0], n) &&
+					!agent_span_has(spans[1], cnt[1], n)) {
+				snprintf(err, sizeof(err), "entry %lu not found", n);
+				ret = err;
+				goto done;
+			}
+			nums = erealloc(nums, (nnum + 1) * sizeof(*nums));
+			nums[nnum++] = n;
+		} while (*loc++);
+	} else if ((ret = agent_entrynums(loc, last, &beg, &end)))
+		goto done;
+	/* One column set for both buffers, so the columns agree. */
+	reasoned = agent_spans_reasoned(spans[0], cnt[0]) ||
+		agent_spans_reasoned(spans[1], cnt[1]);
+	sbuf_smake(sb, 1024)
+	snprintf(ln, sizeof(ln), "role entry %stext+commands+results=tokens "
+		"[trimmed] rating note\n", reasoned ? "reasoning+" : "");
+	sbuf_str(sb, ln)
+	/* Merge by number, as aget does: a trimmed entry precedes a current one
+	 * of the same number. */
+	while (k[0] < cnt[0] || k[1] < cnt[1]) {
+		b = k[0] == cnt[0] || (k[1] < cnt[1] &&
+			spans[1][k[1]].n < spans[0][k[0]].n);
+		sp = spans[b] + k[b]++;
+		if (nnum) {
+			for (i = 0; i < nnum && nums[i] != sp->n; i++)
+				;
+			if (i == nnum)
+				continue;
+		} else if (sp->n < beg || sp->n > end)
+			continue;
+		if (roles && !(roles & (1 << sp->role)))
+			continue;
+		listed++;
+		agent_span_head(ln, sizeof(ln), sp, reasoned);
+		sbuf_str(sb, ln)
+		if (!b)
+			sbuf_str(sb, " trimmed")
+		agent_ali_note(sb, sp, !b, agent_span_has(spans[1], cnt[1], sp->n));
+		sbuf_chr(sb, '\''\n'\'')
+	}
+	if (listed)
+		agent_print(sb);
+	else
+		ret = "no entries in range";
+	free(sb->s);
+done:
+	free(nums);
 	free(spans[0]);
 	free(spans[1]);
 	if (packlb)
@@ -5911,6 +6089,7 @@ static char *agent_think_retry(void);
 static int agent_pack_over(void);
 static void *ec_aout(char *loc, char *cmd, char *arg);
 static void *ec_aget(char *loc, char *cmd, char *arg);
+static void *ec_ali(char *loc, char *cmd, char *arg);
 static void *ec_asum(char *loc, char *cmd, char *arg);
 static void *ec_compact(char *loc, char *cmd, char *arg);
 static void agent_init(void);
@@ -9708,14 +9887,21 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "the start of an acl checkpoint; in an aclr one, rating instructions\n" \
                 "only. Exempt from agr. As an agent tool,\n" \
                 "errors outside a checkpoint.")
-            spec("ali", "Print the agent session log entry list",
+            spec("[entries]ali[roles]", "Print the agent session log entry list",
                 "Prints one line per USER and TURN entry of the session log (b-4):\n" \
                 "role, number and estimated tokens. A turn with several parts shows\n" \
                 "them instead, as reasoning+text+commands+results=tokens, then its\n" \
                 "arate rating and, for a turn with commands, the note. Then a line\n" \
                 "naming the largest entries and one the unrated turns. During an acl\n" \
                 "checkpoint this is the status sent at its start, updated. Exempt from agr.\n" \
-                "Errors on an empty log.")
+                "Errors on an empty log.\n\n" \
+                "With entries or roles, lists entries of b-4 and b-7 in number order,\n" \
+                "one line each with rating and note, those of b-7 marked trimmed.\n" \
+                "entries is N, N,M or a list N,M,K as in aget, all by default; roles\n" \
+                "is any of EPOCH, USER, TURN and NOTICE, separated by spaces, all by\n" \
+                "default. This form is subject to agr.\n\n" \
+                "Example: list every entry\n:1,$ali\n" \
+                "Example: list the user entries, trimmed ones included\n:ali USER")
             spec("auli", "Print the unrated agent session log turns",
                 "Prints the ali lines of the unrated turns alone; only turns with\n" \
                 "commands count. Exempt from agr. Errors\n" \
@@ -12242,7 +12428,7 @@ _EO(aclr, xaclr = *arg ? eo_val(arg) : (xaclr ? 0 : 5000);
 	{"aep", ec_aep},
 	{"arq", ec_arq},
 	{"acp", ec_acp},
-	{"ali", ec_acp},
+	{"ali", ec_ali},
 	{"auli", ec_acp},
 	{"aco!", eo_aco},
 	EO(aco),
@@ -12303,7 +12489,8 @@ For forward or backward search+print try:\n\
 	else if (agent_cp.kind == PH_CHECKPOINT && agent_cp_ronly && c->ec == ec_anote)
 		why = "the rate-only checkpoint; rate with arate, then adone";
 	else if (agent_cp.kind == PH_CHECKPOINT && c->ec != ec_anote &&
-			c->ec != ec_arate && c->ec != ec_adone && c->ec != ec_acp)
+			c->ec != ec_arate && c->ec != ec_adone && c->ec != ec_acp &&
+			c->ec != ec_ali)
 		why = "the checkpoint; acp command prints the instructions";
 	else if (agent_cp.kind == PH_BUDGET && c->ec != ec_acheck)
 		why = "the budget check; only acheck N or acheck runs";
@@ -13810,10 +13997,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..01750bfe
+index 00000000..6bf4811c
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5808 @@
+@@ -0,0 +1,5986 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -15592,6 +15779,32 @@ index 00000000..01750bfe
 +{
 +	int r;
 +	return agent_note_line(l, n, &r) && !agent_span_rated(spans, cnt, *n);
++}
++
++/* The record b-6 keeps of a trimmed entry n: its "REMOVED N R sentence"
++ * record, else its live or stale note unless live, a current entry holding
++ * that number, whose note it is. NULL if b-6 holds none; *rate is below 0
++ * when unrated. */
++static char *agent_note_gone(unsigned long n, int live, int *rate)
++{
++	struct lbuf *lb = tempbufs[5].lb;
++	int r, row;
++	char *s, *note;
++	unsigned long m;
++	for (int i = 0; i < lbuf_len(lb); i++)
++		if (!strncmp(lb->ln[i], "REMOVED ", 8) &&
++				(s = agent_note_line(lb->ln[i] + 8, &m, &r)) && m == n) {
++			*rate = r;
++			return s;
++		}
++	if (live)
++		return NULL;
++	if ((note = agent_note(n, &r, &row))) {
++		*rate = r;
++		return note;
++	}
++	*rate = -1;
++	return agent_note_stale(n, &row);
 +}
 +
 +/* From b-6 line *row, list the notes of trimmed turns numbered from from
@@ -18568,6 +18781,25 @@ index 00000000..01750bfe
 +	return 0;
 +}
 +
++/* The log entries are read from: b-4, or a scratch copy of the log a running
++ * compaction pack summarizes, which *pack frees. A pack reads the log it
++ * summarizes: b-7 takes its entries only once the pack succeeds, so once the
++ * summary replaced them in b-4 they are still read as the pack found them. */
++static struct lbuf *agent_log_read(struct lbuf **pack)
++{
++	struct lbuf *lb = tempbufs[3].lb;
++	if (!agent_pack.on || !agent_pack.log)
++		return lb;
++	*pack = lb = lbuf_make();
++	if (*agent_pack.log) {
++		/* A scratch copy, not an edit the tool call made. */
++		preserve(int, agent_tool, agent_tool = 0;)
++		lbuf_edit(lb, agent_pack.log, 0, 0, 0, 0);
++		restore(agent_tool)
++	}
++	return lb;
++}
++
 +/* Print entries N through M of b-4 and b-7, or those of a list N,M,K, in
 + * number order, those of b-7 with " trimmed" after each header. Part
 + * indexes in arg select parts of turns; role names select entries and
@@ -18577,7 +18809,7 @@ index 00000000..01750bfe
 +	static char bad[] = "aget takes part indexes or role names: EPOCH USER TURN "
 +		"NOTICE REASONING ASSISTANT EX RESULT";
 +	static char err[96];
-+	struct lbuf *lbs[2] = {tempbufs[6].lb, tempbufs[3].lb}, *packlb = NULL;
++	struct lbuf *lbs[2], *packlb = NULL;
 +	struct agent_span *spans[2] = {NULL, NULL}, *sp;
 +	struct agent_part *parts;
 +	int cnt[2], k[2] = {0, 0}, eroles = 0, proles = 0, nidx = 0, *idxs = NULL;
@@ -18587,19 +18819,8 @@ index 00000000..01750bfe
 +	struct { unsigned long n; int len; } *pins = NULL;
 +	double room = 0;
 +	char *ret = NULL, *e;
-+	/* A pack reads the log it summarizes: b-7 takes its entries only once
-+	 * the pack succeeds, so once the summary replaced them in b-4 they
-+	 * are still read from the log as the pack found it. */
-+	if (agent_pack.on && agent_pack.log) {
-+		packlb = lbuf_make();
-+		if (*agent_pack.log) {
-+			/* A scratch copy, not an edit the tool call made. */
-+			preserve(int, agent_tool, agent_tool = 0;)
-+			lbuf_edit(packlb, agent_pack.log, 0, 0, 0, 0);
-+			restore(agent_tool)
-+		}
-+		lbs[1] = packlb;
-+	}
++	lbs[0] = tempbufs[6].lb;
++	lbs[1] = agent_log_read(&packlb);
 +	while (*(arg += strspn(arg, " \t"))) {
 +		len = strcspn(arg, " \t");
 +		found = 0;
@@ -18729,6 +18950,150 @@ index 00000000..01750bfe
 +	free(idxs);
 +	free(nums);
 +	free(pins);
++	free(spans[0]);
++	free(spans[1]);
++	if (packlb)
++		lbuf_free(packlb);
++	return ret;
++}
++
++/* The rating and note of listed entry sp: the rating b-6 keeps and its
++ * sentence, " ?" for a ratable entry with none. An EPOCH with no rating says
++ * what it replaced. A trimmed entry shows what agent_note_gone finds; live
++ * is whether a current entry has its number. */
++static void agent_ali_note(sbuf *sb, struct agent_span *sp, int trimmed, int live)
++{
++	int r, row;
++	char *note, ln[320];
++	if (trimmed) {
++		if (!(note = agent_note_gone(sp->n, live, &r)))
++			return;
++		if (r >= 0) {
++			snprintf(ln, sizeof(ln), " %d", r);
++			sbuf_str(sb, ln)
++			sbuf_chr(sb, ' ')
++		} else
++			sbuf_str(sb, " ? ")
++		sbuf_mem(sb, note, (int)strcspn(note, "\n"))
++		return;
++	}
++	if (sp->role == AE_EPOCH && !agent_note(sp->n, &r, &row)) {
++		/* an old summary, rated again, shows its earlier note */
++		if ((note = agent_note_stale(sp->n, &row))) {
++			sbuf_str(sb, " ? ")
++			sbuf_mem(sb, note, (int)strcspn(note, "\n"))
++		} else {
++			snprintf(ln, sizeof(ln),
++				" ? compaction summary that replaced entries 1-%lu",
++				sp->n - 1);
++			sbuf_str(sb, ln)
++		}
++	} else if (agent_ratable(sp) && (note = agent_note(sp->n, &r, &row))) {
++		snprintf(ln, sizeof(ln), " %d", r);
++		sbuf_str(sb, ln)
++		sbuf_chr(sb, ' ')
++		sbuf_mem(sb, note, (int)strcspn(note, "\n"))
++	} else if (agent_ratable(sp))
++		sbuf_str(sb, " ?")
++}
++
++/* List the entries aget prints: N[,M]ali, a list N,M,K, or ali ROLE... names
++ * the entries of b-4 and b-7 by number or role, one line each, so an entry of
++ * an earlier epoch can be found and then read with aget. No range takes every
++ * entry. Plain ali, with no range and no argument, prints the session log
++ * status. A listing reads no pinned entry. */
++static void *ec_ali(char *loc, char *cmd, char *arg)
++{
++	static char bad[] = "ali takes role names: EPOCH USER TURN NOTICE";
++	static char err[96];
++	struct lbuf *lbs[2], *packlb = NULL;
++	struct agent_span *spans[2] = {NULL, NULL}, *sp;
++	int cnt[2] = {0, 0}, k[2] = {0, 0}, roles = 0, reasoned, listed = 0;
++	int b, i, found, nnum = 0;
++	unsigned long beg = 0, end = 0, last = 0, *nums = NULL, n;
++	char *ret = NULL, ln[320];
++
++	if (!*loc && !*arg)
++		return ec_acp(loc, cmd, arg);
++	while (*(arg += strspn(arg, " \t"))) {
++		int len = strcspn(arg, " \t");
++		found = 0;
++		for (i = 0; i < LEN(agent_entry_roles); i++)
++			if ((int)strlen(agent_entry_roles[i]) == len &&
++					!strncmp(agent_entry_roles[i], arg, len)) {
++				roles |= 1 << (i + 1);
++				found = 1;
++			}
++		arg += len;
++		if (!found) {
++			ret = bad;
++			goto done;
++		}
++	}
++	lbs[0] = tempbufs[6].lb;
++	lbs[1] = agent_log_read(&packlb);
++	for (b = 0; b < 2; b++) {
++		cnt[b] = agent_spans_of(lbs[b], &spans[b]);
++		if (cnt[b])
++			last = MAX(last, spans[b][cnt[b]-1].n);
++	}
++	if (!*loc) {
++		beg = 0;
++		end = last;
++	} else if (agent_islist(loc)) {
++		do {
++			if (agent_entryaddr(&loc, &n, last) || (*loc && *loc != ',')) {
++				ret = "invalid entry list";
++				goto done;
++			}
++			if (!agent_span_has(spans[0], cnt[0], n) &&
++					!agent_span_has(spans[1], cnt[1], n)) {
++				snprintf(err, sizeof(err), "entry %lu not found", n);
++				ret = err;
++				goto done;
++			}
++			nums = erealloc(nums, (nnum + 1) * sizeof(*nums));
++			nums[nnum++] = n;
++		} while (*loc++);
++	} else if ((ret = agent_entrynums(loc, last, &beg, &end)))
++		goto done;
++	/* One column set for both buffers, so the columns agree. */
++	reasoned = agent_spans_reasoned(spans[0], cnt[0]) ||
++		agent_spans_reasoned(spans[1], cnt[1]);
++	sbuf_smake(sb, 1024)
++	snprintf(ln, sizeof(ln), "role entry %stext+commands+results=tokens "
++		"[trimmed] rating note\n", reasoned ? "reasoning+" : "");
++	sbuf_str(sb, ln)
++	/* Merge by number, as aget does: a trimmed entry precedes a current one
++	 * of the same number. */
++	while (k[0] < cnt[0] || k[1] < cnt[1]) {
++		b = k[0] == cnt[0] || (k[1] < cnt[1] &&
++			spans[1][k[1]].n < spans[0][k[0]].n);
++		sp = spans[b] + k[b]++;
++		if (nnum) {
++			for (i = 0; i < nnum && nums[i] != sp->n; i++)
++				;
++			if (i == nnum)
++				continue;
++		} else if (sp->n < beg || sp->n > end)
++			continue;
++		if (roles && !(roles & (1 << sp->role)))
++			continue;
++		listed++;
++		agent_span_head(ln, sizeof(ln), sp, reasoned);
++		sbuf_str(sb, ln)
++		if (!b)
++			sbuf_str(sb, " trimmed")
++		agent_ali_note(sb, sp, !b, agent_span_has(spans[1], cnt[1], sp->n));
++		sbuf_chr(sb, '\n')
++	}
++	if (listed)
++		agent_print(sb);
++	else
++		ret = "no entries in range";
++	free(sb->s);
++done:
++	free(nums);
 +	free(spans[0]);
 +	free(spans[1]);
 +	if (packlb)
@@ -19624,10 +19989,10 @@ index 00000000..01750bfe
 +}
 diff --git a/agent.h b/agent.h
 new file mode 100644
-index 00000000..0fd60c6a
+index 00000000..f7d070dd
 --- /dev/null
 +++ b/agent.h
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,83 @@
 +/* agent.c: embedded request loop and editor integration */
 +static int agent_tool;		/* an agent tool call is executing */
 +/* agent_cancel: 1 exits the session, 2 interrupts the current run. */
@@ -19700,6 +20065,7 @@ index 00000000..0fd60c6a
 +static int agent_pack_over(void);
 +static void *ec_aout(char *loc, char *cmd, char *arg);
 +static void *ec_aget(char *loc, char *cmd, char *arg);
++static void *ec_ali(char *loc, char *cmd, char *arg);
 +static void *ec_asum(char *loc, char *cmd, char *arg);
 +static void *ec_compact(char *loc, char *cmd, char *arg);
 +static void agent_init(void);
@@ -23220,10 +23586,10 @@ index 00000000..cab5feb4
 +
 +#endif
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c..e284ad1d 100755
+index c836c94c..e624b1ff 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
-@@ -65,6 +65,336 @@ build() {
+@@ -65,6 +65,343 @@ build() {
      }
  }
  
@@ -23360,14 +23726,21 @@ index c836c94c..e284ad1d 100755
 +                "the start of an acl checkpoint; in an aclr one, rating instructions\n" \
 +                "only. Exempt from agr. As an agent tool,\n" \
 +                "errors outside a checkpoint.")
-+            spec("ali", "Print the agent session log entry list",
++            spec("[entries]ali[roles]", "Print the agent session log entry list",
 +                "Prints one line per USER and TURN entry of the session log (b-4):\n" \
 +                "role, number and estimated tokens. A turn with several parts shows\n" \
 +                "them instead, as reasoning+text+commands+results=tokens, then its\n" \
 +                "arate rating and, for a turn with commands, the note. Then a line\n" \
 +                "naming the largest entries and one the unrated turns. During an acl\n" \
 +                "checkpoint this is the status sent at its start, updated. Exempt from agr.\n" \
-+                "Errors on an empty log.")
++                "Errors on an empty log.\n\n" \
++                "With entries or roles, lists entries of b-4 and b-7 in number order,\n" \
++                "one line each with rating and note, those of b-7 marked trimmed.\n" \
++                "entries is N, N,M or a list N,M,K as in aget, all by default; roles\n" \
++                "is any of EPOCH, USER, TURN and NOTICE, separated by spaces, all by\n" \
++                "default. This form is subject to agr.\n\n" \
++                "Example: list every entry\n:1,$ali\n" \
++                "Example: list the user entries, trimmed ones included\n:ali USER")
 +            spec("auli", "Print the unrated agent session log turns",
 +                "Prints the ali lines of the unrated turns alone; only turns with\n" \
 +                "commands count. Exempt from agr. Errors\n" \
@@ -23560,7 +23933,7 @@ index c836c94c..e284ad1d 100755
  install() {
      run rm -f "$DESTDIR$PREFIX/bin/vi" 2> /dev/null
      command -v "$STRIP" >/dev/null 2>&1 && run "$STRIP" vi
-@@ -74,7 +404,7 @@ install() {
+@@ -74,7 +411,7 @@ install() {
  }
  
  print_usage() {
@@ -23569,7 +23942,7 @@ index c836c94c..e284ad1d 100755
      echo "Options may be shortened to a prefix"
      exit "$1"
  }
-@@ -82,6 +412,9 @@ print_usage() {
+@@ -82,6 +419,9 @@ print_usage() {
  # Argument processing
  while [ $# -gt 0 ] || [ "$1" = "" ]; do
      case "$1" in
@@ -23579,7 +23952,7 @@ index c836c94c..e284ad1d 100755
      i*)
          shift
          [ -x ./vi ] && install && exit 0 || build && install && exit 0
-@@ -105,7 +438,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
+@@ -105,7 +445,28 @@ while [ $# -gt 0 ] || [ "$1" = "" ]; do
              fi
          fi
          # Start build process
@@ -23919,7 +24292,7 @@ index 2ca2790d..aba4a9fc 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index 2d8518dd..fae0f342 100644
+index 2d8518dd..c4f10f99 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -24518,7 +24891,7 @@ index 2d8518dd..fae0f342 100644
 +	{"aep", ec_aep},
 +	{"arq", ec_arq},
 +	{"acp", ec_acp},
-+	{"ali", ec_acp},
++	{"ali", ec_ali},
 +	{"auli", ec_acp},
 +	{"aco!", eo_aco},
 +	EO(aco),
@@ -24540,7 +24913,7 @@ index 2d8518dd..fae0f342 100644
  	EO(err),
  	{"ef!", ec_fuzz},
  	{"ef", ec_fuzz},
-@@ -1929,6 +2277,78 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
+@@ -1929,6 +2277,79 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
  	return src;
  }
  
@@ -24585,7 +24958,8 @@ index 2d8518dd..fae0f342 100644
 +	else if (agent_cp.kind == PH_CHECKPOINT && agent_cp_ronly && c->ec == ec_anote)
 +		why = "the rate-only checkpoint; rate with arate, then adone";
 +	else if (agent_cp.kind == PH_CHECKPOINT && c->ec != ec_anote &&
-+			c->ec != ec_arate && c->ec != ec_adone && c->ec != ec_acp)
++			c->ec != ec_arate && c->ec != ec_adone && c->ec != ec_acp &&
++			c->ec != ec_ali)
 +		why = "the checkpoint; acp command prints the instructions";
 +	else if (agent_cp.kind == PH_BUDGET && c->ec != ec_acheck)
 +		why = "the budget check; only acheck N or acheck runs";
@@ -24619,7 +24993,7 @@ index 2d8518dd..fae0f342 100644
  /* execute a single ex command chain */
  void *ex_exec(const char *ln)
  {
-@@ -1941,8 +2361,20 @@ void *ex_exec(const char *ln)
+@@ -1941,8 +2362,20 @@ void *ex_exec(const char *ln)
  	sbuf_smake(sb, 128)
  	do {
  		sbuf_cut(sb, 0)
@@ -24641,7 +25015,7 @@ index 2d8518dd..fae0f342 100644
  		xpret = ret;
  		if (ret && ret != xuerr && xerr & 1) {
  			ex_print(ret, msg_ft)
-@@ -1961,7 +2393,9 @@ void *ex_exec(const char *ln)
+@@ -1961,7 +2394,9 @@ void *ex_exec(const char *ln)
  			xcid_free();
  		xqprop = 0;
  	}
