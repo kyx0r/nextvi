@@ -135,18 +135,18 @@ static void agent_goal_question\(void\)
 	agent_run_user\(msg\);
 	free\(msg\);
 }2??0?
-2??m 4220reg p OK agent.c:3536:a22sc %? %@2152sc!1q0?
+2??m 4220reg p OK agent.c:3553:a22sc %? %@2152sc!1q0?
 %f+ 	char \*msg = emalloc\(sizeof\(agent_goal_ask\) \+ strlen\(agent_goal\)\);
 	sprintf\(msg, agent_goal_ask, agent_goal\);3??0?
-3??m 4220reg p OK agent.c:3536:a32sc %? %@2152sc!1q0?
+3??m 4220reg p OK agent.c:3553:a32sc %? %@2152sc!1q0?
 %f+ /\* Answer a reply that ends the run while a goal is set\. \*/
 static void agent_goal_question\(void\)
 \{4??0?
-4??+3m 4220reg p OK agent.c:3536:a42sc %? %@2152sc!1q0?
+4??+3m 4220reg p OK agent.c:3553:a42sc %? %@2152sc!1q0?
 %f+ 	agent_run_user\(msg\);
 	free\(msg\);
 }5??0?
-5??-2m 4220reg p OK agent.c:3536:a52sc %? %@2152sc!1q0?
+5??-2m 4220reg p OK agent.c:3553:a52sc %? %@2152sc!1q0?
 %f+ ......we. . .ep.. .ha....d..t.....n...i.....g..l..s...t....
 ..a.i..v... ....._g....q......n\(.....
 \{
@@ -155,25 +155,25 @@ static void agent_goal_question\(void\)
 ....n._....u.e.\(msg\).
 ...e.......
 }6??0?
-6??+3m 4220reg p OK agent.c:3536:a62sc %? %@2152sc!1q0?
+6??+3m 4220reg p OK agent.c:3553:a62sc %? %@2152sc!1q0?
 grp 1%f+ /\* Answer a reply that ends the run while a goal is set\. \*/.*?
 static void agent_goal_question\(void\).*?
 \{.*?
 (	char \*msg = emalloc\(sizeof\(agent_goal_ask\) \+ strlen\(agent_goal\)\);)7??0?
-grp 07??m 4220reg p OK agent.c:3536:a72sc %? %@2152sc!1q0?
+grp 07??m 4220reg p OK agent.c:3553:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		}
 	}
 }.*(/\* Report a response rejected for reason, after retries earlier ones\. \*/)
 static void agent_bad_response\(cJSON \*root, const char \*body,
 		const char \*reason, int invalid, int retries\)8??0?
-grp 08??-6m 4220reg p OK agent.c:3536:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 4220reg p OK agent.c:3553:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			agent_cp_auto = 1;
 			agent_checkpoint_begin\(tokens,
 				xa > 0 \? PH_CHECKPOINT : PH_BUDGET\);.*(	char diagnostic\[2048], excerpt\[513], \*finish = agent_finish\(root\);)
 	snprintf\(excerpt, sizeof\(excerpt\), "%\.512s", body\);
 	cJSON \*quoted = cJSON_CreateString\(excerpt\);9??0?
-grp 09??-10m 4220reg p OK agent.c:3536:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:35362sc %? %@2132sc!0?
+grp 09??-10m 4220reg p OK agent.c:3553:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:35532sc %? %@2132sc!0?
 ?0?
 %f+ 		AST\("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
 			agent_notes_live\(0\), removed, epochs, n\);
@@ -183,39 +183,39 @@ static void agent_bad_response\(cJSON \*root, const char \*body,
 1??+3m 51q0?
 %f+ 	if \(agent_goal\)
 		AST\("goal       %\.200s", agent_goal\);2??0?
-2??m 5220reg p OK agent.c:4252:a22sc %? %@2152sc!1q0?
+2??m 5220reg p OK agent.c:4269:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	if \(agent_goal\)$3??0?
-3??m 5220reg p OK agent.c:4252:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 5220reg p OK agent.c:4269:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 		AST\("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
 			agent_notes_live\(0\), removed, epochs, n\);
 	}4??0?
-4??+3m 5220reg p OK agent.c:4252:a42sc %? %@2152sc!1q0?
+4??+3m 5220reg p OK agent.c:4269:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		AST\("goal       %\.200s", agent_goal\);$5??0?
-5??-1m 5220reg p OK agent.c:4252:a52sc %? %@2152sc!fr 981qfr 980?
+5??-1m 5220reg p OK agent.c:4269:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ .	A..."not..  ....%..i....6.......mo...,....e..c.........t..........ed..
 	.	.g.n._...e....v...\).....ove., .....s. ...
 	.
 ... ..gent..o.l\)
 .......g.al .. ......00."...........l.;6??0?
-6??+3m 5220reg p OK agent.c:4252:a62sc %? %@2152sc!1q0?
+6??+3m 5220reg p OK agent.c:4269:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		AST\("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",.*?
 			agent_notes_live\(0\), removed, epochs, n\);.*?
 	}.*?
 (	if \(agent_goal\))7??0?
-grp 07??m 5220reg p OK agent.c:4252:a72sc %? %@2152sc!1q0?
+grp 07??m 5220reg p OK agent.c:4269:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			removed \+= !strncmp\(tempbufs\[5]\.lb->ln\[i], "REMOVED ", 8\);
 			epochs \+= !strncmp\(tempbufs\[5]\.lb->ln\[i], "EPOCH ", 6\);
 		}.*(		free\(spans\);)
 		AST\("discarded  %d entries in b-7", n\);
 	}8??0?
-grp 08??-5m 5220reg p OK agent.c:4252:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 5220reg p OK agent.c:4269:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		int n = agent_unrated_now\(unrated, sizeof\(unrated\)\), removed = 0;
 		int epochs = 0;
 		for \(int i = 0; i < lbuf_len\(tempbufs\[5]\.lb\); i\+\+\) \{.*(		ex_print\(agent_init_error \? agent_init_error :)
 			"agent session is not running", msg_ft\)
 		return NULL;9??0?
-grp 09??-9m 5220reg p OK agent.c:4252:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:42522sc %? %@2132sc!0?
+grp 09??-9m 5220reg p OK agent.c:4269:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:42692sc %? %@2132sc!0?
 ?0?
 %f+ 		AST\("goal       %\.200s", agent_goal\);
 	if \(lbuf_len\(tempbufs\[6]\.lb\)\) \{
@@ -223,20 +223,20 @@ static void agent_bad_response\(cJSON \*root, const char \*body,
 		int n = agent_spans_of\(tempbufs\[6]\.lb, &spans\);1??0?
 1??m 61q0?
 ;0fr.,$f+ ^		AST\("goal       %\.200s", agent_goal\);$4??0?
-4??m 6220reg p OK agent.c:4253:a42sc %? %@2152sc!fr 981qfr 980?
+4??m 6220reg p OK agent.c:4270:a42sc %? %@2152sc!fr 981qfr 980?
 m 01;0grp 1%f> 			removed \+= !strncmp\(tempbufs\[5]\.lb->ln\[i], "REMOVED ", 8\);
 			epochs \+= !strncmp\(tempbufs\[5]\.lb->ln\[i], "EPOCH ", 6\);
 		}.*(		free\(spans\);)
 		AST\("discarded  %d entries in b-7", n\);
 	}8??0?
-grp 08??-4m 6220reg p OK agent.c:4253:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 6220reg p OK agent.c:4270:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		int n = agent_unrated_now\(unrated, sizeof\(unrated\)\), removed = 0;
 		int epochs = 0;
 		for \(int i = 0; i < lbuf_len\(tempbufs\[5]\.lb\); i\+\+\) \{.*(		ex_print\(agent_init_error \? agent_init_error :)
 			"agent session is not running", msg_ft\)
 		return NULL;9??0?
-grp 09??-8m 6220reg p OK agent.c:4253:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:42532sc %? %@2132sc!0?
+grp 09??-8m 6220reg p OK agent.c:4270:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:42702sc %? %@2132sc!0?
 ?0?
 %f+ 	return NULL;
 }
@@ -248,42 +248,42 @@ static void \*ec_agoal\(char \*loc, char \*cmd, char \*arg\)
 %f+ /\* agoal text sets the goal, agoal alone clears it\. \*/
 static void \*ec_agoal\(char \*loc, char \*cmd, char \*arg\)
 \{2??0?
-2??m 7220reg p OK agent.c:4390:a22sc %? %@2152sc!1q0?
+2??m 7220reg p OK agent.c:4407:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^/\* agoal text sets the goal, agoal alone clears it\. \*/$3??0?
-3??m 7220reg p OK agent.c:4390:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 7220reg p OK agent.c:4407:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	return NULL;
 }
 
 4??0?
-4??+3m 7220reg p OK agent.c:4390:a42sc %? %@2152sc!1q0?
+4??+3m 7220reg p OK agent.c:4407:a42sc %? %@2152sc!1q0?
 %f+ static void \*ec_agoal\(char \*loc, char \*cmd, char \*arg\)
 \{5??0?
-5??-1m 7220reg p OK agent.c:4390:a52sc %? %@2152sc!1q0?
+5??-1m 7220reg p OK agent.c:4407:a52sc %? %@2152sc!1q0?
 %f+ ..e.......L..
 }
 
 ......a. ......e.s...e...........l ..on..c.......t..\*.
 ..a.......d ....ag..l.................\*..d.......\*....
 \{6??0?
-6??+3m 7220reg p OK agent.c:4390:a62sc %? %@2152sc!1q0?
+6??+3m 7220reg p OK agent.c:4407:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	return NULL;.*?
 }.*?
 .*?
 (/\* agoal text sets the goal, agoal alone clears it\. \*/)7??0?
-grp 07??m 7220reg p OK agent.c:4390:a72sc %? %@2152sc!1q0?
+grp 07??m 7220reg p OK agent.c:4407:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		return NULL;
 	}
 	AST\("thinking cap %d tokens for the next reply", agent_think_cap\);.*(/\* Split url u into scheme with "://", host, ":port" \(or empty\) and path)
  \* \(or empty\); each output holds 256 bytes\. \*/
 static void agent_ep_split\(const char \*u, char \*sch, char \*host,8??0?
-grp 08??-12m 7220reg p OK agent.c:4390:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-12m 7220reg p OK agent.c:4407:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		if \(\*s\)
 			agent_think_note = agent_safe_text\(s, strlen\(s\)\);
 		agent_think_more = agent_cp\.done = 1;.*(		char \*port, char \*path\))
 \{
 	const char \*s = strstr\(u, "://"\), \*h, \*e, \*c;9??0?
-grp 09??-15m 7220reg p OK agent.c:4390:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:43902sc %? %@2132sc!0?
+grp 09??-15m 7220reg p OK agent.c:4407:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44072sc %? %@2132sc!0?
 ?0?
 %f+ static void \*ec_agoal\(char \*loc, char \*cmd, char \*arg\)
 \{
@@ -294,76 +294,76 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,8??0?
 %f+ 	if \(\*loc\)
 		return "agoal takes no range";
 	arg \+= strspn\(arg, " \\t\\n"\);2??0?
-2??m 8220reg p OK agent.c:4393:a22sc %? %@2152sc!1q0?
+2??m 8220reg p OK agent.c:4410:a22sc %? %@2152sc!1q0?
 %f+ 	if \(\*loc\)
 		return "agoal takes no range";3??0?
-3??m 8220reg p OK agent.c:4393:a32sc %? %@2152sc!1q0?
+3??m 8220reg p OK agent.c:4410:a32sc %? %@2152sc!1q0?
 %f+ static void \*ec_agoal\(char \*loc, char \*cmd, char \*arg\)
 \{4??0?
-4??+2m 8220reg p OK agent.c:4393:a42sc %? %@2152sc!1q0?
+4??+2m 8220reg p OK agent.c:4410:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	arg \+= strspn\(arg, " \\t\\n"\);$5??0?
-5??-2m 8220reg p OK agent.c:4393:a52sc %? %@2152sc!fr 981qfr 980?
+5??-2m 8220reg p OK agent.c:4410:a52sc %? %@2152sc!fr 981qfr 980?
 %f+ s....c..... \*ec.a..........\*.... c............a...arg\)
 \{
 	.........
 .................ak.. no.r..g...
 .a.g.....t...n\(........t.n"\).6??0?
-6??+2m 8220reg p OK agent.c:4393:a62sc %? %@2152sc!1q0?
+6??+2m 8220reg p OK agent.c:4410:a62sc %? %@2152sc!1q0?
 grp 1%f+ static void \*ec_agoal\(char \*loc, char \*cmd, char \*arg\).*?
 \{.*?
 (	if \(\*loc\))7??0?
-grp 07??m 8220reg p OK agent.c:4393:a72sc %? %@2152sc!1q0?
+grp 07??m 8220reg p OK agent.c:4410:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		return NULL;
 	}
 	AST\("thinking cap %d tokens for the next reply", agent_think_cap\);.*(/\* Split url u into scheme with "://", host, ":port" \(or empty\) and path)
  \* \(or empty\); each output holds 256 bytes\. \*/
 static void agent_ep_split\(const char \*u, char \*sch, char \*host,8??0?
-grp 08??-9m 8220reg p OK agent.c:4393:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-9m 8220reg p OK agent.c:4410:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		if \(\*s\)
 			agent_think_note = agent_safe_text\(s, strlen\(s\)\);
 		agent_think_more = agent_cp\.done = 1;.*(		char \*port, char \*path\))
 \{
 	const char \*s = strstr\(u, "://"\), \*h, \*e, \*c;9??0?
-grp 09??-12m 8220reg p OK agent.c:4393:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:43932sc %? %@2132sc!0?
+grp 09??-12m 8220reg p OK agent.c:4410:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44102sc %? %@2132sc!0?
 ?0?
 %f+ 	arg \+= strspn\(arg, " \\t\\n"\);
 	free\(agent_goal\);1??0?
 1??m 91q0?
 ;0fr.,$f+ ^	arg \+= strspn\(arg, " \\t\\n"\);$4??0?
-4??m 9220reg p OK agent.c:4395:a42sc %? %@2152sc!fr 981qfr 980?
+4??m 9220reg p OK agent.c:4412:a42sc %? %@2152sc!fr 981qfr 980?
 m 01;0grp 1%f> 		return NULL;
 	}
 	AST\("thinking cap %d tokens for the next reply", agent_think_cap\);.*(/\* Split url u into scheme with "://", host, ":port" \(or empty\) and path)
  \* \(or empty\); each output holds 256 bytes\. \*/
 static void agent_ep_split\(const char \*u, char \*sch, char \*host,8??0?
-grp 08??-7m 9220reg p OK agent.c:4395:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 9220reg p OK agent.c:4412:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		if \(\*s\)
 			agent_think_note = agent_safe_text\(s, strlen\(s\)\);
 		agent_think_more = agent_cp\.done = 1;.*(		char \*port, char \*path\))
 \{
 	const char \*s = strstr\(u, "://"\), \*h, \*e, \*c;9??0?
-grp 09??-10m 9220reg p OK agent.c:4395:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:43952sc %? %@2132sc!0?
+grp 09??-10m 9220reg p OK agent.c:4412:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:44122sc %? %@2132sc!0?
 ?0?
 %f+ 	free\(agent_goal\);
 	agent_goal = \*arg \? agent_safe_text\(arg, strlen\(arg\)\) : NULL;1??0?
 1??m 101q0?
 ;0fr.,$f+ ^	free\(agent_goal\);$4??0?
-4??m 10220reg p OK agent.c:4396:a42sc %? %@2152sc!fr 981qfr 980?
+4??m 10220reg p OK agent.c:4413:a42sc %? %@2152sc!fr 981qfr 980?
 m 01;0grp 1%f> 		return NULL;
 	}
 	AST\("thinking cap %d tokens for the next reply", agent_think_cap\);.*(/\* Split url u into scheme with "://", host, ":port" \(or empty\) and path)
  \* \(or empty\); each output holds 256 bytes\. \*/
 static void agent_ep_split\(const char \*u, char \*sch, char \*host,8??0?
-grp 08??-6m 10220reg p OK agent.c:4396:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 10220reg p OK agent.c:4413:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		if \(\*s\)
 			agent_think_note = agent_safe_text\(s, strlen\(s\)\);
 		agent_think_more = agent_cp\.done = 1;.*(		char \*port, char \*path\))
 \{
 	const char \*s = strstr\(u, "://"\), \*h, \*e, \*c;9??0?
-grp 09??-9m 10220reg p OK agent.c:4396:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:43962sc %? %@2132sc!0?
+grp 09??-9m 10220reg p OK agent.c:4413:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:44132sc %? %@2132sc!0?
 ?0?
 %f+ 	agent_goal = \*arg \? agent_safe_text\(arg, strlen\(arg\)\) : NULL;
 	ex_print\(agent_goal \? "goal set" : "goal cleared", msg_ft\)
@@ -377,39 +377,39 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,8??0?
 }
 
 2??0?
-2??m 11220reg p OK agent.c:4398:a22sc %? %@2152sc!1q0?
+2??m 11220reg p OK agent.c:4415:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	ex_print\(agent_goal \? "goal set" : "goal cleared", msg_ft\)$3??0?
-3??m 11220reg p OK agent.c:4398:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 11220reg p OK agent.c:4415:a32sc %? %@2152sc!fr 981qfr 980?
 ;0fr.,$f+ ^	agent_goal = \*arg \? agent_safe_text\(arg, strlen\(arg\)\) : NULL;$4??0?
-4??+1m 11220reg p OK agent.c:4398:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 11220reg p OK agent.c:4415:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ 	return NULL;
 }
 
 5??0?
-5??-1m 11220reg p OK agent.c:4398:a52sc %? %@2152sc!1q0?
+5??-1m 11220reg p OK agent.c:4415:a52sc %? %@2152sc!1q0?
 %f+ ....n._...l.=...rg.....ent.s........\(..g...t...n.a...\) ...ULL.
 	e...r.nt...en....a...."go.. s..... .g.a................f..
 	.....n .....
 }
 
 6??0?
-6??+1m 11220reg p OK agent.c:4398:a62sc %? %@2152sc!1q0?
+6??+1m 11220reg p OK agent.c:4415:a62sc %? %@2152sc!1q0?
 grp 1%f+ 	agent_goal = \*arg \? agent_safe_text\(arg, strlen\(arg\)\) : NULL;.*?
 (	ex_print\(agent_goal \? "goal set" : "goal cleared", msg_ft\))7??0?
-grp 07??m 11220reg p OK agent.c:4398:a72sc %? %@2152sc!1q0?
+grp 07??m 11220reg p OK agent.c:4415:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		return NULL;
 	}
 	AST\("thinking cap %d tokens for the next reply", agent_think_cap\);.*(/\* Split url u into scheme with "://", host, ":port" \(or empty\) and path)
  \* \(or empty\); each output holds 256 bytes\. \*/
 static void agent_ep_split\(const char \*u, char \*sch, char \*host,8??0?
-grp 08??-4m 11220reg p OK agent.c:4398:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 11220reg p OK agent.c:4415:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		if \(\*s\)
 			agent_think_note = agent_safe_text\(s, strlen\(s\)\);
 		agent_think_more = agent_cp\.done = 1;.*(		char \*port, char \*path\))
 \{
 	const char \*s = strstr\(u, "://"\), \*h, \*e, \*c;9??0?
-grp 09??-7m 11220reg p OK agent.c:4398:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:43982sc %? %@2132sc!0?
+grp 09??-7m 11220reg p OK agent.c:4415:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:44152sc %? %@2132sc!0?
 '\''1i /* Follow-ups the agent added while N agoal held the goal, "- text" lines, or
  * NULL. Freed with agent_goal; only the goal questions show them, never the
  * banner, so adding one keeps the request prefix */
@@ -462,11 +462,11 @@ static char *agent_goal_lefts(char *buf, long s)
 			agent_goal_lefts(lefts, left));
 	else
 		sprintf(msg, agent_goal_ask, agent_goal, head, more);
-??!219reg agent.c:3536:m42sc %? %@2142sc!0?
+??!219reg agent.c:3553:m42sc %? %@2142sc!0?
 '\''5c 	if (agent_goal) {
 		char lefts[64];
 		long left = agent_goal_left();
-??!219reg agent.c:4252:m52sc %? %@2142sc!0?
+??!219reg agent.c:4269:m52sc %? %@2142sc!0?
 '\''6i 		if (agent_goal_more)
 			AST("follow-ups %.200s", agent_goal_more);
 		if (agent_goal_end)
@@ -474,11 +474,11 @@ static char *agent_goal_lefts(char *buf, long s)
 				agent_goal_min == 1 ? "" : "s", left ?
 				agent_goal_lefts(lefts, left) : "up");
 	}
-??!219reg agent.c:4253:m62sc %? %@2142sc!0?
+??!219reg agent.c:4270:m62sc %? %@2142sc!0?
 '\''7c /* [N]agoal text sets the goal, agoal alone clears it. With N the agent
  * cannot clear or replace it until N minutes have passed, and its agoal
  * text adds a follow-up to agent_goal_more instead; the user can. */
-??!219reg agent.c:4390:m72sc %? %@2142sc!0?
+??!219reg agent.c:4407:m72sc %? %@2142sc!0?
 '\''8,#+1c 	static char msg[512];
 	char lefts[64];
 	int min = 0;
@@ -488,7 +488,7 @@ static char *agent_goal_lefts(char *buf, long s)
 		if (!s || *s || min < 1)
 			return "agoal range must be a positive count of minutes: N agoal text";
 	}
-??!219reg agent.c:4393:m82sc %? %@2142sc!0?
+??!219reg agent.c:4410:m82sc %? %@2142sc!0?
 '\''9i 	if (min && !*arg)
 		return "agoal N needs goal text";
 	if (agent_tool && left) {
@@ -507,10 +507,10 @@ static char *agent_goal_lefts(char *buf, long s)
 		ex_print("follow-up goal added", msg_ft)
 		return NULL;
 	}
-??!219reg agent.c:4395:m92sc %? %@2142sc!0?
+??!219reg agent.c:4412:m92sc %? %@2142sc!0?
 '\''10i 	free(agent_goal_more);
 	agent_goal_more = NULL;
-??!219reg agent.c:4396:m102sc %? %@2142sc!0?
+??!219reg agent.c:4413:m102sc %? %@2142sc!0?
 '\''11c 	agent_goal_end = 0;
 	agent_goal_min = 0;
 	if (agent_goal && min) {
@@ -524,7 +524,7 @@ static char *agent_goal_lefts(char *buf, long s)
 		snprintf(msg, sizeof(msg), "goal set for %d minute%s", min,
 			min == 1 ? "" : "s");
 	ex_print(agent_goal_end ? msg : agent_goal ? "goal set" : "goal cleared", msg_ft)
-??!219reg agent.c:4398:m112sc %? %@2142sc!b1m!%ya 98?0?
+??!219reg agent.c:4415:m112sc %? %@2142sc!b1m!%ya 98?0?
 %f>                 "else runs meanwhile; after five retries the answer is taken as acap\.\\n" \\
                 "A cut reply without text and commands is requested again either\\n" \\
                 "way\."\)
@@ -654,7 +654,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 6bf4811c..c4052456 100644
+index 253e4980..4bb8c216 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -104,9 +104,46 @@ static int agent_banner_on;
@@ -705,7 +705,7 @@ index 6bf4811c..c4052456 100644
  #define AGENT_THINK_TRIES	5	/* retries a thinking question allows */
  #define AGENT_CP_TRIES		2	/* reminders to go on with a checkpoint or budget check */
  #define AGENT_PACK_TRIES	3	/* times a pack without a summary is sent on */
-@@ -3533,8 +3570,18 @@ static void agent_acl_run(void)
+@@ -3550,8 +3587,18 @@ static void agent_acl_run(void)
  /* Answer a reply that ends the run while a goal is set. */
  static void agent_goal_question(void)
  {
@@ -726,7 +726,7 @@ index 6bf4811c..c4052456 100644
  	agent_run_user(msg);
  	free(msg);
  }
-@@ -4249,8 +4296,17 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
+@@ -4266,8 +4313,17 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
  		AST("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
  			agent_notes_live(0), removed, epochs, n);
  	}
@@ -745,7 +745,7 @@ index 6bf4811c..c4052456 100644
  	if (lbuf_len(tempbufs[6].lb)) {
  		struct agent_span *spans;
  		int n = agent_spans_of(tempbufs[6].lb, &spans);
-@@ -4387,15 +4443,56 @@ static void *ec_acap(char *loc, char *cmd, char *arg)
+@@ -4404,15 +4460,56 @@ static void *ec_acap(char *loc, char *cmd, char *arg)
  	return NULL;
  }
  

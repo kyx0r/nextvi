@@ -1799,125 +1799,230 @@ static int agent_spans_reasoned\(struct agent_span \*spans, int cnt\)
 grp 09??-12m 41220reg p OK agent.c:1851:a92sc %? %@2152sc!'\''00?
 1;2;3;4;5;6;7;8;9??!219reg agent.c:18512sc %? %@2132sc!0?
 ?0?
-%f+ 		agent_span_head\(ln, sizeof\(ln\), spans \+ k, reasoned\);
-		sbuf_str\(sb, ln\)
-		if \(spans\[k]\.role == AE_EPOCH && !agent_note\(spans\[k]\.n, &r, &row\)\) \{
-			/\* an old summary, rated again, shows its earlier note \*/
-			if \(\(note = agent_note_stale\(spans\[k]\.n, &row\)\)\) \{
-				sbuf_str\(sb, " \? "\)
-				sbuf_mem\(sb, note, strcspn\(note, "\\n"\)\)
-			} else \{
-				snprintf\(ln, sizeof\(ln\),
-					"%s compaction summary that replaced entries 1-%lu",
-					unrated \? " \?" : "", spans\[k]\.n - 1\);
-				sbuf_str\(sb, ln\)
-			}
-		} else if \(agent_ratable\(spans \+ k\) && \(note = agent_note\(spans\[k]\.n, &r, &row\)\)\) \{1??0?
+%f+ 		t\[AP_EX], t\[AP_RESULT], sum\);
+}
+
+/\* The note of b-4 entry sp, its rating in \*rate, or NULL\. An old summary,
+ \* rated again, has its earlier note, with a rate below 0\. \*/
+static char \*agent_span_note\(struct agent_span \*sp, int \*rate\)
+\{
+	int row;1??0?
 1??+3m 431q0?
-%f+ 			/\* an old summary, rated again, shows its earlier note \*/
-			if \(\(note = agent_note_stale\(spans\[k]\.n, &row\)\)\) \{
-				sbuf_str\(sb, " \? "\)
-				sbuf_mem\(sb, note, strcspn\(note, "\\n"\)\)
-			} else \{
-				snprintf\(ln, sizeof\(ln\),
-					"%s compaction summary that replaced entries 1-%lu",
-					unrated \? " \?" : "", spans\[k]\.n - 1\);
-				sbuf_str\(sb, ln\)
-			}
-		} else if \(agent_ratable\(spans \+ k\) && \(note = agent_note\(spans\[k]\.n, &r, &row\)\)\) \{2??0?
-2??m 43220reg p OK agent.c:1910:a22sc %? %@2152sc!1q0?
-%f+ 			/\* an old summary, rated again, shows its earlier note \*/
-			if \(\(note = agent_note_stale\(spans\[k]\.n, &row\)\)\) \{
-				sbuf_str\(sb, " \? "\)
-				sbuf_mem\(sb, note, strcspn\(note, "\\n"\)\)
-			} else \{
-				snprintf\(ln, sizeof\(ln\),
-					"%s compaction summary that replaced entries 1-%lu",
-					unrated \? " \?" : "", spans\[k]\.n - 1\);
-				sbuf_str\(sb, ln\)
-			}3??0?
-3??m 43220reg p OK agent.c:1910:a32sc %? %@2152sc!1q0?
-%f+ 		agent_span_head\(ln, sizeof\(ln\), spans \+ k, reasoned\);
-		sbuf_str\(sb, ln\)
-		if \(spans\[k]\.role == AE_EPOCH && !agent_note\(spans\[k]\.n, &r, &row\)\) \{4??0?
-4??+3m 43220reg p OK agent.c:1910:a42sc %? %@2152sc!1q0?
-;0fr.,$f+ ^		} else if \(agent_ratable\(spans \+ k\) && \(note = agent_note\(spans\[k]\.n, &r, &row\)\)\) \{$5??0?
-5??-10m 43220reg p OK agent.c:1910:a52sc %? %@2152sc!fr 981qfr 980?
-%f+ 	...e.................s........\),.s..n... .,.r.......\).
-....uf.s..\(....l..
-..if.........]..o.e............ .......n....t...pa......n,..r..........
-..	.\*....... ......y. ...ed..g.... ....s......a..i.r........
-......\(..ot..= ...n._n..e_s......p.......n........\)..
-.		.sb....t..s..." ....
-..	.......e...b.........tr.s..\(n.... ......
-........e .
-..	.....i.t...........f\(....
-..	.	.....o...........m.... ...t.re.l............ .-...".
-....	u.........".."...... ..a.....\...-..\);
-	....buf_...........
-.	..
-.	} e...............a......s.a.. .... .......e.....e......e.s..n.....n..........\).. .6??0?
-6??+3m 43220reg p OK agent.c:1910:a62sc %? %@2152sc!1q0?
-grp 1%f+ 		agent_span_head\(ln, sizeof\(ln\), spans \+ k, reasoned\);.*?
-		sbuf_str\(sb, ln\).*?
-		if \(spans\[k]\.role == AE_EPOCH && !agent_note\(spans\[k]\.n, &r, &row\)\) \{.*?
-(			/\* an old summary, rated again, shows its earlier note \*/)7??0?
-grp 07??m 43220reg p OK agent.c:1910:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> 		if \(spans\[k]\.role == AE_NOTICE && !all\)
-			continue;
-		listed\+\+;.*(			 \* listed among trimmed notes; the rest name that entry\. \*/)
-			if \(\(ref = agent_note_ref\(note\)\) &&
-					!agent_span_rated\(spans, cnt, ref\) &&8??0?
-grp 08??-15m 43220reg p OK agent.c:1910:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> 	for \(int k = 0; k < cnt; k\+\+\) \{
-		if \(trimmed\)
-			agent_trimmed_list\(sb, spans, cnt, &trow, from, spans\[k]\.n\);.*(					!\(trimmed && ref >= from && agent_note\(ref, &r, &row\)\)\) \{)
-				int j = 0;
-				while \(j < nmoved && moved\[2\*j] != ref\)9??0?
-grp 09??-18m 43220reg p OK agent.c:1910:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:19102sc %? %@2132sc!0?
+%f+ /\* The note of b-4 entry sp, its rating in \*rate, or NULL\. An old summary,
+ \* rated again, has its earlier note, with a rate below 0\. \*/
+static char \*agent_span_note\(struct agent_span \*sp, int \*rate\)
+\{
+	int row;2??0?
+2??m 43220reg p OK agent.c:1886:a22sc %? %@2152sc!1q0?
+%f+ /\* The note of b-4 entry sp, its rating in \*rate, or NULL\. An old summary,
+ \* rated again, has its earlier note, with a rate below 0\. \*/3??0?
+3??m 43220reg p OK agent.c:1886:a32sc %? %@2152sc!1q0?
+%f+ 		t\[AP_EX], t\[AP_RESULT], sum\);
+}
+
+4??0?
+4??+3m 43220reg p OK agent.c:1886:a42sc %? %@2152sc!1q0?
+%f+ static char \*agent_span_note\(struct agent_span \*sp, int \*rate\)
+\{
+	int row;5??0?
+5??-2m 43220reg p OK agent.c:1886:a52sc %? %@2152sc!1q0?
+%f+ ..t\[......,....P....U..........
+}
+
+/..... no................s.. ......t..g.i..\*r.........ULL\.......d.........
+ . .......................r........e.....h.. .... .e.o...\.../
+.tati. ch.. ...e.....a...o.e....... ..e.t..... .... .....ra..\)
+\{
+.....r...6??0?
+6??+3m 43220reg p OK agent.c:1886:a62sc %? %@2152sc!1q0?
+grp 1%f+ 		t\[AP_EX], t\[AP_RESULT], sum\);.*?
+}.*?
+.*?
+(/\* The note of b-4 entry sp, its rating in \*rate, or NULL\. An old summary,)7??0?
+grp 07??m 43220reg p OK agent.c:1886:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> 	if \(reasoned\)
+		len \+= snprintf\(ln \+ len, size - len, "%zu\+", t\[AP_REASONING]\);
+	snprintf\(ln \+ len, size - len, "%zu\+%zu\+%zu=%zu", t\[AP_ASSISTANT],.*( \* EPOCH replaced, with \? when unrated is set\. \*/)
+static void agent_span_tail\(sbuf \*sb, struct agent_span \*sp, char \*note,
+		int rate, int unrated\)8??0?
+grp 08??-14m 43220reg p OK agent.c:1886:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f> 		t\[AP_ASSISTANT] = agent_span_tokens\(s\);
+	for \(int i = 0; i < 4; i\+\+\)
+		sum \+= t\[i];.*(	char ln\[80];)
+	if \(note\) \{
+		snprintf\(ln, sizeof\(ln\), " %c ", rate < 0 \? '\''\?'\'' : '\''0'\'' \+ rate\);9??0?
+grp 09??-18m 43220reg p OK agent.c:1886:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:18862sc %? %@2132sc!0?
 ?0?
-%f+ 		} else if \(agent_ratable\(spans \+ k\) && \(note = agent_note\(spans\[k]\.n, &r, &row\)\)\) \{
-			snprintf\(ln, sizeof\(ln\), " %d", r\);
-			sbuf_str\(sb, ln\)
-			/\* A sentence whose own entry is removed, or listed without
-			 \* its note, shows on the first entry that names it, unless1??0?
-1??+1m 441q0?
-%f+ 			snprintf\(ln, sizeof\(ln\), " %d", r\);
-			sbuf_str\(sb, ln\)
-			/\* A sentence whose own entry is removed, or listed without
-			 \* its note, shows on the first entry that names it, unless2??0?
-2??m 44220reg p OK agent.c:1921:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^			snprintf\(ln, sizeof\(ln\), " %d", r\);$3??0?
-3??m 44220reg p OK agent.c:1921:a32sc %? %@2152sc!fr 981qfr 980?
-;0fr.,$f+ ^		} else if \(agent_ratable\(spans \+ k\) && \(note = agent_note\(spans\[k]\.n, &r, &row\)\)\) \{$4??0?
-4??+1m 44220reg p OK agent.c:1921:a42sc %? %@2152sc!fr 981qfr 980?
-%f+ 			sbuf_str\(sb, ln\)
-			/\* A sentence whose own entry is removed, or listed without
-			 \* its note, shows on the first entry that names it, unless5??0?
-5??-1m 44220reg p OK agent.c:1921:a52sc %? %@2152sc!1q0?
-%f+ 	......e..f...........a..e\(s..n. \+..\)........... ...n......\(.....\[..\....&r...r.......
-.......i..f.... .i.eo...... ...."..r\).
-............s...l..
-.		.\*....ent..c......e........r..............o........ .....u.
-..... it...o.., ......o........r.. ...r..t......m.............6??0?
-6??+1m 44220reg p OK agent.c:1921:a62sc %? %@2152sc!1q0?
-grp 1%f+ 		} else if \(agent_ratable\(spans \+ k\) && \(note = agent_note\(spans\[k]\.n, &r, &row\)\)\) \{.*?
-(			snprintf\(ln, sizeof\(ln\), " %d", r\);)7??0?
-grp 07??m 44220reg p OK agent.c:1921:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> 		if \(spans\[k]\.role == AE_NOTICE && !all\)
-			continue;
-		listed\+\+;.*(			 \* listed among trimmed notes; the rest name that entry\. \*/)
-			if \(\(ref = agent_note_ref\(note\)\) &&
-					!agent_span_rated\(spans, cnt, ref\) &&8??0?
-grp 08??-4m 44220reg p OK agent.c:1921:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> 	for \(int k = 0; k < cnt; k\+\+\) \{
-		if \(trimmed\)
-			agent_trimmed_list\(sb, spans, cnt, &trow, from, spans\[k]\.n\);.*(					!\(trimmed && ref >= from && agent_note\(ref, &r, &row\)\)\) \{)
-				int j = 0;
-				while \(j < nmoved && moved\[2\*j] != ref\)9??0?
-grp 09??-7m 44220reg p OK agent.c:1921:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:19212sc %? %@2132sc!0?
+%f+ static char \*agent_span_note\(struct agent_span \*sp, int \*rate\)
+\{
+	int row;
+	char \*note = agent_ratable\(sp\) \? agent_note\(sp->n, rate, &row\) : NULL;
+	if \(!note && sp->role == AE_EPOCH\) \{
+		\*rate = -1;
+		note = agent_note_stale\(sp->n, &row\);
+	}
+	return note;
+}
+
+/\* End the line of entry sp: its rating and note, or without a note what an1??0?
+1??+3m 441q0?
+%f+ 	char \*note = agent_ratable\(sp\) \? agent_note\(sp->n, rate, &row\) : NULL;
+	if \(!note && sp->role == AE_EPOCH\) \{
+		\*rate = -1;
+		note = agent_note_stale\(sp->n, &row\);
+	}
+	return note;
+}
+
+/\* End the line of entry sp: its rating and note, or without a note what an2??0?
+2??m 44220reg p OK agent.c:1891:a22sc %? %@2152sc!1q0?
+%f+ 	char \*note = agent_ratable\(sp\) \? agent_note\(sp->n, rate, &row\) : NULL;
+	if \(!note && sp->role == AE_EPOCH\) \{
+		\*rate = -1;
+		note = agent_note_stale\(sp->n, &row\);
+	}
+	return note;3??0?
+3??m 44220reg p OK agent.c:1891:a32sc %? %@2152sc!1q0?
+%f+ static char \*agent_span_note\(struct agent_span \*sp, int \*rate\)
+\{
+	int row;4??0?
+4??+3m 44220reg p OK agent.c:1891:a42sc %? %@2152sc!1q0?
+%f+ }
+
+/\* End the line of entry sp: its rating and note, or without a note what an5??0?
+5??-6m 44220reg p OK agent.c:1891:a52sc %? %@2152sc!1q0?
+%f+ .ta.........\*....._s.an.n...\(s..uc..a......... ...........a.e.
+\{
+.... r...
+.c..........=....n._...a............e...n..e.....n................NU...
+......n...........r.l................
+..\*..........
+.	no.e.. ....._.....s.a..\(.......&r...;
+	}
+.r..u........
+}
+
+.\*......he...n...f.....y...: ... .......an.....e, .r...t..u....not..w.at...6??0?
+6??+3m 44220reg p OK agent.c:1891:a62sc %? %@2152sc!1q0?
+grp 1%f+ static char \*agent_span_note\(struct agent_span \*sp, int \*rate\).*?
+\{.*?
+	int row;.*?
+(	char \*note = agent_ratable\(sp\) \? agent_note\(sp->n, rate, &row\) : NULL;)7??0?
+grp 07??m 44220reg p OK agent.c:1891:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> 	if \(reasoned\)
+		len \+= snprintf\(ln \+ len, size - len, "%zu\+", t\[AP_REASONING]\);
+	snprintf\(ln \+ len, size - len, "%zu\+%zu\+%zu=%zu", t\[AP_ASSISTANT],.*( \* EPOCH replaced, with \? when unrated is set\. \*/)
+static void agent_span_tail\(sbuf \*sb, struct agent_span \*sp, char \*note,
+		int rate, int unrated\)8??0?
+grp 08??-9m 44220reg p OK agent.c:1891:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f> 		t\[AP_ASSISTANT] = agent_span_tokens\(s\);
+	for \(int i = 0; i < 4; i\+\+\)
+		sum \+= t\[i];.*(	char ln\[80];)
+	if \(note\) \{
+		snprintf\(ln, sizeof\(ln\), " %c ", rate < 0 \? '\''\?'\'' : '\''0'\'' \+ rate\);9??0?
+grp 09??-13m 44220reg p OK agent.c:1891:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:18912sc %? %@2132sc!0?
+?0?
+%f+ \{
+	char ln\[80];
+	if \(note\) \{
+		snprintf\(ln, sizeof\(ln\), " %c ", rate < 0 \? '\''\?'\'' : '\''0'\'' \+ rate\);
+		sbuf_str\(sb, ln\)
+		sbuf_mem\(sb, note, \(int\)strcspn\(note, "\\n"\)\)
+	} else \{1??0?
+1??+3m 451q0?
+%f+ 		snprintf\(ln, sizeof\(ln\), " %c ", rate < 0 \? '\''\?'\'' : '\''0'\'' \+ rate\);
+		sbuf_str\(sb, ln\)
+		sbuf_mem\(sb, note, \(int\)strcspn\(note, "\\n"\)\)
+	} else \{2??0?
+2??m 45220reg p OK agent.c:1906:a22sc %? %@2152sc!1q0?
+;0fr.,$f+ ^		snprintf\(ln, sizeof\(ln\), " %c ", rate < 0 \? '\''\?'\'' : '\''0'\'' \+ rate\);$3??0?
+3??m 45220reg p OK agent.c:1906:a32sc %? %@2152sc!fr 981qfr 980?
+%f+ \{
+	char ln\[80];
+	if \(note\) \{4??0?
+4??+3m 45220reg p OK agent.c:1906:a42sc %? %@2152sc!1q0?
+%f+ 		sbuf_str\(sb, ln\)
+		sbuf_mem\(sb, note, \(int\)strcspn\(note, "\\n"\)\)
+	} else \{5??0?
+5??-1m 45220reg p OK agent.c:1906:a52sc %? %@2152sc!1q0?
+%f+ \{
+	.h....n\[8.];
+..f.........
+..s.....tf\(.n,..iz.o..................e . ..\? ..... ... \+ ..t...
+..sb.._...\(.....n.
+....u...e......n.te. .i.t...r....\(...., ......
+...el....6??0?
+6??+3m 45220reg p OK agent.c:1906:a62sc %? %@2152sc!1q0?
+grp 1%f+ \{.*?
+	char ln\[80];.*?
+	if \(note\) \{.*?
+(		snprintf\(ln, sizeof\(ln\), " %c ", rate < 0 \? '\''\?'\'' : '\''0'\'' \+ rate\);)7??0?
+grp 07??m 45220reg p OK agent.c:1906:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f>  \* EPOCH replaced, with \? when unrated is set\. \*/
+static void agent_span_tail\(sbuf \*sb, struct agent_span \*sp, char \*note,
+		int rate, int unrated\).*(		if \(unrated && agent_ratable\(sp\)\))
+			sbuf_str\(sb, " \?"\)
+		if \(sp->role == AE_EPOCH\) \{8??0?
+grp 08??-4m 45220reg p OK agent.c:1906:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f> 	}
+	return note;
+}.*(			snprintf\(ln, sizeof\(ln\), " compaction summary that ")
+				"replaced entries 1-%lu", sp->n - 1\);
+			sbuf_str\(sb, ln\)9??0?
+grp 09??-7m 45220reg p OK agent.c:1906:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:19062sc %? %@2132sc!0?
+?0?
+%f+ 		/\* A sentence whose own entry is removed, or listed without
+		 \* its note, shows on the first entry that names it, unless
+		 \* listed among trimmed notes; the rest name that entry\. \*/
+		if \(\(note = agent_span_note\(spans \+ k, &rate\)\) && rate >= 0 &&
+				\(ref = agent_note_ref\(note\)\) &&
+				!agent_span_rated\(spans, cnt, ref\) &&
+				!\(trimmed && ref >= from && agent_note\(ref, &r, &row\)\)\) \{1??0?
+1??+3m 461q0?
+%f+ 		if \(\(note = agent_span_note\(spans \+ k, &rate\)\) && rate >= 0 &&
+				\(ref = agent_note_ref\(note\)\) &&
+				!agent_span_rated\(spans, cnt, ref\) &&
+				!\(trimmed && ref >= from && agent_note\(ref, &r, &row\)\)\) \{2??0?
+2??m 46220reg p OK agent.c:1947:a22sc %? %@2152sc!1q0?
+;0fr.,$f+ ^		if \(\(note = agent_span_note\(spans \+ k, &rate\)\) && rate >= 0 &&$3??0?
+3??m 46220reg p OK agent.c:1947:a32sc %? %@2152sc!fr 981qfr 980?
+%f+ 		/\* A sentence whose own entry is removed, or listed without
+		 \* its note, shows on the first entry that names it, unless
+		 \* listed among trimmed notes; the rest name that entry\. \*/4??0?
+4??+3m 46220reg p OK agent.c:1947:a42sc %? %@2152sc!1q0?
+%f+ 				\(ref = agent_note_ref\(note\)\) &&
+				!agent_span_rated\(spans, cnt, ref\) &&
+				!\(trimmed && ref >= from && agent_note\(ref, &r, &row\)\)\) \{5??0?
+5??-1m 46220reg p OK agent.c:1947:a52sc %? %@2152sc!1q0?
+%f+ .....A...n..... ..o.e.... .n....i........d..o....s...........
+...\*.....n...,..h.w.... t.. f.........y .ha........it..u....s
+.. \*..........o.. .....e.....es;.th.....t.n.me........t.y....
+..i.....o............p.........p..s.\+..,.&...e...&........=.....
+.....r.......................e...&.
+	.....g.........ra.....p.... cn.,........
+....!\(....... .& ... ......m........t..o..........,.&.....\).\{6??0?
+6??+3m 46220reg p OK agent.c:1947:a62sc %? %@2152sc!1q0?
+grp 1%f+ 		/\* A sentence whose own entry is removed, or listed without.*?
+		 \* its note, shows on the first entry that names it, unless.*?
+		 \* listed among trimmed notes; the rest name that entry\. \*/.*?
+(		if \(\(note = agent_span_note\(spans \+ k, &rate\)\) && rate >= 0 &&)7??0?
+grp 07??m 46220reg p OK agent.c:1947:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> 		listed\+\+;
+		agent_span_head\(ln, sizeof\(ln\), spans \+ k, reasoned\);
+		sbuf_str\(sb, ln\).*(			int j = 0;)
+			while \(j < nmoved && moved\[2\*j] != ref\)
+				j\+\+;8??0?
+grp 08??-4m 46220reg p OK agent.c:1947:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f> 			agent_trimmed_list\(sb, spans, cnt, &trow, from, spans\[k]\.n\);
+		if \(spans\[k]\.role == AE_NOTICE && !all\)
+			continue;.*(			if \(j < nmoved\) \{)
+				snprintf\(same, sizeof\(same\), "same as entry %lu",
+					moved\[2\*j\+1]\);9??0?
+grp 09??-7m 46220reg p OK agent.c:1947:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:19472sc %? %@2132sc!0?
 ?0?
 %f+ 	agent_cp = \(struct agent_cp\)\{\.kind = kind, \.base = -1, \.left = INT_MAX,
 		\.logbuf = agent_logbuf, \.msgs = cJSON_CreateArray\(\)};
@@ -1925,28 +2030,28 @@ static int agent_spans_reasoned\(struct agent_span \*spans, int cnt\)
 	agent_logbuf = 7;
 	/\* A question in b-8 continues the numbering of what it interrupted\. \*/
 	if \(agent_cp\.logbuf == 3\)1??0?
-1??+2m 451q0?
+1??+2m 471q0?
 %f+ 	agent_cp = \(struct agent_cp\)\{\.kind = kind, \.base = -1, \.left = INT_MAX,
 		\.logbuf = agent_logbuf, \.msgs = cJSON_CreateArray\(\)};
 	agent_cp\.bytes = agent_context_bytes\(\);4??0?
-4??+2m 45220reg p OK agent.c:2140:a42sc %? %@2152sc!1q0?
+4??+2m 47220reg p OK agent.c:2157:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	agent_cp = \(struct agent_cp\)\{\.kind = kind, \.base = -1, \.left = INT_MAX,.*?
 		\.logbuf = agent_logbuf, \.msgs = cJSON_CreateArray\(\)};.*?
 (	agent_cp\.bytes = agent_context_bytes\(\);)7??0?
-grp 07??m 45220reg p OK agent.c:2140:a72sc %? %@2152sc!1q0?
+grp 07??m 47220reg p OK agent.c:2157:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		"acheck", "acap"};
 	char note\[64];
 	agent_cp_outer = agent_cp;.*(	/\* The opening message explains these; do not defer them for specs\. \*/)
 	for \(int i = 0; i < LEN\(cmds\); i\+\+\)
 		exspec_mark\(cmds\[i]\);8??0?
-grp 08??-5m 45220reg p OK agent.c:2140:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 47220reg p OK agent.c:2157:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> static void agent_checkpoint_begin\(double tokens, int kind\)
 \{
 	static char \*cmds\[] = \{"arate", "anote", "adone", "acp", "ali", "auli",.*(	if \(kind == PH_THINK\))
 		snprintf\(note, sizeof\(note\), "\[ath thinking cut at ~%\.0f of "
 			"%d tokens]\\n", tokens, agent_think_was\);9??0?
-grp 09??-8m 45220reg p OK agent.c:2140:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:21402sc %? %@2132sc!0?
+grp 09??-8m 47220reg p OK agent.c:2157:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:21572sc %? %@2132sc!0?
 ?0?
 %f+ 		cJSON_AddItemToArray\(agent_messages, cJSON_Duplicate\(m, 1\)\);
 }
@@ -1955,23 +2060,23 @@ static void agent_checkpoint_end\(void\)
 \{
 	char note\[128], unrated\[112];
 	int k, n;1??0?
-1??+3m 461q0?
+1??+3m 481q0?
 %f+ static void agent_checkpoint_end\(void\)
 \{
 	char note\[128], unrated\[112];
 	int k, n;2??0?
-2??m 46220reg p OK agent.c:2462:a22sc %? %@2152sc!1q0?
+2??m 48220reg p OK agent.c:2479:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^static void agent_checkpoint_end\(void\)$3??0?
-3??m 46220reg p OK agent.c:2462:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 48220reg p OK agent.c:2479:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 		cJSON_AddItemToArray\(agent_messages, cJSON_Duplicate\(m, 1\)\);
 }
 
 4??0?
-4??+3m 46220reg p OK agent.c:2462:a42sc %? %@2152sc!1q0?
+4??+3m 48220reg p OK agent.c:2479:a42sc %? %@2152sc!1q0?
 %f+ \{
 	char note\[128], unrated\[112];
 	int k, n;5??0?
-5??-1m 46220reg p OK agent.c:2462:a52sc %? %@2152sc!1q0?
+5??-1m 48220reg p OK agent.c:2479:a52sc %? %@2152sc!1q0?
 %f+ ....S....d...e.T...r...a.en........... ...........c.........\).
 }
 
@@ -1979,25 +2084,25 @@ static void agent_checkpoint_end\(void\)
 \{
 ..h...n.t.....],...r...d......
 ........n.6??0?
-6??+3m 46220reg p OK agent.c:2462:a62sc %? %@2152sc!1q0?
+6??+3m 48220reg p OK agent.c:2479:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		cJSON_AddItemToArray\(agent_messages, cJSON_Duplicate\(m, 1\)\);.*?
 }.*?
 .*?
 (static void agent_checkpoint_end\(void\))7??0?
-grp 07??m 46220reg p OK agent.c:2462:a72sc %? %@2152sc!1q0?
+grp 07??m 48220reg p OK agent.c:2479:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	} else
 		cJSON_AddItemToArray\(agent_messages, agent_msg\("user", agent_cp\.open\)\);
 	cJSON_ArrayForEach\(m, agent_cp\.msgs\).*(	int r = agent_cp_ronly;)
 	if \(!agent_cp\.kind\)
 		return;8??0?
-grp 08??-4m 46220reg p OK agent.c:2462:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 48220reg p OK agent.c:2479:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				cJSON_GetStringValue\(cJSON_GetObjectItem\(m, "id"\)\)\);
 			cJSON_AddItemToArray\(agent_messages, result\);
 		}.*(	struct agent_cp was = agent_cp;)
 	agent_cp = agent_cp_outer;
 	agent_cp_outer = \(struct agent_cp\)AGENT_CP_IDLE;9??0?
-grp 09??-8m 46220reg p OK agent.c:2462:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:24622sc %? %@2132sc!0?
+grp 09??-8m 48220reg p OK agent.c:2479:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:24792sc %? %@2132sc!0?
 ?0?
 %f+ 	agent_output\(note\);
 }
@@ -2005,76 +2110,76 @@ static void agent_checkpoint_end\(void\)
 /\* End a question together with what it interrupted\. \*/
 static void agent_checkpoint_stop\(void\)
 \{1??0?
-1??+2m 471q0?
+1??+2m 491q0?
 %f+ 	agent_output\(note\);
 }
 
 4??0?
-4??+2m 47220reg p OK agent.c:2522:a42sc %? %@2152sc!1q0?
+4??+2m 49220reg p OK agent.c:2539:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	if \(\(n = agent_unrated_now\(unrated, sizeof\(unrated\)\)\)\)
 		snprintf\(note \+ k, sizeof\(note\) - k, ", %d unrated", n\);
 	strcat\(note, "]\\n"\);.*(	while \(agent_cp\.kind\))
 		agent_checkpoint_end\(\);
 }8??0?
-grp 08??-4m 47220reg p OK agent.c:2522:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 49220reg p OK agent.c:2539:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	}
 	k = snprintf\(note, sizeof\(note\), "\[%s checkpoint done ~%\.0f -> ~%\.0f tokens",
 		r \? "aclr" : "acl", agent_tokens_at\(was\.bytes\), agent_acl_mark\[r]\);.*(/\* Show a built string to a user one line at a time: ex_print draws a)
  \* single screen line, so a whole multi-line string is unreadable\. The agent
  \* reads its captured tool output, so only a manual run needs splitting\. \*/9??0?
-grp 09??-8m 47220reg p OK agent.c:2522:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:25222sc %? %@2132sc!0?
+grp 09??-8m 49220reg p OK agent.c:2539:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:25392sc %? %@2132sc!0?
 ?0?
 %f+ 	return req;
 }
 
 static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 \{1??0?
-1??+2m 481q0?
+1??+2m 501q0?
 %f+ 	return req;
 }
 
 4??0?
-4??+2m 48220reg p OK agent.c:3232:a42sc %? %@2152sc!1q0?
+4??+2m 50220reg p OK agent.c:3249:a42sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	for \(int i = 0; i < LEN\(owned\); i\+\+\)
 		while \(cJSON_GetObjectItem\(req, owned\[i]\)\)
 			cJSON_DeleteItemFromObject\(req, owned\[i]\);.*(	sbuf \*err = NULL;)
 	if \(stderr_text\)
 		\*stderr_text = NULL;8??0?
-grp 08??-6m 48220reg p OK agent.c:3232:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 50220reg p OK agent.c:3249:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	}
 	/\* Remove duplicates so providers cannot interpret a shadow value\. \*/
 	const char \*owned\[] = \{"messages", "tools", "stream"};.*(	sbuf_smake\(hdr, 128\))
 	sbuf_str\(hdr, "Authorization: Bearer "\)
 	sbuf_str\(hdr, api_key\)9??0?
-grp 09??-9m 48220reg p OK agent.c:3232:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:32322sc %? %@2132sc!0?
+grp 09??-9m 50220reg p OK agent.c:3249:a92sc %? %@2152sc!'\''00?
+1;4;8;9??!219reg agent.c:32492sc %? %@2132sc!0?
 ?0?
 %f+ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 \{
 	char hdrpath\[] = "/tmp/nextvi-header-XXXXXX", timeout\[32], hdrarg\[80];
 	int fd = mkstemp\(hdrpath\);
 	sbuf \*out = NULL;1??0?
-1??+1m 491q0?
+1??+1m 511q0?
 %f+ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 \{4??0?
-4??+1m 49220reg p OK agent.c:3234:a42sc %? %@2152sc!1q0?
+4??+1m 51220reg p OK agent.c:3251:a42sc %? %@2152sc!1q0?
 grp 1%f+ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\).*?
 (\{)7??0?
-grp 07??m 49220reg p OK agent.c:3234:a72sc %? %@2152sc!1q0?
+grp 07??m 51220reg p OK agent.c:3251:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	for \(int i = 0; i < LEN\(owned\); i\+\+\)
 		while \(cJSON_GetObjectItem\(req, owned\[i]\)\)
 			cJSON_DeleteItemFromObject\(req, owned\[i]\);.*(	sbuf \*err = NULL;)
 	if \(stderr_text\)
 		\*stderr_text = NULL;8??0?
-grp 08??-4m 49220reg p OK agent.c:3234:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 51220reg p OK agent.c:3251:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	}
 	/\* Remove duplicates so providers cannot interpret a shadow value\. \*/
 	const char \*owned\[] = \{"messages", "tools", "stream"};.*(	sbuf_smake\(hdr, 128\))
 	sbuf_str\(hdr, "Authorization: Bearer "\)
 	sbuf_str\(hdr, api_key\)9??0?
-grp 09??-7m 49220reg p OK agent.c:3234:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:32342sc %? %@2132sc!0?
+grp 09??-7m 51220reg p OK agent.c:3251:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:32512sc %? %@2132sc!0?
 ?0?
 %f+ 	free\(out\);
 	return s;
@@ -2082,28 +2187,28 @@ static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 
 static char \*agent_snapshot\(char \*loc\)
 \{1??0?
-1??+2m 501q0?
+1??+2m 521q0?
 %f+ 	free\(out\);
 	return s;
 }4??0?
-4??+2m 50220reg p OK agent.c:3284:a42sc %? %@2152sc!1q0?
+4??+2m 52220reg p OK agent.c:3301:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	free\(out\);.*?
 	return s;.*?
 (})7??0?
-grp 07??m 50220reg p OK agent.c:3284:a72sc %? %@2152sc!1q0?
+grp 07??m 52220reg p OK agent.c:3301:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		return NULL;
 	}
 	char \*s = out->s;.*(	int beg = 0, end = lbuf_len\(xb\), o1 = -1, o2 = -1;)
 	char info\[160];
 	sbuf text;8??0?
-grp 08??-4m 50220reg p OK agent.c:3284:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 52220reg p OK agent.c:3301:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	}
 	if \(!out\) \{
 		\*st = -1;.*(	if \(loc && ex_region\(loc, &beg, &end, &o1, &o2\)\) \{)
 		if \(lbuf_len\(xb\) \|\| strcmp\(loc, "%"\)\)
 			return NULL;9??0?
-grp 09??-7m 50220reg p OK agent.c:3284:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:32842sc %? %@2132sc!0?
+grp 09??-7m 52220reg p OK agent.c:3301:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:33012sc %? %@2132sc!0?
 ?0?
 %f+ 	agent_capture = NULL;
 	agent_tool = 0;
@@ -2111,28 +2216,28 @@ static char \*agent_snapshot\(char \*loc\)
 	if \(agent_input_blocked\) \{
 		xquit = savedquit;
 		xqprop = savedqprop;1??0?
-1??+2m 511q0?
+1??+2m 531q0?
 %f+ 	agent_capture = NULL;
 	agent_tool = 0;
 	agent_sync_pending\(\);4??0?
-4??+2m 51220reg p OK agent.c:3641:a42sc %? %@2152sc!1q0?
+4??+2m 53220reg p OK agent.c:3658:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	agent_capture = NULL;.*?
 	agent_tool = 0;.*?
 (	agent_sync_pending\(\);)7??0?
-grp 07??m 51220reg p OK agent.c:3641:a72sc %? %@2152sc!1q0?
+grp 07??m 53220reg p OK agent.c:3658:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		sbuf_cut\(out, 0\)
 		sbufn_str\(out, msg\)
 	}.*(		agent_input_blocked = 0;)
 		err = "interactive input unavailable during agent execution";
 	}8??0?
-grp 08??-4m 51220reg p OK agent.c:3641:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 53220reg p OK agent.c:3658:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			\(xaco > 0 \? agent_context_bytes\(\) \+ agent_capture_total < xaco \* 3
 			: agent_capture_total < \(unsigned int\)xagr \* 5\)
 			\? " \(consider aout command to print withheld output\)" : ""\);.*(/\* Run the calls of a reply in order, each result in place of a pending one,)
  \* so the pairs are complete should a command edit or submit\. \*/
 static void agent_run_calls\(cJSON \*calls\)9??0?
-grp 09??-10m 51220reg p OK agent.c:3641:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:36412sc %? %@2132sc!0?
+grp 09??-10m 53220reg p OK agent.c:3658:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:36582sc %? %@2132sc!0?
 ?0?
 %f+ 	agent_add_user\(agent_messages, input\);
 	agent_log\("USER", input\);
@@ -2140,281 +2245,28 @@ static void agent_run_calls\(cJSON \*calls\)9??0?
 		/\* Stop before requesting a reply whose calls could not run\. \*/
 		if \(max_tool_rounds && round == max_tool_rounds\) \{
 			agent_log\("NOTICE", "maximum tool rounds reached; "1??0?
-1??+2m 521q0?
+1??+2m 541q0?
 %f+ 	agent_add_user\(agent_messages, input\);
 	agent_log\("USER", input\);
 	for \(int round = 0; ; \) \{4??0?
-4??+2m 52220reg p OK agent.c:3765:a42sc %? %@2152sc!1q0?
+4??+2m 54220reg p OK agent.c:3782:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	agent_add_user\(agent_messages, input\);.*?
 	agent_log\("USER", input\);.*?
 (	for \(int round = 0; ; \) \{)7??0?
-grp 07??m 52220reg p OK agent.c:3765:a72sc %? %@2152sc!1q0?
+grp 07??m 54220reg p OK agent.c:3782:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		agent_pack\.done = 0;
 	agent_cancel = agent_pause = 0;
 	agent_rounds = 0;.*(				"submit to continue"\);)
 			return;
 		}8??0?
-grp 08??-4m 52220reg p OK agent.c:3765:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 54220reg p OK agent.c:3782:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	int overpack = 0;	/\* the past-aco steer was sent to this pack \*/
 	int goal_due = 0;	/\* agent_goal_ask waits for the request after it \*/
 	if \(agent_pack\.on\).*(		agent_cp_collect\(\);)
 		/\* A question that ended unanswered, as by a pause: the reply it
 		 \* withheld is requested again\. \*/9??0?
-grp 09??-7m 52220reg p OK agent.c:3765:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:37652sc %? %@2132sc!0?
-?0?
-%f+ 	return ret;
-}
-
-/\* The rating and note of listed entry sp: the rating b-6 keeps and its
- \* sentence, " \?" for a ratable entry with none\. An EPOCH with no rating says
- \* what it replaced\. A trimmed entry shows what agent_note_gone finds; live
- \* is whether a current entry has its number\. \*/
-static void agent_ali_note\(sbuf \*sb, struct agent_span \*sp, int trimmed, int live\)
-\{
-	int r, row;1??0?
-1??+3m 531q0?
-%f+ /\* The rating and note of listed entry sp: the rating b-6 keeps and its
- \* sentence, " \?" for a ratable entry with none\. An EPOCH with no rating says
- \* what it replaced\. A trimmed entry shows what agent_note_gone finds; live
- \* is whether a current entry has its number\. \*/
-static void agent_ali_note\(sbuf \*sb, struct agent_span \*sp, int trimmed, int live\)
-\{
-	int r, row;2??0?
-2??m 53220reg p OK agent.c:4957:a22sc %? %@2152sc!1q0?
-%f+ /\* The rating and note of listed entry sp: the rating b-6 keeps and its
- \* sentence, " \?" for a ratable entry with none\. An EPOCH with no rating says
- \* what it replaced\. A trimmed entry shows what agent_note_gone finds; live
- \* is whether a current entry has its number\. \*/3??0?
-3??m 53220reg p OK agent.c:4957:a32sc %? %@2152sc!1q0?
-%f+ 	return ret;
-}
-
-4??0?
-4??+3m 53220reg p OK agent.c:4957:a42sc %? %@2152sc!1q0?
-%f+ static void agent_ali_note\(sbuf \*sb, struct agent_span \*sp, int trimmed, int live\)
-\{
-	int r, row;5??0?
-5??-4m 53220reg p OK agent.c:4957:a52sc %? %@2152sc!1q0?
-%f+ ..e.....r...
-}
-
-....he...t....a...........l.s..d...t....p........t.....-.....p. ..d.i.s
-..........e.....".f...a.....b........ ...h....e. .........wi.h .o..a...g.....
-.. w.at ...r......d.........e..e.......o...wha..a.................n..;..i..
-.\*............a...........tr........s ...b.r\. ..
-..........d.age......_....\(......... .t..c............ ........ ....m.d...n.......
-\{
-	.........w;6??0?
-6??+3m 53220reg p OK agent.c:4957:a62sc %? %@2152sc!1q0?
-grp 1%f+ 	return ret;.*?
-}.*?
-.*?
-(/\* The rating and note of listed entry sp: the rating b-6 keeps and its)7??0?
-grp 07??m 53220reg p OK agent.c:4957:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> 	free\(pins\);
-	free\(spans\[0]\);
-	free\(spans\[1]\);.*(	char \*note, ln\[320];)
-	if \(trimmed\) \{
-		if \(!\(note = agent_note_gone\(sp->n, live, &r\)\)\)8??0?
-grp 08??-7m 53220reg p OK agent.c:4957:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> done:
-	free\(idxs\);
-	free\(nums\);.*(			return;)
-		if \(r >= 0\) \{
-			snprintf\(ln, sizeof\(ln\), " %d", r\);9??0?
-grp 09??-10m 53220reg p OK agent.c:4957:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:49572sc %? %@2132sc!0?
-?0?
-%f+ 	if \(trimmed\) \{
-		if \(!\(note = agent_note_gone\(sp->n, live, &r\)\)\)
-			return;
-		if \(r >= 0\) \{
-			snprintf\(ln, sizeof\(ln\), " %d", r\);
-			sbuf_str\(sb, ln\)
-			sbuf_chr\(sb, '\'' '\''\)
-		} else
-			sbuf_str\(sb, " \? "\)
-		sbuf_mem\(sb, note, \(int\)strcspn\(note, "\\n"\)\)
-		return;
-	}1??0?
-1??+3m 541q0?
-%f+ 		if \(r >= 0\) \{
-			snprintf\(ln, sizeof\(ln\), " %d", r\);
-			sbuf_str\(sb, ln\)
-			sbuf_chr\(sb, '\'' '\''\)
-		} else
-			sbuf_str\(sb, " \? "\)
-		sbuf_mem\(sb, note, \(int\)strcspn\(note, "\\n"\)\)
-		return;
-	}2??0?
-2??m 54220reg p OK agent.c:4968:a22sc %? %@2152sc!1q0?
-%f+ 		if \(r >= 0\) \{
-			snprintf\(ln, sizeof\(ln\), " %d", r\);
-			sbuf_str\(sb, ln\)
-			sbuf_chr\(sb, '\'' '\''\)
-		} else
-			sbuf_str\(sb, " \? "\)3??0?
-3??m 54220reg p OK agent.c:4968:a32sc %? %@2152sc!1q0?
-%f+ 	if \(trimmed\) \{
-		if \(!\(note = agent_note_gone\(sp->n, live, &r\)\)\)
-			return;4??0?
-4??+3m 54220reg p OK agent.c:4968:a42sc %? %@2152sc!1q0?
-%f+ 		sbuf_mem\(sb, note, \(int\)strcspn\(note, "\\n"\)\)
-		return;
-	}5??0?
-5??-6m 54220reg p OK agent.c:4968:a52sc %? %@2152sc!1q0?
-%f+ .i. .t....e...\{
-..i......... ...g.n...o.e....e.s..>......e.......
-..	.......
-	.i...r....0...
-........n...... ..z.....n.....%..,..\).
-..	s........... ...
-.	.........\(s.,.....
-	.......
-...s..........,......\)
-.	s.........., ..... ..n..s...s......e. ..n...
-	..e.....
-	.6??0?
-6??+3m 54220reg p OK agent.c:4968:a62sc %? %@2152sc!1q0?
-grp 1%f+ 	if \(trimmed\) \{.*?
-		if \(!\(note = agent_note_gone\(sp->n, live, &r\)\)\).*?
-			return;.*?
-(		if \(r >= 0\) \{)7??0?
-grp 07??m 54220reg p OK agent.c:4968:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> \{
-	int r, row;
-	char \*note, ln\[320];.*(	} else if \(agent_ratable\(sp\)\))
-		sbuf_str\(sb, " \?"\)
-}8??0?
-grp 08??-25m 54220reg p OK agent.c:4968:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f>  \* what it replaced\. A trimmed entry shows what agent_note_gone finds; live
- \* is whether a current entry has its number\. \*/
-static void agent_ali_note\(sbuf \*sb, struct agent_span \*sp, int trimmed, int live\).*(/\* List the entries aget prints: N\[,M]ali, a list N,M,K, or ali ROLE\.\.\. names)
- \* the entries of b-4 and b-7 by number or role, one line each, so an entry of
- \* an earlier epoch can be found and then read with aget\. No range takes every9??0?
-grp 09??-29m 54220reg p OK agent.c:4968:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:49682sc %? %@2132sc!0?
-?0?
-%f+ 		return;
-	}
-	if \(sp->role == AE_EPOCH && !agent_note\(sp->n, &r, &row\)\) \{
-		/\* an old summary, rated again, shows its earlier note \*/
-		if \(\(note = agent_note_stale\(sp->n, &row\)\)\) \{
-			sbuf_str\(sb, " \? "\)
-			sbuf_mem\(sb, note, \(int\)strcspn\(note, "\\n"\)\)
-		} else \{
-			snprintf\(ln, sizeof\(ln\),
-				" \? compaction summary that replaced entries 1-%lu",
-				sp->n - 1\);
-			sbuf_str\(sb, ln\)
-		}
-	} else if \(agent_ratable\(sp\) && \(note = agent_note\(sp->n, &r, &row\)\)\) \{1??0?
-1??+3m 551q0?
-%f+ 		/\* an old summary, rated again, shows its earlier note \*/
-		if \(\(note = agent_note_stale\(sp->n, &row\)\)\) \{
-			sbuf_str\(sb, " \? "\)
-			sbuf_mem\(sb, note, \(int\)strcspn\(note, "\\n"\)\)
-		} else \{
-			snprintf\(ln, sizeof\(ln\),
-				" \? compaction summary that replaced entries 1-%lu",
-				sp->n - 1\);
-			sbuf_str\(sb, ln\)
-		}
-	} else if \(agent_ratable\(sp\) && \(note = agent_note\(sp->n, &r, &row\)\)\) \{2??0?
-2??m 55220reg p OK agent.c:4978:a22sc %? %@2152sc!1q0?
-%f+ 		/\* an old summary, rated again, shows its earlier note \*/
-		if \(\(note = agent_note_stale\(sp->n, &row\)\)\) \{
-			sbuf_str\(sb, " \? "\)
-			sbuf_mem\(sb, note, \(int\)strcspn\(note, "\\n"\)\)
-		} else \{
-			snprintf\(ln, sizeof\(ln\),
-				" \? compaction summary that replaced entries 1-%lu",
-				sp->n - 1\);
-			sbuf_str\(sb, ln\)
-		}3??0?
-3??m 55220reg p OK agent.c:4978:a32sc %? %@2152sc!1q0?
-%f+ 		return;
-	}
-	if \(sp->role == AE_EPOCH && !agent_note\(sp->n, &r, &row\)\) \{4??0?
-4??+3m 55220reg p OK agent.c:4978:a42sc %? %@2152sc!1q0?
-;0fr.,$f+ ^	} else if \(agent_ratable\(sp\) && \(note = agent_note\(sp->n, &r, &row\)\)\) \{$5??0?
-5??-10m 55220reg p OK agent.c:4978:a52sc %? %@2152sc!fr 981qfr 980?
-%f+ .....u...
-	.
-	i....p..ro.......E.E...H &...............p.................
-		/\*......d........,.r..ed.ag.... ..... i.......... .o.....
-.	i.....o.....a..nt.n.t....a.......n......... .
-...s........... ......
-..	.b....e..........,.\(...\)..r.s...n.... ..."..
-.......e \{
-..	..p.......n.....e.......
-...	. ......a..i.. .....ry...........c.. ...ri...1......
-..	...-.....1..
-	...b.._.........n.
-.	.
-....... ........._.a.......p\)...................o.e.........r........\).\{6??0?
-6??+3m 55220reg p OK agent.c:4978:a62sc %? %@2152sc!1q0?
-grp 1%f+ 		return;.*?
-	}.*?
-	if \(sp->role == AE_EPOCH && !agent_note\(sp->n, &r, &row\)\) \{.*?
-(		/\* an old summary, rated again, shows its earlier note \*/)7??0?
-grp 07??m 55220reg p OK agent.c:4978:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> \{
-	int r, row;
-	char \*note, ln\[320];.*(	} else if \(agent_ratable\(sp\)\))
-		sbuf_str\(sb, " \?"\)
-}8??0?
-grp 08??-15m 55220reg p OK agent.c:4978:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f>  \* what it replaced\. A trimmed entry shows what agent_note_gone finds; live
- \* is whether a current entry has its number\. \*/
-static void agent_ali_note\(sbuf \*sb, struct agent_span \*sp, int trimmed, int live\).*(/\* List the entries aget prints: N\[,M]ali, a list N,M,K, or ali ROLE\.\.\. names)
- \* the entries of b-4 and b-7 by number or role, one line each, so an entry of
- \* an earlier epoch can be found and then read with aget\. No range takes every9??0?
-grp 09??-19m 55220reg p OK agent.c:4978:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:49782sc %? %@2132sc!0?
-?0?
-%f+ 	} else if \(agent_ratable\(sp\) && \(note = agent_note\(sp->n, &r, &row\)\)\) \{
-		snprintf\(ln, sizeof\(ln\), " %d", r\);
-		sbuf_str\(sb, ln\)
-		sbuf_chr\(sb, '\'' '\''\)
-		sbuf_mem\(sb, note, \(int\)strcspn\(note, "\\n"\)\)1??0?
-1??+1m 561q0?
-%f+ 		snprintf\(ln, sizeof\(ln\), " %d", r\);
-		sbuf_str\(sb, ln\)
-		sbuf_chr\(sb, '\'' '\''\)
-		sbuf_mem\(sb, note, \(int\)strcspn\(note, "\\n"\)\)2??0?
-2??m 56220reg p OK agent.c:4989:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^		snprintf\(ln, sizeof\(ln\), " %d", r\);$3??0?
-3??m 56220reg p OK agent.c:4989:a32sc %? %@2152sc!fr 981qfr 980?
-;0fr.,$f+ ^	} else if \(agent_ratable\(sp\) && \(note = agent_note\(sp->n, &r, &row\)\)\) \{$4??0?
-4??+1m 56220reg p OK agent.c:4989:a42sc %? %@2152sc!fr 981qfr 980?
-%f+ 		sbuf_str\(sb, ln\)
-		sbuf_chr\(sb, '\'' '\''\)
-		sbuf_mem\(sb, note, \(int\)strcspn\(note, "\\n"\)\)5??0?
-5??-1m 56220reg p OK agent.c:4989:a52sc %? %@2152sc!1q0?
-%f+ .. ..s.... .a........a..e.....&..........a......o........, .r......\).\)..
-...............s.z........ .......r\).
-.....f.s..\(.......
-.............. . '\''.
-.......m.m.........,...nt...r.s..\(..te,."\\...\)6??0?
-6??+1m 56220reg p OK agent.c:4989:a62sc %? %@2152sc!1q0?
-grp 1%f+ 	} else if \(agent_ratable\(sp\) && \(note = agent_note\(sp->n, &r, &row\)\)\) \{.*?
-(		snprintf\(ln, sizeof\(ln\), " %d", r\);)7??0?
-grp 07??m 56220reg p OK agent.c:4989:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> \{
-	int r, row;
-	char \*note, ln\[320];.*(	} else if \(agent_ratable\(sp\)\))
-		sbuf_str\(sb, " \?"\)
-}8??0?
-grp 08??-4m 56220reg p OK agent.c:4989:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f>  \* what it replaced\. A trimmed entry shows what agent_note_gone finds; live
- \* is whether a current entry has its number\. \*/
-static void agent_ali_note\(sbuf \*sb, struct agent_span \*sp, int trimmed, int live\).*(/\* List the entries aget prints: N\[,M]ali, a list N,M,K, or ali ROLE\.\.\. names)
- \* the entries of b-4 and b-7 by number or role, one line each, so an entry of
- \* an earlier epoch can be found and then read with aget\. No range takes every9??0?
-grp 09??-8m 56220reg p OK agent.c:4989:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:49892sc %? %@2132sc!0?
+grp 09??-7m 54220reg p OK agent.c:3782:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:37822sc %? %@2132sc!0?
 ?0?
 %f+ 					if \(nogr\)
 						restore\(xagr\)
@@ -2422,56 +2274,56 @@ static void agent_ali_note\(sbuf \*sb, struct agent_span \*sp, int trimmed, int 
 					/\* Inside the pack'\''s ex_buf state; the merge
 					 \* restores the buffer it found\. \*/
 					agent_epoch_merge\(\);1??0?
-1??+2m 571q0?
+1??+2m 551q0?
 %f+ 					if \(nogr\)
 						restore\(xagr\)
 					nogr = 0;4??0?
-4??+2m 57220reg p OK agent.c:5574:a42sc %? %@2152sc!1q0?
+4??+2m 55220reg p OK agent.c:5552:a42sc %? %@2152sc!1q0?
 grp 1%f+ 					if \(nogr\).*?
 						restore\(xagr\).*?
 (					nogr = 0;)7??0?
-grp 07??m 57220reg p OK agent.c:5574:a72sc %? %@2152sc!1q0?
+grp 07??m 55220reg p OK agent.c:5552:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 					 \* the session log it belongs to\. \*/
 					agent_log\("NOTICE", "compaction complete"\);
 					/\* The pack is over: the guardrail is back\. \*/.*(				})
 				agent_cancel = 0;
 			}8??0?
-grp 08??-4m 57220reg p OK agent.c:5574:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 55220reg p OK agent.c:5552:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 					agent_logbuf = 3;
 					/\* b-8 is b-4 again: this is where the compaction is
 					 \* over, not where asum stopped the run\. Logged to.*(			sbufn_cut\(line, 0\))
 			ins_init\(is\)
 		}9??0?
-grp 09??-7m 57220reg p OK agent.c:5574:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:55742sc %? %@2132sc!0?
+grp 09??-7m 55220reg p OK agent.c:5552:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:55522sc %? %@2132sc!0?
 ?0?
 %f+ 			"2 - useful, informs the remaining work: a summary\\n",
 			"3 - essential, a decision, finding or state the task depends on\\n"};
 		int seen = 0, r, row, unrated = 0;
 		for \(int i = 0; i < lbuf_len\(notes\); i\+\+\)
 			if \(agent_note_line\(notes->ln\[i], &n, &r\) && \(n >= from \|\|1??0?
-1??+2m 581q0?
+1??+2m 561q0?
 %f+ 			"2 - useful, informs the remaining work: a summary\\n",
 			"3 - essential, a decision, finding or state the task depends on\\n"};
 		int seen = 0, r, row, unrated = 0;4??0?
-4??+2m 58220reg p OK agent.c:5668:a42sc %? %@2152sc!1q0?
+4??+2m 56220reg p OK agent.c:5646:a42sc %? %@2152sc!1q0?
 grp 1%f+ 			"2 - useful, informs the remaining work: a summary\\n",.*?
 			"3 - essential, a decision, finding or state the task depends on\\n"};.*?
 (		int seen = 0, r, row, unrated = 0;)7??0?
-grp 07??m 58220reg p OK agent.c:5668:a72sc %? %@2152sc!1q0?
+grp 07??m 56220reg p OK agent.c:5646:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		static char \*legend\[] = \{
 			"0 - dead weight: omit\\n",
 			"1 - low, minor, superseded or only mechanics: a phrase at most\\n",.*(		/\* Without a rating to explain, as after a compaction resets)
 		 \* them all, the legend is left out\. \*/
 		if \(seen\) \{8??0?
-grp 08??-8m 58220reg p OK agent.c:5668:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-8m 56220reg p OK agent.c:5646:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	if \(rated\) \{
 		/\* The legend covers only the ratings listed, each with its
 		 \* weighting; every note is listed, current or trimmed\. \*/.*(			sbuf_str\(task, "Ratings:\\n"\))
 			if \(unrated\)
 				sbuf_str\(task, "\? - judge by content\\n"\)9??0?
-grp 09??-11m 58220reg p OK agent.c:5668:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:56682sc %? %@2132sc!0?
+grp 09??-11m 56220reg p OK agent.c:5646:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:56462sc %? %@2132sc!0?
 ?0?
 %f+ 		for \(int i = 0; i < lbuf_len\(notes\); i\+\+\)
 			if \(agent_note_line\(notes->ln\[i], &n, &r\) && \(n >= from \|\|
@@ -2480,23 +2332,23 @@ static void agent_ali_note\(sbuf \*sb, struct agent_span \*sp, int trimmed, int 
 		for \(int k = 0; k < cnt && !unrated; k\+\+\)
 			unrated = agent_ratable\(spans \+ k\) &&
 				!agent_note\(spans\[k]\.n, &r, &row\);1??0?
-1??+2m 591q0?
+1??+2m 571q0?
 %f+ 					agent_span_numbered\(spans, cnt, n\)\)\)
 				seen \|= 1 << r;
 		for \(int k = 0; k < cnt && !unrated; k\+\+\)
 			unrated = agent_ratable\(spans \+ k\) &&
 				!agent_note\(spans\[k]\.n, &r, &row\);2??0?
-2??m 59220reg p OK agent.c:5671:a22sc %? %@2152sc!1q0?
+2??m 57220reg p OK agent.c:5649:a22sc %? %@2152sc!1q0?
 %f+ 					agent_span_numbered\(spans, cnt, n\)\)\)
 				seen \|= 1 << r;3??0?
-3??m 59220reg p OK agent.c:5671:a32sc %? %@2152sc!1q0?
+3??m 57220reg p OK agent.c:5649:a32sc %? %@2152sc!1q0?
 %f+ 		for \(int i = 0; i < lbuf_len\(notes\); i\+\+\)
 			if \(agent_note_line\(notes->ln\[i], &n, &r\) && \(n >= from \|\|4??0?
-4??+2m 59220reg p OK agent.c:5671:a42sc %? %@2152sc!1q0?
+4??+2m 57220reg p OK agent.c:5649:a42sc %? %@2152sc!1q0?
 %f+ 		for \(int k = 0; k < cnt && !unrated; k\+\+\)
 			unrated = agent_ratable\(spans \+ k\) &&
 				!agent_note\(spans\[k]\.n, &r, &row\);5??0?
-5??-2m 59220reg p OK agent.c:5671:a52sc %? %@2152sc!1q0?
+5??-2m 57220reg p OK agent.c:5649:a52sc %? %@2152sc!1q0?
 %f+ 		f............0. i.....u._.........\)...\+..
 ....f........no.._.....not.s-................&. ............\|
 .	.	...e....pa......e........s...........
@@ -2504,24 +2356,24 @@ static void agent_ali_note\(sbuf \*sb, struct agent_span \*sp, int trimmed, int 
 ..f.............. ... c.. .. .u.r..e.. .\+..
 .	...rat.. =..g..t........\(....... k\) ..
 .			!a.......t..s..n...]\..,..r,....w\).6??0?
-6??+2m 59220reg p OK agent.c:5671:a62sc %? %@2152sc!1q0?
+6??+2m 57220reg p OK agent.c:5649:a62sc %? %@2152sc!1q0?
 grp 1%f+ 		for \(int i = 0; i < lbuf_len\(notes\); i\+\+\).*?
 			if \(agent_note_line\(notes->ln\[i], &n, &r\) && \(n >= from \|\|.*?
 (					agent_span_numbered\(spans, cnt, n\)\)\))7??0?
-grp 07??m 59220reg p OK agent.c:5671:a72sc %? %@2152sc!1q0?
+grp 07??m 57220reg p OK agent.c:5649:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		static char \*legend\[] = \{
 			"0 - dead weight: omit\\n",
 			"1 - low, minor, superseded or only mechanics: a phrase at most\\n",.*(		/\* Without a rating to explain, as after a compaction resets)
 		 \* them all, the legend is left out\. \*/
 		if \(seen\) \{8??0?
-grp 08??-5m 59220reg p OK agent.c:5671:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 57220reg p OK agent.c:5649:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	if \(rated\) \{
 		/\* The legend covers only the ratings listed, each with its
 		 \* weighting; every note is listed, current or trimmed\. \*/.*(			sbuf_str\(task, "Ratings:\\n"\))
 			if \(unrated\)
 				sbuf_str\(task, "\? - judge by content\\n"\)9??0?
-grp 09??-8m 59220reg p OK agent.c:5671:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:56712sc %? %@2132sc!0?
+grp 09??-8m 57220reg p OK agent.c:5649:a92sc %? %@2152sc!'\''00?
+1;2;3;4;5;6;7;8;9??!219reg agent.c:56492sc %? %@2132sc!0?
 ?0?
 %f+ 	int merge = 0;
 	if \(agent_start\(\)\)
@@ -2529,28 +2381,28 @@ static void agent_ali_note\(sbuf \*sb, struct agent_span \*sp, int trimmed, int 
 	char \*task = agent_compact_task\(browse, arg, 0\);
 	int savedbuf = agent_buf_mark\(\);
 	char \*original = agent_text\(tempbufs\[3]\.lb\);1??0?
-1??+2m 601q0?
+1??+2m 581q0?
 %f+ 	int merge = 0;
 	if \(agent_start\(\)\)
 		return agent_init_error;4??0?
-4??+2m 60220reg p OK agent.c:5745:a42sc %? %@2152sc!1q0?
+4??+2m 58220reg p OK agent.c:5723:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	int merge = 0;.*?
 	if \(agent_start\(\)\).*?
 (		return agent_init_error;)7??0?
-grp 07??m 60220reg p OK agent.c:5745:a72sc %? %@2152sc!1q0?
+grp 07??m 58220reg p OK agent.c:5723:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	void \*ret;
 	int browse = !strcmp\(cmd, "apack!"\);
 	unsigned long epoch = agent_epoch;.*(		return "cannot archive session log";)
 	}
 	/\* Detach the prior conversation so a failed pack can restore it\. \*/8??0?
-grp 08??-8m 60220reg p OK agent.c:5745:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-8m 58220reg p OK agent.c:5723:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	agent_messages = history;
 	agent_usage = usage;
 }.*(	struct agent_pack was = agent_pack;)
 	agent_messages = NULL;
 	agent_pack = \(struct agent_pack\)\{\.on = 1, \.browse = browse, \.log = original};9??0?
-grp 09??-13m 60220reg p OK agent.c:5745:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:57452sc %? %@2132sc!0?
+grp 09??-13m 58220reg p OK agent.c:5723:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:57232sc %? %@2132sc!0?
 ?0?
 %f+ 			agent_save\(3\);
 		cJSON_Delete\(history\);
@@ -2558,28 +2410,28 @@ static void agent_ali_note\(sbuf \*sb, struct agent_span \*sp, int trimmed, int 
 	agent_buf_return\(savedbuf\);
 	if \(merge\)
 		agent_epoch_merge\(\);1??0?
-1??+2m 611q0?
+1??+2m 591q0?
 %f+ 			agent_save\(3\);
 		cJSON_Delete\(history\);
 	}4??0?
-4??+2m 61220reg p OK agent.c:5807:a42sc %? %@2152sc!1q0?
+4??+2m 59220reg p OK agent.c:5785:a42sc %? %@2152sc!1q0?
 grp 1%f+ 			agent_save\(3\);.*?
 		cJSON_Delete\(history\);.*?
 (	})7??0?
-grp 07??m 61220reg p OK agent.c:5807:a72sc %? %@2152sc!1q0?
+grp 07??m 59220reg p OK agent.c:5785:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	} else \{
 		/\* Recursive editing deliberately started a new session\. \*/
 		if \(access\(tempbufs\[3]\.path, F_OK\)\).*(/\* Run the apack task without a prompt\. The live conversation stays detached)
  \* until the pack agent has replaced the log; the exchange is logged to b-8\. \*/
 static int agent_headless_pack\(int browse, char \*arg, char \*what\)8??0?
-grp 08??-11m 61220reg p OK agent.c:5807:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-11m 59220reg p OK agent.c:5785:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	} else if \(agent_epoch == epoch\) \{
 		/\* Configuration or range validation failed before the prompt\. \*/
 		agent_pack_undo\(archive, history, usage\);.*(	struct lbuf \*lb = tempbufs\[3]\.lb;)
 	cJSON \*history = agent_messages;
 	struct agent_usage usage = agent_usage;9??0?
-grp 09??-15m 61220reg p OK agent.c:5807:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:58072sc %? %@2132sc!0?
+grp 09??-15m 59220reg p OK agent.c:5785:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:57852sc %? %@2132sc!0?
 ?0?
 %f+ 	unsigned long rounds = agent_rounds;
 	int logbuf = agent_logbuf;
@@ -2587,28 +2439,28 @@ static int agent_headless_pack\(int browse, char \*arg, char \*what\)8??0?
 	int savedbuf = agent_buf_mark\(\);
 	exbuf_save\(ex_buf\)
 	char \*original = agent_text\(lb\);1??0?
-1??+2m 621q0?
+1??+2m 601q0?
 %f+ 	unsigned long rounds = agent_rounds;
 	int logbuf = agent_logbuf;
 	char msg\[160];4??0?
-4??+2m 62220reg p OK agent.c:5828:a42sc %? %@2152sc!1q0?
+4??+2m 60220reg p OK agent.c:5806:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	unsigned long rounds = agent_rounds;.*?
 	int logbuf = agent_logbuf;.*?
 (	char msg\[160];)7??0?
-grp 07??m 62220reg p OK agent.c:5828:a72sc %? %@2152sc!1q0?
+grp 07??m 60220reg p OK agent.c:5806:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	cJSON \*history = agent_messages;
 	struct agent_usage usage = agent_usage;
 	unsigned long epoch = agent_epoch, serial = agent_serial;.*(	char \*task = agent_compact_task\(browse, arg, 1\);)
 	char \*archive = agent_rotate_log\(\);
 	int ok = 0;8??0?
-grp 08??-4m 62220reg p OK agent.c:5828:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 60220reg p OK agent.c:5806:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> static int agent_headless_pack\(int browse, char \*arg, char \*what\)
 \{
 	struct lbuf \*lb = tempbufs\[3]\.lb;.*(		free\(original\);)
 		free\(task\);
 		snprintf\(msg, sizeof\(msg\), "%s failed: cannot archive session log", what\);9??0?
-grp 09??-8m 62220reg p OK agent.c:5828:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:58282sc %? %@2132sc!0?
+grp 09??-8m 60220reg p OK agent.c:5806:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:58062sc %? %@2132sc!0?
 ?0?
 %f+ 	agent_buf_return\(savedbuf\);
 	agent_rounds = rounds;
@@ -2616,28 +2468,28 @@ static int agent_headless_pack\(int browse, char \*arg, char \*what\)8??0?
 	free\(original\);
 	free\(archive\);
 	return ok;1??0?
-1??+2m 631q0?
+1??+2m 611q0?
 %f+ 	agent_buf_return\(savedbuf\);
 	agent_rounds = rounds;
 	agent_logbuf = logbuf;4??0?
-4??+2m 63220reg p OK agent.c:5937:a42sc %? %@2152sc!1q0?
+4??+2m 61220reg p OK agent.c:5915:a42sc %? %@2152sc!1q0?
 grp 1%f+ 	agent_buf_return\(savedbuf\);.*?
 	agent_rounds = rounds;.*?
 (	agent_logbuf = logbuf;)7??0?
-grp 07??m 63220reg p OK agent.c:5937:a72sc %? %@2152sc!1q0?
+grp 07??m 61220reg p OK agent.c:5915:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	/\* A recursive session may have replaced the conversation while packing\. \*/
 	if \(epoch != agent_epoch && access\(tempbufs\[3]\.path, F_OK\)\)
 		agent_save\(3\);.*(/\* Run the apack task without a prompt for aco\. A summary it commits may)
  \* push the stacked EPOCH entries over aepo, which starts a merge\. \*/
 static int agent_autocompact\(void\)8??0?
-grp 08??-6m 63220reg p OK agent.c:5937:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 61220reg p OK agent.c:5915:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		agent_log\("NOTICE", msg\);
 	}
 done:.*(	int ok = agent_headless_pack\(xaco_browse, "", "autocompact"\);)
 	if \(ok\)
 		agent_epoch_merge\(\);9??0?
-grp 09??-10m 63220reg p OK agent.c:5937:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:59372sc %? %@2132sc!0?
+grp 09??-10m 61220reg p OK agent.c:5915:a92sc %? %@2152sc!'\''00?
+1;4;7;8;9??!219reg agent.c:59152sc %? %@2132sc!0?
 '\''1i /* The directory holding the session files b-4 to b-9. The sleeper renames it
  * to lead with the topic the session is about; see agent_adv_name_apply. */
 static char *agent_sessdir;
@@ -2766,23 +2618,23 @@ static int agent_epoch_marked(unsigned long n)
 ??!219reg agent.c:1847:m382sc %? %@2142sc!0?
 '\''40s/note\[-2]/c/??!219reg agent.c:1849:m402sc %? %@2142sc!0?
 '\''41s/note\[-2]/c/??!219reg agent.c:1851:m412sc %? %@2142sc!0?
-'\''43,#+9c 			snprintf(ln, sizeof(ln),
-				"%s compaction summary that replaced entries 1-%lu",
-				unrated ? " ?" : "", spans[k].n - 1);
-			sbuf_str(sb, ln)
-??!219reg agent.c:1910:m432sc %? %@2142sc!0?
-?'\''44s/d", r/c", agent_rate_char(r)/1??1??1q'\''44s/d(.*)r\)/c\1agent_rate_char(r))/2??2??'\''44220reg p OK agent.c:1921:s22sc %? %@2162sc!0?
-1;2??!219reg agent.c:1921:m442sc %? %@2142sc!0?
-'\''45i 	/* A checkpoint the spear rates at: whatever the adversary staged
+'\''43,#+1c /* The note of b-4 entry sp, its rating in *rate, below 0 when still to be
+ * rated, or NULL. */
+??!219reg agent.c:1886:m432sc %? %@2142sc!0?
+'\''44,#+5c 	return agent_ratable(sp) ? agent_note(sp->n, rate, &row) : NULL;
+??!219reg agent.c:1891:m442sc %? %@2142sc!0?
+'\''45s/rate < 0 \? '\''\?'\'' : '\''0'\'' \+ rate/agent_rate_char(rate)/??!219reg agent.c:1906:m452sc %? %@2142sc!0?
+'\''46s/ rate >= 0 &&//??!219reg agent.c:1947:m462sc %? %@2142sc!0?
+'\''47i 	/* A checkpoint the spear rates at: whatever the adversary staged
 	 * belongs in b-6 before the unrated list is built. */
 	if (kind == PH_CHECKPOINT) {
 		agent_adv_preempt();
 		agent_adv_collect();
 		agent_adv_merge();
 	}
-??!219reg agent.c:2140:m452sc %? %@2142sc!0?
-'\''46s/d\(/d_(/??!219reg agent.c:2462:m462sc %? %@2142sc!0?
-'\''47i /* The phase is over: entries a checkpoint trimmed or moved have nothing
+??!219reg agent.c:2157:m472sc %? %@2142sc!0?
+'\''48s/d\(/d_(/??!219reg agent.c:2479:m482sc %? %@2142sc!0?
+'\''49i /* The phase is over: entries a checkpoint trimmed or moved have nothing
  * left to rate, so the adversary forgets them. */
 static void agent_checkpoint_end(void)
 {
@@ -2790,13 +2642,13 @@ static void agent_checkpoint_end(void)
 	agent_adv_resync();
 }
 
-??!219reg agent.c:2522:m472sc %? %@2142sc!0?
-'\''48i /* The spear is using the model itself: whatever the sleeper was about to
+??!219reg agent.c:2539:m492sc %? %@2142sc!0?
+'\''50i /* The spear is using the model itself: whatever the sleeper was about to
  * ask waits until the session is done with it. */
-??!219reg agent.c:3232:m482sc %? %@2142sc!0?
-'\''49i 	agent_adv_activity();
-??!219reg agent.c:3234:m492sc %? %@2142sc!0?
-'\''50i /* The adversary: a second model that rates the closed USER and TURN entries
+??!219reg agent.c:3249:m502sc %? %@2142sc!0?
+'\''51i 	agent_adv_activity();
+??!219reg agent.c:3251:m512sc %? %@2142sc!0?
+'\''52i /* The adversary: a second model that rates the closed USER and TURN entries
  * of the log; the spear reads the ratings when a kind 1 checkpoint or a
  * compaction opens. It never acts, has no editor access, and shares the
  * spear endpoint, so one request is in flight at a time. A sleeper thread
@@ -4457,58 +4309,43 @@ static void agent_adv_forget(void)
 	agent_adv_nstaged = 0;
 	agent_adv_drop(agent_adv_gaveup, &agent_adv_ngaveup, ~0UL);
 }
-??!219reg agent.c:3284:m502sc %? %@2142sc!0?
-'\''51i 	agent_adv_flush();
-??!219reg agent.c:3641:m512sc %? %@2142sc!0?
-'\''52i 		/* The adversary'\''s curl, if any, is read between rounds: it never
+??!219reg agent.c:3301:m522sc %? %@2142sc!0?
+'\''53i 	agent_adv_flush();
+??!219reg agent.c:3658:m532sc %? %@2142sc!0?
+'\''54i 		/* The adversary'\''s curl, if any, is read between rounds: it never
 		   blocks the run; its ratings go to b-6 as they come, held only
 		   while a pack or checkpoint owns b-6. */
 		agent_adv_service();
-??!219reg agent.c:3765:m522sc %? %@2142sc!0?
-'\''53,#+3c /* The rating and note of listed entry sp: the rating b-6 keeps, as a
- * character, and its sentence, " ?" for a ratable entry with none. An EPOCH
- * with no note says what it replaced. A trimmed entry shows what
- * agent_note_gone finds; live is whether a current entry has its number. */
-??!219reg agent.c:4957:m532sc %? %@2142sc!0?
-'\''54,#+5c 		snprintf(ln, sizeof(ln), " %c ", agent_rate_char(r));
-		sbuf_str(sb, ln)
-??!219reg agent.c:4968:m542sc %? %@2142sc!0?
-'\''55,#+9c 		snprintf(ln, sizeof(ln),
-			" ? compaction summary that replaced entries 1-%lu",
-			sp->n - 1);
-		sbuf_str(sb, ln)
-??!219reg agent.c:4978:m552sc %? %@2142sc!0?
-?'\''56s/d", r/c", agent_rate_char(r)/1??1??1q'\''56s/d(.*)r\)/c\1agent_rate_char(r))/2??2??'\''56220reg p OK agent.c:4989:s22sc %? %@2162sc!0?
-1;2??!219reg agent.c:4989:m562sc %? %@2142sc!0?
-'\''57i 					agent_adv_flush();
-??!219reg agent.c:5574:m572sc %? %@2142sc!0?
-'\''58i 		/* ? stands for no note and a note without a rating, among the
+??!219reg agent.c:3782:m542sc %? %@2142sc!0?
+'\''55i 					agent_adv_flush();
+??!219reg agent.c:5552:m552sc %? %@2142sc!0?
+'\''56i 		/* ? stands for no note and a note without a rating, among the
 		 * entries and the trimmed notes listed; kept summaries (aepo)
 		 * predate the floor but are listed, with their notes. */
-??!219reg agent.c:5668:m582sc %? %@2142sc!0?
-'\''59,#+1c 					agent_span_numbered(spans, cnt, n))) {
+??!219reg agent.c:5646:m562sc %? %@2142sc!0?
+'\''57,#+1c 					agent_span_numbered(spans, cnt, n))) {
 				if (r >= 0)
 					seen |= 1 << r;
 				else
 					unrated = 1;
 			}
-??!219reg agent.c:5671:m592sc %? %@2142sc!0?
+??!219reg agent.c:5649:m572sc %? %@2142sc!0?
+'\''58i 	/* The adversary'\''s staged ratings belong in b-6 before the log is
+	 * summarized: with acl 0 no checkpoint merges them. */
+	agent_adv_preempt();
+	agent_adv_collect();
+	agent_adv_merge();
+??!219reg agent.c:5723:m582sc %? %@2142sc!0?
+'\''59i 	agent_adv_resync();	/* the pack held b-6 */
+??!219reg agent.c:5785:m592sc %? %@2142sc!0?
 '\''60i 	/* The adversary'\''s staged ratings belong in b-6 before the log is
 	 * summarized: with acl 0 no checkpoint merges them. */
 	agent_adv_preempt();
 	agent_adv_collect();
 	agent_adv_merge();
-??!219reg agent.c:5745:m602sc %? %@2142sc!0?
+??!219reg agent.c:5806:m602sc %? %@2142sc!0?
 '\''61i 	agent_adv_resync();	/* the pack held b-6 */
-??!219reg agent.c:5807:m612sc %? %@2142sc!0?
-'\''62i 	/* The adversary'\''s staged ratings belong in b-6 before the log is
-	 * summarized: with acl 0 no checkpoint merges them. */
-	agent_adv_preempt();
-	agent_adv_collect();
-	agent_adv_merge();
-??!219reg agent.c:5828:m622sc %? %@2142sc!0?
-'\''63i 	agent_adv_resync();	/* the pack held b-6 */
-??!219reg agent.c:5937:m632sc %? %@2142sc!b1m!%ya 98?0?
+??!219reg agent.c:5915:m612sc %? %@2142sc!b1m!%ya 98?0?
 %f> static int agent_resume\(const char \*dir\);
 static char \*agent_init_error;
 static void agent_sync\(struct lbuf \*lb\);
@@ -5034,7 +4871,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 6bf4811c..536b0c14 100644
+index 253e4980..4dee8c2e 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -17,6 +17,16 @@ static unsigned long agent_tool_calls;	/* ex tool calls executed, cumulative */
@@ -5404,31 +5241,46 @@ index 6bf4811c..536b0c14 100644
  		sbuf_str(sb, ln)
  		sbuf_mem(sb, note, (int)strcspn(note, "\n"))
  		sbuf_chr(sb, '\n')
-@@ -1907,18 +1949,12 @@ static void agent_entry_list(sbuf *sb, struct agent_span *spans, int cnt,
- 		agent_span_head(ln, sizeof(ln), spans + k, reasoned);
+@@ -1883,17 +1925,12 @@ static void agent_span_head(char *ln, int size, struct agent_span *s, int reason
+ 		t[AP_EX], t[AP_RESULT], sum);
+ }
+ 
+-/* The note of b-4 entry sp, its rating in *rate, or NULL. An old summary,
+- * rated again, has its earlier note, with a rate below 0. */
++/* The note of b-4 entry sp, its rating in *rate, below 0 when still to be
++ * rated, or NULL. */
+ static char *agent_span_note(struct agent_span *sp, int *rate)
+ {
+ 	int row;
+-	char *note = agent_ratable(sp) ? agent_note(sp->n, rate, &row) : NULL;
+-	if (!note && sp->role == AE_EPOCH) {
+-		*rate = -1;
+-		note = agent_note_stale(sp->n, &row);
+-	}
+-	return note;
++	return agent_ratable(sp) ? agent_note(sp->n, rate, &row) : NULL;
+ }
+ 
+ /* End the line of entry sp: its rating and note, or without a note what an
+@@ -1903,7 +1940,7 @@ static void agent_span_tail(sbuf *sb, struct agent_span *sp, char *note,
+ {
+ 	char ln[80];
+ 	if (note) {
+-		snprintf(ln, sizeof(ln), " %c ", rate < 0 ? '?' : '0' + rate);
++		snprintf(ln, sizeof(ln), " %c ", agent_rate_char(rate));
  		sbuf_str(sb, ln)
- 		if (spans[k].role == AE_EPOCH && !agent_note(spans[k].n, &r, &row)) {
--			/* an old summary, rated again, shows its earlier note */
--			if ((note = agent_note_stale(spans[k].n, &row))) {
--				sbuf_str(sb, " ? ")
--				sbuf_mem(sb, note, strcspn(note, "\n"))
--			} else {
--				snprintf(ln, sizeof(ln),
--					"%s compaction summary that replaced entries 1-%lu",
--					unrated ? " ?" : "", spans[k].n - 1);
--				sbuf_str(sb, ln)
--			}
-+			snprintf(ln, sizeof(ln),
-+				"%s compaction summary that replaced entries 1-%lu",
-+				unrated ? " ?" : "", spans[k].n - 1);
-+			sbuf_str(sb, ln)
- 		} else if (agent_ratable(spans + k) && (note = agent_note(spans[k].n, &r, &row))) {
--			snprintf(ln, sizeof(ln), " %d", r);
-+			snprintf(ln, sizeof(ln), " %c", agent_rate_char(r));
- 			sbuf_str(sb, ln)
- 			/* A sentence whose own entry is removed, or listed without
- 			 * its note, shows on the first entry that names it, unless
-@@ -2138,6 +2174,13 @@ static void agent_checkpoint_begin(double tokens, int kind)
+ 		sbuf_mem(sb, note, (int)strcspn(note, "\n"))
+ 	} else {
+@@ -1944,7 +1981,7 @@ static void agent_entry_list(sbuf *sb, struct agent_span *spans, int cnt,
+ 		/* A sentence whose own entry is removed, or listed without
+ 		 * its note, shows on the first entry that names it, unless
+ 		 * listed among trimmed notes; the rest name that entry. */
+-		if ((note = agent_span_note(spans + k, &rate)) && rate >= 0 &&
++		if ((note = agent_span_note(spans + k, &rate)) &&
+ 				(ref = agent_note_ref(note)) &&
+ 				!agent_span_rated(spans, cnt, ref) &&
+ 				!(trimmed && ref >= from && agent_note(ref, &r, &row))) {
+@@ -2155,6 +2192,13 @@ static void agent_checkpoint_begin(double tokens, int kind)
  	agent_cp = (struct agent_cp){.kind = kind, .base = -1, .left = INT_MAX,
  		.logbuf = agent_logbuf, .msgs = cJSON_CreateArray()};
  	agent_cp.bytes = agent_context_bytes();
@@ -5442,7 +5294,7 @@ index 6bf4811c..536b0c14 100644
  	agent_logbuf = 7;
  	/* A question in b-8 continues the numbering of what it interrupted. */
  	if (agent_cp.logbuf == 3)
-@@ -2459,7 +2502,7 @@ static void agent_cp_build(void)
+@@ -2476,7 +2520,7 @@ static void agent_cp_build(void)
  		cJSON_AddItemToArray(agent_messages, cJSON_Duplicate(m, 1));
  }
  
@@ -5451,7 +5303,7 @@ index 6bf4811c..536b0c14 100644
  {
  	char note[128], unrated[112];
  	int k, n;
-@@ -2520,6 +2563,14 @@ static void agent_checkpoint_end(void)
+@@ -2537,6 +2581,14 @@ static void agent_checkpoint_end(void)
  	agent_output(note);
  }
  
@@ -5466,7 +5318,7 @@ index 6bf4811c..536b0c14 100644
  /* End a question together with what it interrupted. */
  static void agent_checkpoint_stop(void)
  {
-@@ -3230,8 +3281,11 @@ static cJSON *agent_config(void)
+@@ -3247,8 +3299,11 @@ static cJSON *agent_config(void)
  	return req;
  }
  
@@ -5478,7 +5330,7 @@ index 6bf4811c..536b0c14 100644
  	char hdrpath[] = "/tmp/nextvi-header-XXXXXX", timeout[32], hdrarg[80];
  	int fd = mkstemp(hdrpath);
  	sbuf *out = NULL;
-@@ -3282,6 +3336,1667 @@ ret:
+@@ -3299,6 +3354,1667 @@ ret:
  	free(out);
  	return s;
  }
@@ -7146,7 +6998,7 @@ index 6bf4811c..536b0c14 100644
  
  static char *agent_snapshot(char *loc)
  {
-@@ -3639,6 +5354,7 @@ static char *agent_exec(const char *command, sbuf *out)
+@@ -3656,6 +5372,7 @@ static char *agent_exec(const char *command, sbuf *out)
  	agent_capture = NULL;
  	agent_tool = 0;
  	agent_sync_pending();
@@ -7154,7 +7006,7 @@ index 6bf4811c..536b0c14 100644
  	if (agent_input_blocked) {
  		xquit = savedquit;
  		xqprop = savedqprop;
-@@ -3763,6 +5479,10 @@ static void agent_run_loop(const char *input)
+@@ -3780,6 +5497,10 @@ static void agent_run_loop(const char *input)
  	agent_add_user(agent_messages, input);
  	agent_log("USER", input);
  	for (int round = 0; ; ) {
@@ -7165,58 +7017,7 @@ index 6bf4811c..536b0c14 100644
  		/* Stop before requesting a reply whose calls could not run. */
  		if (max_tool_rounds && round == max_tool_rounds) {
  			agent_log("NOTICE", "maximum tool rounds reached; "
-@@ -4954,10 +6674,10 @@ done:
- 	return ret;
- }
- 
--/* The rating and note of listed entry sp: the rating b-6 keeps and its
-- * sentence, " ?" for a ratable entry with none. An EPOCH with no rating says
-- * what it replaced. A trimmed entry shows what agent_note_gone finds; live
-- * is whether a current entry has its number. */
-+/* The rating and note of listed entry sp: the rating b-6 keeps, as a
-+ * character, and its sentence, " ?" for a ratable entry with none. An EPOCH
-+ * with no note says what it replaced. A trimmed entry shows what
-+ * agent_note_gone finds; live is whether a current entry has its number. */
- static void agent_ali_note(sbuf *sb, struct agent_span *sp, int trimmed, int live)
- {
- 	int r, row;
-@@ -4965,28 +6685,18 @@ static void agent_ali_note(sbuf *sb, struct agent_span *sp, int trimmed, int liv
- 	if (trimmed) {
- 		if (!(note = agent_note_gone(sp->n, live, &r)))
- 			return;
--		if (r >= 0) {
--			snprintf(ln, sizeof(ln), " %d", r);
--			sbuf_str(sb, ln)
--			sbuf_chr(sb, ' ')
--		} else
--			sbuf_str(sb, " ? ")
-+		snprintf(ln, sizeof(ln), " %c ", agent_rate_char(r));
-+		sbuf_str(sb, ln)
- 		sbuf_mem(sb, note, (int)strcspn(note, "\n"))
- 		return;
- 	}
- 	if (sp->role == AE_EPOCH && !agent_note(sp->n, &r, &row)) {
--		/* an old summary, rated again, shows its earlier note */
--		if ((note = agent_note_stale(sp->n, &row))) {
--			sbuf_str(sb, " ? ")
--			sbuf_mem(sb, note, (int)strcspn(note, "\n"))
--		} else {
--			snprintf(ln, sizeof(ln),
--				" ? compaction summary that replaced entries 1-%lu",
--				sp->n - 1);
--			sbuf_str(sb, ln)
--		}
-+		snprintf(ln, sizeof(ln),
-+			" ? compaction summary that replaced entries 1-%lu",
-+			sp->n - 1);
-+		sbuf_str(sb, ln)
- 	} else if (agent_ratable(sp) && (note = agent_note(sp->n, &r, &row))) {
--		snprintf(ln, sizeof(ln), " %d", r);
-+		snprintf(ln, sizeof(ln), " %c", agent_rate_char(r));
- 		sbuf_str(sb, ln)
- 		sbuf_chr(sb, ' ')
- 		sbuf_mem(sb, note, (int)strcspn(note, "\n"))
-@@ -5572,6 +7282,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
+@@ -5550,6 +7271,7 @@ static void *agent_session(char *loc, char *cmd, char *arg, int compact)
  					if (nogr)
  						restore(xagr)
  					nogr = 0;
@@ -7224,7 +7025,7 @@ index 6bf4811c..536b0c14 100644
  					/* Inside the pack's ex_buf state; the merge
  					 * restores the buffer it found. */
  					agent_epoch_merge();
-@@ -5666,10 +7377,17 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
+@@ -5644,10 +7366,17 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
  			"2 - useful, informs the remaining work: a summary\n",
  			"3 - essential, a decision, finding or state the task depends on\n"};
  		int seen = 0, r, row, unrated = 0;
@@ -7244,7 +7045,7 @@ index 6bf4811c..536b0c14 100644
  		for (int k = 0; k < cnt && !unrated; k++)
  			unrated = agent_ratable(spans + k) &&
  				!agent_note(spans[k].n, &r, &row);
-@@ -5743,6 +7461,11 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
+@@ -5721,6 +7450,11 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
  	int merge = 0;
  	if (agent_start())
  		return agent_init_error;
@@ -7256,7 +7057,7 @@ index 6bf4811c..536b0c14 100644
  	char *task = agent_compact_task(browse, arg, 0);
  	int savedbuf = agent_buf_mark();
  	char *original = agent_text(tempbufs[3].lb);
-@@ -5805,6 +7528,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
+@@ -5783,6 +7517,7 @@ static void *ec_compact(char *loc, char *cmd, char *arg)
  			agent_save(3);
  		cJSON_Delete(history);
  	}
@@ -7264,7 +7065,7 @@ index 6bf4811c..536b0c14 100644
  	agent_buf_return(savedbuf);
  	if (merge)
  		agent_epoch_merge();
-@@ -5826,6 +7550,11 @@ static int agent_headless_pack(int browse, char *arg, char *what)
+@@ -5804,6 +7539,11 @@ static int agent_headless_pack(int browse, char *arg, char *what)
  	unsigned long rounds = agent_rounds;
  	int logbuf = agent_logbuf;
  	char msg[160];
@@ -7276,7 +7077,7 @@ index 6bf4811c..536b0c14 100644
  	int savedbuf = agent_buf_mark();
  	exbuf_save(ex_buf)
  	char *original = agent_text(lb);
-@@ -5935,6 +7664,7 @@ done:
+@@ -5913,6 +7653,7 @@ done:
  	agent_buf_return(savedbuf);
  	agent_rounds = rounds;
  	agent_logbuf = logbuf;
