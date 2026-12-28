@@ -2218,19 +2218,19 @@ static void led_preview_current\(char \*text, int ps, int lncol\)
 }
 
 2??0?
-2??m 1220reg p OK treesitter.c:439:a22sc %? %@2152sc!1q0?
+2??m 1220reg p OK treesitter.c:438:a22sc %? %@2152sc!1q0?
 ;0fr.,$f> ^	led_srender\(text, -1, lncol, xleft, xleft \+ xcols - lncol,$3??0?
-3??m 1220reg p OK treesitter.c:439:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 1220reg p OK treesitter.c:438:a32sc %? %@2152sc!fr 981qfr 980?
 %f> 
 static void led_preview_current\(char \*text, int ps, int lncol\)
 \{4??0?
-4??+3m 1220reg p OK treesitter.c:439:a42sc %? %@2152sc!1q0?
+4??+3m 1220reg p OK treesitter.c:438:a42sc %? %@2152sc!1q0?
 %f> 		ts_preview, ts_preview_row\(ps\), 0\)
 }
 
 5??0?
-5??-1m 1220reg p OK treesitter.c:439:a52sc %? %@2152sc!0?
-1;2;3;4;5??!219reg treesitter.c:439:r2312sc %? %@2132sc!0?
+5??-1m 1220reg p OK treesitter.c:438:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg treesitter.c:438:r2312sc %? %@2132sc!0?
 ?0?
 %f+ \{
 	int current = ts_preview_row\(ps\);
@@ -2244,18 +2244,18 @@ static void led_preview_current\(char \*text, int ps, int lncol\)
 		if \(row == current\)
 			continue;
 		char \*line = ts_line\(ts_preview, row\);2??0?
-2??m 2220reg p OK treesitter.c:447:a22sc %? %@2152sc!1q0?
+2??m 2220reg p OK treesitter.c:446:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	for \(int row = xtop; row < xtop \+ xrows; row\+\+\) \{$3??0?
-3??m 2220reg p OK treesitter.c:447:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 2220reg p OK treesitter.c:446:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ \{
 	int current = ts_preview_row\(ps\);
 	preserve\(ren_state\*, rstate, rstate = rstates \+ 1;\)4??0?
-4??+3m 2220reg p OK treesitter.c:447:a42sc %? %@2152sc!1q0?
+4??+3m 2220reg p OK treesitter.c:446:a42sc %? %@2152sc!1q0?
 %f+ 		if \(row == current\)
 			continue;
 		char \*line = ts_line\(ts_preview, row\);5??0?
-5??-1m 2220reg p OK treesitter.c:447:a52sc %? %@2152sc!0?
-1;2;3;4;5??!219reg treesitter.c:447:r2312sc %? %@2132sc!0?
+5??-1m 2220reg p OK treesitter.c:446:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg treesitter.c:446:r2312sc %? %@2132sc!0?
 ?0?
 %f+ 			char \*copy = emalloc\(len \+ 4\);
 			memcpy\(copy, line, len\);
@@ -2269,18 +2269,18 @@ static void led_preview_current\(char \*text, int ps, int lncol\)
 				ts_preview, row, 0\)
 			rstate->s = NULL;
 			free\(copy\);2??0?
-2??m 3220reg p OK treesitter.c:457:a22sc %? %@2152sc!1q0?
+2??m 3220reg p OK treesitter.c:456:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^			led_srender\(copy, row - xtop, vi_lncol, xleft, xleft \+ xcols - vi_lncol,$3??0?
-3??m 3220reg p OK treesitter.c:457:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 3220reg p OK treesitter.c:456:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 			char \*copy = emalloc\(len \+ 4\);
 			memcpy\(copy, line, len\);
 			memset\(copy \+ len, 0, 4\);4??0?
-4??+3m 3220reg p OK treesitter.c:457:a42sc %? %@2152sc!1q0?
+4??+3m 3220reg p OK treesitter.c:456:a42sc %? %@2152sc!1q0?
 %f+ 				ts_preview, row, 0\)
 			rstate->s = NULL;
 			free\(copy\);5??0?
-5??-1m 3220reg p OK treesitter.c:457:a52sc %? %@2152sc!0?
-1;2;3;4;5??!219reg treesitter.c:457:r2312sc %? %@2132sc!0?
+5??-1m 3220reg p OK treesitter.c:456:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg treesitter.c:456:r2312sc %? %@2132sc!0?
 ?0?
 %f+ 			rstate->s = NULL;
 			free\(copy\);
@@ -2292,17 +2292,17 @@ static void led_preview_current\(char \*text, int ps, int lncol\)
 %f+ 			led_srender\(line \? line : "~", row - xtop, vi_lncol, xleft,
 				xleft \+ xcols - vi_lncol, ts_preview, row, 0\)
 	}2??0?
-2??m 4220reg p OK treesitter.c:462:a22sc %? %@2152sc!1q0?
+2??m 4220reg p OK treesitter.c:461:a22sc %? %@2152sc!1q0?
 %f+ 			led_srender\(line \? line : "~", row - xtop, vi_lncol, xleft,
 				xleft \+ xcols - vi_lncol, ts_preview, row, 0\)3??0?
-3??m 4220reg p OK treesitter.c:462:a32sc %? %@2152sc!1q0?
+3??m 4220reg p OK treesitter.c:461:a32sc %? %@2152sc!1q0?
 %f+ 			rstate->s = NULL;
 			free\(copy\);
 		} else4??0?
-4??+3m 4220reg p OK treesitter.c:462:a42sc %? %@2152sc!1q0?
+4??+3m 4220reg p OK treesitter.c:461:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	}$5??0?
-5??-2m 4220reg p OK treesitter.c:462:a52sc %? %@2152sc!fr 98fr 980?
-1;2;3;4;5??!219reg treesitter.c:462:r2312sc %? %@2132sc!0?
+5??-2m 4220reg p OK treesitter.c:461:a52sc %? %@2152sc!fr 98fr 980?
+1;2;3;4;5??!219reg treesitter.c:461:r2312sc %? %@2132sc!0?
 ?0?
 %f+ 	}
 	term_pos\(current - xtop, vi_lncol\);
@@ -2316,27 +2316,27 @@ static void led_preview_current\(char \*text, int ps, int lncol\)
 }
 
 2??0?
-2??m 5220reg p OK treesitter.c:465:a22sc %? %@2152sc!1q0?
+2??m 5220reg p OK treesitter.c:464:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	term_pos\(current - xtop, vi_lncol\);$3??0?
-3??m 5220reg p OK treesitter.c:465:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 5220reg p OK treesitter.c:464:a32sc %? %@2152sc!fr 981qfr 980?
 ;0fr.,$f+ ^	}$4??0?
-4??+1m 5220reg p OK treesitter.c:465:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 5220reg p OK treesitter.c:464:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ 	restore\(rstate\)
 }
 
 5??0?
-5??-1m 5220reg p OK treesitter.c:465:a52sc %? %@2152sc!0?
-1;2;3;4;5??!219reg treesitter.c:465:r2312sc %? %@2132sc!0?
-?'\''1s/lncol, xleft, xleft \+ xcols/curwin->x + lncol, xleft, xleft + curwin->w/1??1??1q'\''1s/(lncol, .*\+ )xcols/curwin->x + \1curwin->w/2??2??'\''1220reg p OK treesitter.c:439:s22sc %? %@2162sc!0?
-1;2??!219reg treesitter.c:439:r231:m12sc %? %@2142sc!0?
-'\''2s/xrows/curwin->h/??!219reg treesitter.c:447:r231:m22sc %? %@2142sc!0?
+5??-1m 5220reg p OK treesitter.c:464:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg treesitter.c:464:r2312sc %? %@2132sc!0?
+?'\''1s/lncol, xleft, xleft \+ xcols/curwin->x + lncol, xleft, xleft + curwin->w/1??1??1q'\''1s/(lncol, .*\+ )xcols/curwin->x + \1curwin->w/2??2??'\''1220reg p OK treesitter.c:438:s22sc %? %@2162sc!0?
+1;2??!219reg treesitter.c:438:r231:m12sc %? %@2142sc!0?
+'\''2s/xrows/curwin->h/??!219reg treesitter.c:446:r231:m22sc %? %@2142sc!0?
 '\''3c 			led_srender(copy, curwin->y + row - xtop, curwin->x + vi_lncol, xleft, xleft + curwin->w - vi_lncol,
-??!219reg treesitter.c:457:r231:m32sc %? %@2142sc!0?
+??!219reg treesitter.c:456:r231:m32sc %? %@2142sc!0?
 '\''4,#+1c 			led_srender(line ? line : "~", curwin->y + row - xtop, curwin->x + vi_lncol, xleft,
 				xleft + curwin->w - vi_lncol, ts_preview, row, 0)
-??!219reg treesitter.c:462:r231:m42sc %? %@2142sc!0?
-?'\''5s/rent - xtop,/win->y + current - xtop, curwin->x +/1??1??1q'\''5s/(cu.*, )/curwin->y + \1curwin->x + /2??2??'\''5220reg p OK treesitter.c:465:s22sc %? %@2162sc!0?
-1;2??!219reg treesitter.c:465:r231:m52sc %? %@2142sc!0?
+??!219reg treesitter.c:461:r231:m42sc %? %@2142sc!0?
+?'\''5s/rent - xtop,/win->y + current - xtop, curwin->x +/1??1??1q'\''5s/(cu.*, )/curwin->y + \1curwin->x + /2??2??'\''5220reg p OK treesitter.c:464:s22sc %? %@2162sc!0?
+1;2??!219reg treesitter.c:464:r231:m52sc %? %@2142sc!0?
 p compat 231 applied: src=splits.sh' > "$P2VIF".231
 # Compat 232 src=linewrap_v2.sh
 printf '%s\n' '2sc!fr 98b4m!%ya 98?0?
@@ -2622,8 +2622,8 @@ static void led_preview_draw\(int ps\)
 }
 
 4??0?
-4??+2m 1220reg p OK treesitter.c:442:a42sc %? %@2152sc!0?
-1;4??!219reg treesitter.c:442:r2322sc %? %@2132sc!0?
+4??+2m 1220reg p OK treesitter.c:441:a42sc %? %@2152sc!0?
+1;4??!219reg treesitter.c:441:r2322sc %? %@2132sc!0?
 ?0?
 %f+ static void led_preview_draw\(int ps\)
 \{
@@ -2635,8 +2635,8 @@ static void led_preview_draw\(int ps\)
 %f+ static void led_preview_draw\(int ps\)
 \{
 	int current = ts_preview_row\(ps\);4??0?
-4??+2m 2220reg p OK treesitter.c:445:a42sc %? %@2152sc!0?
-1;4??!219reg treesitter.c:445:r2322sc %? %@2132sc!0?
+4??+2m 2220reg p OK treesitter.c:444:a42sc %? %@2152sc!0?
+1;4??!219reg treesitter.c:444:r2322sc %? %@2132sc!0?
 '\''1i /* Preview rows use the same wrap width and character positions as buffer rows. */
 static int led_preview_height(int row, int trow, int paint)
 {
@@ -2669,12 +2669,12 @@ static void led_preview_wrapped(int current)
 	restore(rstate)
 }
 
-??!219reg treesitter.c:442:r232:m12sc %? %@2142sc!0?
+??!219reg treesitter.c:441:r232:m12sc %? %@2142sc!0?
 '\''2i 	if (led_lw) {
 		led_preview_wrapped(current);
 		return;
 	}
-??!219reg treesitter.c:445:r232:m22sc %? %@2142sc!p compat 232 applied: src=linewrap_v2.sh' > "$P2VIF".232
+??!219reg treesitter.c:444:r232:m22sc %? %@2142sc!p compat 232 applied: src=linewrap_v2.sh' > "$P2VIF".232
 # Compat 233 src=linewrap_v1.sh
 printf '%s\n' '2sc!fr 98b3m!%ya 98?0?
 %f> 	if \(lbuf_s\(lo->del\[lo->n_del - 1]\)->lwrap\) \{
@@ -2808,8 +2808,8 @@ void ts_forget\(struct lbuf \*lb\);4??0?
 %f> 	TSParser \*parser;
 	TSTree \*tree;
 	uint32_t \*offset;4??0?
-4??+2m 1220reg p OK treesitter.c:12:a42sc %? %@2152sc!0?
-1;4??!219reg treesitter.c:12:r2332sc %? %@2132sc!0?
+4??+2m 1220reg p OK treesitter.c:11:a42sc %? %@2152sc!0?
+1;4??!219reg treesitter.c:11:r2332sc %? %@2132sc!0?
 ?0?
 %f+ static const char \*ts_read\(void \*payload, uint32_t byte, TSPoint point, uint32_t \*size\)
 \{
@@ -2819,16 +2819,16 @@ void ts_forget\(struct lbuf \*lb\);4??0?
 1??+3m 21q0?
 %f+ 	char \*line = ts_line\(s, point\.row\);
 	\*size = 0;2??0?
-2??m 2220reg p OK treesitter.c:92:a22sc %? %@2152sc!1q0?
+2??m 2220reg p OK treesitter.c:91:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	char \*line = ts_line\(s, point\.row\);$3??0?
-3??m 2220reg p OK treesitter.c:92:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 2220reg p OK treesitter.c:91:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ static const char \*ts_read\(void \*payload, uint32_t byte, TSPoint point, uint32_t \*size\)
 \{
 	struct ts_state \*s = payload;4??0?
-4??+3m 2220reg p OK treesitter.c:92:a42sc %? %@2152sc!1q0?
+4??+3m 2220reg p OK treesitter.c:91:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	\*size = 0;$5??0?
-5??-1m 2220reg p OK treesitter.c:92:a52sc %? %@2152sc!fr 98fr 980?
-1;2;3;4;5??!219reg treesitter.c:92:r2332sc %? %@2132sc!0?
+5??-1m 2220reg p OK treesitter.c:91:a52sc %? %@2152sc!fr 98fr 980?
+1;2;3;4;5??!219reg treesitter.c:91:r2332sc %? %@2132sc!0?
 ?0?
 %f+ 	\*size = 0;
 	if \(!line \|\| point\.column >= s->offset\[point\.row \+ 1] - s->offset\[point\.row]\)
@@ -2836,14 +2836,14 @@ void ts_forget\(struct lbuf \*lb\);4??0?
 1??+1m 31q0?
 %f+ 	if \(!line \|\| point\.column >= s->offset\[point\.row \+ 1] - s->offset\[point\.row]\)
 		return "";2??0?
-2??m 3220reg p OK treesitter.c:94:a22sc %? %@2152sc!1q0?
+2??m 3220reg p OK treesitter.c:93:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	if \(!line \|\| point\.column >= s->offset\[point\.row \+ 1] - s->offset\[point\.row]\)$3??0?
-3??m 3220reg p OK treesitter.c:94:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 3220reg p OK treesitter.c:93:a32sc %? %@2152sc!fr 981qfr 980?
 ;0fr.,$f+ ^	\*size = 0;$4??0?
-4??+1m 3220reg p OK treesitter.c:94:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 3220reg p OK treesitter.c:93:a42sc %? %@2152sc!fr 981qfr 980?
 ;0fr.,$f+ ^		return "";$5??0?
-5??-1m 3220reg p OK treesitter.c:94:a52sc %? %@2152sc!fr 98fr 980?
-1;2;3;4;5??!219reg treesitter.c:94:r2332sc %? %@2132sc!0?
+5??-1m 3220reg p OK treesitter.c:93:a52sc %? %@2152sc!fr 98fr 980?
+1;2;3;4;5??!219reg treesitter.c:93:r2332sc %? %@2132sc!0?
 ?0?
 %f+ 		return "";
 	uint32_t len = s->offset\[point\.row \+ 1] - s->offset\[point\.row];
@@ -2857,17 +2857,17 @@ void ts_forget\(struct lbuf \*lb\);4??0?
 	for \(int i = 0; i < 2; i\+\+\) \{
 		ren_state \*r = rstates \+ i;
 		if \(r->s == line && r->holelen\) \{2??0?
-2??m 4220reg p OK treesitter.c:96:a22sc %? %@2152sc!1q0?
+2??m 4220reg p OK treesitter.c:95:a22sc %? %@2152sc!1q0?
 %f+ 	uint32_t len = s->offset\[point\.row \+ 1] - s->offset\[point\.row];
 	/\* Slot 1 may temporarily hide bytes beyond lim\. \*/3??0?
-3??m 4220reg p OK treesitter.c:96:a32sc %? %@2152sc!1q0?
+3??m 4220reg p OK treesitter.c:95:a32sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		return "";$4??0?
-4??+1m 4220reg p OK treesitter.c:96:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 4220reg p OK treesitter.c:95:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ 	for \(int i = 0; i < 2; i\+\+\) \{
 		ren_state \*r = rstates \+ i;
 		if \(r->s == line && r->holelen\) \{5??0?
-5??-2m 4220reg p OK treesitter.c:96:a52sc %? %@2152sc!0?
-1;2;3;4;5??!219reg treesitter.c:96:r2332sc %? %@2132sc!0?
+5??-2m 4220reg p OK treesitter.c:95:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg treesitter.c:95:r2332sc %? %@2132sc!0?
 ?0?
 %f+ 	for \(int i = 0; i < 2; i\+\+\) \{
 		ren_state \*r = rstates \+ i;
@@ -2881,18 +2881,18 @@ void ts_forget\(struct lbuf \*lb\);4??0?
 			memcpy\(s->readbuf, line, len\);
 			memcpy\(s->readbuf \+ \(r->chrs\[r->n] - line\), r->nulhole, r->holelen\);
 			line = s->readbuf;2??0?
-2??m 5220reg p OK treesitter.c:101:a22sc %? %@2152sc!1q0?
+2??m 5220reg p OK treesitter.c:100:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^			s->readbuf = erealloc\(s->readbuf, len\);$3??0?
-3??m 5220reg p OK treesitter.c:101:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 5220reg p OK treesitter.c:100:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 	for \(int i = 0; i < 2; i\+\+\) \{
 		ren_state \*r = rstates \+ i;
 		if \(r->s == line && r->holelen\) \{4??0?
-4??+3m 5220reg p OK treesitter.c:101:a42sc %? %@2152sc!1q0?
+4??+3m 5220reg p OK treesitter.c:100:a42sc %? %@2152sc!1q0?
 %f+ 			memcpy\(s->readbuf, line, len\);
 			memcpy\(s->readbuf \+ \(r->chrs\[r->n] - line\), r->nulhole, r->holelen\);
 			line = s->readbuf;5??0?
-5??-1m 5220reg p OK treesitter.c:101:a52sc %? %@2152sc!0?
-1;2;3;4;5??!219reg treesitter.c:101:r2332sc %? %@2132sc!0?
+5??-1m 5220reg p OK treesitter.c:100:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg treesitter.c:100:r2332sc %? %@2132sc!0?
 ?0?
 %f+ 			break;
 		}
@@ -2908,19 +2908,19 @@ static int ts_parse\(struct ts_state \*s\)1??0?
 }
 
 static int ts_parse\(struct ts_state \*s\)2??0?
-2??m 6220reg p OK treesitter.c:108:a22sc %? %@2152sc!1q0?
+2??m 6220reg p OK treesitter.c:107:a22sc %? %@2152sc!1q0?
 %f+ 	\*size = len - point\.column;
 	return line \+ point\.column;3??0?
-3??m 6220reg p OK treesitter.c:108:a32sc %? %@2152sc!1q0?
+3??m 6220reg p OK treesitter.c:107:a32sc %? %@2152sc!1q0?
 %f+ 			break;
 		}
 	}4??0?
-4??+3m 6220reg p OK treesitter.c:108:a42sc %? %@2152sc!1q0?
+4??+3m 6220reg p OK treesitter.c:107:a42sc %? %@2152sc!1q0?
 %f+ }
 
 static int ts_parse\(struct ts_state \*s\)5??0?
-5??-2m 6220reg p OK treesitter.c:108:a52sc %? %@2152sc!0?
-1;2;3;4;5??!219reg treesitter.c:108:r2332sc %? %@2132sc!0?
+5??-2m 6220reg p OK treesitter.c:107:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg treesitter.c:107:r2332sc %? %@2132sc!0?
 ?0?
 %f+ 	s->rows = lb->ln_n;
 	s->offset = emalloc\(\(s->rows \+ 1\) \* sizeof\(\*s->offset\)\);
@@ -2936,19 +2936,19 @@ static int ts_parse\(struct ts_state \*s\)5??0?
 	s->next = ts_states;
 	ts_states = s;
 	return s;2??0?
-2??m 7220reg p OK treesitter.c:140:a22sc %? %@2152sc!1q0?
+2??m 7220reg p OK treesitter.c:139:a22sc %? %@2152sc!1q0?
 %f+ 	for \(int i = 0; i < s->rows; i\+\+\)
 		s->offset\[i \+ 1] = s->offset\[i] \+ lbuf_s\(lb->ln\[i]\)->len \+ 1;3??0?
-3??m 7220reg p OK treesitter.c:140:a32sc %? %@2152sc!1q0?
+3??m 7220reg p OK treesitter.c:139:a32sc %? %@2152sc!1q0?
 %f+ 	s->rows = lb->ln_n;
 	s->offset = emalloc\(\(s->rows \+ 1\) \* sizeof\(\*s->offset\)\);
 	s->offset\[0] = 0;4??0?
-4??+3m 7220reg p OK treesitter.c:140:a42sc %? %@2152sc!1q0?
+4??+3m 7220reg p OK treesitter.c:139:a42sc %? %@2152sc!1q0?
 %f+ 	s->next = ts_states;
 	ts_states = s;
 	return s;5??0?
-5??-2m 7220reg p OK treesitter.c:140:a52sc %? %@2152sc!0?
-1;2;3;4;5??!219reg treesitter.c:140:r2332sc %? %@2132sc!0?
+5??-2m 7220reg p OK treesitter.c:139:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg treesitter.c:139:r2332sc %? %@2132sc!0?
 ?0?
 %f+ 	free\(s->pending\);
 	free\(s->lines\);
@@ -2961,8 +2961,8 @@ static int ts_parse\(struct ts_state \*s\)5??0?
 %f+ 	free\(s->pending\);
 	free\(s->lines\);
 	free\(s->readbuf\);4??0?
-4??+2m 8220reg p OK treesitter.c:172:a42sc %? %@2152sc!0?
-1;4??!219reg treesitter.c:172:r2332sc %? %@2132sc!0?
+4??+2m 8220reg p OK treesitter.c:171:a42sc %? %@2152sc!0?
+1;4??!219reg treesitter.c:171:r2332sc %? %@2132sc!0?
 ?0?
 %f+ }
 
@@ -2976,18 +2976,18 @@ static void ts_splice\(struct ts_state \*s, int row, int del, uint32_t \*lengths
 \{
 	uint32_t added = 0, start = s->offset\[row], oldend = s->offset\[row \+ del];
 	for \(int i = 0; i < ins; i\+\+\)2??0?
-2??m 9220reg p OK treesitter.c:203:a22sc %? %@2152sc!1q0?
+2??m 9220reg p OK treesitter.c:202:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^static void ts_splice\(struct ts_state \*s, int row, int del, uint32_t \*lengths, int ins\)$3??0?
-3??m 9220reg p OK treesitter.c:203:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 9220reg p OK treesitter.c:202:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ }
 
 /\* Update the old tree and index before the line array moves\. \*/4??0?
-4??+3m 9220reg p OK treesitter.c:203:a42sc %? %@2152sc!1q0?
+4??+3m 9220reg p OK treesitter.c:202:a42sc %? %@2152sc!1q0?
 %f+ \{
 	uint32_t added = 0, start = s->offset\[row], oldend = s->offset\[row \+ del];
 	for \(int i = 0; i < ins; i\+\+\)5??0?
-5??-1m 9220reg p OK treesitter.c:203:a52sc %? %@2152sc!0?
-1;2;3;4;5??!219reg treesitter.c:203:r2332sc %? %@2132sc!0?
+5??-1m 9220reg p OK treesitter.c:202:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg treesitter.c:202:r2332sc %? %@2132sc!0?
 ?0?
 %f+ 	uint32_t added = 0, start = s->offset\[row], oldend = s->offset\[row \+ del];
 	for \(int i = 0; i < ins; i\+\+\)
@@ -2997,8 +2997,8 @@ static void ts_splice\(struct ts_state \*s, int row, int del, uint32_t \*lengths
 %f+ 	uint32_t added = 0, start = s->offset\[row], oldend = s->offset\[row \+ del];
 	for \(int i = 0; i < ins; i\+\+\)
 		added \+= lengths\[i];4??0?
-4??+2m 10220reg p OK treesitter.c:207:a42sc %? %@2152sc!0?
-1;4??!219reg treesitter.c:207:r2332sc %? %@2132sc!0?
+4??+2m 10220reg p OK treesitter.c:206:a42sc %? %@2152sc!0?
+1;4??!219reg treesitter.c:206:r2332sc %? %@2132sc!0?
 ?0?
 %f+ 	TSInputEdit edit = \{start, oldend, start \+ added,
 		\{row, 0}, \{row \+ del, 0}, \{row \+ ins, 0}};
@@ -3010,16 +3010,16 @@ static void ts_splice\(struct ts_state \*s, int row, int del, uint32_t \*lengths
 	if \(s->tree\)
 		ts_tree_edit\(s->tree, &edit\);
 	int rows = s->rows \+ ins - del;2??0?
-2??m 11220reg p OK treesitter.c:209:a22sc %? %@2152sc!1q0?
+2??m 11220reg p OK treesitter.c:208:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		\{row, 0}, \{row \+ del, 0}, \{row \+ ins, 0}};$3??0?
-3??m 11220reg p OK treesitter.c:209:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 11220reg p OK treesitter.c:208:a32sc %? %@2152sc!fr 981qfr 980?
 ;0fr.,$f+ ^	TSInputEdit edit = \{start, oldend, start \+ added,$4??0?
-4??+1m 11220reg p OK treesitter.c:209:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 11220reg p OK treesitter.c:208:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ 	if \(s->tree\)
 		ts_tree_edit\(s->tree, &edit\);
 	int rows = s->rows \+ ins - del;5??0?
-5??-1m 11220reg p OK treesitter.c:209:a52sc %? %@2152sc!0?
-1;2;3;4;5??!219reg treesitter.c:209:r2332sc %? %@2132sc!0?
+5??-1m 11220reg p OK treesitter.c:208:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg treesitter.c:208:r2332sc %? %@2132sc!0?
 ?0?
 %f+ 		index\[row \+ i \+ 1] = index\[row \+ i] \+ lengths\[i];
 	for \(int i = row \+ del \+ 1; i <= s->rows; i\+\+\)
@@ -3031,8 +3031,8 @@ static void ts_splice\(struct ts_state \*s, int row, int del, uint32_t \*lengths
 %f+ 		index\[row \+ i \+ 1] = index\[row \+ i] \+ lengths\[i];
 	for \(int i = row \+ del \+ 1; i <= s->rows; i\+\+\)
 		index\[i \+ ins - del] = s->offset\[i] - oldend \+ start \+ added;4??0?
-4??+2m 12220reg p OK treesitter.c:218:a42sc %? %@2152sc!0?
-1;4??!219reg treesitter.c:218:r2332sc %? %@2132sc!0?
+4??+2m 12220reg p OK treesitter.c:217:a42sc %? %@2152sc!0?
+1;4??!219reg treesitter.c:217:r2332sc %? %@2132sc!0?
 ?0?
 %f+ 	if \(!lb->ts\)
 		return;
@@ -3050,20 +3050,20 @@ static void ts_splice\(struct ts_state \*s, int row, int del, uint32_t \*lengths
 	lb->ts->revision = lb->ts_revision;
 	free\(lengths\);
 }2??0?
-2??m 13220reg p OK treesitter.c:234:a22sc %? %@2152sc!1q0?
+2??m 13220reg p OK treesitter.c:233:a22sc %? %@2152sc!1q0?
 %f+ 	for \(int i = 0; i < ins; i\+\+\)
 		lengths\[i] = lbuf_s\(lines\[i]\)->len \+ 1;
 	ts_splice\(lb->ts, row, del, lengths, ins\);3??0?
-3??m 13220reg p OK treesitter.c:234:a32sc %? %@2152sc!1q0?
+3??m 13220reg p OK treesitter.c:233:a32sc %? %@2152sc!1q0?
 %f+ 	if \(!lb->ts\)
 		return;
 	uint32_t \*lengths = emalloc\(MAX\(1, ins\) \* sizeof\(\*lengths\)\);4??0?
-4??+3m 13220reg p OK treesitter.c:234:a42sc %? %@2152sc!1q0?
+4??+3m 13220reg p OK treesitter.c:233:a42sc %? %@2152sc!1q0?
 %f+ 	lb->ts->revision = lb->ts_revision;
 	free\(lengths\);
 }5??0?
-5??-3m 13220reg p OK treesitter.c:234:a52sc %? %@2152sc!0?
-1;2;3;4;5??!219reg treesitter.c:234:r2332sc %? %@2132sc!0?
+5??-3m 13220reg p OK treesitter.c:233:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg treesitter.c:233:r2332sc %? %@2132sc!0?
 ?0?
 %f+ 	free\(lengths\);
 }
@@ -3076,8 +3076,8 @@ struct ts_state \*ts_preview_begin\(struct lbuf \*lb, int beg, int end\)
 }
 
 4??0?
-4??+2m 14220reg p OK treesitter.c:240:a42sc %? %@2152sc!0?
-1;4??!219reg treesitter.c:240:r2332sc %? %@2132sc!0?
+4??+2m 14220reg p OK treesitter.c:239:a42sc %? %@2152sc!0?
+1;4??!219reg treesitter.c:239:r2332sc %? %@2132sc!0?
 ?0?
 %f+ 		s->rows = s->lb->ln_n;
 		s->offset = erealloc\(s->offset, \(s->rows \+ 1\) \* sizeof\(\*s->offset\)\);
@@ -3089,17 +3089,17 @@ struct ts_state \*ts_preview_begin\(struct lbuf \*lb, int beg, int end\)
 %f+ 		for \(int i = 0; i < s->rows; i\+\+\)
 			s->offset\[i \+ 1] = s->offset\[i] \+ lbuf_s\(s->lb->ln\[i]\)->len \+ 1;
 	}2??0?
-2??m 15220reg p OK treesitter.c:274:a22sc %? %@2152sc!1q0?
+2??m 15220reg p OK treesitter.c:273:a22sc %? %@2152sc!1q0?
 %f+ 		for \(int i = 0; i < s->rows; i\+\+\)
 			s->offset\[i \+ 1] = s->offset\[i] \+ lbuf_s\(s->lb->ln\[i]\)->len \+ 1;3??0?
-3??m 15220reg p OK treesitter.c:274:a32sc %? %@2152sc!1q0?
+3??m 15220reg p OK treesitter.c:273:a32sc %? %@2152sc!1q0?
 %f+ 		s->rows = s->lb->ln_n;
 		s->offset = erealloc\(s->offset, \(s->rows \+ 1\) \* sizeof\(\*s->offset\)\);
 		s->offset\[0] = 0;4??0?
-4??+3m 15220reg p OK treesitter.c:274:a42sc %? %@2152sc!1q0?
+4??+3m 15220reg p OK treesitter.c:273:a42sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	}$5??0?
-5??-2m 15220reg p OK treesitter.c:274:a52sc %? %@2152sc!fr 98fr 980?
-1;2;3;4;5??!219reg treesitter.c:274:r2332sc %? %@2132sc!0?
+5??-2m 15220reg p OK treesitter.c:273:a52sc %? %@2152sc!fr 98fr 980?
+1;2;3;4;5??!219reg treesitter.c:273:r2332sc %? %@2132sc!0?
 ?0?
 %f+ 	}
 	if \(s->preview && !memcmp\(s->pending, copy, MIN\(len \+ 1,
@@ -3115,18 +3115,18 @@ struct ts_state \*ts_preview_begin\(struct lbuf \*lb, int beg, int end\)
 		free\(copy\);
 		return 0;
 	}2??0?
-2??m 16220reg p OK treesitter.c:277:a22sc %? %@2152sc!1q0?
+2??m 16220reg p OK treesitter.c:276:a22sc %? %@2152sc!1q0?
 %f+ 	if \(s->preview && !memcmp\(s->pending, copy, MIN\(len \+ 1,
 		\(int\)\(s->offset\[s->beg \+ s->pending_n] - s->offset\[s->beg]\) \+ 1\)\) &&
 		\(uint32_t\)len == s->offset\[s->beg \+ s->pending_n] - s->offset\[s->beg]\) \{3??0?
-3??m 16220reg p OK treesitter.c:277:a32sc %? %@2152sc!1q0?
+3??m 16220reg p OK treesitter.c:276:a32sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^	}$4??0?
-4??+1m 16220reg p OK treesitter.c:277:a42sc %? %@2152sc!fr 981qfr 980?
+4??+1m 16220reg p OK treesitter.c:276:a42sc %? %@2152sc!fr 981qfr 980?
 %f+ 		free\(copy\);
 		return 0;
 	}5??0?
-5??-3m 16220reg p OK treesitter.c:277:a52sc %? %@2152sc!0?
-1;2;3;4;5??!219reg treesitter.c:277:r2332sc %? %@2132sc!0?
+5??-3m 16220reg p OK treesitter.c:276:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg treesitter.c:276:r2332sc %? %@2132sc!0?
 ?0?
 %f+ 			lengths\[row\+\+] = i \+ 1 - start;
 			start = i \+ 1;
@@ -3138,8 +3138,8 @@ struct ts_state \*ts_preview_begin\(struct lbuf \*lb, int beg, int end\)
 %f+ 			lengths\[row\+\+] = i \+ 1 - start;
 			start = i \+ 1;
 		}4??0?
-4??+2m 17220reg p OK treesitter.c:293:a42sc %? %@2152sc!0?
-1;4??!219reg treesitter.c:293:r2332sc %? %@2132sc!0?
+4??+2m 17220reg p OK treesitter.c:292:a42sc %? %@2152sc!0?
+1;4??!219reg treesitter.c:292:r2332sc %? %@2132sc!0?
 ?0?
 %f+ 		!memcmp\(lines\[count - last - 1], ts_line\(s, s->beg \+ oldcount - last - 1\), lengths\[count - last - 1]\)\)
 		last\+\+;
@@ -3153,18 +3153,18 @@ struct ts_state \*ts_preview_begin\(struct lbuf \*lb, int beg, int end\)
 	free\(lengths\);
 	free\(s->pending\);
 	free\(s->lines\);2??0?
-2??m 18220reg p OK treesitter.c:306:a22sc %? %@2152sc!1q0?
+2??m 18220reg p OK treesitter.c:305:a22sc %? %@2152sc!1q0?
 ;0fr.,$f+ ^		lengths \+ first, count - first - last\);$3??0?
-3??m 18220reg p OK treesitter.c:306:a32sc %? %@2152sc!fr 981qfr 980?
+3??m 18220reg p OK treesitter.c:305:a32sc %? %@2152sc!fr 981qfr 980?
 %f+ 		!memcmp\(lines\[count - last - 1], ts_line\(s, s->beg \+ oldcount - last - 1\), lengths\[count - last - 1]\)\)
 		last\+\+;
 	ts_splice\(s, s->beg \+ first, oldcount - first - last,4??0?
-4??+3m 18220reg p OK treesitter.c:306:a42sc %? %@2152sc!1q0?
+4??+3m 18220reg p OK treesitter.c:305:a42sc %? %@2152sc!1q0?
 %f+ 	free\(lengths\);
 	free\(s->pending\);
 	free\(s->lines\);5??0?
-5??-1m 18220reg p OK treesitter.c:306:a52sc %? %@2152sc!0?
-1;2;3;4;5??!219reg treesitter.c:306:r2332sc %? %@2132sc!0?
+5??-1m 18220reg p OK treesitter.c:305:a52sc %? %@2152sc!0?
+1;2;3;4;5??!219reg treesitter.c:305:r2332sc %? %@2132sc!0?
 ?0?
 %f+ 		return;
 	s->cache_beg = row / 64 \* 64;
@@ -3176,10 +3176,10 @@ struct ts_state \*ts_preview_begin\(struct lbuf \*lb, int beg, int end\)
 %f+ 		return;
 	s->cache_beg = row / 64 \* 64;
 	s->cache_end = MIN\(s->rows, s->cache_beg \+ 64\);4??0?
-4??+2m 19220reg p OK treesitter.c:330:a42sc %? %@2152sc!0?
-1;4??!219reg treesitter.c:330:r2332sc %? %@2132sc!0?
+4??+2m 19220reg p OK treesitter.c:329:a42sc %? %@2152sc!0?
+1;4??!219reg treesitter.c:329:r2332sc %? %@2132sc!0?
 '\''1i 	unsigned char *breaks;
-??!219reg treesitter.c:12:r233:m12sc %? %@2142sc!0?
+??!219reg treesitter.c:11:r233:m12sc %? %@2142sc!0?
 '\''2c 	int lo = 0, hi = s->rows;
 	while (lo < hi) {
 		int mid = lo + (hi - lo) / 2;
@@ -3188,13 +3188,13 @@ struct ts_state \*ts_preview_begin\(struct lbuf \*lb, int beg, int end\)
 		else
 			hi = mid;
 	}
-??!219reg treesitter.c:92:r233:m22sc %? %@2142sc!0?
+??!219reg treesitter.c:91:r233:m22sc %? %@2142sc!0?
 '\''3c 	char *line = ts_line(s, lo);
 	if (!line)
-??!219reg treesitter.c:94:r233:m32sc %? %@2142sc!0?
+??!219reg treesitter.c:93:r233:m32sc %? %@2142sc!0?
 '\''4,#+1c 	uint32_t len = s->offset[lo + 1] - s->offset[lo];
-??!219reg treesitter.c:96:r233:m42sc %? %@2142sc!0?
-'\''5s/n\)/n + 4)/??!219reg treesitter.c:101:r233:m52sc %? %@2142sc!0?
+??!219reg treesitter.c:95:r233:m42sc %? %@2142sc!0?
+'\''5s/n\)/n + 4)/??!219reg treesitter.c:100:r233:m52sc %? %@2142sc!0?
 '\''6,#+1c 	*size = s->offset[lo + 1] - byte;
 	return line + byte - s->offset[lo];
 }
@@ -3209,16 +3209,16 @@ static TSPoint ts_point(struct ts_state *s, int row)
 		} else
 			point.column += s->offset[i + 1] - s->offset[i];
 	return point;
-??!219reg treesitter.c:108:r233:m62sc %? %@2142sc!0?
+??!219reg treesitter.c:107:r233:m62sc %? %@2142sc!0?
 '\''7,#+1c 	s->breaks = emalloc(MAX(1, s->rows));
 	for (int i = 0; i < s->rows; i++) {
 		s->offset[i + 1] = s->offset[i] + lbuf_nl(lb->ln[i]);
 		s->breaks[i] = !lbuf_s(lb->ln[i])->lwrap;
 	}
-??!219reg treesitter.c:140:r233:m72sc %? %@2142sc!0?
+??!219reg treesitter.c:139:r233:m72sc %? %@2142sc!0?
 '\''8i 	free(s->breaks);
-??!219reg treesitter.c:172:r233:m82sc %? %@2142sc!0?
-'\''9s/s\)/s, unsigned char *breaks)/??!219reg treesitter.c:203:r233:m92sc %? %@2142sc!0?
+??!219reg treesitter.c:171:r233:m82sc %? %@2142sc!0?
+'\''9s/s\)/s, unsigned char *breaks)/??!219reg treesitter.c:202:r233:m92sc %? %@2142sc!0?
 '\''10i 	TSPoint begin = ts_point(s, row), end = begin;
 	for (int i = 0; i < ins; i++)
 		if (breaks[i]) {
@@ -3226,16 +3226,16 @@ static TSPoint ts_point(struct ts_state *s, int row)
 			end.column = 0;
 		} else
 			end.column += lengths[i];
-??!219reg treesitter.c:207:r233:m102sc %? %@2142sc!0?
+??!219reg treesitter.c:206:r233:m102sc %? %@2142sc!0?
 '\''11c 		begin, ts_point(s, row + del), end};
-??!219reg treesitter.c:209:r233:m112sc %? %@2142sc!0?
+??!219reg treesitter.c:208:r233:m112sc %? %@2142sc!0?
 '\''12i 	unsigned char *newbreaks = emalloc(MAX(1, rows));
 	memcpy(newbreaks, s->breaks, row);
 	memcpy(newbreaks + row, breaks, ins);
 	memcpy(newbreaks + row + ins, s->breaks + row + del, s->rows - row - del);
 	free(s->breaks);
 	s->breaks = newbreaks;
-??!219reg treesitter.c:218:r233:m122sc %? %@2142sc!0?
+??!219reg treesitter.c:217:r233:m122sc %? %@2142sc!0?
 '\''13,#+2c 	unsigned char *breaks = emalloc(MAX(1, ins));
 	for (int i = 0; i < ins; i++) {
 		lengths[i] = lbuf_nl(lines[i]);
@@ -3243,7 +3243,7 @@ static TSPoint ts_point(struct ts_state *s, int row)
 	}
 	ts_splice(lb->ts, row, del, lengths, ins, breaks);
 	free(breaks);
-??!219reg treesitter.c:234:r233:m132sc %? %@2142sc!0?
+??!219reg treesitter.c:233:r233:m132sc %? %@2142sc!0?
 '\''14i /* Soft wrap flags can change after the line replacement. */
 void ts_soft(struct lbuf *lb, int row, int wrap)
 {
@@ -3259,30 +3259,30 @@ void ts_soft(struct lbuf *lb, int row, int wrap)
 	ts_redraw = 1;
 }
 
-??!219reg treesitter.c:240:r233:m142sc %? %@2142sc!0?
+??!219reg treesitter.c:239:r233:m142sc %? %@2142sc!0?
 '\''15,#+1c 		s->breaks = erealloc(s->breaks, MAX(1, s->rows));
 		for (int i = 0; i < s->rows; i++) {
 			s->offset[i + 1] = s->offset[i] + lbuf_nl(s->lb->ln[i]);
 			s->breaks[i] = !lbuf_s(s->lb->ln[i])->lwrap;
 		}
-??!219reg treesitter.c:274:r233:m152sc %? %@2142sc!0?
+??!219reg treesitter.c:273:r233:m152sc %? %@2142sc!0?
 '\''16,#+2c 	if (s->preview && !strcmp(s->pending, copy)) {
-??!219reg treesitter.c:277:r233:m162sc %? %@2142sc!0?
+??!219reg treesitter.c:276:r233:m162sc %? %@2142sc!0?
 '\''17i 	unsigned char *breaks = emalloc(count);
 	memset(breaks, 1, count);
 	if (s->end > s->beg && lbuf_i(s->lb, s->end - 1)->lwrap) {
 		breaks[count - 1] = 0;
 		lengths[count - 1]--;
 	}
-??!219reg treesitter.c:293:r233:m172sc %? %@2142sc!0?
+??!219reg treesitter.c:292:r233:m172sc %? %@2142sc!0?
 '\''18c 		lengths + first, count - first - last, breaks + first);
 	free(breaks);
-??!219reg treesitter.c:306:r233:m182sc %? %@2142sc!0?
+??!219reg treesitter.c:305:r233:m182sc %? %@2142sc!0?
 '\''19i 	while (s->cache_beg && !s->breaks[s->cache_beg - 1])
 		s->cache_beg--;
 	while (s->cache_end < s->rows && !s->breaks[s->cache_end - 1])
 		s->cache_end++;
-??!219reg treesitter.c:330:r233:m192sc %? %@2142sc!p compat 233 applied: src=linewrap_v1.sh' > "$P2VIF".233
+??!219reg treesitter.c:329:r233:m192sc %? %@2142sc!p compat 233 applied: src=linewrap_v1.sh' > "$P2VIF".233
 # Compat 234 src=splits.sh src=linewrap_v2.sh
 printf '%s\n' '2sc!fr 98b4m!%ya 98?0?
 %f> 	return r - s;
@@ -3688,9 +3688,9 @@ exit 0
  	led_render_source(msg, beg, end, view, row, col); \
  	if (!record) \
  		term_commit(); \
---- a/treesitter.c
+--- /dev/null
 +++ b/treesitter.c
-@@ -436,7 +436,7 @@
+@@ -435,7 +435,7 @@
  
  static void led_preview_current(char *text, int ps, int lncol)
  {
@@ -3699,7 +3699,7 @@ exit 0
  		ts_preview, ts_preview_row(ps), 0)
  }
  
-@@ -444,7 +444,7 @@
+@@ -443,7 +443,7 @@
  {
  	int current = ts_preview_row(ps);
  	preserve(ren_state*, rstate, rstate = rstates + 1;)
@@ -3708,7 +3708,7 @@ exit 0
  		if (row == current)
  			continue;
  		char *line = ts_line(ts_preview, row);
-@@ -454,15 +454,15 @@
+@@ -453,15 +453,15 @@
  			char *copy = emalloc(len + 4);
  			memcpy(copy, line, len);
  			memset(copy + len, 0, 4);
@@ -3837,9 +3837,9 @@ exit 0
  #define led_srender(msg, sr, sc, beg, end, view, row, col) \
  { \
  	int record = term_record; \
---- a/treesitter.c
+--- /dev/null
 +++ b/treesitter.c
-@@ -440,9 +440,45 @@
+@@ -439,9 +439,45 @@
  		ts_preview, ts_preview_row(ps), 0)
  }
  
@@ -3933,9 +3933,9 @@ exit 0
  void ts_edit(struct lbuf *lb, int row, int del, char **lines, int ins);
  struct ts_state *ts_document(struct lbuf *lb);
  struct ts_state *ts_preview_begin(struct lbuf *lb, int beg, int end);
---- a/treesitter.c
+--- /dev/null
 +++ b/treesitter.c
-@@ -10,6 +10,7 @@
+@@ -9,6 +9,7 @@
  	TSParser *parser;
  	TSTree *tree;
  	uint32_t *offset;
@@ -3943,7 +3943,7 @@ exit 0
  	int rows, dirty, language;
  	unsigned long revision;
  	struct ts_capture *captures;
-@@ -89,24 +90,43 @@
+@@ -88,24 +89,43 @@
  static const char *ts_read(void *payload, uint32_t byte, TSPoint point, uint32_t *size)
  {
  	struct ts_state *s = payload;
@@ -3994,7 +3994,7 @@ exit 0
  }
  
  static int ts_parse(struct ts_state *s)
-@@ -137,8 +157,11 @@
+@@ -136,8 +156,11 @@
  	s->rows = lb->ln_n;
  	s->offset = emalloc((s->rows + 1) * sizeof(*s->offset));
  	s->offset[0] = 0;
@@ -4008,7 +4008,7 @@ exit 0
  	s->next = ts_states;
  	ts_states = s;
  	return s;
-@@ -170,6 +193,7 @@
+@@ -169,6 +192,7 @@
  	free(s->pending);
  	free(s->lines);
  	free(s->readbuf);
@@ -4016,7 +4016,7 @@ exit 0
  	free(s);
  }
  
-@@ -200,13 +224,20 @@
+@@ -199,13 +223,20 @@
  }
  
  /* Update the old tree and index before the line array moves. */
@@ -4039,7 +4039,7 @@ exit 0
  	if (s->tree)
  		ts_tree_edit(s->tree, &edit);
  	int rows = s->rows + ins - del;
-@@ -216,6 +247,12 @@
+@@ -215,6 +246,12 @@
  		index[row + i + 1] = index[row + i] + lengths[i];
  	for (int i = row + del + 1; i <= s->rows; i++)
  		index[i + ins - del] = s->offset[i] - oldend + start + added;
@@ -4052,7 +4052,7 @@ exit 0
  	free(s->offset);
  	s->offset = index;
  	s->rows = rows;
-@@ -231,13 +268,32 @@
+@@ -230,13 +267,32 @@
  	if (!lb->ts)
  		return;
  	uint32_t *lengths = emalloc(MAX(1, ins) * sizeof(*lengths));
@@ -4088,7 +4088,7 @@ exit 0
  struct ts_state *ts_preview_begin(struct lbuf *lb, int beg, int end)
  {
  	struct ts_state *base = ts_document(lb);
-@@ -271,12 +327,13 @@
+@@ -270,12 +326,13 @@
  		s->rows = s->lb->ln_n;
  		s->offset = erealloc(s->offset, (s->rows + 1) * sizeof(*s->offset));
  		s->offset[0] = 0;
@@ -4107,7 +4107,7 @@ exit 0
  		free(copy);
  		return 0;
  	}
-@@ -291,6 +348,12 @@
+@@ -290,6 +347,12 @@
  			lengths[row++] = i + 1 - start;
  			start = i + 1;
  		}
@@ -4120,7 +4120,7 @@ exit 0
  	/* Common complete lines remain unchanged in the edited tree. */
  	int oldcount = s->preview ? s->pending_n : s->end - s->beg;
  	int first = 0, last = 0;
-@@ -303,7 +366,8 @@
+@@ -302,7 +365,8 @@
  		!memcmp(lines[count - last - 1], ts_line(s, s->beg + oldcount - last - 1), lengths[count - last - 1]))
  		last++;
  	ts_splice(s, s->beg + first, oldcount - first - last,
@@ -4130,7 +4130,7 @@ exit 0
  	free(lengths);
  	free(s->pending);
  	free(s->lines);
-@@ -328,6 +392,10 @@
+@@ -327,6 +391,10 @@
  		return;
  	s->cache_beg = row / 64 * 64;
  	s->cache_end = MIN(s->rows, s->cache_beg + 64);
