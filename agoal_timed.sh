@@ -427,8 +427,8 @@ static char agent_goal_early[] =
 	"done, do not wait or sleep: add a follow-up goal with agoal text, then\n"
 	"work on it. Make it one specific, checkable result that serves the\n"
 	"original goal, stays in its scope and is not covered yet. For ideas,\n"
-	"reread the log: 1,$aget USER prints every request, and N,Maget reads\n"
-	"entries that have left your context, earlier epochs included.";
+	"look back in the log: ali USER lists every user request with its note,\n"
+	"and N,Maget reads entries in full, earlier epochs included.";
 
 /* Seconds left before the goal of N agoal may be cleared, 0 when it may. */
 static long agent_goal_left(void)
@@ -654,7 +654,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 253e4980..4bb8c216 100644
+index 253e4980..c3fd666a 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -104,9 +104,46 @@ static int agent_banner_on;
@@ -680,8 +680,8 @@ index 253e4980..4bb8c216 100644
 +	"done, do not wait or sleep: add a follow-up goal with agoal text, then\n"
 +	"work on it. Make it one specific, checkable result that serves the\n"
 +	"original goal, stays in its scope and is not covered yet. For ideas,\n"
-+	"reread the log: 1,$aget USER prints every request, and N,Maget reads\n"
-+	"entries that have left your context, earlier epochs included.";
++	"look back in the log: ali USER lists every user request with its note,\n"
++	"and N,Maget reads entries in full, earlier epochs included.";
 +
 +/* Seconds left before the goal of N agoal may be cleared, 0 when it may. */
 +static long agent_goal_left(void)
