@@ -1915,6 +1915,41 @@ static void agent_span_head(char *ln, int size, struct agent_span *s, int reason
 		t[AP_EX], t[AP_RESULT], sum);
 }
 
+/* The note of b-4 entry sp, its rating in *rate, or NULL. An old summary,
+ * rated again, has its earlier note, with a rate below 0. */
+static char *agent_span_note(struct agent_span *sp, int *rate)
+{
+	int row;
+	char *note = agent_ratable(sp) ? agent_note(sp->n, rate, &row) : NULL;
+	if (!note && sp->role == AE_EPOCH) {
+		*rate = -1;
+		note = agent_note_stale(sp->n, &row);
+	}
+	return note;
+}
+
+/* End the line of entry sp: its rating and note, or without a note what an
+ * EPOCH replaced, with ? when unrated is set. */
+static void agent_span_tail(sbuf *sb, struct agent_span *sp, char *note,
+		int rate, int unrated)
+{
+	char ln[80];
+	if (note) {
+		snprintf(ln, sizeof(ln), " %c ", rate < 0 ? '\''?'\'' : '\''0'\'' + rate);
+		sbuf_str(sb, ln)
+		sbuf_mem(sb, note, (int)strcspn(note, "\n"))
+	} else {
+		if (unrated && agent_ratable(sp))
+			sbuf_str(sb, " ?")
+		if (sp->role == AE_EPOCH) {
+			snprintf(ln, sizeof(ln), " compaction summary that "
+				"replaced entries 1-%lu", sp->n - 1);
+			sbuf_str(sb, ln)
+		}
+	}
+	sbuf_chr(sb, '\''\n'\'')
+}
+
 /* One line per b-4 entry: agent_span_head, then
  * the rating or ? of turns, USER and EPOCH entries, with the note (an EPOCH
  * without one says what it replaced); with trimmed,
@@ -1927,7 +1962,7 @@ static void agent_entry_list(sbuf *sb, struct agent_span *spans, int cnt,
 		int all, int unrated, int trimmed, int reasoned,
 		unsigned long from)
 {
-	int top[5], ntop = 0, listed = 0, r, row, nmoved = 0, trow = 0;
+	int top[5], ntop = 0, listed = 0, r, rate, row, nmoved = 0, trow = 0;
 	unsigned long *moved = NULL, ref;	/* removed target, entry shown */
 	char ln[256], same[32], *note;
 	for (int k = 0; k < cnt; k++) {
@@ -1938,47 +1973,29 @@ static void agent_entry_list(sbuf *sb, struct agent_span *spans, int cnt,
 		listed++;
 		agent_span_head(ln, sizeof(ln), spans + k, reasoned);
 		sbuf_str(sb, ln)
-		if (spans[k].role == AE_EPOCH && !agent_note(spans[k].n, &r, &row)) {
-			/* an old summary, rated again, shows its earlier note */
-			if ((note = agent_note_stale(spans[k].n, &row))) {
-				sbuf_str(sb, " ? ")
-				sbuf_mem(sb, note, strcspn(note, "\n"))
+		/* A sentence whose own entry is removed, or listed without
+		 * its note, shows on the first entry that names it, unless
+		 * listed among trimmed notes; the rest name that entry. */
+		if ((note = agent_span_note(spans + k, &rate)) && rate >= 0 &&
+				(ref = agent_note_ref(note)) &&
+				!agent_span_rated(spans, cnt, ref) &&
+				!(trimmed && ref >= from && agent_note(ref, &r, &row))) {
+			int j = 0;
+			while (j < nmoved && moved[2*j] != ref)
+				j++;
+			if (j < nmoved) {
+				snprintf(same, sizeof(same), "same as entry %lu",
+					moved[2*j+1]);
+				note = same;
 			} else {
-				snprintf(ln, sizeof(ln),
-					"%s compaction summary that replaced entries 1-%lu",
-					unrated ? " ?" : "", spans[k].n - 1);
-				sbuf_str(sb, ln)
+				moved = erealloc(moved, (nmoved + 1) * 2 * sizeof(*moved));
+				moved[2*nmoved] = ref;
+				moved[2*nmoved+1] = spans[k].n;
+				nmoved++;
+				note = agent_note_text(note);
 			}
-		} else if (agent_ratable(spans + k) && (note = agent_note(spans[k].n, &r, &row))) {
-			snprintf(ln, sizeof(ln), " %d", r);
-			sbuf_str(sb, ln)
-			/* A sentence whose own entry is removed, or listed without
-			 * its note, shows on the first entry that names it, unless
-			 * listed among trimmed notes; the rest name that entry. */
-			if ((ref = agent_note_ref(note)) &&
-					!agent_span_rated(spans, cnt, ref) &&
-					!(trimmed && ref >= from && agent_note(ref, &r, &row))) {
-				int j = 0;
-				while (j < nmoved && moved[2*j] != ref)
-					j++;
-				if (j < nmoved) {
-					snprintf(same, sizeof(same), "same as entry %lu",
-						moved[2*j+1]);
-					note = same;
-				} else {
-					moved = erealloc(moved, (nmoved + 1) * 2 * sizeof(*moved));
-					moved[2*nmoved] = ref;
-					moved[2*nmoved+1] = spans[k].n;
-					nmoved++;
-					note = agent_note_text(note);
-				}
-			}
-			/* The sentence follows the rating. */
-			sbuf_chr(sb, '\'' '\'')
-			sbuf_mem(sb, note, (int)strcspn(note, "\n"))
-		} else if (agent_ratable(spans + k) && unrated)
-			sbuf_str(sb, " ?")
-		sbuf_chr(sb, '\''\n'\'')
+		}
+		agent_span_tail(sb, spans + k, note, rate, unrated);
 		/* Insert into the five largest, kept in descending order. */
 		if (agent_span_tokens(spans + k) < 50 || (!all &&
 				spans[k].role == AE_USER && (agent_cp.kind != PH_CHECKPOINT || agent_cp_ronly)))
@@ -4986,46 +5003,6 @@ done:
 	return ret;
 }
 
-/* The rating and note of listed entry sp: the rating b-6 keeps and its
- * sentence, " ?" for a ratable entry with none. An EPOCH with no rating says
- * what it replaced. A trimmed entry shows what agent_note_gone finds; live
- * is whether a current entry has its number. */
-static void agent_ali_note(sbuf *sb, struct agent_span *sp, int trimmed, int live)
-{
-	int r, row;
-	char *note, ln[320];
-	if (trimmed) {
-		if (!(note = agent_note_gone(sp->n, live, &r)))
-			return;
-		if (r >= 0) {
-			snprintf(ln, sizeof(ln), " %d", r);
-			sbuf_str(sb, ln)
-			sbuf_chr(sb, '\'' '\'')
-		} else
-			sbuf_str(sb, " ? ")
-		sbuf_mem(sb, note, (int)strcspn(note, "\n"))
-		return;
-	}
-	if (sp->role == AE_EPOCH && !agent_note(sp->n, &r, &row)) {
-		/* an old summary, rated again, shows its earlier note */
-		if ((note = agent_note_stale(sp->n, &row))) {
-			sbuf_str(sb, " ? ")
-			sbuf_mem(sb, note, (int)strcspn(note, "\n"))
-		} else {
-			snprintf(ln, sizeof(ln),
-				" ? compaction summary that replaced entries 1-%lu",
-				sp->n - 1);
-			sbuf_str(sb, ln)
-		}
-	} else if (agent_ratable(sp) && (note = agent_note(sp->n, &r, &row))) {
-		snprintf(ln, sizeof(ln), " %d", r);
-		sbuf_str(sb, ln)
-		sbuf_chr(sb, '\'' '\'')
-		sbuf_mem(sb, note, (int)strcspn(note, "\n"))
-	} else if (agent_ratable(sp))
-		sbuf_str(sb, " ?")
-}
-
 /* List the entries aget prints: N[,M]ali, a list N,M,K, or ali ROLE... names
  * the entries of b-4 and b-7 by number or role, one line each, so an entry of
  * an earlier epoch can be found and then read with aget. No range takes every
@@ -5038,9 +5015,9 @@ static void *ec_ali(char *loc, char *cmd, char *arg)
 	struct lbuf *lbs[2], *packlb = NULL;
 	struct agent_span *spans[2] = {NULL, NULL}, *sp;
 	int cnt[2] = {0, 0}, k[2] = {0, 0}, roles = 0, reasoned, listed = 0;
-	int b, i, found, nnum = 0;
+	int b, i, r, found, nnum = 0;
 	unsigned long beg = 0, end = 0, last = 0, *nums = NULL, n;
-	char *ret = NULL, ln[320];
+	char *ret = NULL, *note, ln[256];
 
 	if (!*loc && !*arg)
 		return ec_acp(loc, cmd, arg);
@@ -5090,9 +5067,6 @@ static void *ec_ali(char *loc, char *cmd, char *arg)
 	reasoned = agent_spans_reasoned(spans[0], cnt[0]) ||
 		agent_spans_reasoned(spans[1], cnt[1]);
 	sbuf_smake(sb, 1024)
-	snprintf(ln, sizeof(ln), "role entry %stext+commands+results=tokens "
-		"[trimmed] rating note\n", reasoned ? "reasoning+" : "");
-	sbuf_str(sb, ln)
 	/* Merge by number, as aget does: a trimmed entry precedes a current one
 	 * of the same number. */
 	while (k[0] < cnt[0] || k[1] < cnt[1]) {
@@ -5113,8 +5087,12 @@ static void *ec_ali(char *loc, char *cmd, char *arg)
 		sbuf_str(sb, ln)
 		if (!b)
 			sbuf_str(sb, " trimmed")
-		agent_ali_note(sb, sp, !b, agent_span_has(spans[1], cnt[1], sp->n));
-		sbuf_chr(sb, '\''\n'\'')
+		note = b ? agent_span_note(sp, &r) : agent_note_gone(sp->n,
+			agent_span_has(spans[1], cnt[1], sp->n), &r);
+		if (b || note)
+			agent_span_tail(sb, sp, note, r, 1);
+		else
+			sbuf_chr(sb, '\''\n'\'')
 	}
 	if (listed)
 		agent_print(sb);
@@ -13997,10 +13975,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..6bf4811c
+index 00000000..253e4980
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5986 @@
+@@ -0,0 +1,5964 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -15886,6 +15864,41 @@ index 00000000..6bf4811c
 +		t[AP_EX], t[AP_RESULT], sum);
 +}
 +
++/* The note of b-4 entry sp, its rating in *rate, or NULL. An old summary,
++ * rated again, has its earlier note, with a rate below 0. */
++static char *agent_span_note(struct agent_span *sp, int *rate)
++{
++	int row;
++	char *note = agent_ratable(sp) ? agent_note(sp->n, rate, &row) : NULL;
++	if (!note && sp->role == AE_EPOCH) {
++		*rate = -1;
++		note = agent_note_stale(sp->n, &row);
++	}
++	return note;
++}
++
++/* End the line of entry sp: its rating and note, or without a note what an
++ * EPOCH replaced, with ? when unrated is set. */
++static void agent_span_tail(sbuf *sb, struct agent_span *sp, char *note,
++		int rate, int unrated)
++{
++	char ln[80];
++	if (note) {
++		snprintf(ln, sizeof(ln), " %c ", rate < 0 ? '?' : '0' + rate);
++		sbuf_str(sb, ln)
++		sbuf_mem(sb, note, (int)strcspn(note, "\n"))
++	} else {
++		if (unrated && agent_ratable(sp))
++			sbuf_str(sb, " ?")
++		if (sp->role == AE_EPOCH) {
++			snprintf(ln, sizeof(ln), " compaction summary that "
++				"replaced entries 1-%lu", sp->n - 1);
++			sbuf_str(sb, ln)
++		}
++	}
++	sbuf_chr(sb, '\n')
++}
++
 +/* One line per b-4 entry: agent_span_head, then
 + * the rating or ? of turns, USER and EPOCH entries, with the note (an EPOCH
 + * without one says what it replaced); with trimmed,
@@ -15898,7 +15911,7 @@ index 00000000..6bf4811c
 +		int all, int unrated, int trimmed, int reasoned,
 +		unsigned long from)
 +{
-+	int top[5], ntop = 0, listed = 0, r, row, nmoved = 0, trow = 0;
++	int top[5], ntop = 0, listed = 0, r, rate, row, nmoved = 0, trow = 0;
 +	unsigned long *moved = NULL, ref;	/* removed target, entry shown */
 +	char ln[256], same[32], *note;
 +	for (int k = 0; k < cnt; k++) {
@@ -15909,47 +15922,29 @@ index 00000000..6bf4811c
 +		listed++;
 +		agent_span_head(ln, sizeof(ln), spans + k, reasoned);
 +		sbuf_str(sb, ln)
-+		if (spans[k].role == AE_EPOCH && !agent_note(spans[k].n, &r, &row)) {
-+			/* an old summary, rated again, shows its earlier note */
-+			if ((note = agent_note_stale(spans[k].n, &row))) {
-+				sbuf_str(sb, " ? ")
-+				sbuf_mem(sb, note, strcspn(note, "\n"))
++		/* A sentence whose own entry is removed, or listed without
++		 * its note, shows on the first entry that names it, unless
++		 * listed among trimmed notes; the rest name that entry. */
++		if ((note = agent_span_note(spans + k, &rate)) && rate >= 0 &&
++				(ref = agent_note_ref(note)) &&
++				!agent_span_rated(spans, cnt, ref) &&
++				!(trimmed && ref >= from && agent_note(ref, &r, &row))) {
++			int j = 0;
++			while (j < nmoved && moved[2*j] != ref)
++				j++;
++			if (j < nmoved) {
++				snprintf(same, sizeof(same), "same as entry %lu",
++					moved[2*j+1]);
++				note = same;
 +			} else {
-+				snprintf(ln, sizeof(ln),
-+					"%s compaction summary that replaced entries 1-%lu",
-+					unrated ? " ?" : "", spans[k].n - 1);
-+				sbuf_str(sb, ln)
++				moved = erealloc(moved, (nmoved + 1) * 2 * sizeof(*moved));
++				moved[2*nmoved] = ref;
++				moved[2*nmoved+1] = spans[k].n;
++				nmoved++;
++				note = agent_note_text(note);
 +			}
-+		} else if (agent_ratable(spans + k) && (note = agent_note(spans[k].n, &r, &row))) {
-+			snprintf(ln, sizeof(ln), " %d", r);
-+			sbuf_str(sb, ln)
-+			/* A sentence whose own entry is removed, or listed without
-+			 * its note, shows on the first entry that names it, unless
-+			 * listed among trimmed notes; the rest name that entry. */
-+			if ((ref = agent_note_ref(note)) &&
-+					!agent_span_rated(spans, cnt, ref) &&
-+					!(trimmed && ref >= from && agent_note(ref, &r, &row))) {
-+				int j = 0;
-+				while (j < nmoved && moved[2*j] != ref)
-+					j++;
-+				if (j < nmoved) {
-+					snprintf(same, sizeof(same), "same as entry %lu",
-+						moved[2*j+1]);
-+					note = same;
-+				} else {
-+					moved = erealloc(moved, (nmoved + 1) * 2 * sizeof(*moved));
-+					moved[2*nmoved] = ref;
-+					moved[2*nmoved+1] = spans[k].n;
-+					nmoved++;
-+					note = agent_note_text(note);
-+				}
-+			}
-+			/* The sentence follows the rating. */
-+			sbuf_chr(sb, ' ')
-+			sbuf_mem(sb, note, (int)strcspn(note, "\n"))
-+		} else if (agent_ratable(spans + k) && unrated)
-+			sbuf_str(sb, " ?")
-+		sbuf_chr(sb, '\n')
++		}
++		agent_span_tail(sb, spans + k, note, rate, unrated);
 +		/* Insert into the five largest, kept in descending order. */
 +		if (agent_span_tokens(spans + k) < 50 || (!all &&
 +				spans[k].role == AE_USER && (agent_cp.kind != PH_CHECKPOINT || agent_cp_ronly)))
@@ -18957,46 +18952,6 @@ index 00000000..6bf4811c
 +	return ret;
 +}
 +
-+/* The rating and note of listed entry sp: the rating b-6 keeps and its
-+ * sentence, " ?" for a ratable entry with none. An EPOCH with no rating says
-+ * what it replaced. A trimmed entry shows what agent_note_gone finds; live
-+ * is whether a current entry has its number. */
-+static void agent_ali_note(sbuf *sb, struct agent_span *sp, int trimmed, int live)
-+{
-+	int r, row;
-+	char *note, ln[320];
-+	if (trimmed) {
-+		if (!(note = agent_note_gone(sp->n, live, &r)))
-+			return;
-+		if (r >= 0) {
-+			snprintf(ln, sizeof(ln), " %d", r);
-+			sbuf_str(sb, ln)
-+			sbuf_chr(sb, ' ')
-+		} else
-+			sbuf_str(sb, " ? ")
-+		sbuf_mem(sb, note, (int)strcspn(note, "\n"))
-+		return;
-+	}
-+	if (sp->role == AE_EPOCH && !agent_note(sp->n, &r, &row)) {
-+		/* an old summary, rated again, shows its earlier note */
-+		if ((note = agent_note_stale(sp->n, &row))) {
-+			sbuf_str(sb, " ? ")
-+			sbuf_mem(sb, note, (int)strcspn(note, "\n"))
-+		} else {
-+			snprintf(ln, sizeof(ln),
-+				" ? compaction summary that replaced entries 1-%lu",
-+				sp->n - 1);
-+			sbuf_str(sb, ln)
-+		}
-+	} else if (agent_ratable(sp) && (note = agent_note(sp->n, &r, &row))) {
-+		snprintf(ln, sizeof(ln), " %d", r);
-+		sbuf_str(sb, ln)
-+		sbuf_chr(sb, ' ')
-+		sbuf_mem(sb, note, (int)strcspn(note, "\n"))
-+	} else if (agent_ratable(sp))
-+		sbuf_str(sb, " ?")
-+}
-+
 +/* List the entries aget prints: N[,M]ali, a list N,M,K, or ali ROLE... names
 + * the entries of b-4 and b-7 by number or role, one line each, so an entry of
 + * an earlier epoch can be found and then read with aget. No range takes every
@@ -19009,9 +18964,9 @@ index 00000000..6bf4811c
 +	struct lbuf *lbs[2], *packlb = NULL;
 +	struct agent_span *spans[2] = {NULL, NULL}, *sp;
 +	int cnt[2] = {0, 0}, k[2] = {0, 0}, roles = 0, reasoned, listed = 0;
-+	int b, i, found, nnum = 0;
++	int b, i, r, found, nnum = 0;
 +	unsigned long beg = 0, end = 0, last = 0, *nums = NULL, n;
-+	char *ret = NULL, ln[320];
++	char *ret = NULL, *note, ln[256];
 +
 +	if (!*loc && !*arg)
 +		return ec_acp(loc, cmd, arg);
@@ -19061,9 +19016,6 @@ index 00000000..6bf4811c
 +	reasoned = agent_spans_reasoned(spans[0], cnt[0]) ||
 +		agent_spans_reasoned(spans[1], cnt[1]);
 +	sbuf_smake(sb, 1024)
-+	snprintf(ln, sizeof(ln), "role entry %stext+commands+results=tokens "
-+		"[trimmed] rating note\n", reasoned ? "reasoning+" : "");
-+	sbuf_str(sb, ln)
 +	/* Merge by number, as aget does: a trimmed entry precedes a current one
 +	 * of the same number. */
 +	while (k[0] < cnt[0] || k[1] < cnt[1]) {
@@ -19084,8 +19036,12 @@ index 00000000..6bf4811c
 +		sbuf_str(sb, ln)
 +		if (!b)
 +			sbuf_str(sb, " trimmed")
-+		agent_ali_note(sb, sp, !b, agent_span_has(spans[1], cnt[1], sp->n));
-+		sbuf_chr(sb, '\n')
++		note = b ? agent_span_note(sp, &r) : agent_note_gone(sp->n,
++			agent_span_has(spans[1], cnt[1], sp->n), &r);
++		if (b || note)
++			agent_span_tail(sb, sp, note, r, 1);
++		else
++			sbuf_chr(sb, '\n')
 +	}
 +	if (listed)
 +		agent_print(sb);
