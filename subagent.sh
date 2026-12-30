@@ -3357,30 +3357,30 @@ _EO\(aepo, xaepo = \*arg \? MAX\(0, eo_val\(arg\)\) : xaepo \? 0 : 4000; return 
 grp 09??-7m 4220reg p OK ex.c:2095:a92sc %? %@2152sc!'\''00?
 1;4;7;8;9??!219reg ex.c:20952sc %? %@2132sc!0?
 ?0?
-%f+ 		why = "the checkpoint; acp command prints the instructions";
+%f+ 		why = "the checkpoint: call acp for instructions";
 	else if \(agent_cp\.kind == PH_BUDGET && c->ec != ec_acheck\)
-		why = "the budget check; only acheck N or acheck runs";
+		why = "the budget check: call acheck N or acheck";
 	else if \(agent_cp\.kind == PH_THINK && c->ec != ec_acap\) \{
-		why = "the budget check; only acap N \[note] or acap runs";
+		why = "the budget check: call acap N \[note] or acap";
 		tail = agent_think_retry\(\);1??0?
 1??+2m 51q0?
-%f+ 		why = "the checkpoint; acp command prints the instructions";
+%f+ 		why = "the checkpoint: call acp for instructions";
 	else if \(agent_cp\.kind == PH_BUDGET && c->ec != ec_acheck\)
-		why = "the budget check; only acheck N or acheck runs";4??0?
+		why = "the budget check: call acheck N or acheck";4??0?
 4??+2m 5220reg p OK ex.c:2325:a42sc %? %@2152sc!1q0?
-grp 1%f+ 		why = "the checkpoint; acp command prints the instructions";.*?
+grp 1%f+ 		why = "the checkpoint: call acp for instructions";.*?
 	else if \(agent_cp\.kind == PH_BUDGET && c->ec != ec_acheck\).*?
-(		why = "the budget check; only acheck N or acheck runs";)7??0?
+(		why = "the budget check: call acheck N or acheck";)7??0?
 grp 07??m 5220reg p OK ex.c:2325:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	else if \(agent_cp\.kind == PH_CHECKPOINT && c->ec != ec_anote &&
 			c->ec != ec_arate && c->ec != ec_adone && c->ec != ec_acp &&
 			c->ec != ec_ali\).*(	} else if \(c->ec != ec_asum && agent_pack_over\(\)\))
-		why = "compaction past aco; record the summary with asum";
+		why = "compaction past aco: record the summary with asum";
 	if \(!why\)8??0?
 grp 08??-4m 5220reg p OK ex.c:2325:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		return NULL;
 	else if \(agent_cp\.kind == PH_CHECKPOINT && agent_cp_ronly && c->ec == ec_anote\)
-		why = "the rate-only checkpoint; rate with arate, then adone";.*(		return NULL;)
+		why = "the rate-only checkpoint: rate with arate, then adone";.*(		return NULL;)
 	snprintf\(xaerr, sizeof\(xaerr\), "%s%sduring %s%s", c->name, \*c->name \?
 		" command unavailable " : "unknown command ", why, tail\);9??0?
 grp 09??-7m 5220reg p OK ex.c:2325:a92sc %? %@2152sc!'\''00?
@@ -4848,7 +4848,7 @@ exit 0
 === END COMPAT 231 ===
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 253e4980..38bd8770 100644
+index b9bd5cf0..7837c207 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -4,14 +4,14 @@ static unsigned long agent_epoch, agent_serial;
@@ -5850,7 +5850,7 @@ index aba4a9fc..fd238024 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index c4f10f99..269ff68f 100644
+index b2109695..30f8312e 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -43,7 +43,7 @@ sbuf **xregs;			/* string registers */
@@ -5893,14 +5893,14 @@ index c4f10f99..269ff68f 100644
  	EO(aco),
  	EO(aclr),
 @@ -2323,6 +2330,9 @@ For forward or backward search+print try:\n\
- 		why = "the checkpoint; acp command prints the instructions";
+ 		why = "the checkpoint: call acp for instructions";
  	else if (agent_cp.kind == PH_BUDGET && c->ec != ec_acheck)
- 		why = "the budget check; only acheck N or acheck runs";
+ 		why = "the budget check: call acheck N or acheck";
 +	else if (agent_cp.kind == PH_FORK && c->ec != ec_afork &&
 +			c->ec != ec_apass)
 +		why = "the afa fork question; only apass or afork runs";
  	else if (agent_cp.kind == PH_THINK && c->ec != ec_acap) {
- 		why = "the budget check; only acap N [note] or acap runs";
+ 		why = "the budget check: call acap N [note] or acap";
  		tail = agent_think_retry();
 diff --git a/vi.h b/vi.h
 index d6823dde..2224be68 100644
