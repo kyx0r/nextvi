@@ -138,14 +138,14 @@ fi
 
 echo "=== Script content tests ==="
 
-# A one-line file leaves a single deduped search pattern; anything with
-# context emits a multi-pattern fallback chain (%f>) instead.
-check_script "single pattern uses .,\$f>" \
+# A one-line file has no context to fall back on: the exact loop is its only
+# search, and no fallback chain follows.
+check_script "no context: exact loop only" \
 	"old
 " \
 	"new
 " \
-	'\.,$f>' '>[^$]*>'
+	'?! %@227' '%@226'
 
 # Every file a body selects has its marks unset first ("b<N>" then "m!"): the
 # ids restart at 1 for each file of each section, and the sections of a run
@@ -902,7 +902,7 @@ ctx3
 something
 end
 " \
-	'c ' 's/'
+	'c ' '[0-9]s/'
 
 echo ""
 echo "=== Consecutive substitute positioning tests ==="
@@ -2779,13 +2779,14 @@ printf 'A-old\nA-tail\n' > "$R/a.c"
 printf 'B-old\nB-tail\n' > "$R/b.c"
 printf -- '--- a/a.c\n+++ b/a.c\n@@ -1,2 +1,3 @@\n A-old\n+LEFT1\n A-tail\n--- a/b.c\n+++ b/b.c\n@@ -1,2 +1,3 @@\n B-old\n+RIGHT2\n B-tail\n' > "$R/ab.diff"
 "$R_P2VI" -r "$R/ab.diff" > "$R/ab.sh"
-printf 'A-gone\nA-tail\n' > "$R/a.c"
-printf 'B-gone\nB-tail\n' > "$R/b.c"
+# (both context lines are gone: either one alone would still place the add)
+printf 'A-gone\nA-end\n' > "$R/a.c"
+printf 'B-gone\nB-end\n' > "$R/b.c"
 ab_log=$( cd "$R" && VI="$VI" QF2=1 sh ab.sh 2>&1 )
 if printf '%s\n' "$ab_log" | grep -q '^FAIL a\.c:1:m1$' &&
    printf '%s\n' "$ab_log" | grep -q '^FAIL b\.c:1:m1$' &&
-   [ "$(cat "$R/a.c")" = "$(printf 'A-gone\nA-tail')" ] &&
-   [ "$(cat "$R/b.c")" = "$(printf 'B-gone\nB-tail')" ]; then
+   [ "$(cat "$R/a.c")" = "$(printf 'A-gone\nA-end')" ] &&
+   [ "$(cat "$R/b.c")" = "$(printf 'B-gone\nB-end')" ]; then
 	ok "placement: duplicate marks retain distinct file locations"
 else
 	fail "placement: duplicate marks retain distinct file locations"
@@ -3119,6 +3120,90 @@ else
 fi
 
 fi
+
+echo ""
+echo "=== Exact anchor loop tests ==="
+
+# $1=name $2=-U $3=orig $4=new $5=input $6=result $7=expected OK/FAIL lines
+# (all contents through printf; script and -e replay have to agree)
+check_loop() {
+	mkdir -p "$TMPDIR/L"
+	printf "$3" > "$TMPDIR/L/o"; printf "$4" > "$TMPDIR/L/n"
+	printf "$6" > "$TMPDIR/L/want"
+	diff -U"$2" --label a/f --label b/f "$TMPDIR/L/o" "$TMPDIR/L/n" > "$TMPDIR/L/d" || true
+	./patch2vi -r "$TMPDIR/L/d" > "$TMPDIR/L/s.sh"
+	printf "$5" > "$TMPDIR/L/f"
+	local log="$(cd "$TMPDIR/L" && DBG1=1 VI="$VI" sh ./s.sh 2>&1 |
+		tr -d '\r' | grep -E '^(OK|FAIL)' | tr '\n' '|' || true)"
+	cp "$TMPDIR/L/f" "$TMPDIR/L/got"
+	printf "$5" > "$TMPDIR/L/f"
+	(cd "$TMPDIR/L" && "$OLDPWD/patch2vi" -e s.sh > /dev/null 2>&1) || true
+	if cmp -s "$TMPDIR/L/got" "$TMPDIR/L/want" && [ "$log" = "$7" ] &&
+	   cmp -s "$TMPDIR/L/f" "$TMPDIR/L/want"; then
+		ok "loop: $1"
+	else
+		fail "loop: $1"
+		echo "    log=[$log] want=[$7]"
+		echo "    sh=[$(tr '\n' '|' < "$TMPDIR/L/got")]"
+		echo "    -e=[$(tr '\n' '|' < "$TMPDIR/L/f")]"
+	fi
+}
+dup='x1\na\nb\nc\nD\nx\ny\nz\nq\nw\ne\nr\nx2\na\nb\nc\n'
+check_loop "a 4th context line resolves a duplicate" 4 \
+	"${dup}D\nx\ny\nz\n" "${dup}N\nx\ny\nz\n" \
+	"${dup}D\nx\ny\nz\n" "${dup}N\nx\ny\nz\n" ''
+check_loop "2nd post line drifted, duplicate above" 3 \
+	'p1\np2\nD\ns1\ns2\n' 'p1\np2\nN\ns1\ns2\n' \
+	'D\ns1\nx\np1\np2\nD\ns1\nXX\n' 'D\ns1\nx\np1\np2\nN\ns1\nXX\n' \
+	'OK f:3:a1 +2-0|'
+check_loop "1st post line drifted, duplicate above" 3 \
+	'p1\np2\nD\ns1\n' 'p1\np2\nN\ns1\n' \
+	'D\nx\np1\np2\nD\nXX\n' 'D\nx\np1\np2\nN\nXX\n' 'OK f:3:a1 +2-0|'
+check_loop "far pre line drifted, duplicate above" 3 \
+	'p1\np2\nD\ns1\n' 'p1\np2\nN\ns1\n' \
+	'D\nx\nXX\np2\nD\ns1\n' 'D\nx\nXX\np2\nN\ns1\n' 'OK f:3:a1 +2-1|'
+check_loop "all context drifted: deleted line alone" 3 \
+	'p1\nD\ns1\n' 'p1\nN\ns1\n' 'X\nxD\nD\nY\n' 'X\nxD\nN\nY\n' \
+	'OK f:2:a1 +1-1-0|'
+check_loop "deleted text drifted: pre alone" 3 \
+	'p1\np2\nD\nE\ns1\n' 'p1\np2\nN\ns1\n' \
+	'h\np1\np2\nD\nEE\ns1\n' 'h\np1\np2\nN\ns1\n' 'OK f:3:a4|'
+check_loop "deleted text and pre drifted: post alone" 3 \
+	'p1\np2\nD\nE\ns1\ns2\n' 'p1\np2\nN\ns1\ns2\n' \
+	'h\nq1\nq2\nD\nEE\ns1\ns2\n' 'h\nq1\nq2\nN\ns1\ns2\n' 'OK f:3:a5|'
+check_loop "add, pre drifted: post alone" 3 \
+	'p1\ns1\ns2\n' 'p1\nN\ns1\ns2\n' 'X\ns1\ns2\n' 'X\nN\ns1\ns2\n' \
+	'OK f:1:a1 +0-1|'
+check_loop "add, post on line 1: a miss, file untouched" 3 \
+	'p1\ns1\ns2\n' 'p1\nN\ns1\ns2\n' 's1\ns2\n' 's1\ns2\n' \
+	'FAIL f:1|FAIL f:1:m1|'
+check_loop "add, no pre: first post line alone is a miss" 3 \
+	'}\ns2\ns3\n' 'N\n}\ns2\ns3\n' 'h\n}\nX\nY\n' 'h\n}\nX\nY\n' \
+	'FAIL f:0|FAIL f:0:m1|'
+check_loop "change, no pre: whole post before its first line" 3 \
+	'D\nE\n}\ns2\ns3\n' 'N\n}\ns2\ns3\n' \
+	'h\n}\nD\nEE\n}\ns2\ns3\n' 'h\n}\nN\n}\ns2\ns3\n' 'OK f:1:a5|'
+check_loop "change, no pre: first post line alone is a miss" 3 \
+	'D\nE\n}\ns2\ns3\n' 'N\n}\ns2\ns3\n' \
+	'h\nD\nEE\n}\nX\n' 'h\nD\nEE\n}\nX\n' 'FAIL f:1|FAIL f:1:m1|'
+check_loop "add at the top of the file" 3 \
+	's1\ns2\n' 'N\ns1\ns2\n' 'h\ns1\ns2\n' 'h\nN\ns1\ns2\n' ''
+check_loop "delete the last line" 3 'a\nb\nc\n' 'a\nb\n' 'a\nb\nc\n' 'a\nb\n' ''
+check_loop "a group on the last line, the next one misses" 0 \
+	'a\nD\nb\nE\n' 'a\nb\n' 'E\na\nb\nD\n' 'E\na\nb\nD\n' \
+	'FAIL f:4|FAIL f:4:m2|'
+check_loop "repeated changes, whole file as context" 99 \
+	'x\nD\nx\nD\nx\nD\nx\nD\nx\n' 'x\nD\nx\nN\nx\nD\nx\nN\nx\n' \
+	'x\nD\nx\nD\nx\nD\nx\nD\nx\n' 'x\nD\nx\nN\nx\nD\nx\nN\nx\n' ''
+check_loop "repeated adds, whole file as context" 99 \
+	'}\n}\n}\n}\n' '}\nN\n}\nN\n}\nN\n}\n' \
+	'}\n}\n}\n}\n' '}\nN\n}\nN\n}\nN\n}\n' ''
+check_loop "context stops at the hunk boundary" 1 \
+	'a\nD\nb\nc\nd\nE\nf\n' 'a\nN\nb\nc\nd\nM\nf\n' \
+	'h\na\nD\nb\nc\nd\nE\nf\n' 'h\na\nN\nb\nc\nd\nM\nf\n' ''
+check_loop "blank context lines" 3 \
+	'\n\nD\n\n\n' '\n\nN\n\n\n' 'h\n\n\nD\n\n\n' 'h\n\n\nN\n\n\n' ''
+
 
 echo ""
 echo "=== Results ==="

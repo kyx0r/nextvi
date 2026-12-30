@@ -101,12 +101,16 @@ static void sb_printf(sbuf *sb, const char *fmt, ...)
 	sb->s_n += n;
 }
 
-/* f> anchor search strategies, one per pattern slot, tried strict-to-loose,
- * first match wins: NPAT exact ones (default_pat_lines), then the
+/* f> anchor search strategies, tried strict-to-loose, first match wins: the
+ * exact loop over all the context the diff has (pattern 1, emit_exact_loop;
+ * it covers what were patterns 1-3), the exact context-only patterns 4 and 5
+ * (default_pat_lines, up to 3 lines), then the
  * file-validated relaxed windows - fuzz (gen_fuzz_windows), the :grp-capture
  * window 7 (gen_grp_window) and the straddle windows 8 and 9 (gen_win_window,
  * skip 0 and 1). */
 #define NPAT 5
+#define LOOP_PID 1	/* pattern id and capture tag of the exact loop */
+#define CTX_CAP 3	/* context lines the patterns after the loop use */
 #define NFUZZ 1   /* max file-validated fuzzed candidates per group (loosest kept) */
 #define NGRP 1    /* file-validated :grp-capture window (TEXT.*? + last captured) */
 #define NWIN 1    /* file-validated "top.*(bottom)" straddle window (pattern 8) */
@@ -126,7 +130,7 @@ static void sb_printf(sbuf *sb, const char *fmt, ...)
  * pick their own. emit_search_setup writes the form each implies:
  *   0  "%f>" over the find register cache - the buffer yanked once after open,
  *      where the whole file is one string, so a multi-line window's newlines
- *      are visible to the regex; f+ resumes one char past the previous match.
+ *      are visible to the regex.
  *   1  ".,$f>" over the live buffer from the current line's first column, with
  *      ^...$ per-line anchors to disambiguate repeated text ("fr" drops the
  *      cache for the search, "fr 98" puts it back).
@@ -858,6 +862,14 @@ static void sq_path(const char *s)
  * takes the last record. A gate's answer, which has to outlive the next
  * block's scans, is recorded under the block's own register number instead.
  */
+/* the exact loop's state, rewritten by every group (emit_exact_loop) */
+#define REG_PRE    222	/* leading context still in the window */
+#define REG_DEL    223	/* deleted lines */
+#define REG_POST   224	/* following context still in the window */
+#define REG_OFF    225	/* offset expression, match start to target */
+#define REG_PASS2  226	/* loop body: drop pre lines, then post lines */
+#define REG_PASS1  227	/* loop body: drop post lines */
+#define REG_PATH   228	/* the OK report, if the window was not whole */
 #define REG_APPLIED   229	/* the applied set, i.e. $P2VI_PATCH */
 #define REG_FLAG_ANY  230	/* shared any-origin-fired register */
 #define REG_SEC_BASE  231	/* per-compat-block section registers: base+k */
@@ -1029,8 +1041,10 @@ static void emit_change(sbuf *out, int from, int to, char **texts, int ntexts)
  * (fr 98) right after the file opens, so every group's search runs against a
  * cache that stays byte-identical to the buffer - nothing is edited in this
  * phase. Each group records its target line in a line mark ("+<off>m <id>") and
- * gets up to NSEARCH fallback patterns, strict to loose, first match wins
- * (emit_fallback_chain). ABS-strategy groups mark their original line number
+ * is searched for by the exact loop (emit_exact_loop), then by the fallback
+ * patterns, strict to loose, first match wins (emit_fallback_chain). The cursor
+ * then moves below what the group claimed, so groups resolve in patch order and
+ * never inside one another. ABS-strategy groups mark their original line number
  * as-is: the buffer is still pristine, so no line-delta correction is needed.
  *
  * Phase 2 (commit). Edits address the marks ('0c, '0d, '0,#+Nc, '0s/../../,
@@ -1071,8 +1085,8 @@ static void emit_reg_call(sbuf *out, int reg, int deep)
  * a mark alone names no stream.
  * phase selects the report register, whose definedness is the DBG<n> switch
  * and whose chain ends in the phase's INTR and QF<n> calls.
- * ids[0..nids) are the capture tags of a fallback chain - every pattern
- * variant in phase 1, every substitute rung in phase 2 - ORed into one DNF
+ * ids[0..nids) are capture tags - LOOP_PID in phase 1, every substitute rung of
+ * a chain in phase 2 - ORed into one DNF
  * expression prefixing the conditional, so it branches on those recorded
  * statuses instead of the last command's and the inverted branch fires only
  * if all of them failed. */
@@ -1102,10 +1116,10 @@ static void emit_err_check(sbuf *out, int phase, int line, int mark_id,
 
 
 /* Everything a search of the given mode needs before its f> argument, plus
- * the verb itself. lvl is the caller's separator nesting depth, first
- * selects f> over f+; a global mode-3 window always forces f>, since it
- * restarts from the reset top. */
-static void emit_search_setup(sbuf *out, int mode, int first, int lvl)
+ * the verb itself. lvl is the caller's separator nesting depth. Always
+ * f>, never f+: the cursor sits on the first line no earlier group claimed,
+ * which may itself be the match. */
+static void emit_search_setup(sbuf *out, int mode, int lvl)
 {
 	int g3 = mode == 3;
 	if (g3) {
@@ -1123,9 +1137,9 @@ static void emit_search_setup(sbuf *out, int mode, int first, int lvl)
 		emit_esc_sep(out, lvl);
 		sb_str(out, "fr");
 		emit_esc_sep(out, lvl);
-		sb_str(out, first ? ".,$f> " : ".,$f+ ");
+		sb_str(out, ".,$f> ");
 	} else
-		sb_str(out, (g3 || first) ? "%f> " : "%f+ ");
+		sb_str(out, "%f> ");
 }
 
 /* The f> argument of a phase-1 search: the pattern's lines joined by newlines.
@@ -1163,45 +1177,6 @@ static void sb_pat_lines(sbuf *out, char **lines, int nlines, int pre_escaped,
 		sb_chr(out, '\n');
 }
 
-/* The lone-pattern phase-1 search: setup and f>, the pattern (sb_pat_lines,
- * at the top level's one escape layer), the error check, then "+<offset>m
- * <mark_id>" to mark the target without moving the cursor. */
-static void emit_search(sbuf *out, char **anchors, int nanchors,
-			int offset, int mark_id,
-			int target_line, int pre_escaped, int first, int mode)
-{
-	int single = mode == 1;
-	int g3 = mode == 3;
-	int grp = mode == 2 || g3;
-	emit_search_setup(out, mode, first, 0);
-	sb_pat_lines(out, anchors, nanchors, pre_escaped, 1);
-	EMIT_SEP(out);
-	emit_err_check(out, 1, target_line, -1, NULL, 0);
-	if (grp) {
-		/* reset the search group. Must come AFTER the error check:
-		 * grp 0 succeeds and would otherwise overwrite xpret, masking
-		 * a failed f> search from the ??! check above. */
-		sb_str(out, "grp 0");
-		EMIT_SEP(out);
-	}
-	if (single) {
-		sb_str(out, "fr 98");
-		EMIT_SEP(out);
-	}
-	EMIT_LB(out);
-	EMIT_SEP(out);
-	if (offset)
-		sb_printf(out, "%+d", offset);
-	sb_printf(out, "m %d", mark_id);
-	EMIT_SEP(out);
-	if (g3) {
-		/* restore the cursor saved before the global search so the next
-		 * group's incremental search continues from the same position */
-		sb_printf(out, "'%d", WIN_SAVE_MARK);
-		EMIT_SEP(out);
-	}
-}
-
 /* The next free line mark id, skipping the ids the editor rewrites itself:
  * <'> <*> <[> <]> <`>. */
 static int next_mark_id(int *n)
@@ -1224,8 +1199,11 @@ typedef struct group_s {
 	int nanchors;            /* count of anchor lines */
 	char *follow_ctx;        /* first following context line */
 	int follow_offset;       /* lines from first change to follow_ctx */
-	char **post_ctx;         /* post-change context lines (up to 3) */
-	int npost_ctx;
+	char **pre_ctx;          /* all leading context lines in the hunk */
+	int npre;
+	char **post_ctx;         /* all following context lines in the hunk */
+	int npost;
+	int npost_ctx;           /* npost, up to CTX_CAP */
 	int has_line_diff;       /* whether find_line_diff() succeeded */
 	char *ld_old_text;       /* expanded diff text for s// */
 	char *ld_new_text;       /* expanded replacement text for s// */
@@ -1269,17 +1247,14 @@ typedef struct {
 } pat_spec_t;
 
 /* Default (non-edited) lines for fallback pattern pi, strict to loose:
- *   0 = whole hunk (pre-ctx + deleted + following ctx)
- *   1 = deleted + following ctx: pre-context ambiguous, trailing not
- *   2 = deleted lines only
+ *   0 = whole hunk (pre-ctx + deleted + following ctx), only as the base
+ *       the fuzz window relaxes; the exact search is emit_exact_loop's
  *   3 = top context only (the historical single pattern)
  *   4 = following ctx only: the whole hunk region is volatile but the line
  *       after it is a stable landmark
- * The deletion-rooted slots (1, 2) outrank the context-rooted ones (3, 4): they
- * land on the text the patch expects to remove (off = 0), while a context match
- * trusts that nothing drifted between the anchor and the hunk.
- * 1 and 4 need deleted lines and return 0 for a pure add; redundant slots (no
- * following context makes 1 == 2, 4 empty) are dropped by the caller's dedup.
+ * The context-rooted slots (3, 4) trust that nothing drifted between the
+ * anchor and the hunk, so they run after the loop, whose windows hold the
+ * deleted text. 4 needs deleted lines and returns 0 for a pure add.
  * raw[] takes borrowed pointers; *off = lines from match start to target. */
 static int default_pat_lines(group_t *g, int pi, char **raw, int *off)
 {
@@ -1287,28 +1262,6 @@ static int default_pat_lines(group_t *g, int pi, char **raw, int *off)
 	int has_del = g->ndel > 0 && !(g->ndel == 1 && !g->del_texts[0][0]);
 	int has_post = g->npost_ctx > 0 || (g->follow_ctx && g->follow_ctx[0]);
 	*off = 0;
-	if (pi == 2) {
-		if (!has_del)
-			return 0;
-		for (int i = 0; i < g->ndel; i++)
-			raw[n++] = g->del_texts[i];
-		return n;
-	}
-	if (pi == 1) {
-		/* deleted lines + following ctx; match starts on the first
-		 * deleted line, which is the target (off = 0). Only distinct
-		 * from strategy 2 when following context exists. */
-		if (!has_del || !has_post)
-			return 0;
-		for (int i = 0; i < g->ndel; i++)
-			raw[n++] = g->del_texts[i];
-		if (g->npost_ctx > 0)
-			for (int i = 0; i < g->npost_ctx; i++)
-				raw[n++] = g->post_ctx[i];
-		else
-			raw[n++] = g->follow_ctx;
-		return n;
-	}
 	if (pi == 4) {
 		/* following ctx only; the post context sits g->ndel lines
 		 * below the first deleted line (the target), since the
@@ -1329,10 +1282,11 @@ static int default_pat_lines(group_t *g, int pi, char **raw, int *off)
 			for (int i = 0; i < g->nanchors; i++)
 				raw[n++] = g->anchors[i];
 			*off = g->nanchors - 1 + g->anchor_offset;
-		} else if (g->follow_ctx && g->follow_ctx[0]) {
-			raw[n++] = g->follow_ctx;
-			*off = -(g->follow_offset);
-		} else if (g->ndel > 0 && g->del_texts[0][0]) {
+		} else if (g->ndel > 0 && g->del_texts[0][0] &&
+			   !(g->follow_ctx && g->follow_ctx[0])) {
+			/* no context at all: the first deleted line. With
+			 * following context slot 4 is the stricter search;
+			 * its first line alone would match anywhere */
 			raw[n++] = g->del_texts[0];
 		}
 		return n;
@@ -1723,21 +1677,138 @@ static void free_extra_windows(winset_t *ws)
 			free_fuzz_windows(&ws->w[i], 1);
 }
 
-/* Phase 1 fallback chain: every pattern nested into one ? conditional, chained
- * with escaped separators, first match wins. Per pattern n (capture tag n):
- *   %f> <pat>\:<n>??\:<n>??[+off]m <id>\\\:<220>reg p OK <loc>:a<n>\\\:%@215:1q\:
- * (the OK report only on fallback blocks, n >= 1). The search's status is
- * captured into tag <n>; on success that branch marks the target and 1q
- * short-circuits out. After the last block a single <0;1;..>??! DNF check over
- * all tags reports the failure.
+/* Whether the window of the last a pre-ctx lines, the deleted lines and the
+ * first b following ones is worth searching for. Blank lines match anywhere,
+ * and a pure add has only context to go by: once its leading lines are gone it
+ * keeps CTX_CAP following ones, leaving the rest to the validated windows. */
+static int exact_win_ok(group_t *g, int a, int b)
+{
+	if (!g->ndel && !a && b < MIN(g->npost, CTX_CAP))
+		return 0;
+	for (int i = g->npre - a; i < g->npre; i++)
+		if (g->pre_ctx[i][0])
+			return 1;
+	for (int i = 0; i < g->ndel; i++)
+		if (g->del_texts[i][0])
+			return 1;
+	for (int i = 0; i < b; i++)
+		if (g->post_ctx[i][0])
+			return 1;
+	return 0;
+}
+
+/* Load a loop register with lines as a regex, every line newline-terminated.
+ * "Nreg" with no argument would select the default register instead, so no
+ * lines takes a placeholder; the trims need the register to exist. */
+static void emit_ctx_reg(sbuf *out, int reg, char **lines, int n)
+{
+	sb_printf(out, "%dreg ", reg);
+	for (int i = 0; i < n; i++) {
+		char *e = escape_regex(lines[i]);
+		sb_exarg(out, e);
+		sb_chr(out, '\n');
+		free(e);
+	}
+	if (!n) {
+		sb_chr(out, 'x');
+		EMIT_SEP(out);
+		sb_printf(out, "s/x//%d", reg);
+	}
+	EMIT_SEP(out);
+}
+
+/*
+ * Pattern 1: the exact search, a loop that starts from the whole hunk and
+ * drops one context line per miss, first match wins.
+ *   pass 1 keeps the leading context whole and drops following lines from the
+ *          back, down to pre + deleted
+ *   pass 2 reloads the following context and drops leading lines from the
+ *          front; once none are left it drops following lines from the back,
+ *          down to the deleted lines alone
+ * Part of one side together with part of the other is never tried: covering
+ * that takes a search per combination.
+ *
+ * REG_OFF is the offset from match start to target and the path taken in one:
+ * it starts at the leading line count and collects "-1" per leading line
+ * dropped and "-0" per following line dropped. The m command evaluates it, and
+ * DBG1=1 prints it when anything was dropped: "OK f.c:120:a1 +3-0" is pass 1
+ * short of one line, "+3-1-1" pass 2 short of two.
+ *
+ * LOOP_PID is captured again after the mark: a pure add found by its following
+ * lines at the top of the file has no line above to mark, which has to count
+ * as a miss. The loop bodies are shared (emit_loop_bodies).
+ */
+static void emit_exact_loop(sbuf *out, group_t *g, int target_line)
+{
+	int np = g->npre, ns = g->npost;
+	int off = np - (!g->ndel && !g->insert_i);
+	int n1 = 1, n2 = 0;
+	while (n1 <= ns && exact_win_ok(g, np, ns - n1))
+		n1++;
+	while (n2 < np && exact_win_ok(g, np - 1 - n2, ns))
+		n2++;
+	if (np && n2 == np)
+		while (n2 < np + ns && exact_win_ok(g, 0, ns - 1 - (n2 - np)))
+			n2++;
+
+	EMIT_LB(out);
+	EMIT_SEP(out);
+	emit_ctx_reg(out, REG_PRE, g->pre_ctx, np);
+	emit_ctx_reg(out, REG_DEL, g->del_texts, g->ndel);
+	emit_ctx_reg(out, REG_POST, g->post_ctx, ns);
+	sb_printf(out, "%dreg %+d", REG_OFF, off);
+	EMIT_SEP(out);
+	sb_printf(out, "%dreg p OK %s:%d:a%d ", REG_MSG,
+		  cur_file_path ? cur_file_path : "?", target_line, LOOP_PID);
+	EMIT_SEP(out);
+	sb_str(out, "2sc %");
+	EMIT_SEP(out);
+	sb_printf(out, "%d?! %%@%d", n1, REG_PASS1);
+	EMIT_SEP(out);
+	if (n2) {
+		/* registers are written while % is inert */
+		sb_str(out, "2sc!");
+		EMIT_SEP(out);
+		if (ns)
+			emit_ctx_reg(out, REG_POST, g->post_ctx, ns);
+		sb_printf(out, "%d?" "?!%dreg %+d-1", LOOP_PID, REG_OFF, off);
+		EMIT_ESCSEP(out);
+		sb_printf(out, "s/[^\n]*\n//%d", REG_PRE);
+		EMIT_SEP(out);
+		sb_str(out, "2sc %");
+		EMIT_SEP(out);
+		sb_printf(out, "%d?" "?!%d?! %c%%@%d", LOOP_PID, n2,
+			  dyn_esc ? dyn_esc : '\\', REG_PASS2);
+		EMIT_SEP(out);
+	}
+	sb_printf(out, "%d?" "?.%%@%dm %d", LOOP_PID, REG_OFF, g->mark_id);
+	EMIT_SEP(out);
+	sb_printf(out, "%d?" "?", LOOP_PID);
+	EMIT_SEP(out);
+	sb_printf(out, "%d?" "?%dreg+ %%@%d", LOOP_PID, REG_MSG, REG_OFF);
+	EMIT_ESCSEP(out);
+	sb_printf(out, "? %c%%@%d", dyn_esc ? dyn_esc : '\\', REG_PATH);
+	EMIT_SEP(out);
+	sb_str(out, "2sc!");
+	EMIT_SEP(out);
+	EMIT_LB(out);
+	EMIT_SEP(out);
+}
+
+/* Phase 1 fallback chain, run when the exact loop missed (<LOOP_PID>??!):
+ * every pattern nested into that one conditional, chained with escaped
+ * separators, first match wins. Per pattern n (capture tag n):
+ *   %f> <pat>\:<n>??\:<n>??[+off]m <id>\\\:1??\\\:<220>reg p OK <loc>:a<n>\\\:%@215:1q\:
+ * The search's status is captured into tag <n>; on success that branch marks the target and 1q
+ * short-circuits out. A success also sets LOOP_PID, the one tag the caller's
+ * error check and cursor move read.
  * Each attempt carries its mode's setup and the teardown it implies: mode 1
  * restores the register cache ("fr 98") on both paths, modes 2 and 3 reset the
  * search group, mode 3 restores the saved cursor before the conditional 1q. */
 static void emit_fallback_chain(sbuf *out, pat_spec_t *ps, int nps,
-				int mark_id, int target_line, int first)
+				int mark_id, int target_line)
 {
-	int pids[NSEARCH];
-	sb_chr(out, '?');
+	sb_printf(out, "%d?" "?!", LOOP_PID);
 	for (int n = 0; n < nps; n++) {
 		int m1 = ps[n].mode == 1;
 		int g3 = ps[n].mode == 3;
@@ -1751,7 +1822,7 @@ static void emit_fallback_chain(sbuf *out, pat_spec_t *ps, int nps,
 		/* the mode's own setup, one escape level deeper than a
 		 * top-level search; a mode-1 attempt's "fr 98" below puts the
 		 * register cache back for the attempts after it */
-		emit_search_setup(out, ps[n].mode, first, 1);
+		emit_search_setup(out, ps[n].mode, 1);
 		/* one ex_arg layer deeper than a top-level search: the whole
 		 * f> sits inside the ? conditional's argument */
 		sb_pat_lines(out, ps[n].lines, ps[n].nlines,
@@ -1777,16 +1848,17 @@ static void emit_fallback_chain(sbuf *out, pat_spec_t *ps, int nps,
 		if (ps[n].offset)
 			sb_printf(out, "%+d", ps[n].offset);
 		sb_printf(out, "m %d", mark_id);
-		/* fallback (non-primary) match: with DBG1=1 the OK chain is
-		 * defined and reports which anchor resolved the group */
-		if (n) {
-			EMIT_ESC3SEP(out);
-			sb_printf(out, "%dreg p OK %s:%d:a%d", REG_MSG,
-				  cur_file_path ? cur_file_path : "?",
-				  target_line, ps[n].pid);
-			EMIT_ESC3SEP(out);
-			emit_reg_call(out, REG_OK1, 1);
-		}
+		/* the group is resolved, whichever pattern did it */
+		EMIT_ESC3SEP(out);
+		sb_printf(out, "%d?" "?", LOOP_PID);
+		/* with DBG1=1 the OK chain is defined and reports which
+		 * anchor resolved the group */
+		EMIT_ESC3SEP(out);
+		sb_printf(out, "%dreg p OK %s:%d:a%d", REG_MSG,
+			  cur_file_path ? cur_file_path : "?",
+			  target_line, ps[n].pid);
+		EMIT_ESC3SEP(out);
+		emit_reg_call(out, REG_OK1, 1);
 		if (m1) {
 			/* restore the register cache on the success path,
 			 * before 1q quits out of the chain */
@@ -1822,11 +1894,6 @@ static void emit_fallback_chain(sbuf *out, pat_spec_t *ps, int nps,
 		}
 	}
 	EMIT_SEP(out);
-	EMIT_LB(out);
-	EMIT_SEP(out);
-	for (int n = 0; n < nps; n++)
-		pids[n] = ps[n].pid;
-	emit_err_check(out, 1, target_line, -1, pids, nps);
 	EMIT_LB(out);
 	EMIT_SEP(out);
 }
@@ -2663,7 +2730,13 @@ static void build_file_groups(file_patch_t *fp)
 		char *ctx_ring[3] = {NULL, NULL, NULL};
 		int ctx_line_ring[3] = {0, 0, 0};
 		int ctx_count = 0;
+		int ctx_start = i;
 		while (i < fp->nops && fp->ops[i].type == 'c') {
+			/* lines of the hunk before are not adjacent */
+			if (fp->ops[i].hunk_lo != fp->ops[ctx_start].hunk_lo) {
+				ctx_start = i;
+				ctx_count = 0;
+			}
 			last_ctx_line = fp->ops[i].oline;
 			ctx_ring[0] = ctx_ring[1];
 			ctx_line_ring[0] = ctx_line_ring[1];
@@ -2676,6 +2749,16 @@ static void build_file_groups(file_patch_t *fp)
 		}
 		if (i >= fp->nops)
 			break;
+		if (ctx_count && fp->ops[ctx_start].hunk_lo != fp->ops[i].hunk_lo) {
+			ctx_count = 0;
+			last_ctx_line = 0;
+		}
+		if (rel && ctx_count) {
+			g->pre_ctx = emalloc(ctx_count * sizeof(char*));
+			g->npre = ctx_count;
+			for (int j = 0; j < ctx_count; j++)
+				g->pre_ctx[j] = fp->ops[ctx_start + j].text;
+		}
 
 		if (last_ctx_line) {
 			int first_change_line = fp->ops[i].oline;
@@ -2731,26 +2814,28 @@ static void build_file_groups(file_patch_t *fp)
 
 		/* The first following context line, and its distance to the
 		 * first change: the pattern's trailing anchor. */
-		if (i < fp->nops && fp->ops[i].type == 'c') {
+		if (i < fp->nops && fp->ops[i].type == 'c' &&
+		    fp->ops[i].hunk_lo == g->hunk_lo) {
 			g->follow_ctx = fp->ops[i].text;
 			int first_change_line = g->del_start ? g->del_start : g->add_after + 1;
 			g->follow_offset = fp->ops[i].oline - first_change_line;
 		}
 
-		/* Relative mode keeps up to three following context lines on
-		 * top of follow_ctx: absolute line numbers need no context,
+		/* Relative mode keeps every following context line on top of
+		 * follow_ctx: absolute line numbers need no context,
 		 * search patterns do. */
 		if (rel && (g->del_start || g->nadd)) {
-			int post_cap = 3;
 			int post_avail = 0;
 			int pi = i;
-			while (pi < fp->nops && fp->ops[pi].type == 'c' && post_avail < post_cap) {
+			while (pi < fp->nops && fp->ops[pi].type == 'c' &&
+			       fp->ops[pi].hunk_lo == g->hunk_lo) {
 				post_avail++;
 				pi++;
 			}
 			if (post_avail > 0) {
 				g->post_ctx = emalloc(post_avail * sizeof(char*));
-				g->npost_ctx = post_avail;
+				g->npost = post_avail;
+				g->npost_ctx = MIN(post_avail, CTX_CAP);
 				for (int j = 0; j < post_avail; j++)
 					g->post_ctx[j] = fp->ops[i + j].text;
 			}
@@ -2792,6 +2877,7 @@ static void free_group(group_t *g)
 {
 	free(g->del_texts);
 	free(g->add_texts);
+	free(g->pre_ctx);
 	free(g->post_ctx);
 	free(g->ld_old_text);
 	free(g->ld_new_text);
@@ -2820,7 +2906,6 @@ static void gen_group_segments(file_patch_t *fp)
 	 * being the global searches' cursor scratch. Ids restart per file per
 	 * section; emit_file_body unsets the buffer's marks first. */
 	int next_id = WIN_SAVE_MARK + 1;
-	int first_search = 1;
 	for (int gi = 0; gi < ngroups; gi++) {
 		group_t *g = &groups[gi];
 		g->mark_id = -1;
@@ -2852,6 +2937,11 @@ static void gen_group_segments(file_patch_t *fp)
 			goto ph1_done;
 		}
 
+		if (!g->del_start && g->nadd && g->add_after <= 0)
+			g->insert_i = 1;
+		g->mark_id = next_mark_id(&next_id);
+		emit_exact_loop(out, g, target_line);
+
 		/* The fallback list: the default patterns, then the
 		 * file-validated relaxed windows. Duplicates dropped. */
 		pat_spec_t ps[NSEARCH];
@@ -2860,11 +2950,18 @@ static void gen_group_segments(file_patch_t *fp)
 		char **raw = emalloc(NPAT * slot_sz * sizeof(char *));
 		winset_t ws;           /* owned relaxed windows */
 		memset(&ws, 0, sizeof(ws));
-		for (int pi = 0; pi < NPAT; pi++) {
+		for (int pi = 3; pi < NPAT; pi++) {
 			char **slot = raw + pi * slot_sz;
 			int doff;
 			int n = default_pat_lines(g, pi, slot, &doff);
 			if (!n)
+				continue;
+			/* skip what the loop already searched for: a pure
+			 * add's whole context on one side, or the only
+			 * deleted line */
+			if (!g->ndel && g->npre && slot[0] == g->pre_ctx[0])
+				continue;
+			if (g->ndel == 1 && slot[0] == g->del_texts[0])
 				continue;
 			ps[nps].lines = slot;
 			ps[nps].nlines = n;
@@ -2897,33 +2994,29 @@ static void gen_group_segments(file_patch_t *fp)
 		nps = w;
 
 		/* Pure insert: the mark lands on the line to append after. */
-		if (!g->del_start && g->nadd) {
-			if (g->add_after <= 0)
-				g->insert_i = 1;
-			else
-				for (int pi = 0; pi < nps; pi++)
-					if (!ps[pi].off_final)
-						ps[pi].offset -= 1;
-		}
+		if (!g->del_start && !g->insert_i)
+			for (int pi = 0; pi < nps; pi++)
+				if (!ps[pi].off_final)
+					ps[pi].offset -= 1;
 
-		g->mark_id = next_mark_id(&next_id);
-		if (nps == 0) {
-			/* No usable anchor: mark the absolute line */
-			sb_printf(out, "%dm %d",
-				  target_line > 0 ? target_line : 1, g->mark_id);
+		if (nps)
+			emit_fallback_chain(out, ps, nps, g->mark_id, target_line);
+		int tag = LOOP_PID;
+		emit_err_check(out, 1, target_line, -1, &tag, 1);
+		/* Resume below what this group claimed: past its deleted lines,
+		 * or past the line a pure add appends after. An earlier start
+		 * could match a duplicate inside this group's own context. A
+		 * miss leaves the cursor where it was, and with no line
+		 * below it goes to the end of the last one. */
+		if (gi + 1 < ngroups) {
+			sb_printf(out, "%d?" "?'%d+%d;0", LOOP_PID, g->mark_id,
+				  g->ndel ? g->ndel : !g->insert_i);
+			EMIT_ESCSEP(out);
+			sb_str(out, "?" "?!$;$");
 			EMIT_SEP(out);
-			free_extra_windows(&ws);
-			free(raw);
-			goto ph1_done;
 		}
-		if (nps == 1)
-			emit_search(out, ps[0].lines, ps[0].nlines,
-				    ps[0].offset, g->mark_id, target_line,
-				    ps[0].pre_escaped, first_search, ps[0].mode);
-		else
-			emit_fallback_chain(out, ps, nps, g->mark_id,
-					    target_line, first_search);
-		first_search = 0;
+		EMIT_LB(out);
+		EMIT_SEP(out);
 		free_extra_windows(&ws);
 		free(raw);
 ph1_done:
@@ -3033,7 +3126,10 @@ static void emit_file_body(sbuf *out, file_patch_t *fp, int buf, int cache)
 		EMIT_SEP(out);
 	}
 	if (cache) {
+		/* an earlier section's edits leave the cursor anywhere */
 		sb_str(out, "%ya 98");
+		EMIT_SEP(out);
+		sb_str(out, "1;0");
 		EMIT_SEP(out);
 	}
 	cur_file_path = fp->path;
@@ -3049,6 +3145,34 @@ static void emit_file_body(sbuf *out, file_patch_t *fp, int buf, int cache)
  * report does. The redirect is switched off again right after ("pr" with no
  * argument toggles), leaving the log the only state the site keeps. */
 static void emit_qf2_assert(sbuf *out);
+
+/* One loop body: search for the window, record the status, on a miss trim one
+ * line, and return the status. The match has to start a line: ^ holds only
+ * where the search starts, the lookbehind after any newline. */
+static void emit_loop_body(sbuf *out, int reg, int pre)
+{
+	int lvl = 3;
+	sb_printf(out, "%dreg %%f> (^|(?>^\n))%%@%d%%@%d%%@%d", reg,
+		  REG_PRE, REG_DEL, REG_POST);
+	EMIT_ESCSEP(out);
+	sb_printf(out, "%d?" "?", LOOP_PID);
+	EMIT_ESCSEP(out);
+	sb_printf(out, "%d?" "?!", LOOP_PID);
+	if (pre) {
+		sb_printf(out, "s/[^\n]*\n//%d", REG_PRE);
+		EMIT_ESC3SEP(out);
+		sb_printf(out, "?" "?%dreg+ -1", REG_OFF);
+		EMIT_ESC3SEP(out);
+		sb_str(out, "?" "?!");
+		lvl = 7;
+	}
+	sb_printf(out, "s/[^\n]*\n$//%d", REG_POST);
+	emit_esc_sep(out, lvl);
+	sb_printf(out, "?" "?%dreg+ -0", REG_OFF);
+	EMIT_ESCSEP(out);
+	sb_printf(out, "%d?" "?" "?", LOOP_PID);
+	EMIT_SEP(out);
+}
 
 static void emit_reg_defaults(sbuf *out)
 {
@@ -3070,6 +3194,17 @@ static void emit_reg_defaults(sbuf *out)
 	sb_printf(out, "%dreg vis 2", REG_QF2A);
 	EMIT_ESCSEP(out);
 	sb_str(out, "q!1");
+	EMIT_SEP(out);
+	emit_loop_body(out, REG_PASS1, 0);
+	emit_loop_body(out, REG_PASS2, 1);
+	/* a digit then "-" in the offset: the loop dropped something */
+	sb_printf(out, "%dreg fr %d", REG_PATH, REG_OFF);
+	EMIT_ESCSEP(out);
+	sb_str(out, "f> [0-9]-");
+	EMIT_ESCSEP(out);
+	sb_printf(out, "?" "?%%@%d", REG_OK1);
+	EMIT_ESCSEP(out);
+	sb_str(out, "fr 98");
 	EMIT_SEP(out);
 	/* the default assert, the same one a -C block restores */
 	emit_qf2_assert(out);
@@ -6719,7 +6854,7 @@ static void emit_compat_tail(void)
 static void usage(const char *prog, int err)
 {
 	FILE *f = err ? stderr : stdout;
-	fprintf(f, "Patch2vi-2.1 Usage:\n\n"
+	fprintf(f, "Patch2vi-3.0 Usage:\n\n"
 		"%s [-arh] [-o FILE] [input.patch]\n"
 		"%s -e script.sh [script2.sh...]\n"
 		"%s [-ar]I [nextvi-opts...]\n"
