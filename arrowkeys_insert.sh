@@ -23,107 +23,111 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: led.c vi.c
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1211reg ? %@221'\
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+$//224??225reg+ -01???226reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+//222??225reg+ -1??!s/[^
+]*
+$//224??225reg+ -01???228reg fr 225f> [0-9]-??%@215fr 98211reg ? %@221'\
 "${DBG1:+213reg ? %@217? %@210215reg ? %@220}\
 ${DBG2:+ya!214ya!216}\
 ${QF1:+210reg vis 2q!1}\
 ${QF2:+ya!221}\
 ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! |:vis 3q1}"\
-'fr 98b0m!%ya 98?0?
-%f> static sbuf \*suggestsb;
+'fr 98b0m!%ya 981;00?
+222reg static sbuf \*suggestsb;
 static sbuf \*acsb;
 static sbuf \*extsb;
-
+223reg xs/x//223224reg 
 static int search\(const char \*pattern, int l\)
-\{1??0?
-1??+2m 11q0?
-%f> static sbuf \*suggestsb;
-static sbuf \*acsb;
-static sbuf \*extsb;4??0?
-4??+2m 1220reg p OK led.c:3:a42sc %? %@2152sc!1q0?
+\{
+225reg +2220reg p OK led.c:3:a1 2sc %4?! %@2272sc!224reg 
+static int search\(const char \*pattern, int l\)
+\{
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+1??!0?
 grp 1%f> static sbuf \*suggestsb;.*?
 static sbuf \*acsb;.*?
 (static sbuf \*extsb;)7??0?
-grp 07??m 1220reg p OK led.c:3:a72sc %? %@2152sc!0?
-1;4;7??!219reg led.c:32sc %? %@2132sc!0?
-?0?
-%f+ }
+grp 07??m 11??220reg p OK led.c:3:a72sc %? %@2152sc!0?
+1??!219reg led.c:32sc %? %@2132sc!1??'\''1+1;0??!$;$0?
+222reg }
 
 static void led_printparts\(sbuf \*sb, int pre, int ps,
-	char \*post, int postn, int \*poff\)
-\{
+223reg 	char \*post, int postn, int \*poff\)
+224reg \{
 	if \(!xled\) \{
-		sbuf_nul4\(sb\)1??0?
-1??+3m 21q0?
-%f+ 	char \*post, int postn, int \*poff\)
-\{
+		sbuf_nul4\(sb\)
+225reg +3220reg p OK led.c:352:a1 2sc %4?! %@2272sc!224reg \{
 	if \(!xled\) \{
-		sbuf_nul4\(sb\)2??0?
-2??m 2220reg p OK led.c:352:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^	char \*post, int postn, int \*poff\)$3??0?
-3??m 2220reg p OK led.c:352:a32sc %? %@2152sc!fr 981qfr 980?
-%f+ }
+		sbuf_nul4\(sb\)
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> }
 
 static void led_printparts\(sbuf \*sb, int pre, int ps,4??0?
-4??+3m 2220reg p OK led.c:352:a42sc %? %@2152sc!1q0?
-%f+ \{
+4??+3m 21??220reg p OK led.c:352:a42sc %? %@2152sc!1q0?
+%f> \{
 	if \(!xled\) \{
 		sbuf_nul4\(sb\)5??0?
-5??-1m 2220reg p OK led.c:352:a52sc %? %@2152sc!1q0?
-%f+ }
+5??-1m 21??220reg p OK led.c:352:a52sc %? %@2152sc!1q0?
+%f> }
 
 ...t......d .........p..t.........b,..n.......int.ps.
 ...a..\*p........ ...t.......\*.o...
 \{
 ... \(..l.d. .
 ....u....l...b.6??0?
-6??+3m 2220reg p OK led.c:352:a62sc %? %@2152sc!1q0?
-grp 1%f+ }.*?
+6??+3m 21??220reg p OK led.c:352:a62sc %? %@2152sc!1q0?
+grp 1%f> }.*?
 .*?
 static void led_printparts\(sbuf \*sb, int pre, int ps,.*?
 (	char \*post, int postn, int \*poff\))7??0?
-grp 07??m 2220reg p OK led.c:352:a72sc %? %@2152sc!1q0?
+grp 07??m 21??220reg p OK led.c:352:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	while \(r > s && uc_kind\(uc_beg\(s, r - 1\)\) == kind\)
 		r = uc_beg\(s, r - 1\);
 	return r - s;.*(		return;)
 	}
 	int dir, off, pos, psn = sb->s_n;8??0?
-grp 08??-4m 2220reg p OK led.c:352:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 21??220reg p OK led.c:352:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	while \(r > s && uc_isspace\(\*r\)\)
 		r = uc_beg\(s, r - 1\);
 	kind = r > s \? uc_kind\(r\) : 0;.*(	int lncol = poff == &xoff \? vi_lncol : 0;)
 	sbuf_str\(sb, post\)
 	sbuf_nul4\(sb\)9??0?
-grp 09??-7m 2220reg p OK led.c:352:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg led.c:3522sc %? %@2132sc!0?
-?0?
-%f+ 	}
+grp 09??-7m 21??220reg p OK led.c:352:a92sc %? %@2152sc!'\''00?
+1??!219reg led.c:3522sc %? %@2132sc!1??'\''2+1;0??!$;$0?
+222reg 	}
 	if \(pos >= xleft \+ xcols \|\| pos < xleft\)
 		xleft = pos < xcols \? 0 : pos - xcols / 2;
-	syn_scdir\(0\);
+223reg 	syn_scdir\(0\);
 	led_crender\(r->s, -1, lncol, xleft, xleft \+ xcols - lncol\);
-	term_pos\(-1, led_pos\(r->s, pos\) \+ lncol\);
+224reg 	term_pos\(-1, led_pos\(r->s, pos\) \+ lncol\);
 	sbufn_cut\(sb, psn\)
-	rstate -= 2;1??0?
-1??+3m 31q0?
-%f+ 	syn_scdir\(0\);
-	led_crender\(r->s, -1, lncol, xleft, xleft \+ xcols - lncol\);
-	term_pos\(-1, led_pos\(r->s, pos\) \+ lncol\);
+	rstate -= 2;
+225reg +3220reg p OK led.c:379:a1 2sc %4?! %@2272sc!224reg 	term_pos\(-1, led_pos\(r->s, pos\) \+ lncol\);
 	sbufn_cut\(sb, psn\)
-	rstate -= 2;2??0?
-2??m 3220reg p OK led.c:379:a22sc %? %@2152sc!1q0?
-%f+ 	syn_scdir\(0\);
-	led_crender\(r->s, -1, lncol, xleft, xleft \+ xcols - lncol\);3??0?
-3??m 3220reg p OK led.c:379:a32sc %? %@2152sc!1q0?
-%f+ 	}
+	rstate -= 2;
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> 	}
 	if \(pos >= xleft \+ xcols \|\| pos < xleft\)
 		xleft = pos < xcols \? 0 : pos - xcols / 2;4??0?
-4??+3m 3220reg p OK led.c:379:a42sc %? %@2152sc!1q0?
-%f+ 	term_pos\(-1, led_pos\(r->s, pos\) \+ lncol\);
+4??+3m 31??220reg p OK led.c:379:a42sc %? %@2152sc!1q0?
+%f> 	term_pos\(-1, led_pos\(r->s, pos\) \+ lncol\);
 	sbufn_cut\(sb, psn\)
 	rstate -= 2;5??0?
-5??-2m 3220reg p OK led.c:379:a52sc %? %@2152sc!1q0?
-%f+ 	.
+5??-2m 31??220reg p OK led.c:379:a52sc %? %@2152sc!1q0?
+%f> 	.
 ....\(p...>=...e......c... ...... ...l...\)
 .	........p.....x.o.... 0........ ..ol. ....
 ..y...c.i.\(...
@@ -131,103 +135,97 @@ static void led_printparts\(sbuf \*sb, int pre, int ps,.*?
 ...rm...s..1........s\(.........\).....c..\).
 ..b.fn...t.........
 ...t.t..-...;6??0?
-6??+3m 3220reg p OK led.c:379:a62sc %? %@2152sc!1q0?
-grp 1%f+ 	}.*?
+6??+3m 31??220reg p OK led.c:379:a62sc %? %@2152sc!1q0?
+grp 1%f> 	}.*?
 	if \(pos >= xleft \+ xcols \|\| pos < xleft\).*?
 		xleft = pos < xcols \? 0 : pos - xcols / 2;.*?
 (	syn_scdir\(0\);)7??0?
-grp 07??m 3220reg p OK led.c:379:a72sc %? %@2152sc!1q0?
+grp 07??m 31??220reg p OK led.c:379:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		if \(abs\(dir\) > r->wid\[off-\(two\+1\)]\)
 			pos = ren_cursor\(r->s, r->pos\[off-two]\);
 		pos \+= dir < 0 \? -1 : 1;.*(/\* read a character from the terminal \*/)
 char \*led_read\(int \*kmap, int c\)
 \{8??0?
-grp 08??-7m 3220reg p OK led.c:379:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 31??220reg p OK led.c:379:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	if \(off > 0\) \{
 		int two = off > 1 && psn != pre;
 		dir = r->pos\[off-two] - r->pos\[off-\(two\+1\)];.*(	static char buf\[5];)
 	int c1, c2, i, n;
 	while \(!TK_INT\(c\)\) \{9??0?
-grp 09??-10m 3220reg p OK led.c:379:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg led.c:3792sc %? %@2132sc!0?
-?0?
-%f+ 	la->usr = ola; \\
+grp 09??-10m 31??220reg p OK led.c:379:a92sc %? %@2152sc!'\''00?
+1??!219reg led.c:3792sc %? %@2132sc!1??'\''3+2;0??!$;$0?
+222reg 	la->usr = ola; \\
 	la->blen = sizeof\(ola\); \\
 	sbuf_str\(sb, buf\) \\
-	led_printparts\(sb, pre, ps, \*post, postn, poff\); \\
-	sbuf_cut\(sb, len\) \\
+223reg 	led_printparts\(sb, pre, ps, \*post, postn, poff\); \\
+224reg 	sbuf_cut\(sb, len\) \\
 	led_extdel\(la\); \\
-	c = term_read\(TK_CTL\('\''l'\''\)\); \\1??0?
-1??+3m 41q0?
-%f+ 	led_printparts\(sb, pre, ps, \*post, postn, poff\); \\
-	sbuf_cut\(sb, len\) \\
+	c = term_read\(TK_CTL\('\''l'\''\)\); \\
+225reg +3220reg p OK led.c:438:a1 2sc %4?! %@2272sc!224reg 	sbuf_cut\(sb, len\) \\
 	led_extdel\(la\); \\
-	c = term_read\(TK_CTL\('\''l'\''\)\); \\2??0?
-2??m 4220reg p OK led.c:438:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^	led_printparts\(sb, pre, ps, \*post, postn, poff\); \\$3??0?
-3??m 4220reg p OK led.c:438:a32sc %? %@2152sc!fr 981qfr 980?
-%f+ 	la->usr = ola; \\
+	c = term_read\(TK_CTL\('\''l'\''\)\); \\
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!6?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> 	la->usr = ola; \\
 	la->blen = sizeof\(ola\); \\
 	sbuf_str\(sb, buf\) \\4??0?
-4??+3m 4220reg p OK led.c:438:a42sc %? %@2152sc!1q0?
-%f+ 	sbuf_cut\(sb, len\) \\
+4??+3m 41??220reg p OK led.c:438:a42sc %? %@2152sc!1q0?
+%f> 	sbuf_cut\(sb, len\) \\
 	led_extdel\(la\); \\
 	c = term_read\(TK_CTL\('\''l'\''\)\); \\5??0?
-5??-1m 4220reg p OK led.c:438:a52sc %? %@2152sc!1q0?
-%f+ .la.>...........\\
+5??-1m 41??220reg p OK led.c:438:a52sc %? %@2152sc!1q0?
+%f> .la.>...........\\
 ...->.le. ..s...of........
 ....f.......,..uf..\\
 .le......t.a....sb....e.......p..t,....... ........
 ....f_c..\(s...l.n\).\\
 ..ed_...d....a...\\
 ...=..erm..ea...._C...........6??0?
-6??+3m 4220reg p OK led.c:438:a62sc %? %@2152sc!1q0?
-grp 1%f+ 	la->usr = ola; \\.*?
+6??+3m 41??220reg p OK led.c:438:a62sc %? %@2152sc!1q0?
+grp 1%f> 	la->usr = ola; \\.*?
 	la->blen = sizeof\(ola\); \\.*?
 	sbuf_str\(sb, buf\) \\.*?
 (	led_printparts\(sb, pre, ps, \*post, postn, poff\); \\)7??0?
-grp 07??m 4220reg p OK led.c:438:a72sc %? %@2152sc!1q0?
+grp 07??m 41??220reg p OK led.c:438:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	ola\[1] = uc_slen\(buf\); \\
 	ola\[2] = WH1 \| SYN_BD \| SYN_OWR; \\
 	la = led_extnew\(\); \\.*(static void led_redraw\(char \*cs, int r, int orow, int crow, int ctop, int flg\))
 \{
 	rstate\+\+;8??0?
-grp 08??-8m 4220reg p OK led.c:438:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-8m 41??220reg p OK led.c:438:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	int ola\[3]; \\
 	led_ext \*la; \\
 	ola\[0] = \*poff; \\.*(	for \(int nl = 0; r < xrows; r\+\+\) \{)
 		if \(vi_lncol\) \{
 			term_pos\(r, 0\);9??0?
-grp 09??-11m 4220reg p OK led.c:438:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg led.c:4382sc %? %@2132sc!0?
-?0?
-%f+ 	sbuf_cut\(sb, len\) \\
+grp 09??-11m 41??220reg p OK led.c:438:a92sc %? %@2152sc!'\''00?
+1??!219reg led.c:4382sc %? %@2132sc!1??'\''4+1;0??!$;$0?
+222reg 	sbuf_cut\(sb, len\) \\
 	led_extdel\(la\); \\
 	c = term_read\(TK_CTL\('\''l'\''\)\); \\
-	led_printparts\(sb, pre, ps, \*post, postn, poff\); \\
-	goto noredraw; \\
+223reg 	led_printparts\(sb, pre, ps, \*post, postn, poff\); \\
+224reg 	goto noredraw; \\
 } \\
 
-1??0?
-1??+3m 51q0?
-%f+ 	led_printparts\(sb, pre, ps, \*post, postn, poff\); \\
-	goto noredraw; \\
+225reg +3220reg p OK led.c:442:a1 2sc %4?! %@2272sc!224reg 	goto noredraw; \\
 } \\
 
-2??0?
-2??m 5220reg p OK led.c:442:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^	led_printparts\(sb, pre, ps, \*post, postn, poff\); \\$3??0?
-3??m 5220reg p OK led.c:442:a32sc %? %@2152sc!fr 981qfr 980?
-%f+ 	sbuf_cut\(sb, len\) \\
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!6?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> 	sbuf_cut\(sb, len\) \\
 	led_extdel\(la\); \\
 	c = term_read\(TK_CTL\('\''l'\''\)\); \\4??0?
-4??+3m 5220reg p OK led.c:442:a42sc %? %@2152sc!1q0?
-%f+ 	goto noredraw; \\
+4??+3m 51??220reg p OK led.c:442:a42sc %? %@2152sc!1q0?
+%f> 	goto noredraw; \\
 } \\
 
 5??0?
-5??-1m 5220reg p OK led.c:442:a52sc %? %@2152sc!1q0?
-%f+ .sbuf...t\(... l.....
+5??-1m 51??220reg p OK led.c:442:a52sc %? %@2152sc!1q0?
+%f> .sbuf...t\(... l.....
 .le....t.e...... .
 	... .e...r..d.......\('\''.'\''..;..
 .........t.....\(.b...... p......st....stn,..of... .
@@ -235,233 +233,229 @@ char \*led_read\(int \*kmap, int c\)
 }..
 
 6??0?
-6??+3m 5220reg p OK led.c:442:a62sc %? %@2152sc!1q0?
-grp 1%f+ 	sbuf_cut\(sb, len\) \\.*?
+6??+3m 51??220reg p OK led.c:442:a62sc %? %@2152sc!1q0?
+grp 1%f> 	sbuf_cut\(sb, len\) \\.*?
 	led_extdel\(la\); \\.*?
 	c = term_read\(TK_CTL\('\''l'\''\)\); \\.*?
 (	led_printparts\(sb, pre, ps, \*post, postn, poff\); \\)7??0?
-grp 07??m 5220reg p OK led.c:442:a72sc %? %@2152sc!1q0?
+grp 07??m 51??220reg p OK led.c:442:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	ola\[1] = uc_slen\(buf\); \\
 	ola\[2] = WH1 \| SYN_BD \| SYN_OWR; \\
 	la = led_extnew\(\); \\.*(static void led_redraw\(char \*cs, int r, int orow, int crow, int ctop, int flg\))
 \{
 	rstate\+\+;8??0?
-grp 08??-4m 5220reg p OK led.c:442:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 51??220reg p OK led.c:442:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	int ola\[3]; \\
 	led_ext \*la; \\
 	ola\[0] = \*poff; \\.*(	for \(int nl = 0; r < xrows; r\+\+\) \{)
 		if \(vi_lncol\) \{
 			term_pos\(r, 0\);9??0?
-grp 09??-7m 5220reg p OK led.c:442:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg led.c:4422sc %? %@2132sc!0?
-?0?
-%f+ 	int len, c, i;
+grp 09??-7m 51??220reg p OK led.c:442:a92sc %? %@2152sc!'\''00?
+1??!219reg led.c:4422sc %? %@2132sc!1??'\''5+1;0??!$;$0?
+222reg 	int len, c, i;
 	sbuf \*reg;
 	do \{
-		led_printparts\(sb, pre, ps, \*post, postn, poff\);
-		len = sb->s_n;
+223reg 		led_printparts\(sb, pre, ps, \*post, postn, poff\);
+224reg 		len = sb->s_n;
 		c = term_read\(TK_CTL\('\''l'\''\)\);
-		noredraw:1??0?
-1??+3m 61q0?
-%f+ 		led_printparts\(sb, pre, ps, \*post, postn, poff\);
-		len = sb->s_n;
+		noredraw:
+225reg +3220reg p OK led.c:503:a1 2sc %4?! %@2272sc!224reg 		len = sb->s_n;
 		c = term_read\(TK_CTL\('\''l'\''\)\);
-		noredraw:2??0?
-2??m 6220reg p OK led.c:503:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^		led_printparts\(sb, pre, ps, \*post, postn, poff\);$3??0?
-3??m 6220reg p OK led.c:503:a32sc %? %@2152sc!fr 981qfr 980?
-%f+ 	int len, c, i;
+		noredraw:
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!6?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> 	int len, c, i;
 	sbuf \*reg;
 	do \{4??0?
-4??+3m 6220reg p OK led.c:503:a42sc %? %@2152sc!1q0?
-%f+ 		len = sb->s_n;
+4??+3m 61??220reg p OK led.c:503:a42sc %? %@2152sc!1q0?
+%f> 		len = sb->s_n;
 		c = term_read\(TK_CTL\('\''l'\''\)\);
 		noredraw:5??0?
-5??-1m 6220reg p OK led.c:503:a52sc %? %@2152sc!1q0?
-%f+ ........,......
+5??-1m 61??220reg p OK led.c:503:a52sc %? %@2152sc!1q0?
+%f> ........,......
 ..bu.....g.
 ....\{
 ..l.d...........\(... pre.........st,....t...p.....
 ..l.. ....->s_..
 	...=..e.m_....\(......\(...\)..
 ...o.......6??0?
-6??+3m 6220reg p OK led.c:503:a62sc %? %@2152sc!1q0?
-grp 1%f+ 	int len, c, i;.*?
+6??+3m 61??220reg p OK led.c:503:a62sc %? %@2152sc!1q0?
+grp 1%f> 	int len, c, i;.*?
 	sbuf \*reg;.*?
 	do \{.*?
 (		led_printparts\(sb, pre, ps, \*post, postn, poff\);)7??0?
-grp 07??m 6220reg p OK led.c:503:a72sc %? %@2152sc!1q0?
+grp 07??m 61??220reg p OK led.c:503:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	int ai_max, int \*poff, int \*kmap, ins_state \*is, int orow, int crow, int ctop, int flg\)
 \{
 	char \*cs;.*(		switch \(c\) \{)
 		case TK_CTL\('\''h'\''\):
 			c = 127;8??0?
-grp 08??-4m 6220reg p OK led.c:503:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 61??220reg p OK led.c:503:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	restore\(xvis\)
 	restore\(xexec_dep\)
 }.*(		case 127:)
 			if \(len - pre > 0\)
 				sbuf_cut\(sb, led_lastchar\(sb->s \+ pre\) \+ pre\)9??0?
-grp 09??-7m 6220reg p OK led.c:503:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg led.c:5032sc %? %@2132sc!0?
-?0?
-%f+ 			else if \(!i\)
+grp 09??-7m 61??220reg p OK led.c:503:a92sc %? %@2152sc!'\''00?
+1??!219reg led.c:5032sc %? %@2132sc!1??'\''6+1;0??!$;$0?
+222reg 			else if \(!i\)
 				term_clean\(\);
 			continue;
-		case TK_CTL\('\''o'\''\): \{
+223reg xs/x//223224reg 		case TK_CTL\('\''o'\''\): \{
 			if \(!\*postref\)
-				\*postref = \*post = sdup\(\*post, strlen\(\*post\)\);1??0?
-1??+2m 71q0?
-%f+ 			else if \(!i\)
-				term_clean\(\);
-			continue;4??0?
-4??+2m 7220reg p OK led.c:696:a42sc %? %@2152sc!1q0?
-grp 1%f+ 			else if \(!i\).*?
+				\*postref = \*post = sdup\(\*post, strlen\(\*post\)\);
+225reg +2220reg p OK led.c:696:a1 2sc %4?! %@2272sc!224reg 		case TK_CTL\('\''o'\''\): \{
+			if \(!\*postref\)
+				\*postref = \*post = sdup\(\*post, strlen\(\*post\)\);
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 			else if \(!i\).*?
 				term_clean\(\);.*?
 (			continue;)7??0?
-grp 07??m 7220reg p OK led.c:696:a72sc %? %@2152sc!1q0?
+grp 07??m 71??220reg p OK led.c:696:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			term_init\(\);
 			if \(ai_max >= 0\)
 				led_redraw\(sb->s, 0, orow, crow, ctop, flg\);.*(			preserve\(struct buf\*, ex_buf,\))
 			int bidx = istempbuf\(ex_buf\) \? -1 : ex_buf - bufs;
 			preserve\(int, ftidx,\)8??0?
-grp 08??-4m 7220reg p OK led.c:696:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 71??220reg p OK led.c:696:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		case TK_CTL\('\''l'\''\):
 			i = term_winch;
 			term_done\(\);.*(			led_modeswap\(\);)
 			restore\(ftidx\)
 			if \(bidx < 0\) \{9??0?
-grp 09??-7m 7220reg p OK led.c:696:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg led.c:6962sc %? %@2132sc!0?
-?0?
-%f+ int led_prompt\(sbuf \*sb, char \*insert, int \*kmap, ins_state \*is, int ps, int flg\)
+grp 09??-7m 71??220reg p OK led.c:696:a92sc %? %@2152sc!'\''00?
+1??!219reg led.c:6962sc %? %@2132sc!1??'\''7+1;0??!$;$0?
+222reg int led_prompt\(sbuf \*sb, char \*insert, int \*kmap, ins_state \*is, int ps, int flg\)
 \{
 	int n, key, off;
-	char \*post = "", \*postref = post;
-	ins_state _is;
+223reg 	char \*post = "", \*postref = post;
+224reg 	ins_state _is;
 	if \(flg & 2\) \{
-		n = ps;1??0?
-1??+3m 81q0?
-%f+ 	char \*post = "", \*postref = post;
-	ins_state _is;
+		n = ps;
+225reg +3220reg p OK led.c:732:a1 2sc %4?! %@2272sc!224reg 	ins_state _is;
 	if \(flg & 2\) \{
-		n = ps;2??0?
-2??m 8220reg p OK led.c:732:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^	char \*post = "", \*postref = post;$3??0?
-3??m 8220reg p OK led.c:732:a32sc %? %@2152sc!fr 981qfr 980?
-%f+ int led_prompt\(sbuf \*sb, char \*insert, int \*kmap, ins_state \*is, int ps, int flg\)
+		n = ps;
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!6?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> int led_prompt\(sbuf \*sb, char \*insert, int \*kmap, ins_state \*is, int ps, int flg\)
 \{
 	int n, key, off;4??0?
-4??+3m 8220reg p OK led.c:732:a42sc %? %@2152sc!1q0?
-%f+ 	ins_state _is;
+4??+3m 81??220reg p OK led.c:732:a42sc %? %@2152sc!1q0?
+%f> 	ins_state _is;
 	if \(flg & 2\) \{
 		n = ps;5??0?
-5??-1m 8220reg p OK led.c:732:a52sc %? %@2152sc!1q0?
-%f+ ........p..m....b...\*....c..r...n.e.....n..\*........s.........., ... ps......f.g.
+5??-1m 81??220reg p OK led.c:732:a52sc %? %@2152sc!1q0?
+%f> ........p..m....b...\*....c..r...n.e.....n..\*........s.........., ... ps......f.g.
 \{
 ..n......e.......
 ...ar..p.............s...f ......;
 	......a..._...
 ... \(..g.. ....
 ....=.p..6??0?
-6??+3m 8220reg p OK led.c:732:a62sc %? %@2152sc!1q0?
-grp 1%f+ int led_prompt\(sbuf \*sb, char \*insert, int \*kmap, ins_state \*is, int ps, int flg\).*?
+6??+3m 81??220reg p OK led.c:732:a62sc %? %@2152sc!1q0?
+grp 1%f> int led_prompt\(sbuf \*sb, char \*insert, int \*kmap, ins_state \*is, int ps, int flg\).*?
 \{.*?
 	int n, key, off;.*?
 (	char \*post = "", \*postref = post;)7??0?
-grp 07??m 8220reg p OK led.c:732:a72sc %? %@2152sc!1q0?
+grp 07??m 81??220reg p OK led.c:732:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	} while \(!\(flg & 2\)\);
 	return c;
 }.*(		ps = 0;)
 	} else
 		n = sb->s_n;8??0?
-grp 08??-4m 8220reg p OK led.c:732:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 81??220reg p OK led.c:732:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		is->_sug = NULL;
 		if \(ai_max >= 0 && xpac\)
 			goto pac;.*(	if \(insert\))
 		sbuf_str\(sb, insert\)
 	if \(!is\) \{9??0?
-grp 09??-7m 8220reg p OK led.c:732:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg led.c:7322sc %? %@2132sc!0?
-?0?
-%f+ 			&off, kmap, is, 0, xrow, xtop, flg\);
+grp 09??-7m 81??220reg p OK led.c:732:a92sc %? %@2152sc!'\''00?
+1??!219reg led.c:7322sc %? %@2132sc!1??'\''8+1;0??!$;$0?
+222reg 			&off, kmap, is, 0, xrow, xtop, flg\);
 	restore\(xtd\)
 	restore\(xleft\)
-	if \(key == '\''\\n'\'' && flg & 1\) \{
+223reg xs/x//223224reg 	if \(key == '\''\\n'\'' && flg & 1\) \{
 		lbuf_dedup\(tempbufs\[0]\.lb, sb->s \+ n, sb->s_n - n\)
-		temp_pos\(0, -1, 0, 0\);1??0?
-1??+2m 91q0?
-%f+ 			&off, kmap, is, 0, xrow, xtop, flg\);
-	restore\(xtd\)
-	restore\(xleft\)4??0?
-4??+2m 9220reg p OK led.c:750:a42sc %? %@2152sc!1q0?
-grp 1%f+ 			&off, kmap, is, 0, xrow, xtop, flg\);.*?
+		temp_pos\(0, -1, 0, 0\);
+225reg +2220reg p OK led.c:750:a1 2sc %4?! %@2272sc!224reg 	if \(key == '\''\\n'\'' && flg & 1\) \{
+		lbuf_dedup\(tempbufs\[0]\.lb, sb->s \+ n, sb->s_n - n\)
+		temp_pos\(0, -1, 0, 0\);
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 91??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 			&off, kmap, is, 0, xrow, xtop, flg\);.*?
 	restore\(xtd\).*?
 (	restore\(xleft\))7??0?
-grp 07??m 9220reg p OK led.c:750:a72sc %? %@2152sc!1q0?
+grp 07??m 91??220reg p OK led.c:750:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	preserve\(int, xleft, xleft = 0;\)
 	preserve\(int, xtd, xtd = 2;\)
 	key = led_line\(sb, n, ps, &post, 0, &postref, -1,.*(		temp_write\(0, sb->s \+ n\);)
 	}
 	return key;8??0?
-grp 08??-4m 9220reg p OK led.c:750:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 91??220reg p OK led.c:750:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		ins_init\(_is\)
 		is = &_is;
 	}.*(int led_input\(sbuf \*sb, char \*post, int postn, int row, int flg, int \*pren\))
 \{
 	int ai_max = 128 \* xai;9??0?
-grp 09??-9m 9220reg p OK led.c:750:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg led.c:7502sc %? %@2132sc!0?
-?0?
-%f+ 			return key;
+grp 09??-9m 91??220reg p OK led.c:750:a92sc %? %@2152sc!'\''00?
+1??!219reg led.c:7502sc %? %@2132sc!1??'\''9+1;0??!$;$0?
+222reg 			return key;
 		}
 		sbuf_chr\(sb, key\)
-		led_printparts\(sb, -1, ps, "", 0, &xoff\);
-		term_chr\('\''\\n'\''\);
+223reg 		led_printparts\(sb, -1, ps, "", 0, &xoff\);
+224reg 		term_chr\('\''\\n'\''\);
 		term_room\(1\);
-		crow\+\+;1??0?
-1??+3m 101q0?
-%f+ 		led_printparts\(sb, -1, ps, "", 0, &xoff\);
-		term_chr\('\''\\n'\''\);
+		crow\+\+;
+225reg +3220reg p OK led.c:781:a1 2sc %4?! %@2272sc!224reg 		term_chr\('\''\\n'\''\);
 		term_room\(1\);
-		crow\+\+;2??0?
-2??m 10220reg p OK led.c:781:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^		led_printparts\(sb, -1, ps, "", 0, &xoff\);$3??0?
-3??m 10220reg p OK led.c:781:a32sc %? %@2152sc!fr 981qfr 980?
-%f+ 			return key;
+		crow\+\+;
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!6?! %@2261??.%@225m 101??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> 			return key;
 		}
 		sbuf_chr\(sb, key\)4??0?
-4??+3m 10220reg p OK led.c:781:a42sc %? %@2152sc!1q0?
-%f+ 		term_chr\('\''\\n'\''\);
+4??+3m 101??220reg p OK led.c:781:a42sc %? %@2152sc!1q0?
+%f> 		term_chr\('\''\\n'\''\);
 		term_room\(1\);
 		crow\+\+;5??0?
-5??-1m 10220reg p OK led.c:781:a52sc %? %@2152sc!1q0?
-%f+ 	...e...n...y;
+5??-1m 101??220reg p OK led.c:781:a52sc %? %@2152sc!1q0?
+%f> 	...e...n...y;
 .	.
 .....f..h.\(....ke..
 ....d.p........s\(.b,.............., ...ff..
 .	..r...h..'\''....;
 .	t.r........\).
 .	...w...6??0?
-6??+3m 10220reg p OK led.c:781:a62sc %? %@2152sc!1q0?
-grp 1%f+ 			return key;.*?
+6??+3m 101??220reg p OK led.c:781:a62sc %? %@2152sc!1q0?
+grp 1%f> 			return key;.*?
 		}.*?
 		sbuf_chr\(sb, key\).*?
 (		led_printparts\(sb, -1, ps, "", 0, &xoff\);)7??0?
-grp 07??m 10220reg p OK led.c:781:a72sc %? %@2152sc!1q0?
+grp 07??m 101??220reg p OK led.c:781:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 				sb->s\[\*pren] = \*post;
 			free\(postref\);
 			xrow = crow;.*(		n = ps;)
 		ps = sb->s_n;
 		if \(ai_max > 0\) \{	/\* updating autoindent \*/8??0?
-grp 08??-4m 10220reg p OK led.c:781:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 101??220reg p OK led.c:781:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				xoff = uc_slen\(sb->s\+ps\);
 				sbufn_str\(sb, post\)
 			} else.*(			for \(; \*post == '\'' '\'' \|\| \*post == '\''\\t'\''; postn--\))
 				\+\+post;
 			int ai_new = n;9??0?
-grp 09??-7m 10220reg p OK led.c:781:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg led.c:7812sc %? %@2132sc!0?
+grp 09??-7m 101??220reg p OK led.c:781:a92sc %? %@2152sc!'\''00?
+1??!219reg led.c:7812sc %? %@2132sc!0?
 '\''1i static int vi_insmov;
 ??!219reg led.c:3:m12sc %? %@2142sc!0?
 '\''2s/f\)/f, int print)/??!219reg led.c:352:m22sc %? %@2142sc!0?
@@ -552,299 +546,307 @@ char \*led_read\(int \*kmap, int c\)
 '\''9i 	sbufn_str(sb, post)
 	free(postref);
 ??!219reg led.c:750:m92sc %? %@2142sc!0?
-'\''10s/f\)/f, 1)/??!219reg led.c:781:m102sc %? %@2142sc!b1m!%ya 98?0?
-%f> 	return ln - pln;
+'\''10s/f\)/f, 1)/??!219reg led.c:781:m102sc %? %@2142sc!b1m!%ya 981;00?
+222reg 	return ln - pln;
 }
 
-static int vi_change\(int r1, int o1, int r2, int o2, int lnmode\)
+223reg xs/x//223224reg static int vi_change\(int r1, int o1, int r2, int o2, int lnmode\)
 \{
-	char \*post, \*ln = lbuf_get\(xb, r1\);1??0?
-1??+2m 11q0?
-%f> 	return ln - pln;
-}
-
-4??0?
-4??+2m 1220reg p OK vi.c:803:a42sc %? %@2152sc!1q0?
+	char \*post, \*ln = lbuf_get\(xb, r1\);
+225reg +2220reg p OK vi.c:803:a1 2sc %4?! %@2272sc!224reg static int vi_change\(int r1, int o1, int r2, int o2, int lnmode\)
+\{
+	char \*post, \*ln = lbuf_get\(xb, r1\);
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+1??!0?
 m 01;0grp 1%f> 		ln = "";
 	char \*pln = ln;
 	for \(; \*ln == '\'' '\'' \|\| \*ln == '\''\\t'\''; ln\+\+\);.*(	int key, tlen, l1, l2 = 1, postn = 1;)
 	sbuf_smake\(sb, xcols\)
 	if \(lnmode \|\| !ln\) \{8??0?
-grp 08??-5m 1220reg p OK vi.c:803:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 11??220reg p OK vi.c:803:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> static int vi_indents\(char \*ln\)
 \{
 	if \(xai <= 0 \|\| !ln\).*(		o1 = l1 = vi_indents\(ln\);)
 		post = "\\n";
 		tlen = -1;9??0?
-grp 09??-8m 1220reg p OK vi.c:803:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg vi.c:8032sc %? %@2132sc!0?
-?0?
-%f+ 	if \(postn \+ l2 != tlen \|\| memcmp\(ln \+ l1, sb->s \+ l1, tlen - l2 - l1\)\)
+grp 09??-8m 11??220reg p OK vi.c:803:a92sc %? %@2152sc!'\''00?
+1??!219reg vi.c:8032sc %? %@2132sc!1??'\''1+1;0??!$;$0?
+222reg 	if \(postn \+ l2 != tlen \|\| memcmp\(ln \+ l1, sb->s \+ l1, tlen - l2 - l1\)\)
 		lbuf_edit\(xb, sb->s, r1, r2 \+ 1, o1, xoff\);
 	free\(sb->s\);
-	return key;
+223reg xs/x//223224reg 	return key;
 }
 
-1??0?
-1??+2m 21q0?
-%f+ 	if \(postn \+ l2 != tlen \|\| memcmp\(ln \+ l1, sb->s \+ l1, tlen - l2 - l1\)\)
-		lbuf_edit\(xb, sb->s, r1, r2 \+ 1, o1, xoff\);
-	free\(sb->s\);4??0?
-4??+2m 2220reg p OK vi.c:834:a42sc %? %@2152sc!1q0?
-grp 1%f+ 	if \(postn \+ l2 != tlen \|\| memcmp\(ln \+ l1, sb->s \+ l1, tlen - l2 - l1\)\).*?
+225reg +2220reg p OK vi.c:834:a1 2sc %4?! %@2272sc!224reg 	return key;
+}
+
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 	if \(postn \+ l2 != tlen \|\| memcmp\(ln \+ l1, sb->s \+ l1, tlen - l2 - l1\)\).*?
 		lbuf_edit\(xb, sb->s, r1, r2 \+ 1, o1, xoff\);.*?
 (	free\(sb->s\);)7??0?
-grp 07??m 2220reg p OK vi.c:834:a72sc %? %@2152sc!1q0?
+grp 07??m 21??220reg p OK vi.c:834:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		xtop = r1;
 	sbuf_mem\(sb, ln, l1\)
 	key = led_input\(sb, post, postn, r1 - \(r1 - r2\), 0, &postn\);.*(static void vi_case\(int r1, int o1, int r2, int o2, int lnmode, int cmd\))
 \{
 	sbuf rsb;8??0?
-grp 08??-4m 2220reg p OK vi.c:834:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 21??220reg p OK vi.c:834:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			\(\*vi_word && ln && \*ln != '\''\\n'\'' && r1 != r2\)\);
 	xrow = r1;
 	if \(r1 < xtop\).*(	lbuf_region\(xb, &rsb, r1, lnmode \? 0 : o1, r2, lnmode \? -1 : o2\);)
 	char \*s = rsb\.s;
 	while \(uc_len\(s\)\) \{9??0?
-grp 09??-7m 2220reg p OK vi.c:834:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:8342sc %? %@2132sc!0?
-?0?
-%f+ 	term_room\(cmdo\);
+grp 09??-7m 21??220reg p OK vi.c:834:a92sc %? %@2152sc!'\''00?
+1??!219reg vi.c:8342sc %? %@2132sc!1??'\''2+1;0??!$;$0?
+222reg 	term_room\(cmdo\);
 	sbuf_mem\(sb, ln, l1\)
 	key = led_input\(sb, post, postn, row, cmdo << 2, &postn\);
-	if \(postn != l1 \|\| cmdo \|\| !ln\)
-		lbuf_edit\(xb, sb->s, row, row \+ !cmdo, off, xoff\);1??0?
-1??+3m 31q0?
-%f+ 	if \(postn != l1 \|\| cmdo \|\| !ln\)
-		lbuf_edit\(xb, sb->s, row, row \+ !cmdo, off, xoff\);2??0?
-2??m 3220reg p OK vi.c:1005:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^	if \(postn != l1 \|\| cmdo \|\| !ln\)$3??0?
-3??m 3220reg p OK vi.c:1005:a32sc %? %@2152sc!fr 981qfr 980?
-%f+ 	term_room\(cmdo\);
+223reg 	if \(postn != l1 \|\| cmdo \|\| !ln\)
+224reg 		lbuf_edit\(xb, sb->s, row, row \+ !cmdo, off, xoff\);
+225reg +3220reg p OK vi.c:1005:a1 2sc %2?! %@2272sc!224reg 		lbuf_edit\(xb, sb->s, row, row \+ !cmdo, off, xoff\);
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!4?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> 	term_room\(cmdo\);
 	sbuf_mem\(sb, ln, l1\)
 	key = led_input\(sb, post, postn, row, cmdo << 2, &postn\);4??0?
-4??+3m 3220reg p OK vi.c:1005:a42sc %? %@2152sc!1q0?
-;0fr.,$f+ ^		lbuf_edit\(xb, sb->s, row, row \+ !cmdo, off, xoff\);$5??0?
-5??-1m 3220reg p OK vi.c:1005:a52sc %? %@2152sc!fr 981qfr 980?
-%f+ ..e.._.....cm.o.;
+4??+3m 31??220reg p OK vi.c:1005:a42sc %? %@2152sc!1q0?
+;0fr.,$f> ^		lbuf_edit\(xb, sb->s, row, row \+ !cmdo, off, xoff\);$5??0?
+5??-1m 31??220reg p OK vi.c:1005:a52sc %? %@2152sc!fr 981qfr 980?
+%f> ..e.._.....cm.o.;
 .s.u.......b......l..
 .ke....l......u..... po.t.....tn...o............. ....t.\).
 .......... ....1.\|..cmd......ln.
 	....f......x.,..b..., r... ..... .........f....ff\).6??0?
-6??+3m 3220reg p OK vi.c:1005:a62sc %? %@2152sc!1q0?
-grp 1%f+ 	term_room\(cmdo\);.*?
+6??+3m 31??220reg p OK vi.c:1005:a62sc %? %@2152sc!1q0?
+grp 1%f> 	term_room\(cmdo\);.*?
 	sbuf_mem\(sb, ln, l1\).*?
 	key = led_input\(sb, post, postn, row, cmdo << 2, &postn\);.*?
 (	if \(postn != l1 \|\| cmdo \|\| !ln\))7??0?
-grp 07??m 3220reg p OK vi.c:1005:a72sc %? %@2152sc!1q0?
+grp 07??m 31??220reg p OK vi.c:1005:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		post = ln \+ l1;
 	}
 	term_pos\(row - xtop, 0\);.*(static int vc_put\(int cmd\))
 \{
 	int cnt = MAX\(1, vi_arg\);8??0?
-grp 08??-6m 3220reg p OK vi.c:1005:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 31??220reg p OK vi.c:1005:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		off = xoff;
 		l1 = rstate->chrs\[off] - ln;
 		postn = rstate->n - off;.*(	int i, off;)
 	char \*ln;
 	sbuf \*buf = ex_regget\(vi_ybuf < 0 \? xdefreg : vi_ybuf\);9??0?
-grp 09??-9m 3220reg p OK vi.c:1005:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg vi.c:10052sc %? %@2132sc!0?
-?0?
-%f+ 		lbuf_edit\(xb, sb->s, row, row \+ !cmdo, off, xoff\);
-	free\(sb->s\);
+grp 09??-9m 31??220reg p OK vi.c:1005:a92sc %? %@2152sc!'\''00?
+1??!219reg vi.c:10052sc %? %@2132sc!1??'\''3+1;0??!$;$0?
+222reg 		lbuf_edit\(xb, sb->s, row, row \+ !cmdo, off, xoff\);
+223reg xs/x//223224reg 	free\(sb->s\);
 	return key;
-}1??0?
-1??m 41q0?
-;0fr.,$f+ ^		lbuf_edit\(xb, sb->s, row, row \+ !cmdo, off, xoff\);$4??0?
-4??m 4220reg p OK vi.c:1006:a42sc %? %@2152sc!fr 981qfr 980?
+}
+225reg +0220reg p OK vi.c:1006:a1 2sc %4?! %@2272sc!224reg 	free\(sb->s\);
+	return key;
+}
+1??!225reg +0-1s/[^
+]*
+//2222sc %1??!1?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+1??!0?
 m 01;0grp 1%f> 		post = ln \+ l1;
 	}
 	term_pos\(row - xtop, 0\);.*(static int vc_put\(int cmd\))
 \{
 	int cnt = MAX\(1, vi_arg\);8??0?
-grp 08??-5m 4220reg p OK vi.c:1006:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 41??220reg p OK vi.c:1006:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		off = xoff;
 		l1 = rstate->chrs\[off] - ln;
 		postn = rstate->n - off;.*(	int i, off;)
 	char \*ln;
 	sbuf \*buf = ex_regget\(vi_ybuf < 0 \? xdefreg : vi_ybuf\);9??0?
-grp 09??-8m 4220reg p OK vi.c:1006:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg vi.c:10062sc %? %@2132sc!0?
-?0?
-%f+ 						vi_delete\(r1, o1, r2, o2, 0\);
+grp 09??-8m 41??220reg p OK vi.c:1006:a92sc %? %@2152sc!'\''00?
+1??!219reg vi.c:10062sc %? %@2132sc!1??'\''4+1;0??!$;$0?
+222reg 						vi_delete\(r1, o1, r2, o2, 0\);
 						if \(c == '\''c'\''\) \{
 							c = '\''i'\'';
-							goto insert;
+223reg xs/x//223224reg 							goto insert;
 						}
-						rep_record\(\)1??0?
-1??+2m 51q0?
-%f+ 						vi_delete\(r1, o1, r2, o2, 0\);
-						if \(c == '\''c'\''\) \{
-							c = '\''i'\'';4??0?
-4??+2m 5220reg p OK vi.c:1468:a42sc %? %@2152sc!1q0?
-grp 1%f+ 						vi_delete\(r1, o1, r2, o2, 0\);.*?
+						rep_record\(\)
+225reg +2220reg p OK vi.c:1468:a1 2sc %4?! %@2272sc!224reg 							goto insert;
+						}
+						rep_record\(\)
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 						vi_delete\(r1, o1, r2, o2, 0\);.*?
 						if \(c == '\''c'\''\) \{.*?
 (							c = '\''i'\'';)7??0?
-grp 07??m 5220reg p OK vi.c:1468:a72sc %? %@2152sc!1q0?
+grp 07??m 51??220reg p OK vi.c:1468:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 					} else
 						pair_found = !lbuf_pair\(xb, pairs, 2, &r2, &o2\);
 					if \(pair_found && !lbuf_next\(xb, 1, &r1, &o1\)\) \{.*(						vi_mod \|= 1;)
 					}
 					out:8??0?
-grp 08??-4m 5220reg p OK vi.c:1468:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 51??220reg p OK vi.c:1468:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 								pair_found = 1;
 								break;
 							}.*(				term_dec\(\))
 			case '\''y'\'':
 			case '\''!'\'':9??0?
-grp 09??-9m 5220reg p OK vi.c:1468:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:14682sc %? %@2132sc!0?
-?0?
-%f+ 			case '\''A'\'':
+grp 09??-9m 51??220reg p OK vi.c:1468:a92sc %? %@2152sc!'\''00?
+1??!219reg vi.c:14682sc %? %@2132sc!1??'\''5+1;0??!$;$0?
+222reg 			case '\''A'\'':
 			case '\''o'\'':
 			case '\''O'\'':
-				insert:
-				k = vc_insert\(c\);
-				insert_done:1??0?
-1??+2m 61q0?
-%f+ 			case '\''A'\'':
-			case '\''o'\'':
-			case '\''O'\'':4??0?
-4??+2m 6220reg p OK vi.c:1492:a42sc %? %@2152sc!1q0?
-grp 1%f+ 			case '\''A'\'':.*?
-			case '\''o'\'':.*?
-(			case '\''O'\'':)7??0?
-grp 07??m 6220reg p OK vi.c:1492:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> 			case '\''I'\'':
-			case '\''i'\'':
-			case '\''a'\'':.*(						if \(xtop > otop\))
-							xtop = otop;
-						topfix\(\)8??0?
-grp 08??-7m 6220reg p OK vi.c:1492:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> 				if \(c == '\''c'\''\)
-					goto insert_done;
-				break;.*(						vc_join\(0, 2\);)
-						vi_drawagain\(xtop\);
-						if \(vi_status\)9??0?
-grp 09??-10m 6220reg p OK vi.c:1492:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:14922sc %? %@2132sc!0?
-?0?
-%f+ 				insert:
+223reg xs/x//223224reg 				insert:
 				k = vc_insert\(c\);
 				insert_done:
-				if \(k == 127 \|\| k == TK_CTL\('\''w'\''\)\) \{
-					if \(xrow && !\(xoff > 0 && lbuf_eol\(xb, xrow, 1\)\)\) \{
-						xrow--;1??0?
-1??+2m 71q0?
-%f+ 				insert:
+225reg +2220reg p OK vi.c:1492:a1 2sc %4?! %@2272sc!224reg 				insert:
 				k = vc_insert\(c\);
-				insert_done:4??0?
-4??+2m 7220reg p OK vi.c:1495:a42sc %? %@2152sc!1q0?
-grp 1%f+ 				insert:.*?
-				k = vc_insert\(c\);.*?
-(				insert_done:)7??0?
-grp 07??m 7220reg p OK vi.c:1495:a72sc %? %@2152sc!1q0?
+				insert_done:
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 			case '\''A'\'':.*?
+			case '\''o'\'':.*?
+(			case '\''O'\'':)7??0?
+grp 07??m 61??220reg p OK vi.c:1492:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			case '\''I'\'':
 			case '\''i'\'':
 			case '\''a'\'':.*(						if \(xtop > otop\))
 							xtop = otop;
 						topfix\(\)8??0?
-grp 08??-4m 7220reg p OK vi.c:1495:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 61??220reg p OK vi.c:1492:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				if \(c == '\''c'\''\)
 					goto insert_done;
 				break;.*(						vc_join\(0, 2\);)
 						vi_drawagain\(xtop\);
 						if \(vi_status\)9??0?
-grp 09??-7m 7220reg p OK vi.c:1495:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:14952sc %? %@2132sc!0?
-?0?
-%f+ 							xtop = otop;
+grp 09??-10m 61??220reg p OK vi.c:1492:a92sc %? %@2152sc!'\''00?
+1??!219reg vi.c:14922sc %? %@2132sc!1??'\''6+1;0??!$;$0?
+222reg 				insert:
+				k = vc_insert\(c\);
+				insert_done:
+223reg xs/x//223224reg 				if \(k == 127 \|\| k == TK_CTL\('\''w'\''\)\) \{
+					if \(xrow && !\(xoff > 0 && lbuf_eol\(xb, xrow, 1\)\)\) \{
+						xrow--;
+225reg +2220reg p OK vi.c:1495:a1 2sc %4?! %@2272sc!224reg 				if \(k == 127 \|\| k == TK_CTL\('\''w'\''\)\) \{
+					if \(xrow && !\(xoff > 0 && lbuf_eol\(xb, xrow, 1\)\)\) \{
+						xrow--;
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 				insert:.*?
+				k = vc_insert\(c\);.*?
+(				insert_done:)7??0?
+grp 07??m 71??220reg p OK vi.c:1495:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> 			case '\''I'\'':
+			case '\''i'\'':
+			case '\''a'\'':.*(						if \(xtop > otop\))
+							xtop = otop;
+						topfix\(\)8??0?
+grp 08??-4m 71??220reg p OK vi.c:1495:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f> 				if \(c == '\''c'\''\)
+					goto insert_done;
+				break;.*(						vc_join\(0, 2\);)
+						vi_drawagain\(xtop\);
+						if \(vi_status\)9??0?
+grp 09??-7m 71??220reg p OK vi.c:1495:a92sc %? %@2152sc!'\''00?
+1??!219reg vi.c:14952sc %? %@2132sc!1??'\''7+1;0??!$;$0?
+222reg 							xtop = otop;
 						topfix\(\)
 						vc_join\(0, 2\);
-						vi_drawagain\(xtop\);
+223reg xs/x//223224reg 						vi_drawagain\(xtop\);
 						if \(vi_status\)
-							vc_status\(vi_tsm\);1??0?
-1??+2m 81q0?
-%f+ 							xtop = otop;
-						topfix\(\)
-						vc_join\(0, 2\);4??0?
-4??+2m 8220reg p OK vi.c:1502:a42sc %? %@2152sc!1q0?
-grp 1%f+ 							xtop = otop;.*?
+							vc_status\(vi_tsm\);
+225reg +2220reg p OK vi.c:1502:a1 2sc %4?! %@2272sc!224reg 						vi_drawagain\(xtop\);
+						if \(vi_status\)
+							vc_status\(vi_tsm\);
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 							xtop = otop;.*?
 						topfix\(\).*?
 (						vc_join\(0, 2\);)7??0?
-grp 07??m 8220reg p OK vi.c:1502:a72sc %? %@2152sc!1q0?
+grp 07??m 81??220reg p OK vi.c:1502:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 					if \(xrow && !\(xoff > 0 && lbuf_eol\(xb, xrow, 1\)\)\) \{
 						xrow--;
 						if \(xtop > otop\).*(					} else if \(xoff\) \{)
 						if \(k == TK_CTL\('\''w'\''\)\) \{
 							noff = xoff;8??0?
-grp 08??-4m 8220reg p OK vi.c:1502:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 81??220reg p OK vi.c:1502:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				k = vc_insert\(c\);
 				insert_done:
 				if \(k == 127 \|\| k == TK_CTL\('\''w'\''\)\) \{.*(							lbuf_wordend\(xb, 0, -2, &xrow, &noff\);)
 							vi_delete\(xrow, noff, xrow, xoff, 0\);
 						} else9??0?
-grp 09??-7m 8220reg p OK vi.c:1502:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:15022sc %? %@2132sc!0?
-?0?
-%f+ 							vi_delete\(xrow, noff, xrow, xoff, 0\);
+grp 09??-7m 81??220reg p OK vi.c:1502:a92sc %? %@2152sc!'\''00?
+1??!219reg vi.c:15022sc %? %@2132sc!1??'\''8+1;0??!$;$0?
+222reg 							vi_delete\(xrow, noff, xrow, xoff, 0\);
 						} else
 							vi_delete\(xrow, xoff - 1, xrow, xoff, 0\);
-					}
+223reg xs/x//223224reg 					}
 					c = xoff != lbuf_eol\(xb, xrow, 1\) \? '\''i'\'' : '\''a'\'';
-					xb->useq \+= xseq;1??0?
-1??+2m 91q0?
-%f+ 							vi_delete\(xrow, noff, xrow, xoff, 0\);
-						} else
-							vi_delete\(xrow, xoff - 1, xrow, xoff, 0\);4??0?
-4??+2m 9220reg p OK vi.c:1512:a42sc %? %@2152sc!1q0?
-grp 1%f+ 							vi_delete\(xrow, noff, xrow, xoff, 0\);.*?
+					xb->useq \+= xseq;
+225reg +2220reg p OK vi.c:1512:a1 2sc %4?! %@2272sc!224reg 					}
+					c = xoff != lbuf_eol\(xb, xrow, 1\) \? '\''i'\'' : '\''a'\'';
+					xb->useq \+= xseq;
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 91??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 							vi_delete\(xrow, noff, xrow, xoff, 0\);.*?
 						} else.*?
 (							vi_delete\(xrow, xoff - 1, xrow, xoff, 0\);)7??0?
-grp 07??m 9220reg p OK vi.c:1512:a72sc %? %@2152sc!1q0?
+grp 07??m 91??220reg p OK vi.c:1512:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 						if \(k == TK_CTL\('\''w'\''\)\) \{
 							noff = xoff;
 							lbuf_wordend\(xb, 0, -2, &xrow, &noff\);.*(					goto insert;)
 				}
 				xoff--;8??0?
-grp 08??-4m 9220reg p OK vi.c:1512:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 91??220reg p OK vi.c:1512:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 						if \(vi_status\)
 							vc_status\(vi_tsm\);
 					} else if \(xoff\) \{.*(				vi_mod \|= !xpac && xrow == orow \? 8 : 1;)
 				break;
 			case '\''J'\'':9??0?
-grp 09??-8m 9220reg p OK vi.c:1512:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:15122sc %? %@2132sc!0?
-?0?
-%f+ 				rep_record\(\)
+grp 09??-8m 91??220reg p OK vi.c:1512:a92sc %? %@2152sc!'\''00?
+1??!219reg vi.c:15122sc %? %@2132sc!1??'\''9+1;0??!$;$0?
+222reg 				rep_record\(\)
 				vi_mod \|= !xpac && xrow == orow \? 8 : 1;
 				break;
-			case '\''J'\'':
+223reg xs/x//223224reg 			case '\''J'\'':
 				vc_join\(1, vi_arg <= 1 \? 2 : vi_arg\);
-				rep_record\(\)1??0?
-1??+2m 101q0?
-%f+ 				rep_record\(\)
-				vi_mod \|= !xpac && xrow == orow \? 8 : 1;
-				break;4??0?
-4??+2m 10220reg p OK vi.c:1521:a42sc %? %@2152sc!1q0?
-grp 1%f+ 				rep_record\(\).*?
+				rep_record\(\)
+225reg +2220reg p OK vi.c:1521:a1 2sc %4?! %@2272sc!224reg 			case '\''J'\'':
+				vc_join\(1, vi_arg <= 1 \? 2 : vi_arg\);
+				rep_record\(\)
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 101??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 				rep_record\(\).*?
 				vi_mod \|= !xpac && xrow == orow \? 8 : 1;.*?
 (				break;)7??0?
-grp 07??m 10220reg p OK vi.c:1521:a72sc %? %@2152sc!1q0?
+grp 07??m 101??220reg p OK vi.c:1521:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 					goto insert;
 				}
 				xoff--;.*(			case '\''K'\'': \{)
 				preserve\(int, xvis, xvis = 1;\)
 				do \{8??0?
-grp 08??-6m 10220reg p OK vi.c:1521:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 101??220reg p OK vi.c:1521:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 					}
 					c = xoff != lbuf_eol\(xb, xrow, 1\) \? '\''i'\'' : '\''a'\'';
 					xb->useq \+= xseq;.*(					ex_exec\(";\+1c\\n:-1"\);)
 				} while \(vi_arg--\);
 				restore\(xvis\)9??0?
-grp 09??-9m 10220reg p OK vi.c:1521:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:15212sc %? %@2132sc!0?
+grp 09??-9m 101??220reg p OK vi.c:1521:a92sc %? %@2152sc!'\''00?
+1??!219reg vi.c:15212sc %? %@2132sc!0?
 '\''1i static int lmodified;
 
 ??!219reg vi.c:803:m12sc %? %@2142sc!0?

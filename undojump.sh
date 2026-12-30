@@ -23,38 +23,47 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: lbuf.c vi.c vi.h
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1211reg ? %@221'\
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+$//224??225reg+ -01???226reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+//222??225reg+ -1??!s/[^
+]*
+$//224??225reg+ -01???228reg fr 225f> [0-9]-??%@215fr 98211reg ? %@221'\
 "${DBG1:+213reg ? %@217? %@210215reg ? %@220}\
 ${DBG2:+ya!214ya!216}\
 ${QF1:+210reg vis 2q!1}\
 ${QF2:+ya!221}\
 ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! |:vis 3q1}"\
-'fr 98b0m!%ya 98?0?
-%f> 	return pos >= 0 && pos < lb->ln_n \? lb->ln\[pos] : NULL;
+'fr 98b0m!%ya 981;00?
+222reg 	return pos >= 0 && pos < lb->ln_n \? lb->ln\[pos] : NULL;
 }
 
-int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\)
+223reg xs/x//223224reg int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\)
 \{
-	if \(!lb->hist_u\)1??0?
-1??+2m 11q0?
-%f> 	return pos >= 0 && pos < lb->ln_n \? lb->ln\[pos] : NULL;
-}
-
-4??0?
-4??+2m 1220reg p OK lbuf.c:404:a42sc %? %@2152sc!1q0?
+	if \(!lb->hist_u\)
+225reg +2220reg p OK lbuf.c:404:a1 2sc %4?! %@2272sc!224reg int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\)
+\{
+	if \(!lb->hist_u\)
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+1??!0?
 m 01;0grp 1%f> 	free\(sb->s\);
 	return 0;
 }.*(	struct lopt \*lo = &lb->hist\[lb->hist_u - 1];)
 	const int useq = lo->seq;
 	sbuf sb;8??0?
-grp 08??-5m 1220reg p OK lbuf.c:404:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 11??220reg p OK lbuf.c:404:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	}
 	sbufn_chr\(sb, '\''\\n'\''\)
 	lbuf_edit\(lb, sb->s, beg, end, o1, \*o2\);.*(	if \(lb->hist_u == lb->hist_n\) \{)
 		lbuf_copymark\(lb->tmp_mark, lb->mark_sb\)
 		lbuf_copymark\(\(lb->tmp_mark \+ 2\), lb->mark_se\)9??0?
-grp 09??-8m 1220reg p OK lbuf.c:404:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg lbuf.c:4042sc %? %@2132sc!0?
+grp 09??-8m 11??220reg p OK lbuf.c:404:a92sc %? %@2152sc!'\''00?
+1??!219reg lbuf.c:4042sc %? %@2132sc!0?
 '\''1i int lbuf_undojump(struct lbuf *lb, int *pos, int *off)
 {
 	struct lopt *lo;
@@ -89,35 +98,37 @@ int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\)
 	return ret;
 }
 
-??!219reg lbuf.c:404:m12sc %? %@2142sc!b1m!%ya 98?0?
-%f> 				vi_hidch = !vi_hidch;
+??!219reg lbuf.c:404:m12sc %? %@2142sc!b1m!%ya 981;00?
+222reg 				vi_hidch = !vi_hidch;
 				vi_mod \|= 1;
 				break;
-			case TK_CTL\('\''v'\''\):
+223reg xs/x//223224reg 			case TK_CTL\('\''v'\''\):
 				vi_arg = \(vi_wsel % 5\) \+ !!\*vi_word;
-			case TK_CTL\('\''c'\''\):1??0?
-1??+2m 11q0?
-%f> 				vi_hidch = !vi_hidch;
-				vi_mod \|= 1;
-				break;4??0?
-4??+2m 1220reg p OK vi.c:1401:a42sc %? %@2152sc!1q0?
+			case TK_CTL\('\''c'\''\):
+225reg +2220reg p OK vi.c:1401:a1 2sc %4?! %@2272sc!224reg 			case TK_CTL\('\''v'\''\):
+				vi_arg = \(vi_wsel % 5\) \+ !!\*vi_word;
+			case TK_CTL\('\''c'\''\):
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+1??!0?
 grp 1%f> 				vi_hidch = !vi_hidch;.*?
 				vi_mod \|= 1;.*?
 (				break;)7??0?
-grp 07??m 1220reg p OK vi.c:1401:a72sc %? %@2152sc!1q0?
+grp 07??m 11??220reg p OK vi.c:1401:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 				}
 				break;
 			case '\''V'\'':.*(				if \(vi_arg && vi_arg <= 5\) \{)
 					vi_wsel = vi_arg;
 					vi_word = _vi_word \+ vi_arg;8??0?
-grp 08??-4m 1220reg p OK vi.c:1401:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 11??220reg p OK vi.c:1401:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 					goto do_excmd; }
 				default:
 					term_dec\(\).*(					vi_word = _vi_word \+ \(!\*vi_word \* vi_wsel\);)
 				vi_rshift = 0;
 				vi_mod \|= 1;9??0?
-grp 09??-8m 1220reg p OK vi.c:1401:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:14012sc %? %@2132sc!0?
+grp 09??-8m 11??220reg p OK vi.c:1401:a92sc %? %@2152sc!'\''00?
+1??!219reg vi.c:14012sc %? %@2132sc!0?
 '\''1i 			case TK_CTL('\''o'\''):
 				next_hop:
 				if (lbuf_undojump(xb, &xrow, &xoff))
@@ -129,64 +140,67 @@ int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\)
 				xtop = MAX(0, xrow - xrows / 2);
 				vi_mod = 1;
 				break;
-??!219reg vi.c:1401:m12sc %? %@2142sc!b2m!%ya 98?0?
-%f> 	int hist_sz;			/\* size of hist\[] \*/
+??!219reg vi.c:1401:m12sc %? %@2142sc!b2m!%ya 981;00?
+222reg 	int hist_sz;			/\* size of hist\[] \*/
 	int hist_n;			/\* current history head in hist\[] \*/
 	int hist_u;			/\* current undo head in hist\[] \*/
-};
+223reg xs/x//223224reg };
 #define lbuf_len\(lb\) lb->ln_n
-#define lbuf_s\(ln\) \(\(struct linfo\*\)\(ln - sizeof\(struct linfo\)\)\)1??0?
-1??+2m 11q0?
-%f> 	int hist_sz;			/\* size of hist\[] \*/
-	int hist_n;			/\* current history head in hist\[] \*/
-	int hist_u;			/\* current undo head in hist\[] \*/4??0?
-4??+2m 1220reg p OK vi.h:194:a42sc %? %@2152sc!1q0?
+#define lbuf_s\(ln\) \(\(struct linfo\*\)\(ln - sizeof\(struct linfo\)\)\)
+225reg +2220reg p OK vi.h:194:a1 2sc %4?! %@2272sc!224reg };
+#define lbuf_len\(lb\) lb->ln_n
+#define lbuf_s\(ln\) \(\(struct linfo\*\)\(ln - sizeof\(struct linfo\)\)\)
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+1??!0?
 grp 1%f> 	int hist_sz;			/\* size of hist\[] \*/.*?
 	int hist_n;			/\* current history head in hist\[] \*/.*?
 (	int hist_u;			/\* current undo head in hist\[] \*/)7??0?
-grp 07??m 1220reg p OK vi.h:194:a72sc %? %@2152sc!1q0?
+grp 07??m 11??220reg p OK vi.h:194:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	int useq;			/\* current operation sequence \*/
 	int modified;			/\* modification state \*/
 	int saved;			/\* save state \*/.*(#define lbuf_i\(lb, pos\) \(\(struct linfo\*\)\(lb->ln\[pos] - sizeof\(struct linfo\)\)\))
 struct lbuf \*lbuf_make\(void\);
 void lbuf_free\(struct lbuf \*lb\);8??0?
-grp 08??-4m 1220reg p OK vi.h:194:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 11??220reg p OK vi.h:194:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	int tmp_mark\[4];		/\* aux mark state \*/
 	int ln_n;			/\* number of lines in ln\[] \*/
 	int ln_sz;			/\* size of ln\[] \*/.*(int lbuf_rd\(struct lbuf \*lb, int fd, int beg, int end\);)
 int lbuf_wr\(struct lbuf \*lb, int fd, int beg, int end\);
 void lbuf_edit\(struct lbuf \*lb, char \*s, int beg, int end, int o1, int o2\);9??0?
-grp 09??-7m 1220reg p OK vi.h:194:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.h:1942sc %? %@2132sc!0?
-?0?
-%f+ void lbuf_smark\(struct lbuf \*lb, struct lopt \*lo, int beg, int o1\);
+grp 09??-7m 11??220reg p OK vi.h:194:a92sc %? %@2152sc!'\''00?
+1??!219reg vi.h:1942sc %? %@2132sc!1??'\''1+1;0??!$;$0?
+222reg void lbuf_smark\(struct lbuf \*lb, struct lopt \*lo, int beg, int o1\);
 void lbuf_emark\(struct lbuf \*lb, struct lopt \*lo, int end, int o2\);
 struct lopt \*lbuf_opt\(struct lbuf \*lb, int beg, int o1, int n_del\);
-void lbuf_mark\(struct lbuf \*lb, int mk, int pos, int off\);
+223reg xs/x//223224reg void lbuf_mark\(struct lbuf \*lb, int mk, int pos, int off\);
 int lbuf_jump\(struct lbuf \*lb, int mk, int \*pos, int \*off\);
-int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\);1??0?
-1??+2m 21q0?
-%f+ void lbuf_smark\(struct lbuf \*lb, struct lopt \*lo, int beg, int o1\);
-void lbuf_emark\(struct lbuf \*lb, struct lopt \*lo, int end, int o2\);
-struct lopt \*lbuf_opt\(struct lbuf \*lb, int beg, int o1, int n_del\);4??0?
-4??+2m 2220reg p OK vi.h:212:a42sc %? %@2152sc!1q0?
-grp 1%f+ void lbuf_smark\(struct lbuf \*lb, struct lopt \*lo, int beg, int o1\);.*?
+int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\);
+225reg +2220reg p OK vi.h:212:a1 2sc %4?! %@2272sc!224reg void lbuf_mark\(struct lbuf \*lb, int mk, int pos, int off\);
+int lbuf_jump\(struct lbuf \*lb, int mk, int \*pos, int \*off\);
+int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\);
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> void lbuf_smark\(struct lbuf \*lb, struct lopt \*lo, int beg, int o1\);.*?
 void lbuf_emark\(struct lbuf \*lb, struct lopt \*lo, int end, int o2\);.*?
 (struct lopt \*lbuf_opt\(struct lbuf \*lb, int beg, int o1, int n_del\);)7??0?
-grp 07??m 2220reg p OK vi.h:212:a72sc %? %@2152sc!1q0?
+grp 07??m 21??220reg p OK vi.h:212:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> char \*lbuf_joinsb\(struct lbuf \*lb, int r1, int r2, sbuf \*i, int \*o1, int \*o2\);
 int lbuf_join\(struct lbuf \*lb, int beg, int end, int o1, int \*o2, int flg\);
 char \*lbuf_get\(struct lbuf \*lb, int pos\);.*(int lbuf_redo\(struct lbuf \*lb, int \*row, int \*off\);)
 void lbuf_saved\(struct lbuf \*lb, int clear\);
 int lbuf_indents\(struct lbuf \*lb, int r\);8??0?
-grp 08??-4m 2220reg p OK vi.h:212:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 21??220reg p OK vi.h:212:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> void lbuf_region\(struct lbuf \*lb, sbuf \*sb, int r1, int o1, int r2, int o2\);
 int lbuf_pos2off\(struct lbuf \*lb, int r1, int o1, int r2, int o2, int row, int off\);
 int lbuf_off2pos\(struct lbuf \*lb, int r1, int o1, int r2, int o2, int boff, int \*row, int \*off\);.*(int lbuf_eol\(struct lbuf \*lb, int r, int state\);)
 int lbuf_next\(struct lbuf \*lb, int dir, int \*r, int \*o\);
 int lbuf_findchar\(struct lbuf \*lb, char \*cs, int cmd, int n, int \*r, int \*o\);9??0?
-grp 09??-7m 2220reg p OK vi.h:212:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.h:2122sc %? %@2132sc!0?
+grp 09??-7m 21??220reg p OK vi.h:212:a92sc %? %@2152sc!'\''00?
+1??!219reg vi.h:2122sc %? %@2132sc!0?
 '\''1i 	int hist_j;			/* undo jump head in hist[] */
 ??!219reg vi.h:194:m12sc %? %@2142sc!0?
 '\''2i int lbuf_undojump(struct lbuf *lb, int *pos, int *off);

@@ -23,41 +23,51 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: vi.c
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1211reg ? %@221'\
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+$//224??225reg+ -01???226reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+//222??225reg+ -1??!s/[^
+]*
+$//224??225reg+ -01???228reg fr 225f> [0-9]-??%@215fr 98211reg ? %@221'\
 "${DBG1:+213reg ? %@217? %@210215reg ? %@220}\
 ${DBG2:+ya!214ya!216}\
 ${QF1:+210reg vis 2q!1}\
 ${QF2:+ya!221}\
 ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! |:vis 3q1}"\
-'fr 98b0m!%ya 98?0?
-%f> 
+'fr 98b0m!%ya 981;00?
+222reg 
 	mv = term_read\(0\);
 	switch \(mv\) \{
-	case '\'','\'':
+223reg xs/x//223224reg 	case '\'','\'':
 	case '\'';'\'':
-		if \(!vi_charlast\[0]\)1??0?
-1??+2m 11q0?
-%f> 
-	mv = term_read\(0\);
-	switch \(mv\) \{4??0?
-4??+2m 1220reg p OK vi.c:493:a42sc %? %@2152sc!1q0?
+		if \(!vi_charlast\[0]\)
+225reg +2220reg p OK vi.c:493:a1 2sc %4?! %@2272sc!224reg 	case '\'','\'':
+	case '\'';'\'':
+		if \(!vi_charlast\[0]\)
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+1??!0?
 grp 1%f> .*?
 	mv = term_read\(0\);.*?
 (	switch \(mv\) \{)7??0?
-grp 07??m 1220reg p OK vi.c:493:a72sc %? %@2152sc!1q0?
+grp 07??m 11??220reg p OK vi.c:493:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	char \*cs;
 	int cnt = vi_arg \? vi_arg : 1;
 	int mv, i, dir, var;.*(		if \(mv == '\'','\''\))
 			mv = vi_charcmd == '\''F'\'' \|\| vi_charcmd == '\''T'\''
 				\? tolower\(vi_charcmd\) : toupper\(vi_charcmd\);8??0?
-grp 08??-5m 1220reg p OK vi.c:493:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 11??220reg p OK vi.c:493:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	static rset \*bre;
 	static int srow\[5], soff\[5], lkwdcnt;
 	static int cadir = 1;.*(			mv = vi_charcmd;)
 		if \(lbuf_findchar\(xb, vi_charlast, mv, cnt, row, off\)\)
 			return -1;9??0?
-grp 09??-9m 1220reg p OK vi.c:493:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg vi.c:4932sc %? %@2132sc!0?
+grp 09??-9m 11??220reg p OK vi.c:493:a92sc %? %@2152sc!'\''00?
+1??!219reg vi.c:4932sc %? %@2132sc!0?
 '\''1i 	case '\''\033'\'':	/* Arrow keys */
 		/* Nothing queued behind it: a bare ESC, not a sequence. Give it
 		 * back to the caller instead of blocking for a byte that is not

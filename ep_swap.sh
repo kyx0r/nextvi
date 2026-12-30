@@ -32,432 +32,435 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: agent.c
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1211reg ? %@221'\
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+$//224??225reg+ -01???226reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+//222??225reg+ -1??!s/[^
+]*
+$//224??225reg+ -01???228reg fr 225f> [0-9]-??%@215fr 98211reg ? %@221'\
 "${DBG1:+213reg ? %@217? %@210215reg ? %@220}\
 ${DBG2:+ya!214ya!216}\
 ${QF1:+210reg vis 2q!1}\
 ${QF2:+ya!221}\
 ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! |:vis 3q1}"\
-'fr 98b0m!%ya 98?0?
-%f> 	return n;
+'fr 98b0m!%ya 981;00?
+222reg 	return n;
 }
 
-/\* A browsing pack \(apack!, aco!\) cannot stop until it has aget every live
+223reg xs/x//223224reg /\* A browsing pack \(apack!, aco!\) cannot stop until it has aget every live
  \* entry rated 3, a "same as" rating counting as its main entry: unread
- \* lists the ones it has not, read ones removed\. \*/1??0?
-1??+2m 11q0?
-%f> 	return n;
-}
-
-4??0?
-4??+2m 1220reg p OK agent.c:1870:a42sc %? %@2152sc!1q0?
+ \* lists the ones it has not, read ones removed\. \*/
+225reg +2220reg p OK agent.c:1870:a1 2sc %4?! %@2272sc!224reg /\* A browsing pack \(apack!, aco!\) cannot stop until it has aget every live
+ \* entry rated 3, a "same as" rating counting as its main entry: unread
+ \* lists the ones it has not, read ones removed\. \*/
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+1??!0?
 m 01;0grp 1%f> 	int cnt = agent_spans\(&spans\);
 	int n = agent_unrated\(spans, cnt, buf, size\);
 	free\(spans\);.*(static struct agent_pins \{)
 	unsigned long \*unread;
 	int cnt;8??0?
-grp 08??-4m 1220reg p OK agent.c:1870:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 11??220reg p OK agent.c:1870:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> static int agent_unrated_now\(char \*buf, int size\)
 \{
 	struct agent_span \*spans;.*(} agent_pins;)
 /\* an aout printed agent_show in this tool call: agent_show_pins are read
  \* unless the call output is withheld \*/9??0?
-grp 09??-7m 1220reg p OK agent.c:1870:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:18702sc %? %@2132sc!0?
-?0?
-%f+ 	pthread_cond_t cv;	/\* signalled when there is work or a quit \*/
+grp 09??-7m 11??220reg p OK agent.c:1870:a92sc %? %@2152sc!'\''00?
+1??!219reg agent.c:18702sc %? %@2132sc!1??'\''1+1;0??!$;$0?
+222reg 	pthread_cond_t cv;	/\* signalled when there is work or a quit \*/
 	int run;		/\* :adv on, as the worker sees it \*/
 	int quit;		/\* process exit \*/
-
+223reg xs/x//223224reg 
 	/\* Two askers share the queue, the mutex and the rules: slot 0 asks
-	 \* adv_endpoint whenever :adv is on, slot 1 asks the agent'\''s own1??0?
-1??+2m 21q0?
-%f+ 	pthread_cond_t cv;	/\* signalled when there is work or a quit \*/
-	int run;		/\* :adv on, as the worker sees it \*/
-	int quit;		/\* process exit \*/4??0?
-4??+2m 2220reg p OK agent.c:3684:a42sc %? %@2152sc!1q0?
-grp 1%f+ 	pthread_cond_t cv;	/\* signalled when there is work or a quit \*/.*?
+	 \* adv_endpoint whenever :adv is on, slot 1 asks the agent'\''s own
+225reg +2220reg p OK agent.c:3684:a1 2sc %4?! %@2272sc!224reg 
+	/\* Two askers share the queue, the mutex and the rules: slot 0 asks
+	 \* adv_endpoint whenever :adv is on, slot 1 asks the agent'\''s own
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 	pthread_cond_t cv;	/\* signalled when there is work or a quit \*/.*?
 	int run;		/\* :adv on, as the worker sees it \*/.*?
 (	int quit;		/\* process exit \*/)7??0?
-grp 07??m 2220reg p OK agent.c:3684:a72sc %? %@2152sc!1q0?
+grp 07??m 21??220reg p OK agent.c:3684:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	int disabled;		/\* endpoint unreachable: off until :adv \*/
 	/\* the worker thread owns all of these, under mtx \*/
 	pthread_mutex_t mtx;.*(	 \* endpoint, only with :adv 2 and while the agent sits idle at the)
 	 \* input wait\. \*/
 	struct agent_adv_slot \{8??0?
-grp 08??-4m 2220reg p OK agent.c:3684:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 21??220reg p OK agent.c:3684:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f>  \* agent_adv_collect\. Released by agent_adv_pump once the pack is over\. \*/
 static struct agent_adv_job agent_adv_name_held;
 static int agent_adv_name_wait;.*(		int thread;		/\* its worker is running \*/)
 		pthread_t td;
 		int busy;		/\* a request is in flight \*/9??0?
-grp 09??-7m 2220reg p OK agent.c:3684:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:36842sc %? %@2132sc!0?
-?0?
-%f+ /\* Which queued prompt slot i may take, or -1\. Slot 0 takes the head\. Slot 1,
+grp 09??-7m 21??220reg p OK agent.c:3684:a92sc %? %@2152sc!'\''00?
+1??!219reg agent.c:36842sc %? %@2132sc!1??'\''2+1;0??!$;$0?
+222reg /\* Which queued prompt slot i may take, or -1\. Slot 0 takes the head\. Slot 1,
  \* the helper, takes only while the agent has sat idle ADV_HELP_DELAY seconds
  \* and its endpoint works, and never the topic request, which stays with the
- \* adversary model\. \*wake is set to when the helper may start\. mtx is held\. \*/
-static int agent_adv_pick\(int i, struct timespec \*wake\)
+223reg  \* adversary model\. \*wake is set to when the helper may start\. mtx is held\. \*/
+224reg static int agent_adv_pick\(int i, struct timespec \*wake\)
 \{
-	struct timespec now;1??0?
-1??+3m 31q0?
-%f+  \* adversary model\. \*wake is set to when the helper may start\. mtx is held\. \*/
-static int agent_adv_pick\(int i, struct timespec \*wake\)
+	struct timespec now;
+225reg +3220reg p OK agent.c:5016:a1 2sc %4?! %@2272sc!224reg static int agent_adv_pick\(int i, struct timespec \*wake\)
 \{
-	struct timespec now;2??0?
-2??m 3220reg p OK agent.c:5016:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^ \* adversary model\. \*wake is set to when the helper may start\. mtx is held\. \*/$3??0?
-3??m 3220reg p OK agent.c:5016:a32sc %? %@2152sc!fr 981qfr 980?
-%f+ /\* Which queued prompt slot i may take, or -1\. Slot 0 takes the head\. Slot 1,
+	struct timespec now;
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> /\* Which queued prompt slot i may take, or -1\. Slot 0 takes the head\. Slot 1,
  \* the helper, takes only while the agent has sat idle ADV_HELP_DELAY seconds
  \* and its endpoint works, and never the topic request, which stays with the4??0?
-4??+3m 3220reg p OK agent.c:5016:a42sc %? %@2152sc!1q0?
-%f+ static int agent_adv_pick\(int i, struct timespec \*wake\)
+4??+3m 31??220reg p OK agent.c:5016:a42sc %? %@2152sc!1q0?
+%f> static int agent_adv_pick\(int i, struct timespec \*wake\)
 \{
 	struct timespec now;5??0?
-5??-1m 3220reg p OK agent.c:5016:a52sc %? %@2152sc!1q0?
-%f+ ....h.............o.p..s....i.m....a.......-...S... 0 ..... th...........t...
+5??-1m 31??220reg p OK agent.c:5016:a52sc %? %@2152sc!1q0?
+%f> ....h.............o.p..s....i.m....a.......-...S... 0 ..... th...........t...
 .....e..........a.e. ........l.....................d....D...EL........s......
 ....n....s....p.in....r... ...............o.i........., .hic.....y..........
 ...a...r...y...d......a..... ... ..........e.h...e...a..s.a........i. ......./
 .....c........n...dv.pi..\(..t....s..uc....m..........e.
 \{
 	s..uct .im....c.n...6??0?
-6??+3m 3220reg p OK agent.c:5016:a62sc %? %@2152sc!1q0?
-grp 1%f+ /\* Which queued prompt slot i may take, or -1\. Slot 0 takes the head\. Slot 1,.*?
+6??+3m 31??220reg p OK agent.c:5016:a62sc %? %@2152sc!1q0?
+grp 1%f> /\* Which queued prompt slot i may take, or -1\. Slot 0 takes the head\. Slot 1,.*?
  \* the helper, takes only while the agent has sat idle ADV_HELP_DELAY seconds.*?
  \* and its endpoint works, and never the topic request, which stays with the.*?
 ( \* adversary model\. \*wake is set to when the helper may start\. mtx is held\. \*/)7??0?
-grp 07??m 3220reg p OK agent.c:5016:a72sc %? %@2152sc!1q0?
+grp 07??m 31??220reg p OK agent.c:5016:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	agent_adv\.nqueue\+\+;
 	pthread_cond_broadcast\(&agent_adv\.cv\);
 }.*(	if \(!agent_adv\.idle \|\| agent_adv\.hdisabled \|\| !agent_adv\.hurl\))
 		return -1;
 	clock_gettime\(CLOCK_REALTIME, &now\);8??0?
-grp 08??-8m 3220reg p OK agent.c:5016:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-8m 31??220reg p OK agent.c:5016:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	memmove\(agent_adv\.queue \+ 1, agent_adv\.queue,
 		agent_adv\.nqueue \* sizeof\(\*agent_adv\.queue\)\);
 	agent_adv\.queue\[0] = \*w;.*(	if \(now\.tv_sec < agent_adv\.idle \+ ADV_HELP_DELAY\) \{)
 		wake->tv_sec = agent_adv\.idle \+ ADV_HELP_DELAY;
 		wake->tv_nsec = 0;9??0?
-grp 09??-11m 3220reg p OK agent.c:5016:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:50162sc %? %@2132sc!0?
-?0?
-%f+ static int agent_adv_pick\(int i, struct timespec \*wake\)
+grp 09??-11m 31??220reg p OK agent.c:5016:a92sc %? %@2152sc!'\''00?
+1??!219reg agent.c:50162sc %? %@2132sc!1??'\''3+1;0??!$;$0?
+222reg static int agent_adv_pick\(int i, struct timespec \*wake\)
 \{
 	struct timespec now;
-	if \(!agent_adv\.run \|\| !agent_adv\.nqueue\)
-		return -1;
+223reg 	if \(!agent_adv\.run \|\| !agent_adv\.nqueue\)
+224reg 		return -1;
 	if \(!i\)
-		return 0;1??0?
-1??+3m 41q0?
-%f+ 	if \(!agent_adv\.run \|\| !agent_adv\.nqueue\)
-		return -1;
+		return 0;
+225reg +3220reg p OK agent.c:5020:a1 2sc %4?! %@2272sc!224reg 		return -1;
 	if \(!i\)
-		return 0;2??0?
-2??m 4220reg p OK agent.c:5020:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^	if \(!agent_adv\.run \|\| !agent_adv\.nqueue\)$3??0?
-3??m 4220reg p OK agent.c:5020:a32sc %? %@2152sc!fr 981qfr 980?
-%f+ static int agent_adv_pick\(int i, struct timespec \*wake\)
+		return 0;
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!6?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> static int agent_adv_pick\(int i, struct timespec \*wake\)
 \{
 	struct timespec now;4??0?
-4??+3m 4220reg p OK agent.c:5020:a42sc %? %@2152sc!1q0?
-%f+ 		return -1;
+4??+3m 41??220reg p OK agent.c:5020:a42sc %? %@2152sc!1q0?
+%f> 		return -1;
 	if \(!i\)
 		return 0;5??0?
-5??-1m 4220reg p OK agent.c:5020:a52sc %? %@2152sc!1q0?
-%f+ ...tic.i.. a......d......\(.....,.s.........e..........\)
+5??-1m 41??220reg p OK agent.c:5020:a52sc %? %@2152sc!1q0?
+%f> ...tic.i.. a......d......\(.....,.s.........e..........\)
 \{
 ................ ....
 .i.......n....v.....\|...ag.n........u.u..
 ...e.u.....;
 	.......
 .....urn...6??0?
-6??+3m 4220reg p OK agent.c:5020:a62sc %? %@2152sc!1q0?
-grp 1%f+ static int agent_adv_pick\(int i, struct timespec \*wake\).*?
+6??+3m 41??220reg p OK agent.c:5020:a62sc %? %@2152sc!1q0?
+grp 1%f> static int agent_adv_pick\(int i, struct timespec \*wake\).*?
 \{.*?
 	struct timespec now;.*?
 (	if \(!agent_adv\.run \|\| !agent_adv\.nqueue\))7??0?
-grp 07??m 4220reg p OK agent.c:5020:a72sc %? %@2152sc!1q0?
+grp 07??m 41??220reg p OK agent.c:5020:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	agent_adv\.nqueue\+\+;
 	pthread_cond_broadcast\(&agent_adv\.cv\);
 }.*(	if \(!agent_adv\.idle \|\| agent_adv\.hdisabled \|\| !agent_adv\.hurl\))
 		return -1;
 	clock_gettime\(CLOCK_REALTIME, &now\);8??0?
-grp 08??-4m 4220reg p OK agent.c:5020:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 41??220reg p OK agent.c:5020:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	memmove\(agent_adv\.queue \+ 1, agent_adv\.queue,
 		agent_adv\.nqueue \* sizeof\(\*agent_adv\.queue\)\);
 	agent_adv\.queue\[0] = \*w;.*(	if \(now\.tv_sec < agent_adv\.idle \+ ADV_HELP_DELAY\) \{)
 		wake->tv_sec = agent_adv\.idle \+ ADV_HELP_DELAY;
 		wake->tv_nsec = 0;9??0?
-grp 09??-7m 4220reg p OK agent.c:5020:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:50202sc %? %@2132sc!0?
-?0?
-%f+ 	pthread_mutex_unlock\(&agent_adv\.mtx\);
+grp 09??-7m 41??220reg p OK agent.c:5020:a92sc %? %@2152sc!'\''00?
+1??!219reg agent.c:50202sc %? %@2132sc!1??'\''4+1;0??!$;$0?
+222reg 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 }
 
-/\* End the request slot i has in flight, if any: how is 1 to drop it, so a
+223reg xs/x//223224reg /\* End the request slot i has in flight, if any: how is 1 to drop it, so a
  \* later fill asks it again, or 2 to hand it back to the queue whole\. The
- \* pid is read under the mutex, so it is never a process already reaped\. \*/1??0?
-1??+2m 51q0?
-%f+ 	pthread_mutex_unlock\(&agent_adv\.mtx\);
-}
-
-4??0?
-4??+2m 5220reg p OK agent.c:5407:a42sc %? %@2152sc!1q0?
+ \* pid is read under the mutex, so it is never a process already reaped\. \*/
+225reg +2220reg p OK agent.c:5407:a1 2sc %4?! %@2272sc!224reg /\* End the request slot i has in flight, if any: how is 1 to drop it, so a
+ \* later fill asks it again, or 2 to hand it back to the queue whole\. The
+ \* pid is read under the mutex, so it is never a process already reaped\. \*/
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
+1??!0?
 m 01;0grp 1%f> 	pthread_mutex_lock\(&agent_adv\.mtx\);
 	agent_adv\.run = on;
 	pthread_cond_broadcast\(&agent_adv\.cv\);.*(static void agent_adv_cut\(int i, int how\))
 \{
 	pid_t pid;8??0?
-grp 08??-4m 5220reg p OK agent.c:5407:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 51??220reg p OK agent.c:5407:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> /\* The worker'\''s view of :adv, under the mutex; on wakes it for its queue\. \*/
 static void agent_adv_run_set\(int on\)
 \{.*(	pid = agent_adv\.slot\[i]\.pid;)
 	if \(agent_adv\.slot\[i]\.busy\)
 		agent_adv\.slot\[i]\.killed = how;9??0?
-grp 09??-9m 5220reg p OK agent.c:5407:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg agent.c:54072sc %? %@2132sc!0?
-?0?
-%f+ static void agent_adv_idle\(void\)
+grp 09??-9m 51??220reg p OK agent.c:5407:a92sc %? %@2152sc!'\''00?
+1??!219reg agent.c:54072sc %? %@2132sc!1??'\''5+1;0??!$;$0?
+222reg static void agent_adv_idle\(void\)
 \{
 	char \*u, \*k, \*x;
-	if \(!agent_adv\.on \|\| agent_adv\.disabled \|\| xadv != 2 \|\|
-			!agent_adv\.slot\[1]\.thread \|\| agent_adv\.hdisabled \|\|
+223reg 	if \(!agent_adv\.on \|\| agent_adv\.disabled \|\| xadv != 2 \|\|
+224reg 			!agent_adv\.slot\[1]\.thread \|\| agent_adv\.hdisabled \|\|
 			agent_adv\.idle \|\| agent_adv_inrun \|\| !endpoint \|\| !api_key\)
-		return;1??0?
-1??+3m 61q0?
-%f+ 	if \(!agent_adv\.on \|\| agent_adv\.disabled \|\| xadv != 2 \|\|
-			!agent_adv\.slot\[1]\.thread \|\| agent_adv\.hdisabled \|\|
+		return;
+225reg +3220reg p OK agent.c:5477:a1 2sc %4?! %@2272sc!224reg 			!agent_adv\.slot\[1]\.thread \|\| agent_adv\.hdisabled \|\|
 			agent_adv\.idle \|\| agent_adv_inrun \|\| !endpoint \|\| !api_key\)
-		return;2??0?
-2??m 6220reg p OK agent.c:5477:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^	if \(!agent_adv\.on \|\| agent_adv\.disabled \|\| xadv != 2 \|\|$3??0?
-3??m 6220reg p OK agent.c:5477:a32sc %? %@2152sc!fr 981qfr 980?
-%f+ static void agent_adv_idle\(void\)
+		return;
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!6?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> static void agent_adv_idle\(void\)
 \{
 	char \*u, \*k, \*x;4??0?
-4??+3m 6220reg p OK agent.c:5477:a42sc %? %@2152sc!1q0?
-%f+ 			!agent_adv\.slot\[1]\.thread \|\| agent_adv\.hdisabled \|\|
+4??+3m 61??220reg p OK agent.c:5477:a42sc %? %@2152sc!1q0?
+%f> 			!agent_adv\.slot\[1]\.thread \|\| agent_adv\.hdisabled \|\|
 			agent_adv\.idle \|\| agent_adv_inrun \|\| !endpoint \|\| !api_key\)
 		return;5??0?
-5??-1m 6220reg p OK agent.c:5477:a52sc %? %@2152sc!1q0?
-%f+ s...............................
+5??-1m 61??220reg p OK agent.c:5477:a52sc %? %@2152sc!1q0?
+%f> s...............................
 \{
 ....r.\*.....,....
 	i. ...g....a..\.o.... ....t.....di.....d.....ad. !. ....
 	..!.........\.s.ot...\...........ag.n._a..\.....a.... \|.
 	......................e.....v.............d..i.. ......._.e..
 ....t.r..6??0?
-6??+3m 6220reg p OK agent.c:5477:a62sc %? %@2152sc!1q0?
-grp 1%f+ static void agent_adv_idle\(void\).*?
+6??+3m 61??220reg p OK agent.c:5477:a62sc %? %@2152sc!1q0?
+grp 1%f> static void agent_adv_idle\(void\).*?
 \{.*?
 	char \*u, \*k, \*x;.*?
 (	if \(!agent_adv\.on \|\| agent_adv\.disabled \|\| xadv != 2 \|\|)7??0?
-grp 07??m 6220reg p OK agent.c:5477:a72sc %? %@2152sc!1q0?
+grp 07??m 61??220reg p OK agent.c:5477:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f>  \* a key\. With :adv 2, slot 1 may take queued prompts on that endpoint
  \* ADV_HELP_DELAY seconds later\. The endpoint is copied now, on the main
  \* thread, so :set endpoint= never moves under the helper'\''s request\. \*/.*(	u = sdup\(endpoint, strlen\(endpoint\)\);)
 	k = sdup\(api_key, strlen\(api_key\)\);
 	x = request_extra \? sdup\(request_extra, strlen\(request_extra\)\) :8??0?
-grp 08??-4m 6220reg p OK agent.c:5477:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 61??220reg p OK agent.c:5477:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> \{
 	agent_adv_pump\(\);
 }.*(		sdup\("", 0\);)
 	pthread_mutex_lock\(&agent_adv\.mtx\);
 	free\(agent_adv\.hurl\);9??0?
-grp 09??-7m 6220reg p OK agent.c:5477:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:54772sc %? %@2132sc!0?
-?0?
-%f+ 	return NULL;
+grp 09??-7m 61??220reg p OK agent.c:5477:a92sc %? %@2152sc!'\''00?
+1??!219reg agent.c:54772sc %? %@2132sc!1??'\''6+1;0??!$;$0?
+222reg 	return NULL;
 }
 
-/\* afork \[instructions] forks: the same model and endpoint drops this
- \* context and runs instructions as a subagent in b-10\. A fork cannot fork\. \*/
+223reg /\* afork \[instructions] forks: the same model and endpoint drops this
+224reg  \* context and runs instructions as a subagent in b-10\. A fork cannot fork\. \*/
 static void \*ec_afork\(char \*loc, char \*cmd, char \*arg\)
-\{1??0?
-1??+3m 71q0?
-%f+ /\* afork \[instructions] forks: the same model and endpoint drops this
- \* context and runs instructions as a subagent in b-10\. A fork cannot fork\. \*/
+\{
+225reg +3220reg p OK agent.c:7154:a1 2sc %4?! %@2272sc!224reg  \* context and runs instructions as a subagent in b-10\. A fork cannot fork\. \*/
 static void \*ec_afork\(char \*loc, char \*cmd, char \*arg\)
-\{2??0?
-2??m 7220reg p OK agent.c:7154:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^/\* afork \[instructions] forks: the same model and endpoint drops this$3??0?
-3??m 7220reg p OK agent.c:7154:a32sc %? %@2152sc!fr 981qfr 980?
-%f+ 	return NULL;
+\{
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!6?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> 	return NULL;
 }
 
 4??0?
-4??+3m 7220reg p OK agent.c:7154:a42sc %? %@2152sc!1q0?
-%f+  \* context and runs instructions as a subagent in b-10\. A fork cannot fork\. \*/
+4??+3m 71??220reg p OK agent.c:7154:a42sc %? %@2152sc!1q0?
+%f>  \* context and runs instructions as a subagent in b-10\. A fork cannot fork\. \*/
 static void \*ec_afork\(char \*loc, char \*cmd, char \*arg\)
 \{5??0?
-5??-1m 7220reg p OK agent.c:7154:a52sc %? %@2152sc!1q0?
-%f+ ............;
+5??-1m 71??220reg p OK agent.c:7154:a52sc %? %@2152sc!1q0?
+%f> ............;
 }
 
 .....................s. ............am.....el.....e....i............s
 ...co..e.. ......ns....t.u.......a.....u.a..n...n b............c..n.t.....\....
 st.......id ..c_....k\(........., .......md..........g.
 \{6??0?
-6??+3m 7220reg p OK agent.c:7154:a62sc %? %@2152sc!1q0?
-grp 1%f+ 	return NULL;.*?
+6??+3m 71??220reg p OK agent.c:7154:a62sc %? %@2152sc!1q0?
+grp 1%f> 	return NULL;.*?
 }.*?
 .*?
 (/\* afork \[instructions] forks: the same model and endpoint drops this)7??0?
-grp 07??m 7220reg p OK agent.c:7154:a72sc %? %@2152sc!1q0?
+grp 07??m 71??220reg p OK agent.c:7154:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	snprintf\(msg, sizeof\(msg\), "fork question postponed ~%ld tokens, "
 			"next at ~%\.0f", n, agent_fork_due\(\)\);
 	ex_print\(msg, msg_ft\).*(		return "a fork is running; a fork cannot fork";)
 	if \(!agent_ready \|\| !agent_messages\)
 		return "afork needs a running agent";8??0?
-grp 08??-5m 7220reg p OK agent.c:7154:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 71??220reg p OK agent.c:7154:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		agent_fork_posted = 0;
 		agent_cp\.done = 1;
 	}.*(	while \(\*arg && strchr\(" \\t\\n", \*arg\)\))
 		arg\+\+;
 	/\* An answer that runs the fork keeps its exchange, as the fork9??0?
-grp 09??-8m 7220reg p OK agent.c:7154:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:71542sc %? %@2132sc!0?
-?0?
-%f+ 	return text;
+grp 09??-8m 71??220reg p OK agent.c:7154:a92sc %? %@2152sc!'\''00?
+1??!219reg agent.c:71542sc %? %@2132sc!1??'\''7+1;0??!$;$0?
+222reg 	return text;
 }
 
-/\* Run a fork: the same model and endpoint, a fresh context, logged to b-10\.
- \* instr is the task, empty for the goal or a default one\. No checkpoint,
+223reg /\* Run a fork: the same model and endpoint, a fresh context, logged to b-10\.
+224reg  \* instr is the task, empty for the goal or a default one\. No checkpoint,
  \* no autocompaction and no nested fork run inside it, and afco caps its
- \* context\. Its last message is joined to b-4 and to the context, so the1??0?
-1??+3m 81q0?
-%f+ /\* Run a fork: the same model and endpoint, a fresh context, logged to b-10\.
- \* instr is the task, empty for the goal or a default one\. No checkpoint,
+ \* context\. Its last message is joined to b-4 and to the context, so the
+225reg +3220reg p OK agent.c:8788:a1 2sc %4?! %@2272sc!224reg  \* instr is the task, empty for the goal or a default one\. No checkpoint,
  \* no autocompaction and no nested fork run inside it, and afco caps its
- \* context\. Its last message is joined to b-4 and to the context, so the2??0?
-2??m 8220reg p OK agent.c:8788:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^/\* Run a fork: the same model and endpoint, a fresh context, logged to b-10\.$3??0?
-3??m 8220reg p OK agent.c:8788:a32sc %? %@2152sc!fr 981qfr 980?
-%f+ 	return text;
+ \* context\. Its last message is joined to b-4 and to the context, so the
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!6?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> 	return text;
 }
 
 4??0?
-4??+3m 8220reg p OK agent.c:8788:a42sc %? %@2152sc!1q0?
-%f+  \* instr is the task, empty for the goal or a default one\. No checkpoint,
+4??+3m 81??220reg p OK agent.c:8788:a42sc %? %@2152sc!1q0?
+%f>  \* instr is the task, empty for the goal or a default one\. No checkpoint,
  \* no autocompaction and no nested fork run inside it, and afco caps its
  \* context\. Its last message is joined to b-4 and to the context, so the5??0?
-5??-1m 8220reg p OK agent.c:8788:a52sc %? %@2152sc!1q0?
-%f+ ...t.r. ...t.
+5??-1m 81??220reg p OK agent.c:8788:a52sc %? %@2152sc!1q0?
+%f> ...t.r. ...t.
 }
 
 .. ..n ....r....h.....e.............d.......a...... ....e..,.l...e...o .....
 .\*...... .. ... ta..,.e..t....r.....g..l....a....a... on....o.ch.......t.
  . .. ......mpa.t....... .o.........o...r.. ...i.........d.a... .a.s.it.
 ....o.tex.. ......st..e....e.i..j..n...............o........t..t.....t..6??0?
-6??+3m 8220reg p OK agent.c:8788:a62sc %? %@2152sc!1q0?
-grp 1%f+ 	return text;.*?
+6??+3m 81??220reg p OK agent.c:8788:a62sc %? %@2152sc!1q0?
+grp 1%f> 	return text;.*?
 }.*?
 .*?
 (/\* Run a fork: the same model and endpoint, a fresh context, logged to b-10\.)7??0?
-grp 07??m 8220reg p OK agent.c:8788:a72sc %? %@2152sc!1q0?
+grp 07??m 81??220reg p OK agent.c:8788:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			}
 		free\(parts\);
 	}.*( \* parent goes on with what the fork found out\. \*/)
 static void agent_fork_run\(char \*instr\)
 \{8??0?
-grp 08??-4m 8220reg p OK agent.c:8788:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 81??220reg p OK agent.c:8788:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				}
 				free\(text\);
 				text = sb->s;.*(	cJSON \*history = agent_messages;)
 	struct agent_usage usage = agent_usage;
 	struct agent_cp cp = agent_cp, outer = agent_cp_outer;9??0?
-grp 09??-7m 8220reg p OK agent.c:8788:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg agent.c:87882sc %? %@2132sc!0?
-?0?
-%f+ 	int acl_count\[2] = \{agent_acl_count\[0], agent_acl_count\[1]};
+grp 09??-7m 81??220reg p OK agent.c:8788:a92sc %? %@2152sc!'\''00?
+1??!219reg agent.c:87882sc %? %@2132sc!1??'\''8+1;0??!$;$0?
+222reg 	int acl_count\[2] = \{agent_acl_count\[0], agent_acl_count\[1]};
 	double fork_mark = agent_fork_mark, fork_budget = agent_fork_budget;
 	int fork_sum = agent_fork_sum;
-	char \*last, \*task;
+223reg xs/x//223224reg 	char \*last, \*task;
 	/\* Store indices rather than pointers: a tool can grow the array\. \*/
-	int savedtemp = istempbuf\(ex_buf\);1??0?
-1??+2m 91q0?
-%f+ 	int acl_count\[2] = \{agent_acl_count\[0], agent_acl_count\[1]};
-	double fork_mark = agent_fork_mark, fork_budget = agent_fork_budget;
-	int fork_sum = agent_fork_sum;4??0?
-4??+2m 9220reg p OK agent.c:8809:a42sc %? %@2152sc!1q0?
-grp 1%f+ 	int acl_count\[2] = \{agent_acl_count\[0], agent_acl_count\[1]};.*?
+	int savedtemp = istempbuf\(ex_buf\);
+225reg +2220reg p OK agent.c:8809:a1 2sc %4?! %@2272sc!224reg 	char \*last, \*task;
+	/\* Store indices rather than pointers: a tool can grow the array\. \*/
+	int savedtemp = istempbuf\(ex_buf\);
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 91??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 	int acl_count\[2] = \{agent_acl_count\[0], agent_acl_count\[1]};.*?
 	double fork_mark = agent_fork_mark, fork_budget = agent_fork_budget;.*?
 (	int fork_sum = agent_fork_sum;)7??0?
-grp 07??m 9220reg p OK agent.c:8809:a72sc %? %@2152sc!1q0?
+grp 07??m 91??220reg p OK agent.c:8809:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	int logbuf = agent_logbuf;
 	double acl_mark\[2] = \{agent_acl_mark\[0], agent_acl_mark\[1]};
 	int acl_budget\[2] = \{agent_acl_budget\[0], agent_acl_budget\[1]};.*(	if \(!\*instr\))
 		instr = agent_goal \? agent_goal : "Work the session goal to a "
 			"finish, then reply without commands\.";8??0?
-grp 08??-7m 9220reg p OK agent.c:8809:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 91??220reg p OK agent.c:8809:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	int cap = agent_think_cap, up = agent_think_up;
 	unsigned long epoch = agent_epoch;
 	unsigned long rounds = agent_rounds;.*(	task = agent_safe_text\(instr, strlen\(instr\)\);)
 	free\(agent_fork_res\);
 	agent_fork_res = NULL;9??0?
-grp 09??-10m 9220reg p OK agent.c:8809:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:88092sc %? %@2132sc!0?
-?0?
-%f+ 	preserve\(int, agent_child_status, agent_child_status = 0;\)
+grp 09??-10m 91??220reg p OK agent.c:8809:a92sc %? %@2152sc!'\''00?
+1??!219reg agent.c:88092sc %? %@2132sc!1??'\''9+1;0??!$;$0?
+222reg 	preserve\(int, agent_child_status, agent_child_status = 0;\)
 	preserve\(int, agent_shown, agent_shown = 0;\)
 	agent_fork_from = lbuf_len\(fb\);
-	agent_run\(task\);
+223reg xs/x//223224reg 	agent_run\(task\);
 	/\* ESC stops the fork as it stops a pack: the prompt steers it in
-	 \* b-10, each message going on in its context, until a run ends on1??0?
-1??+2m 101q0?
-%f+ 	preserve\(int, agent_child_status, agent_child_status = 0;\)
-	preserve\(int, agent_shown, agent_shown = 0;\)
-	agent_fork_from = lbuf_len\(fb\);4??0?
-4??+2m 10220reg p OK agent.c:8859:a42sc %? %@2152sc!1q0?
-grp 1%f+ 	preserve\(int, agent_child_status, agent_child_status = 0;\).*?
+	 \* b-10, each message going on in its context, until a run ends on
+225reg +2220reg p OK agent.c:8859:a1 2sc %4?! %@2272sc!224reg 	agent_run\(task\);
+	/\* ESC stops the fork as it stops a pack: the prompt steers it in
+	 \* b-10, each message going on in its context, until a run ends on
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 101??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 	preserve\(int, agent_child_status, agent_child_status = 0;\).*?
 	preserve\(int, agent_shown, agent_shown = 0;\).*?
 (	agent_fork_from = lbuf_len\(fb\);)7??0?
-grp 07??m 10220reg p OK agent.c:8859:a72sc %? %@2152sc!1q0?
+grp 07??m 101??220reg p OK agent.c:8859:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	preserve\(int, agent_tool_dep, \)
 	preserve\(sbuf \*, agent_capture, agent_capture = NULL;\)
 	preserve\(size_t, agent_capture_total, agent_capture_total = 0;\).*(	 \* its own; \^C gives it up\. \^O still suspends to the editor\. \*/)
 	if \(agent_cancel == 2 && !xquit && epoch == agent_epoch\) \{
 		preserve\(int, agent_tool, agent_tool = 0;\)8??0?
-grp 08??-4m 10220reg p OK agent.c:8859:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 101??220reg p OK agent.c:8859:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	 \* carry off the capture, the tool state or the error status of
 	 \* this one, or the join and the result of afork go missing\. \*/
 	preserve\(int, agent_tool, agent_tool = 1;\).*(		preserve\(sbuf \*, agent_capture, agent_capture = NULL;\))
 		preserve\(int, agent_status_on, \)
 		agent_pause = 0;9??0?
-grp 09??-7m 10220reg p OK agent.c:8859:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:88592sc %? %@2132sc!0?
-?0?
-%f+ 		if \(agent_cancel == 2\)
+grp 09??-7m 101??220reg p OK agent.c:8859:a92sc %? %@2152sc!'\''00?
+1??!219reg agent.c:88592sc %? %@2132sc!1??'\''10+1;0??!$;$0?
+222reg 		if \(agent_cancel == 2\)
 			agent_cancel = 0;
 	}
-	/\* \^C gives up the fork alone: the parent goes on with a note\. \*/
+223reg xs/x//223224reg 	/\* \^C gives up the fork alone: the parent goes on with a note\. \*/
 	int cancelled = agent_cancel == 1;
-	if \(cancelled\)1??0?
-1??+2m 111q0?
-%f+ 		if \(agent_cancel == 2\)
-			agent_cancel = 0;
-	}4??0?
-4??+2m 11220reg p OK agent.c:8876:a42sc %? %@2152sc!1q0?
-grp 1%f+ 		if \(agent_cancel == 2\).*?
+	if \(cancelled\)
+225reg +2220reg p OK agent.c:8876:a1 2sc %4?! %@2272sc!224reg 	/\* \^C gives up the fork alone: the parent goes on with a note\. \*/
+	int cancelled = agent_cancel == 1;
+	if \(cancelled\)
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 111??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 		if \(agent_cancel == 2\).*?
 			agent_cancel = 0;.*?
 (	})7??0?
-grp 07??m 11220reg p OK agent.c:8876:a72sc %? %@2152sc!1q0?
+grp 07??m 111??220reg p OK agent.c:8876:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		restore\(agent_tool\)
 		restore\(agent_status_on\)
 		agent_status\(agent_status_on\);.*(		agent_cancel = 0;)
 	agent_pause = 0;
 	restore\(agent_shown\)8??0?
-grp 08??-4m 11220reg p OK agent.c:8876:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 111??220reg p OK agent.c:8876:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		agent_pause = 0;
 		agent_session\("", "a", "", 3\);
 		restore\(agent_capture\).*(	restore\(agent_child_status\))
 	restore\(agent_capture_total\)
 	restore\(agent_capture\)9??0?
-grp 09??-7m 11220reg p OK agent.c:8876:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg agent.c:88762sc %? %@2132sc!0?
+grp 09??-7m 111??220reg p OK agent.c:8876:a92sc %? %@2152sc!'\''00?
+1??!219reg agent.c:88762sc %? %@2132sc!0?
 '\''1i /* Whether the adversary is nearly done with the notes: fewer than a fifth
  * of the entries that take a rating are still unrated. A fork then runs
  * without it, as the main model'\''s prompt cache is worth more than the one
@@ -535,7 +538,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 99738fde..7061636f 100644
+index 155c4fd8..d83cbba1 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -1868,6 +1868,24 @@ static int agent_unrated_now(char *buf, int size)

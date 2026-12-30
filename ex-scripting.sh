@@ -23,75 +23,82 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: ex.c term.c vi.h
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1211reg ? %@221'\
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+$//224??225reg+ -01???226reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+//222??225reg+ -1??!s/[^
+]*
+$//224??225reg+ -01???228reg fr 225f> [0-9]-??%@215fr 98211reg ? %@221'\
 "${DBG1:+213reg ? %@217? %@210215reg ? %@220}\
 ${DBG2:+ya!214ya!216}\
 ${QF1:+210reg vis 2q!1}\
 ${QF2:+ya!221}\
 ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! |:vis 3q1}"\
-'fr 98b0m!%ya 98?0?
-%f> int xleft;			/\* the first visible column \*/
+'fr 98b0m!%ya 981;00?
+222reg xs/x//222223reg xs/x//223224reg int xleft;			/\* the first visible column \*/
 int xvis;			/\* startup flags \*/
-int xai = 1;			/\* autoindent option \*/1??0?
-1??m 11q0?
-;0fr.,$f> ^int xleft;			/\* the first visible column \*/$4??0?
-4??m 1220reg p OK ex.c:0:a42sc %? %@2152sc!fr 98fr 980?
-1;4??!219reg ex.c:02sc %? %@2132sc!0?
-?0?
-%f+ 	return xkwdrs \? NULL : xserr;
+int xai = 1;			/\* autoindent option \*/
+225reg +0220reg p OK ex.c:0:a1 2sc %1?! %@2271??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+1??!219reg ex.c:02sc %? %@2132sc!1??'\''1+0;0??!$;$0?
+222reg 	return xkwdrs \? NULL : xserr;
 }
 
-static void ext_hlr\(led_ext \*p, led_ctx \*x\)
+223reg xs/x//223224reg static void ext_hlr\(led_ext \*p, led_ctx \*x\)
 \{
-	ren_state \*r = x->r;1??0?
-1??+2m 21q0?
-%f+ 	return xkwdrs \? NULL : xserr;
-}
-
-4??0?
-4??+2m 2220reg p OK ex.c:1675:a42sc %? %@2152sc!1q0?
+	ren_state \*r = x->r;
+225reg +2220reg p OK ex.c:1675:a1 2sc %4?! %@2272sc!224reg static void ext_hlr\(led_ext \*p, led_ctx \*x\)
+\{
+	ren_state \*r = x->r;
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+1??!0?
 m 01;0grp 1%f> 		ex_krsset\(sb->s, \+1\);
 		free\(sb->s\);
 	}.*(	int i, j, l, o;)
 	for \(l = 0, i = 0; i < x->cterm;\) \{
 		o = x->off\[i\+\+];8??0?
-grp 08??-4m 2220reg p OK ex.c:1675:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 21??220reg p OK ex.c:1675:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		ex_regesc\(sb, reg\.s, reg\.s \+ reg\.s_n, 1\);
 		free\(reg\.s\);
 		sbuf_nul\(sb\).*(		if \(o < 0\))
 			continue;
 		for \(l\+\+; x->off\[i] == o; i\+\+\);9??0?
-grp 09??-7m 2220reg p OK ex.c:1675:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg ex.c:16752sc %? %@2132sc!0?
-?0?
-%f+ 	EO\(seq\),
+grp 09??-7m 21??220reg p OK ex.c:1675:a92sc %? %@2152sc!'\''00?
+1??!219reg ex.c:16752sc %? %@2132sc!1??'\''2+1;0??!$;$0?
+222reg 	EO\(seq\),
 	\{"sc!", ec_specials},
 	\{"sc", ec_specials},
-	\{"s", ec_substitute},
+223reg xs/x//223224reg 	\{"s", ec_substitute},
 	\{"x!", ec_write},
-	\{"x", ec_write},1??0?
-1??+2m 31q0?
-%f+ 	EO\(seq\),
-	\{"sc!", ec_specials},
-	\{"sc", ec_specials},4??0?
-4??+2m 3220reg p OK ex.c:1809:a42sc %? %@2152sc!1q0?
-grp 1%f+ 	EO\(seq\),.*?
+	\{"x", ec_write},
+225reg +2220reg p OK ex.c:1809:a1 2sc %4?! %@2272sc!224reg 	\{"s", ec_substitute},
+	\{"x!", ec_write},
+	\{"x", ec_write},
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 	EO\(seq\),.*?
 	\{"sc!", ec_specials},.*?
 (	\{"sc", ec_specials},)7??0?
-grp 07??m 3220reg p OK ex.c:1809:a72sc %? %@2152sc!1q0?
+grp 07??m 31??220reg p OK ex.c:1809:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	\{"ub", ec_setenc},
 	\{"ud", ec_undoredo},
 	EO\(shape\),.*(	\{"ya!", ec_yank},)
 	\{"ya\+", ec_yank},
 	\{"ya", ec_yank},8??0?
-grp 08??-4m 3220reg p OK ex.c:1809:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 31??220reg p OK ex.c:1809:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{"w", ec_write},
 	\{"uc", ec_setenc},
 	\{"uz", ec_setenc},.*(	\{"cm!", ec_cmap},)
 	\{"cm", ec_cmap},
 	\{"cd", ec_chdir},9??0?
-grp 09??-7m 3220reg p OK ex.c:1809:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg ex.c:18092sc %? %@2132sc!0?
+grp 09??-7m 31??220reg p OK ex.c:1809:a92sc %? %@2152sc!'\''00?
+1??!219reg ex.c:18092sc %? %@2132sc!0?
 '\''1-1i char **xenvp;
 ??!219reg ex.c:0:m12sc %? %@2142sc!0?
 '\''2i static void *ec_script(char *loc, char *cmd, char *arg)
@@ -134,30 +141,29 @@ static void ext_hlr\(led_ext \*p, led_ctx \*x\)
 ??!219reg ex.c:1675:m22sc %? %@2142sc!0?
 '\''3i 	{"sr", ec_script},
 	{"sx", ec_script},
-??!219reg ex.c:1809:m32sc %? %@2142sc!b1m!%ya 98?0?
-%f> 			close\(pipefds1\[0]\);
+??!219reg ex.c:1809:m32sc %? %@2142sc!b1m!%ya 981;00?
+222reg 			close\(pipefds1\[0]\);
 			close\(pipefds1\[1]\);
 		}
-		execvp\(argv\[0], argv\);
-		_exit\(71\);	/\* EX_OSERR: cannot exec \*/
+223reg 		execvp\(argv\[0], argv\);
+224reg 		_exit\(71\);	/\* EX_OSERR: cannot exec \*/
 	}
-	if \(ifd\)1??0?
-1??+3m 11q0?
-%f> 		execvp\(argv\[0], argv\);
-		_exit\(71\);	/\* EX_OSERR: cannot exec \*/
+	if \(ifd\)
+225reg +3220reg p OK term.c:239:a1 2sc %4?! %@2272sc!224reg 		_exit\(71\);	/\* EX_OSERR: cannot exec \*/
 	}
-	if \(ifd\)2??0?
-2??m 1220reg p OK term.c:239:a22sc %? %@2152sc!1q0?
-;0fr.,$f> ^		execvp\(argv\[0], argv\);$3??0?
-3??m 1220reg p OK term.c:239:a32sc %? %@2152sc!fr 981qfr 980?
+	if \(ifd\)
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+1??!0?
 %f> 			close\(pipefds1\[0]\);
 			close\(pipefds1\[1]\);
 		}4??0?
-4??+3m 1220reg p OK term.c:239:a42sc %? %@2152sc!1q0?
+4??+3m 11??220reg p OK term.c:239:a42sc %? %@2152sc!1q0?
 %f> 		_exit\(71\);	/\* EX_OSERR: cannot exec \*/
 	}
 	if \(ifd\)5??0?
-5??-1m 1220reg p OK term.c:239:a52sc %? %@2152sc!1q0?
+5??-1m 11??220reg p OK term.c:239:a52sc %? %@2152sc!1q0?
 %f> 	..close......d......;
 ...cl..e.pi..fds....\).
 ..}
@@ -165,38 +171,41 @@ static void ext_hlr\(led_ext \*p, led_ctx \*x\)
 ......t....;... .....E.............ec ..
 	.
 	........6??0?
-6??+3m 1220reg p OK term.c:239:a62sc %? %@2152sc!1q0?
+6??+3m 11??220reg p OK term.c:239:a62sc %? %@2152sc!1q0?
 grp 1%f> 			close\(pipefds1\[0]\);.*?
 			close\(pipefds1\[1]\);.*?
 		}.*?
 (		execvp\(argv\[0], argv\);)7??0?
-grp 07??m 1220reg p OK term.c:239:a72sc %? %@2152sc!1q0?
+grp 07??m 11??220reg p OK term.c:239:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		if \(ofd\) \{		/\* setting up stdout and stderr \*/
 			dup2\(pipefds1\[1], 1\);
 			dup2\(pipefds1\[1], 2\);.*(		close\(pipefds0\[0]\);)
 	if \(ofd\)
 		close\(pipefds1\[1]\);8??0?
-grp 08??-4m 1220reg p OK term.c:239:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 11??220reg p OK term.c:239:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			close\(pipefds0\[1]\);
 			close\(pipefds0\[0]\);
 		}.*(	if \(pid < 0\) \{)
 		if \(ifd\)
 			close\(pipefds0\[1]\);9??0?
-grp 09??-7m 1220reg p OK term.c:239:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg term.c:2392sc %? %@2132sc!0?
+grp 09??-7m 11??220reg p OK term.c:239:a92sc %? %@2152sc!'\''00?
+1??!219reg term.c:2392sc %? %@2132sc!0?
 '\''1c 		if (xenvp)
 			execve(argv[0], argv, xenvp);
 		else
 			execvp(argv[0], argv);
-??!219reg term.c:239:m12sc %? %@2142sc!b2m!%ya 98?0?
-%f> /\* vi\.h: shared definitions across files \*/
-
+??!219reg term.c:239:m12sc %? %@2142sc!b2m!%ya 981;00?
+222reg /\* vi\.h: shared definitions across files \*/
+223reg xs/x//223224reg 
 /\* helper macros \*/
-#define LEN\(a\)		\(int\)\(sizeof\(a\) / sizeof\(\(a\)\[0]\)\)1??0?
-1??m 11q0?
-;0fr.,$f> ^/\* vi\.h: shared definitions across files \*/$4??0?
-4??m 1220reg p OK vi.h:1:a42sc %? %@2152sc!fr 98fr 980?
-1;4??!219reg vi.h:12sc %? %@2132sc!0?
+#define LEN\(a\)		\(int\)\(sizeof\(a\) / sizeof\(\(a\)\[0]\)\)
+225reg +0220reg p OK vi.h:1:a1 2sc %4?! %@2272sc!224reg 
+/\* helper macros \*/
+#define LEN\(a\)		\(int\)\(sizeof\(a\) / sizeof\(\(a\)\[0]\)\)
+1??!225reg +0-1s/[^
+]*
+//2222sc %1??!1?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+1??!219reg vi.h:12sc %? %@2132sc!0?
 '\''1i #ifdef __APPLE__
 #include <crt_externs.h>
 #define environ (*_NSGetEnviron())

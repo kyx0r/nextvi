@@ -23,26 +23,37 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: kmap.h term.c
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1211reg ? %@221'\
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+$//224??225reg+ -01???226reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+//222??225reg+ -1??!s/[^
+]*
+$//224??225reg+ -01???228reg fr 225f> [0-9]-??%@215fr 98211reg ? %@221'\
 "${DBG1:+213reg ? %@217? %@210215reg ? %@220}\
 ${DBG2:+ya!214ya!216}\
 ${QF1:+210reg vis 2q!1}\
 ${QF2:+ya!221}\
 ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! |:vis 3q1}"\
-'fr 98b0m!%ya 98?0?
-%f> static char \*kmap_en\[256] = \{
+'fr 98b0m!%ya 981;00?
+222reg static char \*kmap_en\[256] = \{
 	\[0] = "en",
-};
+223reg xs/x//223224reg };
 
-static char \*kmap_fa\[256] = \{1??0?
-1??+1m 11q0?
-%f> static char \*kmap_en\[256] = \{
-	\[0] = "en",4??0?
-4??+1m 1220reg p OK kmap.h:2:a42sc %? %@2152sc!1q0?
+static char \*kmap_fa\[256] = \{
+225reg +1220reg p OK kmap.h:2:a1 2sc %4?! %@2272sc!224reg };
+
+static char \*kmap_fa\[256] = \{
+1??!225reg +1-1s/[^
+]*
+//2222sc %1??!2?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+1??!0?
 grp 1%f> static char \*kmap_en\[256] = \{.*?
 (	\[0] = "en",)7??0?
-grp 07??m 1220reg p OK kmap.h:2:a72sc %? %@2152sc!0?
-1;4;7??!219reg kmap.h:22sc %? %@2132sc!0?
+grp 07??m 11??220reg p OK kmap.h:2:a72sc %? %@2152sc!0?
+1??!219reg kmap.h:22sc %? %@2132sc!0?
 '\''1i 	['\''y'\''] = "h",
 	['\''n'\''] = "j",
 	['\''e'\''] = "k",
@@ -51,35 +62,37 @@ static char \*kmap_fa\[256] = \{1??0?
 	['\''j'\''] = "n",
 	['\''k'\''] = "e",
 	['\''l'\''] = "o",
-??!219reg kmap.h:2:m12sc %? %@2142sc!b1m!%ya 98?0?
-%f> 			buf\[0] = \*tibuf;
+??!219reg kmap.h:2:m12sc %? %@2142sc!b1m!%ya 981;00?
+222reg 			buf\[0] = \*tibuf;
 			ex_regput\(xrr, buf, 1\);
 		}
-		ret:
+223reg xs/x//223224reg 		ret:
 		tibuf_cnt = 1;
-		tibuf_pos = 0;1??0?
-1??+2m 11q0?
-%f> 			buf\[0] = \*tibuf;
-			ex_regput\(xrr, buf, 1\);
-		}4??0?
-4??+2m 1220reg p OK term.c:174:a42sc %? %@2152sc!1q0?
+		tibuf_pos = 0;
+225reg +2220reg p OK term.c:174:a1 2sc %4?! %@2272sc!224reg 		ret:
+		tibuf_cnt = 1;
+		tibuf_pos = 0;
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+1??!0?
 grp 1%f> 			buf\[0] = \*tibuf;.*?
 			ex_regput\(xrr, buf, 1\);.*?
 (		})7??0?
-grp 07??m 1220reg p OK term.c:174:a72sc %? %@2152sc!1q0?
+grp 07??m 11??220reg p OK term.c:174:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			\*tibuf = 0;
 		} else if \(xrr > 0\) \{
 			static char buf\[2];.*(	if \(ticmd_pos < sizeof\(ticmd\)\))
 		ticmd\[ticmd_pos\+\+] = tibuf\[tibuf_pos];
 	return tibuf\[tibuf_pos\+\+];8??0?
-grp 08??-5m 1220reg p OK term.c:174:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 11??220reg p OK term.c:174:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				goto re;
 			}
 			err:.*(/\* return a static string that changes text attributes to att \*/)
 char \*term_att\(int att\)
 \{9??0?
-grp 09??-10m 1220reg p OK term.c:174:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg term.c:1742sc %? %@2132sc!0?
+grp 09??-10m 11??220reg p OK term.c:174:a92sc %? %@2152sc!'\''00?
+1??!219reg term.c:1742sc %? %@2132sc!0?
 '\''1i 		if (*tibuf > 0 && conf_kmap(0)[*tibuf])
 			*tibuf = *conf_kmap(0)[*tibuf];
 ??!219reg term.c:174:m12sc %? %@2142sc!b0wb1wvis 22q' > "$P2VIF"

@@ -23,82 +23,93 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: led.c
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1211reg ? %@221'\
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+$//224??225reg+ -01???226reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+//222??225reg+ -1??!s/[^
+]*
+$//224??225reg+ -01???228reg fr 225f> [0-9]-??%@215fr 98211reg ? %@221'\
 "${DBG1:+213reg ? %@217? %@210215reg ? %@220}\
 ${DBG2:+ya!214ya!216}\
 ${QF1:+210reg vis 2q!1}\
 ${QF2:+ya!221}\
 ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! |:vis 3q1}"\
-'fr 98b0m!%ya 98?0?
-%f> static sbuf \*suggestsb;
-static sbuf \*acsb;
+'fr 98b0m!%ya 981;00?
+222reg static sbuf \*suggestsb;
+223reg xs/x//223224reg static sbuf \*acsb;
 static sbuf \*extsb;
 
-1??0?
-1??m 11q0?
-;0fr.,$f> ^static sbuf \*suggestsb;$4??0?
-4??m 1220reg p OK led.c:1:a42sc %? %@2152sc!fr 98fr 980?
-1;4??!219reg led.c:12sc %? %@2132sc!0?
-?0?
-%f+ 	if \(!xled\)
+225reg +0220reg p OK led.c:1:a1 2sc %4?! %@2272sc!224reg static sbuf \*acsb;
+static sbuf \*extsb;
+
+1??!225reg +0-1s/[^
+]*
+//2222sc %1??!1?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+1??!219reg led.c:12sc %? %@2132sc!1??'\''1+1;0??!$;$0?
+222reg 	if \(!xled\)
 		return;
 	ren_state \*r = ren_position\(s0\);
-	int j, c, l, i, o, n = r->n;
+223reg xs/x//223224reg 	int j, c, l, i, o, n = r->n;
 	int att_old = 0, atti = 0, cterm = cend - cbeg;
-	char \*bound = NULL;1??0?
-1??+2m 21q0?
-%f+ 	if \(!xled\)
-		return;
-	ren_state \*r = ren_position\(s0\);4??0?
-4??+2m 2220reg p OK led.c:241:a42sc %? %@2152sc!1q0?
-grp 1%f+ 	if \(!xled\).*?
+	char \*bound = NULL;
+	char \*\*chrs = r->chrs;	/\* chrs\[i]: the i-th character in s0 \*/
+	int off\[cterm\+1];	/\* off\[i]: the character at screen position i \*/
+225reg +2220reg p OK led.c:241:a1 2sc %6?! %@2272sc!224reg 	int j, c, l, i, o, n = r->n;
+	int att_old = 0, atti = 0, cterm = cend - cbeg;
+	char \*bound = NULL;
+	char \*\*chrs = r->chrs;	/\* chrs\[i]: the i-th character in s0 \*/
+	int off\[cterm\+1];	/\* off\[i]: the character at screen position i \*/
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!5?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 	if \(!xled\).*?
 		return;.*?
 (	ren_state \*r = ren_position\(s0\);)7??0?
-grp 07??m 2220reg p OK led.c:241:a72sc %? %@2152sc!1q0?
+grp 07??m 21??220reg p OK led.c:241:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> /\* render and highlight a line \*/
 void led_render\(char \*s0, int cbeg, int cend\)
 \{.*(		o = cbeg;)
 		for \(c = cterm-1; c >= 0; c--, o\+\+\)
 			off\[c] = o <= r->cmax \? r->col\[o] : -1;8??0?
-grp 08??-12m 2220reg p OK led.c:241:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-12m 21??220reg p OK led.c:241:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	} \\
 	att_old = att_new; \\
 } } \\.*(		for \(c = cbeg; c < cend; c\+\+\))
 			off\[c - cbeg] = c <= r->cmax \? r->col\[c] : -1;
 	}9??0?
-grp 09??-16m 2220reg p OK led.c:241:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg led.c:2412sc %? %@2132sc!0?
-?0?
-%f+ 	char \*bound = NULL;
+grp 09??-16m 21??220reg p OK led.c:241:a92sc %? %@2152sc!'\''00?
+1??!219reg led.c:2412sc %? %@2132sc!1??'\''2+1;0??!$;$0?
+222reg 	int j, c, l, i, o, n = r->n;
+	int att_old = 0, atti = 0, cterm = cend - cbeg;
+	char \*bound = NULL;
 	char \*\*chrs = r->chrs;	/\* chrs\[i]: the i-th character in s0 \*/
 	int off\[cterm\+1];	/\* off\[i]: the character at screen position i \*/
-	int att\[cterm\+1];	/\* att\[i]: the attributes of i-th character \*/
+223reg 	int att\[cterm\+1];	/\* att\[i]: the attributes of i-th character \*/
 	int stt\[cterm\+1];	/\* stt\[i]: remap off indexes \*/
 	int ctt\[cterm\+1];	/\* ctt\[i]: cterm bound attrs \*/
-	int ctx = r->ctx;
+224reg 	int ctx = r->ctx;
 	off\[cterm] = -1;
-	if \(ctx < 0\) \{1??0?
-1??+3m 31q0?
-%f+ 	int att\[cterm\+1];	/\* att\[i]: the attributes of i-th character \*/
-	int stt\[cterm\+1];	/\* stt\[i]: remap off indexes \*/
-	int ctt\[cterm\+1];	/\* ctt\[i]: cterm bound attrs \*/
-	int ctx = r->ctx;
+	if \(ctx < 0\) \{
+225reg +5220reg p OK led.c:247:a1 2sc %4?! %@2272sc!224reg 	int ctx = r->ctx;
 	off\[cterm] = -1;
-	if \(ctx < 0\) \{2??0?
-2??m 3220reg p OK led.c:247:a22sc %? %@2152sc!1q0?
-%f+ 	int att\[cterm\+1];	/\* att\[i]: the attributes of i-th character \*/
-	int stt\[cterm\+1];	/\* stt\[i]: remap off indexes \*/
-	int ctt\[cterm\+1];	/\* ctt\[i]: cterm bound attrs \*/3??0?
-3??m 3220reg p OK led.c:247:a32sc %? %@2152sc!1q0?
-%f+ 	char \*bound = NULL;
+	if \(ctx < 0\) \{
+1??!225reg +5-1s/[^
+]*
+//2222sc %1??!8?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> 	char \*bound = NULL;
 	char \*\*chrs = r->chrs;	/\* chrs\[i]: the i-th character in s0 \*/
 	int off\[cterm\+1];	/\* off\[i]: the character at screen position i \*/4??0?
-4??+3m 3220reg p OK led.c:247:a42sc %? %@2152sc!1q0?
-%f+ 	int ctx = r->ctx;
+4??+3m 31??220reg p OK led.c:247:a42sc %? %@2152sc!1q0?
+%f> 	int ctx = r->ctx;
 	off\[cterm] = -1;
 	if \(ctx < 0\) \{5??0?
-5??-3m 3220reg p OK led.c:247:a52sc %? %@2152sc!1q0?
-%f+ ...ar..b............
+5??-3m 31??220reg p OK led.c:247:a52sc %? %@2152sc!1q0?
+%f> ...ar..b............
 	.ha. .....s.=....c.rs......h.s........ .....ch.ra...r.........
 	i.t o...c......].	.....f.i.....e.....a.ter....s.r..n......i.. i \*.
 ..........t...\+1.;.....tt..]..... a...i..........-....h..a.......
@@ -107,138 +118,135 @@ void led_render\(char \*s0, int cbeg, int cend\)
 	.n......=........
 .of..cte... =..1.
 	....c.x.<... \{6??0?
-6??+3m 3220reg p OK led.c:247:a62sc %? %@2152sc!1q0?
-grp 1%f+ 	char \*bound = NULL;.*?
+6??+3m 31??220reg p OK led.c:247:a62sc %? %@2152sc!1q0?
+grp 1%f> 	char \*bound = NULL;.*?
 	char \*\*chrs = r->chrs;	/\* chrs\[i]: the i-th character in s0 \*/.*?
 	int off\[cterm\+1];	/\* off\[i]: the character at screen position i \*/.*?
 (	int att\[cterm\+1];	/\* att\[i]: the attributes of i-th character \*/)7??0?
-grp 07??m 3220reg p OK led.c:247:a72sc %? %@2152sc!1q0?
+grp 07??m 31??220reg p OK led.c:247:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> /\* render and highlight a line \*/
 void led_render\(char \*s0, int cbeg, int cend\)
 \{.*(		o = cbeg;)
 		for \(c = cterm-1; c >= 0; c--, o\+\+\)
 			off\[c] = o <= r->cmax \? r->col\[o] : -1;8??0?
-grp 08??-6m 3220reg p OK led.c:247:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 31??220reg p OK led.c:247:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	} \\
 	att_old = att_new; \\
 } } \\.*(		for \(c = cbeg; c < cend; c\+\+\))
 			off\[c - cbeg] = c <= r->cmax \? r->col\[c] : -1;
 	}9??0?
-grp 09??-10m 3220reg p OK led.c:247:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg led.c:2472sc %? %@2132sc!0?
-?0?
-%f+ 				for \(; off\[i] == o; i\+\+\);
+grp 09??-10m 31??220reg p OK led.c:247:a92sc %? %@2152sc!'\''00?
+1??!219reg led.c:2472sc %? %@2132sc!1??'\''3+3;0??!$;$0?
+222reg 				for \(; off\[i] == o; i\+\+\);
 			}
 		}
-		stt\[0] = 0;
+223reg xs/x//223224reg 		stt\[0] = 0;
 		for \(i = 1; i < c; i\+\+\) \{
-			int key0 = att\[i];1??0?
-1??+2m 41q0?
-%f+ 				for \(; off\[i] == o; i\+\+\);
-			}
-		}4??0?
-4??+2m 4220reg p OK led.c:276:a42sc %? %@2152sc!1q0?
-grp 1%f+ 				for \(; off\[i] == o; i\+\+\);.*?
+			int key0 = att\[i];
+225reg +2220reg p OK led.c:276:a1 2sc %4?! %@2272sc!224reg 		stt\[0] = 0;
+		for \(i = 1; i < c; i\+\+\) \{
+			int key0 = att\[i];
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 				for \(; off\[i] == o; i\+\+\);.*?
 			}.*?
 (		})7??0?
-grp 07??m 4220reg p OK led.c:276:a72sc %? %@2152sc!1q0?
+grp 07??m 41??220reg p OK led.c:276:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		for \(i = 0, c = 0; i < cterm;\) \{
 			if \(\(o = off\[i\+\+]\) >= 0\) \{
 				att\[c\+\+] = o;.*(			j = i - 1;)
 			while \(j >= 0 && att\[j] > key0\) \{
 				att\[j \+ 1] = att\[j];8??0?
-grp 08??-4m 4220reg p OK led.c:276:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 41??220reg p OK led.c:276:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		if \(o >= 0 && r->cmax > cterm && r->pos\[o] \+ r->wid\[o] > cend\)
 			while \(off\[i] == o\)
 				off\[ctx < 0 \? i\+\+ : i--] = -1;.*(				stt\[j \+ 1] = stt\[j];)
 				j = j - 1;
 			}9??0?
-grp 09??-7m 4220reg p OK led.c:276:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg led.c:2762sc %? %@2132sc!0?
-?0?
-%f+ 		sbuf_nul4\(bsb\)
+grp 09??-7m 41??220reg p OK led.c:276:a92sc %? %@2152sc!'\''00?
+1??!219reg led.c:2762sc %? %@2132sc!1??'\''4+1;0??!$;$0?
+222reg 		sbuf_nul4\(bsb\)
 		bound = bsb->s;
 	}
-	memset\(att, 0, MIN\(n, cterm\+1\) \* sizeof\(att\[0]\)\);
-	if \(xhl == 1\)1??0?
-1??+3m 51q0?
-%f+ 	memset\(att, 0, MIN\(n, cterm\+1\) \* sizeof\(att\[0]\)\);
-	if \(xhl == 1\)2??0?
-2??m 5220reg p OK led.c:298:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^	memset\(att, 0, MIN\(n, cterm\+1\) \* sizeof\(att\[0]\)\);$3??0?
-3??m 5220reg p OK led.c:298:a32sc %? %@2152sc!fr 981qfr 980?
-%f+ 		sbuf_nul4\(bsb\)
+223reg 	memset\(att, 0, MIN\(n, cterm\+1\) \* sizeof\(att\[0]\)\);
+224reg 	if \(xhl == 1\)
+225reg +3220reg p OK led.c:298:a1 2sc %2?! %@2272sc!224reg 	if \(xhl == 1\)
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!4?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> 		sbuf_nul4\(bsb\)
 		bound = bsb->s;
 	}4??0?
-4??+3m 5220reg p OK led.c:298:a42sc %? %@2152sc!1q0?
-;0fr.,$f+ ^	if \(xhl == 1\)$5??0?
-5??-1m 5220reg p OK led.c:298:a52sc %? %@2152sc!fr 981qfr 980?
-%f+ ...b......4..s..
+4??+3m 51??220reg p OK led.c:298:a42sc %? %@2152sc!1q0?
+;0fr.,$f> ^	if \(xhl == 1\)$5??0?
+5??-1m 51??220reg p OK led.c:298:a52sc %? %@2152sc!fr 981qfr 980?
+%f> ...b......4..s..
 	.b..n. ..b.b....
 	.
 ..............,..I.... .t.r.\+...\*..........t..]\)\).
 ..........=...6??0?
-6??+3m 5220reg p OK led.c:298:a62sc %? %@2152sc!1q0?
-grp 1%f+ 		sbuf_nul4\(bsb\).*?
+6??+3m 51??220reg p OK led.c:298:a62sc %? %@2152sc!1q0?
+grp 1%f> 		sbuf_nul4\(bsb\).*?
 		bound = bsb->s;.*?
 	}.*?
 (	memset\(att, 0, MIN\(n, cterm\+1\) \* sizeof\(att\[0]\)\);)7??0?
-grp 07??m 5220reg p OK led.c:298:a72sc %? %@2152sc!1q0?
+grp 07??m 51??220reg p OK led.c:298:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			stt\[i] = att\[i];
 			sbuf_mem\(bsb, chrs\[att\[i]], uc_len\(chrs\[att\[i]]\)\)
 		}.*(		x\.alen = bound \? c : MIN\(n, cterm\);)
 		x\.off = off;
 		x\.stt = stt;8??0?
-grp 08??-6m 5220reg p OK led.c:298:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 51??220reg p OK led.c:298:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		sbuf_smake\(bsb, cterm\*4\);
 		for \(i = 0; i < c; i\+\+\) \{
 			ctt\[stt\[i]] = i;.*(		x\.ctt = ctt;)
 		x\.cterm = cterm;
 		x\.n = n;9??0?
-grp 09??-9m 5220reg p OK led.c:298:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg led.c:2982sc %? %@2132sc!0?
-?0?
-%f+ 	if \(xhl == 1\)
-		syn_highlight\(att, bound \? bound : s0, MIN\(n, cterm\)\);
-	if \(extsb && extsb->s_n && xhl > 0\) \{
+grp 09??-9m 51??220reg p OK led.c:298:a92sc %? %@2152sc!'\''00?
+1??!219reg led.c:2982sc %? %@2132sc!1??'\''5+1;0??!$;$0?
+222reg 	if \(xhl == 1\)
+223reg 		syn_highlight\(att, bound \? bound : s0, MIN\(n, cterm\)\);
+224reg 	if \(extsb && extsb->s_n && xhl > 0\) \{
 		led_ctx x;
-		x\.att = att;1??0?
-1??+1m 61q0?
-%f+ 		syn_highlight\(att, bound \? bound : s0, MIN\(n, cterm\)\);
-	if \(extsb && extsb->s_n && xhl > 0\) \{
+		x\.att = att;
+225reg +1220reg p OK led.c:300:a1 2sc %4?! %@2272sc!224reg 	if \(extsb && extsb->s_n && xhl > 0\) \{
 		led_ctx x;
-		x\.att = att;2??0?
-2??m 6220reg p OK led.c:300:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^		syn_highlight\(att, bound \? bound : s0, MIN\(n, cterm\)\);$3??0?
-3??m 6220reg p OK led.c:300:a32sc %? %@2152sc!fr 981qfr 980?
-;0fr.,$f+ ^	if \(xhl == 1\)$4??0?
-4??+1m 6220reg p OK led.c:300:a42sc %? %@2152sc!fr 981qfr 980?
-%f+ 	if \(extsb && extsb->s_n && xhl > 0\) \{
+		x\.att = att;
+1??!225reg +1-1s/[^
+]*
+//2222sc %1??!4?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+;0fr.,$f> ^	if \(xhl == 1\)$4??0?
+4??+1m 61??220reg p OK led.c:300:a42sc %? %@2152sc!fr 981qfr 980?
+%f> 	if \(extsb && extsb->s_n && xhl > 0\) \{
 		led_ctx x;
 		x\.att = att;5??0?
-5??-1m 6220reg p OK led.c:300:a52sc %? %@2152sc!1q0?
-%f+ ... ...l.....\)
+5??-1m 61??220reg p OK led.c:300:a52sc %? %@2152sc!1q0?
+%f> ... ...l.....\)
 	...n_.i....g......................:.s......\(........\)..
 	...\(...sb... .x.s...... .& ..... ....
 ...e._... ..
 ..x.......a...6??0?
-6??+1m 6220reg p OK led.c:300:a62sc %? %@2152sc!1q0?
-grp 1%f+ 	if \(xhl == 1\).*?
+6??+1m 61??220reg p OK led.c:300:a62sc %? %@2152sc!1q0?
+grp 1%f> 	if \(xhl == 1\).*?
 (		syn_highlight\(att, bound \? bound : s0, MIN\(n, cterm\)\);)7??0?
-grp 07??m 6220reg p OK led.c:300:a72sc %? %@2152sc!1q0?
+grp 07??m 61??220reg p OK led.c:300:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			stt\[i] = att\[i];
 			sbuf_mem\(bsb, chrs\[att\[i]], uc_len\(chrs\[att\[i]]\)\)
 		}.*(		x\.alen = bound \? c : MIN\(n, cterm\);)
 		x\.off = off;
 		x\.stt = stt;8??0?
-grp 08??-4m 6220reg p OK led.c:300:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 61??220reg p OK led.c:300:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		sbuf_smake\(bsb, cterm\*4\);
 		for \(i = 0; i < c; i\+\+\) \{
 			ctt\[stt\[i]] = i;.*(		x\.ctt = ctt;)
 		x\.cterm = cterm;
 		x\.n = n;9??0?
-grp 09??-7m 6220reg p OK led.c:300:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg led.c:3002sc %? %@2132sc!0?
+grp 09??-7m 61??220reg p OK led.c:300:a92sc %? %@2152sc!'\''00?
+1??!219reg led.c:3002sc %? %@2132sc!0?
 '\''1i #define LEDBACK 300
 #define LEDFORW 300
 

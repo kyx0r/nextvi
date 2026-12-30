@@ -23,468 +23,489 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: conf.c ex.c
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1211reg ? %@221'\
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+$//224??225reg+ -01???226reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+//222??225reg+ -1??!s/[^
+]*
+$//224??225reg+ -01???228reg fr 225f> [0-9]-??%@215fr 98211reg ? %@221'\
 "${DBG1:+213reg ? %@217? %@210215reg ? %@220}\
 ${DBG2:+ya!214ya!216}\
 ${QF1:+210reg vis 2q!1}\
 ${QF2:+ya!221}\
 ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! |:vis 3q1}"\
-'fr 98b0m!%ya 98?0?
-%f> #define WH1	15	/\* bright white \*/
+'fr 98b0m!%ya 981;00?
+222reg #define WH1	15	/\* bright white \*/
 
 #define A\(\.\.\.\) \(int\[]\)\{__VA_ARGS__}
-
+223reg xs/x//223224reg 
 /\* At least 1 entry is required in this struct for fallback \*/
-/\* lbuf lines are \*always "\\n\\0" terminated, for \$ to work one needs to account for '\''\\n'\'' too \*/1??0?
-1??+2m 11q0?
-%f> #define WH1	15	/\* bright white \*/
-
-#define A\(\.\.\.\) \(int\[]\)\{__VA_ARGS__}4??0?
-4??+2m 1220reg p OK conf.c:65:a42sc %? %@2152sc!1q0?
+/\* lbuf lines are \*always "\\n\\0" terminated, for \$ to work one needs to account for '\''\\n'\'' too \*/
+225reg +2220reg p OK conf.c:65:a1 2sc %4?! %@2272sc!224reg 
+/\* At least 1 entry is required in this struct for fallback \*/
+/\* lbuf lines are \*always "\\n\\0" terminated, for \$ to work one needs to account for '\''\\n'\'' too \*/
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+1??!0?
 grp 1%f> #define WH1	15	/\* bright white \*/.*?
 .*?
 (#define A\(\.\.\.\) \(int\[]\)\{__VA_ARGS__})7??0?
-grp 07??m 1220reg p OK conf.c:65:a72sc %? %@2152sc!1q0?
+grp 07??m 11??220reg p OK conf.c:65:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> #define BL1	12	/\* bright blue \*/
 #define MA1	13	/\* bright magenta \*/
 #define CY1	14	/\* bright cyan \*/.*(struct highlight hls\[] = \{)
 	\{_ft, NULL, A\(CY1 \| SYN_BD\), 1, 2},  /\* <-- optional, used by hll if set \*/
 	\{_ft, NULL, A\(RE1 \| SYN_BGMK\(GR1\)\), 0, 3}, /\* <-- optional, used by hlp if set \*/8??0?
-grp 08??-4m 1220reg p OK conf.c:65:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 11??220reg p OK conf.c:65:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> #define RE1	9	/\* bright red \*/
 #define GR1	10	/\* bright green \*/
 #define YE1	11	/\* bright yellow \*/.*(	\{FT\(c\), NULL, A\(CY1 \| SYN_BD\), 1, 2},)
 	\{FT\(c\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\(\?!\^//\)\.\)\*\\\\\*/\\
 \(\?#-1\)\(\?<\\"\.\*\\\\\*/\.\*\(\?:\\"\|\\\\\\\\\\n\$\)\)\)\|\(//\.\*\\\\\*/\)",9??0?
-grp 09??-9m 1220reg p OK conf.c:65:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg conf.c:652sc %? %@2132sc!0?
-?0?
-%f+ 	\{_ft, NULL, A\(CY1 \| SYN_BD\), 1, 2},  /\* <-- optional, used by hll if set \*/
+grp 09??-9m 11??220reg p OK conf.c:65:a92sc %? %@2152sc!'\''00?
+1??!219reg conf.c:652sc %? %@2132sc!1??'\''1+1;0??!$;$0?
+222reg 	\{_ft, NULL, A\(CY1 \| SYN_BD\), 1, 2},  /\* <-- optional, used by hll if set \*/
 	\{_ft, NULL, A\(RE1 \| SYN_BGMK\(GR1\)\), 0, 3}, /\* <-- optional, used by hlp if set \*/
 	\{_ft, NULL, A\(RE1\), 0, 1}, /\* <-- optional, used by hlw if set \*/
-
+223reg xs/x//223224reg 
 	\{FT\(c\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
-	\{FT\(c\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\(\?!\^//\)\.\)\*\\\\\*/\\1??0?
-1??+2m 21q0?
-%f+ 	\{_ft, NULL, A\(CY1 \| SYN_BD\), 1, 2},  /\* <-- optional, used by hll if set \*/
-	\{_ft, NULL, A\(RE1 \| SYN_BGMK\(GR1\)\), 0, 3}, /\* <-- optional, used by hlp if set \*/
-	\{_ft, NULL, A\(RE1\), 0, 1}, /\* <-- optional, used by hlw if set \*/4??0?
-4??+2m 2220reg p OK conf.c:72:a42sc %? %@2152sc!1q0?
-grp 1%f+ 	\{_ft, NULL, A\(CY1 \| SYN_BD\), 1, 2},  /\* <-- optional, used by hll if set \*/.*?
+	\{FT\(c\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\(\?!\^//\)\.\)\*\\\\\*/\\
+225reg +2220reg p OK conf.c:72:a1 2sc %4?! %@2272sc!224reg 
+	\{FT\(c\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
+	\{FT\(c\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\(\?!\^//\)\.\)\*\\\\\*/\\
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 	\{_ft, NULL, A\(CY1 \| SYN_BD\), 1, 2},  /\* <-- optional, used by hll if set \*/.*?
 	\{_ft, NULL, A\(RE1 \| SYN_BGMK\(GR1\)\), 0, 3}, /\* <-- optional, used by hlp if set \*/.*?
 (	\{_ft, NULL, A\(RE1\), 0, 1}, /\* <-- optional, used by hlw if set \*/)7??0?
-grp 07??m 2220reg p OK conf.c:72:a72sc %? %@2152sc!1q0?
+grp 07??m 21??220reg p OK conf.c:72:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> /\* At least 1 entry is required in this struct for fallback \*/
 /\* lbuf lines are \*always "\\n\\0" terminated, for \$ to work one needs to account for '\''\\n'\'' too \*/
 struct highlight hls\[] = \{.*(\(\?#-1\)\(\?<\\"\.\*\\\\\*/\.\*\(\?:\\"\|\\\\\\\\\\n\$\)\)\)\|\(//\.\*\\\\\*/\)",)
 		A\(BL \| SYN_IT \| SYN_SATT, 2, NA \| SYN_BATT, BL \| SYN_BATT,
 		BL \| SYN_BLK, SYN_BSE \| SYN_BEDP, BL \| SYN_BLK, SYN_BSE \| SYN_BSD,8??0?
-grp 08??-4m 2220reg p OK conf.c:72:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 21??220reg p OK conf.c:72:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> #define MA1	13	/\* bright magenta \*/
 #define CY1	14	/\* bright cyan \*/
 #define WH1	15	/\* bright white \*/.*(		BL \| SYN_BLK, SYN_BE \| SYN_BEDP\)},)
 	\{FT\(c\), "\\\\<\(\?:signed\|unsigned\|char\|short\|int\|\[a-z0-9_]\+_t\|FILE\|DIR\|long\|f\(\?:loat\|64\|32\)\|\\
 double\|void\|enum\|union\|typedef\|static\|extern\|register\|struct\|s\(\?:64\|32\|16\|8\)\|u\(\?:64\|32\|16\|8\)\|b32\|\\9??0?
-grp 09??-7m 2220reg p OK conf.c:72:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg conf.c:722sc %? %@2132sc!0?
-?0?
-%f+ 		MA \| SYN_OWR \| SYN_EATT \| SYN_BLK, 1, NA, SYN_BSE \| SYN_BSD, BL \| SYN_IT\), 1},
+grp 09??-7m 21??220reg p OK conf.c:72:a92sc %? %@2152sc!'\''00?
+1??!219reg conf.c:722sc %? %@2132sc!1??'\''2+1;0??!$;$0?
+222reg 		MA \| SYN_OWR \| SYN_EATT \| SYN_BLK, 1, NA, SYN_BSE \| SYN_BSD, BL \| SYN_IT\), 1},
 	\{FT\(c\), "\^\.\+\\\\\\\\\\n\$", A\(CY1 \| SYN_EATT \| SYN_OATT, 2, NA, BL, 1, NA\), 2},
 	\{FT\(c\), NULL, A\(RE1\), 0, 1},
-	\{FT\(c\), NULL, A\(RE1 \| SYN_BGMK\(BL1\)\), 0, 3},
+223reg xs/x//223224reg 	\{FT\(c\), NULL, A\(RE1 \| SYN_BGMK\(BL1\)\), 0, 3},
 	\{FT\(c\), "\(\\\\\?\)\.\+\?\(:\)", A\(SYN_IGN, YE \| SYN_SATT, 2, NA, CY1,
-				YE \| SYN_SATT, 2, NA, CY1\), 5},1??0?
-1??+2m 31q0?
-%f+ 		MA \| SYN_OWR \| SYN_EATT \| SYN_BLK, 1, NA, SYN_BSE \| SYN_BSD, BL \| SYN_IT\), 1},
-	\{FT\(c\), "\^\.\+\\\\\\\\\\n\$", A\(CY1 \| SYN_EATT \| SYN_OATT, 2, NA, BL, 1, NA\), 2},
-	\{FT\(c\), NULL, A\(RE1\), 0, 1},4??0?
-4??+2m 3220reg p OK conf.c:97:a42sc %? %@2152sc!1q0?
-grp 1%f+ 		MA \| SYN_OWR \| SYN_EATT \| SYN_BLK, 1, NA, SYN_BSE \| SYN_BSD, BL \| SYN_IT\), 1},.*?
+				YE \| SYN_SATT, 2, NA, CY1\), 5},
+225reg +2220reg p OK conf.c:97:a1 2sc %4?! %@2272sc!224reg 	\{FT\(c\), NULL, A\(RE1 \| SYN_BGMK\(BL1\)\), 0, 3},
+	\{FT\(c\), "\(\\\\\?\)\.\+\?\(:\)", A\(SYN_IGN, YE \| SYN_SATT, 2, NA, CY1,
+				YE \| SYN_SATT, 2, NA, CY1\), 5},
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 		MA \| SYN_OWR \| SYN_EATT \| SYN_BLK, 1, NA, SYN_BSE \| SYN_BSD, BL \| SYN_IT\), 1},.*?
 	\{FT\(c\), "\^\.\+\\\\\\\\\\n\$", A\(CY1 \| SYN_EATT \| SYN_OATT, 2, NA, BL, 1, NA\), 2},.*?
 (	\{FT\(c\), NULL, A\(RE1\), 0, 1},)7??0?
-grp 07??m 3220reg p OK conf.c:97:a72sc %? %@2152sc!1q0?
+grp 07??m 31??220reg p OK conf.c:97:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		A\(RE1, RE\)},
 	\{FT\(c\), "\(\\"\[\^\\"]\*\\\\\\\\\\n\$\)\|\^\(\.\*\\"\(\?!\\\\\\\\\\n\$\)\)\(\?:\.\*\?\(/\[/\*]\.\*\)\)\?",
 		A\(MA \| SYN_IGN, MA \| SYN_SATT \| SYN_OWR \| SYN_BLK, 1, NA, SYN_BSE \| SYN_BED,.*(	\{FT\(roff\), NULL, A\(CY1 \| SYN_BD\), 1, 2},)
 	\{FT\(roff\), "\^\[\.'\'']\[ \\t]\*\(\(\[sS]\[hH]\.\*\)\|\(de\) \(\.\*\)\|\(\[\^ \\t\\\\\\\\]\{2,}\)\)\?\.\*",
 		A\(BL, NA, MA \| SYN_BD, BL \| SYN_BD, MA \| SYN_BD, BL \| SYN_BD\), 1},8??0?
-grp 08??-5m 3220reg p OK conf.c:97:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 31??220reg p OK conf.c:97:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{FT\(c\), "\[a-zA-Z0-9_]\+\(\?=\^\\\\\(\)", A\(SYN_BD\)},
 	\{FT\(c\), "'\''\(\?:\[\^\\\\\\\\]\|\\\\\\\\\.\|\\\\\\\\x\[0-9a-fA-F]\{1,2}\|\\\\\\\\\[0-9]\+\?\)'\''", A\(MA\)},
 	\{FT\(c\), "\[-\+\.]\?\\\\<\(\?:0\[xX]\[0-9a-fA-F]\+\|\[0-9]\+\\\\\.\?\[0-9]\*\(\?:\[eE]\[-\+]\?\[0-9]\+\)\?\)\(\[fFlLuU]\{0,3}\)\\\\>",.*(	\{FT\(roff\), NULL, A\(RE1\), 0, 1},)
 	\{FT\(roff\), "\\\\\\\\\\"\.\*", A\(GR \| SYN_IT\)},
 	\{FT\(roff\), "\\\\\\\\\{1,2}\[\*\$fgkmns]\(\?:\[\^\[\\\\\(]\|\\\\\(\.\.\|\\\\\[\[\^\\\\]]\*\\\\]\)", A\(YE\)},9??0?
-grp 09??-8m 3220reg p OK conf.c:97:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg conf.c:972sc %? %@2132sc!0?
-?0?
-%f+ 	\{FT\(roff\), "\^\[\.'\'']\[ \\t]\*\(\(\[sS]\[hH]\.\*\)\|\(de\) \(\.\*\)\|\(\[\^ \\t\\\\\\\\]\{2,}\)\)\?\.\*",
+grp 09??-8m 31??220reg p OK conf.c:97:a92sc %? %@2152sc!'\''00?
+1??!219reg conf.c:972sc %? %@2132sc!1??'\''3+1;0??!$;$0?
+222reg 	\{FT\(roff\), "\^\[\.'\'']\[ \\t]\*\(\(\[sS]\[hH]\.\*\)\|\(de\) \(\.\*\)\|\(\[\^ \\t\\\\\\\\]\{2,}\)\)\?\.\*",
 		A\(BL, NA, MA \| SYN_BD, BL \| SYN_BD, MA \| SYN_BD, BL \| SYN_BD\), 1},
 	\{FT\(roff\), NULL, A\(RE1\), 0, 1},
-	\{FT\(roff\), "\\\\\\\\\\"\.\*", A\(GR \| SYN_IT\)},
+223reg xs/x//223224reg 	\{FT\(roff\), "\\\\\\\\\\"\.\*", A\(GR \| SYN_IT\)},
 	\{FT\(roff\), "\\\\\\\\\{1,2}\[\*\$fgkmns]\(\?:\[\^\[\\\\\(]\|\\\\\(\.\.\|\\\\\[\[\^\\\\]]\*\\\\]\)", A\(YE\)},
-	\{FT\(roff\), "\\\\\\\\\(\?:\[\^\[\\\\\(\*\$fgkmns]\|\\\\\(\.\.\|\\\\\[\[\^\\\\]]\*\\\\]\)", A\(YE\)},1??0?
-1??+2m 41q0?
-%f+ 	\{FT\(roff\), "\^\[\.'\'']\[ \\t]\*\(\(\[sS]\[hH]\.\*\)\|\(de\) \(\.\*\)\|\(\[\^ \\t\\\\\\\\]\{2,}\)\)\?\.\*",
-		A\(BL, NA, MA \| SYN_BD, BL \| SYN_BD, MA \| SYN_BD, BL \| SYN_BD\), 1},
-	\{FT\(roff\), NULL, A\(RE1\), 0, 1},4??0?
-4??+2m 4220reg p OK conf.c:105:a42sc %? %@2152sc!1q0?
-grp 1%f+ 	\{FT\(roff\), "\^\[\.'\'']\[ \\t]\*\(\(\[sS]\[hH]\.\*\)\|\(de\) \(\.\*\)\|\(\[\^ \\t\\\\\\\\]\{2,}\)\)\?\.\*",.*?
+	\{FT\(roff\), "\\\\\\\\\(\?:\[\^\[\\\\\(\*\$fgkmns]\|\\\\\(\.\.\|\\\\\[\[\^\\\\]]\*\\\\]\)", A\(YE\)},
+225reg +2220reg p OK conf.c:105:a1 2sc %4?! %@2272sc!224reg 	\{FT\(roff\), "\\\\\\\\\\"\.\*", A\(GR \| SYN_IT\)},
+	\{FT\(roff\), "\\\\\\\\\{1,2}\[\*\$fgkmns]\(\?:\[\^\[\\\\\(]\|\\\\\(\.\.\|\\\\\[\[\^\\\\]]\*\\\\]\)", A\(YE\)},
+	\{FT\(roff\), "\\\\\\\\\(\?:\[\^\[\\\\\(\*\$fgkmns]\|\\\\\(\.\.\|\\\\\[\[\^\\\\]]\*\\\\]\)", A\(YE\)},
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 	\{FT\(roff\), "\^\[\.'\'']\[ \\t]\*\(\(\[sS]\[hH]\.\*\)\|\(de\) \(\.\*\)\|\(\[\^ \\t\\\\\\\\]\{2,}\)\)\?\.\*",.*?
 		A\(BL, NA, MA \| SYN_BD, BL \| SYN_BD, MA \| SYN_BD, BL \| SYN_BD\), 1},.*?
 (	\{FT\(roff\), NULL, A\(RE1\), 0, 1},)7??0?
-grp 07??m 4220reg p OK conf.c:105:a72sc %? %@2152sc!1q0?
+grp 07??m 41??220reg p OK conf.c:105:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	\{FT\(c\), NULL, A\(RE1 \| SYN_BGMK\(BL1\)\), 0, 3},
 	\{FT\(c\), "\(\\\\\?\)\.\+\?\(:\)", A\(SYN_IGN, YE \| SYN_SATT, 2, NA, CY1,
 				YE \| SYN_SATT, 2, NA, CY1\), 5},.*(	\{FT\(tex\), NULL, A\(CY1 \| SYN_BD\), 1, 2},)
 	\{FT\(tex\), NULL, A\(RE1\), 0, 1},
 	\{FT\(tex\), "\\\\\\\\\[\^\[\{ \\t]\+\(\\\\\[\(\[\^\\\\]]\+\)\\\\]\)\?\(\\\\\{\(\[\^}]\*\)}\)\?",8??0?
-grp 08??-6m 4220reg p OK conf.c:105:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 41??220reg p OK conf.c:105:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		MA \| SYN_OWR \| SYN_EATT \| SYN_BLK, 1, NA, SYN_BSE \| SYN_BSD, BL \| SYN_IT\), 1},
 	\{FT\(c\), "\^\.\+\\\\\\\\\\n\$", A\(CY1 \| SYN_EATT \| SYN_OATT, 2, NA, BL, 1, NA\), 2},
 	\{FT\(c\), NULL, A\(RE1\), 0, 1},.*(		A\(BL \| SYN_BD, NA, YE, NA, MA\)},)
 	\{FT\(tex\), "\\\\\$\[\^\$]\+\\\\\$", A\(YE\)},
 	\{FT\(tex\), "%\.\*", A\(GR \| SYN_IT\)},9??0?
-grp 09??-9m 4220reg p OK conf.c:105:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg conf.c:1052sc %? %@2132sc!0?
-?0?
-%f+ 
+grp 09??-9m 41??220reg p OK conf.c:105:a92sc %? %@2152sc!'\''00?
+1??!219reg conf.c:1052sc %? %@2132sc!1??'\''4+1;0??!$;$0?
+222reg 
 	\{FT\(tex\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(tex\), NULL, A\(RE1\), 0, 1},
-	\{FT\(tex\), "\\\\\\\\\[\^\[\{ \\t]\+\(\\\\\[\(\[\^\\\\]]\+\)\\\\]\)\?\(\\\\\{\(\[\^}]\*\)}\)\?",
+223reg xs/x//223224reg 	\{FT\(tex\), "\\\\\\\\\[\^\[\{ \\t]\+\(\\\\\[\(\[\^\\\\]]\+\)\\\\]\)\?\(\\\\\{\(\[\^}]\*\)}\)\?",
 		A\(BL \| SYN_BD, NA, YE, NA, MA\)},
-	\{FT\(tex\), "\\\\\$\[\^\$]\+\\\\\$", A\(YE\)},1??0?
-1??+2m 51q0?
-%f+ 
-	\{FT\(tex\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
-	\{FT\(tex\), NULL, A\(RE1\), 0, 1},4??0?
-4??+2m 5220reg p OK conf.c:112:a42sc %? %@2152sc!1q0?
-grp 1%f+ .*?
+	\{FT\(tex\), "\\\\\$\[\^\$]\+\\\\\$", A\(YE\)},
+225reg +2220reg p OK conf.c:112:a1 2sc %4?! %@2272sc!224reg 	\{FT\(tex\), "\\\\\\\\\[\^\[\{ \\t]\+\(\\\\\[\(\[\^\\\\]]\+\)\\\\]\)\?\(\\\\\{\(\[\^}]\*\)}\)\?",
+		A\(BL \| SYN_BD, NA, YE, NA, MA\)},
+	\{FT\(tex\), "\\\\\$\[\^\$]\+\\\\\$", A\(YE\)},
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> .*?
 	\{FT\(tex\), NULL, A\(CY1 \| SYN_BD\), 1, 2},.*?
 (	\{FT\(tex\), NULL, A\(RE1\), 0, 1},)7??0?
-grp 07??m 5220reg p OK conf.c:112:a72sc %? %@2152sc!1q0?
+grp 07??m 51??220reg p OK conf.c:112:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	\{FT\(roff\), "\\\\\\\\\{1,2}\[\*\$fgkmns]\(\?:\[\^\[\\\\\(]\|\\\\\(\.\.\|\\\\\[\[\^\\\\]]\*\\\\]\)", A\(YE\)},
 	\{FT\(roff\), "\\\\\\\\\(\?:\[\^\[\\\\\(\*\$fgkmns]\|\\\\\(\.\.\|\\\\\[\[\^\\\\]]\*\\\\]\)", A\(YE\)},
 	\{FT\(roff\), "\\\\\$\[\^\$]\+\\\\\$", A\(YE\)},.*(	\{FT\(mbox\), NULL, A\(CY1 \| SYN_BD\), 1, 2},)
 	\{FT\(mbox\), NULL, A\(RE1\), 0, 1},
 	\{FT\(mbox\), "\^From \.\*20\.\.\\n\$", A\(CY \| SYN_BD\)},8??0?
-grp 08??-6m 5220reg p OK conf.c:112:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 51??220reg p OK conf.c:112:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		A\(BL, NA, MA \| SYN_BD, BL \| SYN_BD, MA \| SYN_BD, BL \| SYN_BD\), 1},
 	\{FT\(roff\), NULL, A\(RE1\), 0, 1},
 	\{FT\(roff\), "\\\\\\\\\\"\.\*", A\(GR \| SYN_IT\)},.*(	\{FT\(mbox\), "\^Subject: \(\.\*\)", A\(CY \| SYN_BD, BL \| SYN_BD\)},)
 	\{FT\(mbox\), "\^From: \(\.\*\)", A\(CY \| SYN_BD, GR \| SYN_BD\)},
 	\{FT\(mbox\), "\^To: \(\.\*\)", A\(CY \| SYN_BD, MA \| SYN_BD\)},9??0?
-grp 09??-9m 5220reg p OK conf.c:112:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg conf.c:1122sc %? %@2132sc!0?
-?0?
-%f+ 
+grp 09??-9m 51??220reg p OK conf.c:112:a92sc %? %@2152sc!'\''00?
+1??!219reg conf.c:1122sc %? %@2132sc!1??'\''5+1;0??!$;$0?
+222reg 
 	\{FT\(mbox\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(mbox\), NULL, A\(RE1\), 0, 1},
-	\{FT\(mbox\), "\^From \.\*20\.\.\\n\$", A\(CY \| SYN_BD\)},
+223reg xs/x//223224reg 	\{FT\(mbox\), "\^From \.\*20\.\.\\n\$", A\(CY \| SYN_BD\)},
 	\{FT\(mbox\), "\^Subject: \(\.\*\)", A\(CY \| SYN_BD, BL \| SYN_BD\)},
-	\{FT\(mbox\), "\^From: \(\.\*\)", A\(CY \| SYN_BD, GR \| SYN_BD\)},1??0?
-1??+2m 61q0?
-%f+ 
-	\{FT\(mbox\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
-	\{FT\(mbox\), NULL, A\(RE1\), 0, 1},4??0?
-4??+2m 6220reg p OK conf.c:119:a42sc %? %@2152sc!1q0?
-grp 1%f+ .*?
+	\{FT\(mbox\), "\^From: \(\.\*\)", A\(CY \| SYN_BD, GR \| SYN_BD\)},
+225reg +2220reg p OK conf.c:119:a1 2sc %4?! %@2272sc!224reg 	\{FT\(mbox\), "\^From \.\*20\.\.\\n\$", A\(CY \| SYN_BD\)},
+	\{FT\(mbox\), "\^Subject: \(\.\*\)", A\(CY \| SYN_BD, BL \| SYN_BD\)},
+	\{FT\(mbox\), "\^From: \(\.\*\)", A\(CY \| SYN_BD, GR \| SYN_BD\)},
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> .*?
 	\{FT\(mbox\), NULL, A\(CY1 \| SYN_BD\), 1, 2},.*?
 (	\{FT\(mbox\), NULL, A\(RE1\), 0, 1},)7??0?
-grp 07??m 6220reg p OK conf.c:119:a72sc %? %@2152sc!1q0?
+grp 07??m 61??220reg p OK conf.c:119:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		A\(BL \| SYN_BD, NA, YE, NA, MA\)},
 	\{FT\(tex\), "\\\\\$\[\^\$]\+\\\\\$", A\(YE\)},
 	\{FT\(tex\), "%\.\*", A\(GR \| SYN_IT\)},.*(	\{FT\(mbox\), "\^To: \(\.\*\)", A\(CY \| SYN_BD, MA \| SYN_BD\)},)
 	\{FT\(mbox\), "\^Cc: \(\.\*\)", A\(CY \| SYN_BD, MA \| SYN_BD\)},
 	\{FT\(mbox\), "\^\[-A-Za-z]\+: \.\+", A\(CY \| SYN_BD\)},8??0?
-grp 08??-4m 6220reg p OK conf.c:119:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 61??220reg p OK conf.c:119:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{FT\(tex\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(tex\), NULL, A\(RE1\), 0, 1},
 	\{FT\(tex\), "\\\\\\\\\[\^\[\{ \\t]\+\(\\\\\[\(\[\^\\\\]]\+\)\\\\]\)\?\(\\\\\{\(\[\^}]\*\)}\)\?",.*(	\{FT\(mk\), NULL, A\(CY1 \| SYN_BD\), 1, 2},)
 	\{FT\(mk\), NULL, A\(RE1\), 0, 1},
 	\{FT\(mk\), "\(\[A-Za-z0-9_]\*\)\[ \\t]\*:\?=", A\(NA, YE\)},9??0?
-grp 09??-9m 6220reg p OK conf.c:119:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg conf.c:1192sc %? %@2132sc!0?
-?0?
-%f+ 
+grp 09??-9m 61??220reg p OK conf.c:119:a92sc %? %@2152sc!'\''00?
+1??!219reg conf.c:1192sc %? %@2132sc!1??'\''6+1;0??!$;$0?
+222reg 
 	\{FT\(mk\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(mk\), NULL, A\(RE1\), 0, 1},
-	\{FT\(mk\), "\(\[A-Za-z0-9_]\*\)\[ \\t]\*:\?=", A\(NA, YE\)},
+223reg xs/x//223224reg 	\{FT\(mk\), "\(\[A-Za-z0-9_]\*\)\[ \\t]\*:\?=", A\(NA, YE\)},
 	\{FT\(mk\), "\\\\\$\[\\\\\(\{]\[a-zA-Z0-9_]\+\[\\\\\)}]\|\\\\\$\\\\\$", A\(YE\)},
-	\{FT\(mk\), "#\.\*", A\(GR \| SYN_IT\)},1??0?
-1??+2m 71q0?
-%f+ 
-	\{FT\(mk\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
-	\{FT\(mk\), NULL, A\(RE1\), 0, 1},4??0?
-4??+2m 7220reg p OK conf.c:129:a42sc %? %@2152sc!1q0?
-grp 1%f+ .*?
+	\{FT\(mk\), "#\.\*", A\(GR \| SYN_IT\)},
+225reg +2220reg p OK conf.c:129:a1 2sc %4?! %@2272sc!224reg 	\{FT\(mk\), "\(\[A-Za-z0-9_]\*\)\[ \\t]\*:\?=", A\(NA, YE\)},
+	\{FT\(mk\), "\\\\\$\[\\\\\(\{]\[a-zA-Z0-9_]\+\[\\\\\)}]\|\\\\\$\\\\\$", A\(YE\)},
+	\{FT\(mk\), "#\.\*", A\(GR \| SYN_IT\)},
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> .*?
 	\{FT\(mk\), NULL, A\(CY1 \| SYN_BD\), 1, 2},.*?
 (	\{FT\(mk\), NULL, A\(RE1\), 0, 1},)7??0?
-grp 07??m 7220reg p OK conf.c:129:a72sc %? %@2152sc!1q0?
+grp 07??m 71??220reg p OK conf.c:129:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	\{FT\(mbox\), "\^Cc: \(\.\*\)", A\(CY \| SYN_BD, MA \| SYN_BD\)},
 	\{FT\(mbox\), "\^\[-A-Za-z]\+: \.\+", A\(CY \| SYN_BD\)},
 	\{FT\(mbox\), "\^> \.\*", A\(GR \| SYN_IT\)},.*(	\{FT\(sh\), NULL, A\(CY1 \| SYN_BD\), 1, 2},)
 	\{FT\(sh\), NULL, A\(RE1\), 0, 1},
 	\{FT\(sh\), "\\\\<\(\?:break\|case\|continue\|do\|done\|elif\|else\|esac\|fi\|for\|if\|in\|then\|until\|while\)\\\\>",8??0?
-grp 08??-6m 7220reg p OK conf.c:129:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 71??220reg p OK conf.c:129:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{FT\(mbox\), "\^Subject: \(\.\*\)", A\(CY \| SYN_BD, BL \| SYN_BD\)},
 	\{FT\(mbox\), "\^From: \(\.\*\)", A\(CY \| SYN_BD, GR \| SYN_BD\)},
 	\{FT\(mbox\), "\^To: \(\.\*\)", A\(CY \| SYN_BD, MA \| SYN_BD\)},.*(		A\(MA \| SYN_BD\)},)
 	\{FT\(sh\), "\[ \\t]\(#\.\*\)\|\^\(#\.\*\)", A\(NA, GR \| SYN_IT, GR \| SYN_IT\)},
 	\{FT\(sh\), "\\"\(\?:\[\^\\"\\\\\\\\]\|\\\\\\\\\.\)\*\\"", A\(BL\)},9??0?
-grp 09??-9m 7220reg p OK conf.c:129:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg conf.c:1292sc %? %@2132sc!0?
-?0?
-%f+ 
+grp 09??-9m 71??220reg p OK conf.c:129:a92sc %? %@2152sc!'\''00?
+1??!219reg conf.c:1292sc %? %@2132sc!1??'\''7+1;0??!$;$0?
+222reg 
 	\{FT\(sh\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(sh\), NULL, A\(RE1\), 0, 1},
-	\{FT\(sh\), "\\\\<\(\?:break\|case\|continue\|do\|done\|elif\|else\|esac\|fi\|for\|if\|in\|then\|until\|while\)\\\\>",
+223reg xs/x//223224reg 	\{FT\(sh\), "\\\\<\(\?:break\|case\|continue\|do\|done\|elif\|else\|esac\|fi\|for\|if\|in\|then\|until\|while\)\\\\>",
 		A\(MA \| SYN_BD\)},
-	\{FT\(sh\), "\[ \\t]\(#\.\*\)\|\^\(#\.\*\)", A\(NA, GR \| SYN_IT, GR \| SYN_IT\)},1??0?
-1??+2m 81q0?
-%f+ 
-	\{FT\(sh\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
-	\{FT\(sh\), NULL, A\(RE1\), 0, 1},4??0?
-4??+2m 8220reg p OK conf.c:136:a42sc %? %@2152sc!1q0?
-grp 1%f+ .*?
+	\{FT\(sh\), "\[ \\t]\(#\.\*\)\|\^\(#\.\*\)", A\(NA, GR \| SYN_IT, GR \| SYN_IT\)},
+225reg +2220reg p OK conf.c:136:a1 2sc %4?! %@2272sc!224reg 	\{FT\(sh\), "\\\\<\(\?:break\|case\|continue\|do\|done\|elif\|else\|esac\|fi\|for\|if\|in\|then\|until\|while\)\\\\>",
+		A\(MA \| SYN_BD\)},
+	\{FT\(sh\), "\[ \\t]\(#\.\*\)\|\^\(#\.\*\)", A\(NA, GR \| SYN_IT, GR \| SYN_IT\)},
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> .*?
 	\{FT\(sh\), NULL, A\(CY1 \| SYN_BD\), 1, 2},.*?
 (	\{FT\(sh\), NULL, A\(RE1\), 0, 1},)7??0?
-grp 07??m 8220reg p OK conf.c:136:a72sc %? %@2152sc!1q0?
+grp 07??m 81??220reg p OK conf.c:136:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	\{FT\(mk\), "\\\\\$\[\\\\\(\{]\[a-zA-Z0-9_]\+\[\\\\\)}]\|\\\\\$\\\\\$", A\(YE\)},
 	\{FT\(mk\), "#\.\*", A\(GR \| SYN_IT\)},
 	\{FT\(mk\), "\(\[A-Za-z_%\.\\\\-]\+\):", A\(NA, SYN_BD\)},.*(	\{FT\(sh\), "\\"\(\?:\[\^\\"\\\\\\\\]\|\\\\\\\\\.\)\*\\"", A\(BL\)},)
 	\{FT\(sh\), "`\(\?:\[\^`\\\\\\\\]\|\\\\\\\\\.\)\*`", A\(BL\)},
 	\{FT\(sh\), "'\''\[\^'\'']\*'\''", A\(BL\)},8??0?
-grp 08??-4m 8220reg p OK conf.c:136:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 81??220reg p OK conf.c:136:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{FT\(mk\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(mk\), NULL, A\(RE1\), 0, 1},
 	\{FT\(mk\), "\(\[A-Za-z0-9_]\*\)\[ \\t]\*:\?=", A\(NA, YE\)},.*(	\{FT\(sh\), "\\\\\$\(\?:\\\\\{\[\^}]\+}\|\[a-zA-Z_0-9]\+\|\[!#\$\?\*@-]\)", A\(RE\)},)
 	\{FT\(sh\), "\^\(\[a-zA-Z_0-9]\* \*\\\\\(\\\\\)\) \*\\\\\{", A\(NA, SYN_BD\)},
 	\{FT\(sh\), "\^\\\\\. \.\*", A\(SYN_BD\)},9??0?
-grp 09??-7m 8220reg p OK conf.c:136:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg conf.c:1362sc %? %@2132sc!0?
-?0?
-%f+ 
+grp 09??-7m 81??220reg p OK conf.c:136:a92sc %? %@2152sc!'\''00?
+1??!219reg conf.c:1362sc %? %@2132sc!1??'\''8+1;0??!$;$0?
+222reg 
 	\{FT\(py\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(py\), NULL, A\(RE1\), 0, 1},
-	\{FT\(py\), "#\.\*", A\(GR\)},
+223reg xs/x//223224reg 	\{FT\(py\), "#\.\*", A\(GR\)},
 	\{FT\(py\), "\\\\<\(\?:and\|break\|class\|continue\|def\|del\|elif\|else\|except\|finally\|\\
-for\|from\|global\|if\|import\|in\|is\|lambda\|not\|or\|pass\|print\|raise\|return\|try\|while\)\\\\>", A\(MA\)},1??0?
-1??+2m 91q0?
-%f+ 
-	\{FT\(py\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
-	\{FT\(py\), NULL, A\(RE1\), 0, 1},4??0?
-4??+2m 9220reg p OK conf.c:148:a42sc %? %@2152sc!1q0?
-grp 1%f+ .*?
+for\|from\|global\|if\|import\|in\|is\|lambda\|not\|or\|pass\|print\|raise\|return\|try\|while\)\\\\>", A\(MA\)},
+225reg +2220reg p OK conf.c:148:a1 2sc %4?! %@2272sc!224reg 	\{FT\(py\), "#\.\*", A\(GR\)},
+	\{FT\(py\), "\\\\<\(\?:and\|break\|class\|continue\|def\|del\|elif\|else\|except\|finally\|\\
+for\|from\|global\|if\|import\|in\|is\|lambda\|not\|or\|pass\|print\|raise\|return\|try\|while\)\\\\>", A\(MA\)},
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 91??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> .*?
 	\{FT\(py\), NULL, A\(CY1 \| SYN_BD\), 1, 2},.*?
 (	\{FT\(py\), NULL, A\(RE1\), 0, 1},)7??0?
-grp 07??m 9220reg p OK conf.c:148:a72sc %? %@2152sc!1q0?
+grp 07??m 91??220reg p OK conf.c:148:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	\{FT\(sh\), "\\\\\$\(\?:\\\\\{\[\^}]\+}\|\[a-zA-Z_0-9]\+\|\[!#\$\?\*@-]\)", A\(RE\)},
 	\{FT\(sh\), "\^\(\[a-zA-Z_0-9]\* \*\\\\\(\\\\\)\) \*\\\\\{", A\(NA, SYN_BD\)},
 	\{FT\(sh\), "\^\\\\\. \.\*", A\(SYN_BD\)},.*(	\{FT\(py\), "\[a-zA-Z0-9_]\+\(\?=\^\\\\\(\)", A\(SYN_BD\)},)
 	\{FT\(py\), "\\"\{3}\.\*\?\\"\{3}", A\(CY\)},
 	\{FT\(py\), "\(\?:\(\?:\(\?!\^\\"\\"\\"\)\.\)\*\\"\{3}\\n\$\)\|\(\?:\\"\{3}\(\?:\(\?!\^\\"\\"\\"\)\.\)\*\)\|\\"\{3}",8??0?
-grp 08??-4m 9220reg p OK conf.c:148:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 91??220reg p OK conf.c:148:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{FT\(sh\), "\\"\(\?:\[\^\\"\\\\\\\\]\|\\\\\\\\\.\)\*\\"", A\(BL\)},
 	\{FT\(sh\), "`\(\?:\[\^`\\\\\\\\]\|\\\\\\\\\.\)\*`", A\(BL\)},
 	\{FT\(sh\), "'\''\[\^'\'']\*'\''", A\(BL\)},.*(		A\(CY \| SYN_BLK, SYN_BSE \| SYN_BSDP \| SYN_BEDP\)},)
 	\{FT\(py\), "\[\\"]\(\?:\\\\\\\\\\"\|\[\^\\"]\)\*\?\[\\"]", A\(BL\)},
 	\{FT\(py\), "\['\'']\(\?:\\\\\\\\'\''\|\[\^'\'']\)\*\?\['\'']", A\(BL\)},9??0?
-grp 09??-7m 9220reg p OK conf.c:148:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg conf.c:1482sc %? %@2132sc!0?
-?0?
-%f+ 	\{FT\(js\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\.\)\*\\\\\*/\(\?!\[\\"'\''`]\)\)",
+grp 09??-7m 91??220reg p OK conf.c:148:a92sc %? %@2152sc!'\''00?
+1??!219reg conf.c:1482sc %? %@2132sc!1??'\''9+1;0??!$;$0?
+222reg 	\{FT\(js\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\.\)\*\\\\\*/\(\?!\[\\"'\''`]\)\)",
 		A\(GR1 \| SYN_IT, GR1 \| SYN_BLK, SYN_BSE \| SYN_BEDP, GR1 \| SYN_BLK, SYN_BSE \| SYN_BSD\)},
 	\{FT\(js\), NULL, A\(RE1\), 0, 1},
-	\{FT\(js\), "\\\\<\(\?:abstract\|arguments\|await\|boolean\|break\|byte\|case\|catch\|char\|class\|\\
+223reg xs/x//223224reg 	\{FT\(js\), "\\\\<\(\?:abstract\|arguments\|await\|boolean\|break\|byte\|case\|catch\|char\|class\|\\
 const\|continue\|debugger\|default\|delete\|do\|double\|else\|enum\|eval\|export\|extends\|false\|\\
-final\|finally\|float\|for\|function\|goto\|if\|implements\|import\|in\|instanceof\|int\|interface\|\\1??0?
-1??+2m 101q0?
-%f+ 	\{FT\(js\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\.\)\*\\\\\*/\(\?!\[\\"'\''`]\)\)",
-		A\(GR1 \| SYN_IT, GR1 \| SYN_BLK, SYN_BSE \| SYN_BEDP, GR1 \| SYN_BLK, SYN_BSE \| SYN_BSD\)},
-	\{FT\(js\), NULL, A\(RE1\), 0, 1},4??0?
-4??+2m 10220reg p OK conf.c:162:a42sc %? %@2152sc!1q0?
-grp 1%f+ 	\{FT\(js\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\.\)\*\\\\\*/\(\?!\[\\"'\''`]\)\)",.*?
+final\|finally\|float\|for\|function\|goto\|if\|implements\|import\|in\|instanceof\|int\|interface\|\\
+225reg +2220reg p OK conf.c:162:a1 2sc %4?! %@2272sc!224reg 	\{FT\(js\), "\\\\<\(\?:abstract\|arguments\|await\|boolean\|break\|byte\|case\|catch\|char\|class\|\\
+const\|continue\|debugger\|default\|delete\|do\|double\|else\|enum\|eval\|export\|extends\|false\|\\
+final\|finally\|float\|for\|function\|goto\|if\|implements\|import\|in\|instanceof\|int\|interface\|\\
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 101??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 	\{FT\(js\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\.\)\*\\\\\*/\(\?!\[\\"'\''`]\)\)",.*?
 		A\(GR1 \| SYN_IT, GR1 \| SYN_BLK, SYN_BSE \| SYN_BEDP, GR1 \| SYN_BLK, SYN_BSE \| SYN_BSD\)},.*?
 (	\{FT\(js\), NULL, A\(RE1\), 0, 1},)7??0?
-grp 07??m 10220reg p OK conf.c:162:a72sc %? %@2152sc!1q0?
+grp 07??m 101??220reg p OK conf.c:162:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		A\(CY \| SYN_BLK, SYN_BSE \| SYN_BSDP \| SYN_BEDP\)},
 	\{FT\(py\), "\[\\"]\(\?:\\\\\\\\\\"\|\[\^\\"]\)\*\?\[\\"]", A\(BL\)},
 	\{FT\(py\), "\['\'']\(\?:\\\\\\\\'\''\|\[\^'\'']\)\*\?\['\'']", A\(BL\)},.*(let\|long\|native\|new\|null\|package\|private\|protected\|public\|return\|short\|static\|super\|\\)
 switch\|synchronized\|this\|throw\|throws\|transient\|true\|try\|typeof\|var\|void\|volatile\|\\
 while\|with\|yield\|\(Array\|Date\|hasOwnProperty\|Infinity\|isFinite\|isNaN\|isPrototypeOf\|\\8??0?
-grp 08??-4m 10220reg p OK conf.c:162:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 101??220reg p OK conf.c:162:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{FT\(py\), "\[a-zA-Z0-9_]\+\(\?=\^\\\\\(\)", A\(SYN_BD\)},
 	\{FT\(py\), "\\"\{3}\.\*\?\\"\{3}", A\(CY\)},
 	\{FT\(py\), "\(\?:\(\?:\(\?!\^\\"\\"\\"\)\.\)\*\\"\{3}\\n\$\)\|\(\?:\\"\{3}\(\?:\(\?!\^\\"\\"\\"\)\.\)\*\)\|\\"\{3}",.*(length\|Math\|NaN\|name\|Number\|Object\|prototype\|String\|toString\|undefined\|valueOf\)\)\\\\>",)
 		A\(BL1, CY \| SYN_BD\)},
 	\{FT\(js\), "\[-\+]\?\\\\<\(\?:0\[xX]\[0-9a-fA-F]\+\|\[0-9]\+\)\\\\>", A\(RE1\)},9??0?
-grp 09??-7m 10220reg p OK conf.c:162:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg conf.c:1622sc %? %@2132sc!0?
-?0?
-%f+ 		A\(NA \| SYN_IGN, YE \| SYN_OWR \| SYN_EATT, 2, AY1 \| SYN_BATT, GR1 \| SYN_BATT, MA1\), 4},
+grp 09??-7m 101??220reg p OK conf.c:162:a92sc %? %@2152sc!'\''00?
+1??!219reg conf.c:1622sc %? %@2132sc!1??'\''10+1;0??!$;$0?
+222reg 		A\(NA \| SYN_IGN, YE \| SYN_OWR \| SYN_EATT, 2, AY1 \| SYN_BATT, GR1 \| SYN_BATT, MA1\), 4},
 	\{FT\(html\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(html\), NULL, A\(RE1\), 0, 1},
-	\{FT\(html\), NULL, A\(AY \| SYN_BGMK\(RE1\)\), 0, 3},
-
-	\{FT\(diff\), NULL, A\(CY1 \| SYN_BD\), 1, 2},1??0?
-1??+2m 111q0?
-%f+ 		A\(NA \| SYN_IGN, YE \| SYN_OWR \| SYN_EATT, 2, AY1 \| SYN_BATT, GR1 \| SYN_BATT, MA1\), 4},
-	\{FT\(html\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
-	\{FT\(html\), NULL, A\(RE1\), 0, 1},4??0?
-4??+2m 11220reg p OK conf.c:228:a42sc %? %@2152sc!1q0?
-grp 1%f+ 		A\(NA \| SYN_IGN, YE \| SYN_OWR \| SYN_EATT, 2, AY1 \| SYN_BATT, GR1 \| SYN_BATT, MA1\), 4},.*?
-	\{FT\(html\), NULL, A\(CY1 \| SYN_BD\), 1, 2},.*?
-(	\{FT\(html\), NULL, A\(RE1\), 0, 1},)7??0?
-grp 07??m 11220reg p OK conf.c:228:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> 	\{FT\(html\), "\^\[\^\{]\*\(\?=\^\\\\\{\)", A\(SYN_SKIP\), 4},
-	\{FT\(html\), "\(\?:\^\|\[ \\t\{;]\)\(\[\^\\t -,\.-/:-@\[-\^\{-~]\+:\)\\
-\(\?:\[ \\t]\*\(fixed\|absolute\|relative\|\.\+!important\)\|\.\+\?\)\(\?:\(\?=\^;\)\|\(\?=\^}\\n\)\)",.*(	\{FT\(go\), NULL, A\(CY1 \| SYN_BD\), 1, 2},)
-	\{FT\(go\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\.\)\*\\\\\*/\(\?#-1\)\(\?<\\"\.\*\\\\\*/\.\*\\"\)\)",
-		A\(BL \| SYN_IT, BL \| SYN_BLK, SYN_BSE \| SYN_BEDP, BL \| SYN_BLK, SYN_BSE \| SYN_BSD\)},8??0?
-grp 08??-9m 11220reg p OK conf.c:228:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> 	\{FT\(html\), "\(\?:#\\\\<\[A-Fa-f0-9]\+\\\\>\)\|\[-\+]\?\\\\<\(\?:0\[xX]\[0-9a-fA-F]\+\|\[0-9]\+\\
-\(\?:\\\\\.\[0-9]\+\)\?\(\?:em\|rem\|px\|pt\|pc\|cm\|mm\|in\|ch\|ex\|vw\|vh\|vmin\|vmax\|dvh\|dvw\|svh\|svw\|lvh\|lvw\|\\
-fr\|deg\|rad\|turn\|grad\|ms\|s\|hz\|khz\|dpi\|dpcm\|dppx\|%\|\)\)\\\\>", A\(RE1 \| SYN_ATT, 4, 69, NA, AY1, YE\), 3},.*(	\{FT\(go\), NULL, A\(RE1 \| SYN_BGMK\(BL1\)\), 0, 3},)
-	\{FT\(go\), NULL, A\(RE1\), 0, 1},
-	\{FT\(go\), "\\\\<\(\?:any\|bool\|byte\|comparable\|complex64\|complex128\|error\|float32\|float64\|\\9??0?
-grp 09??-12m 11220reg p OK conf.c:228:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg conf.c:2282sc %? %@2132sc!0?
-?0?
-%f+ 	\{FT\(html\), NULL, A\(AY \| SYN_BGMK\(RE1\)\), 0, 3},
+223reg xs/x//223224reg 	\{FT\(html\), NULL, A\(AY \| SYN_BGMK\(RE1\)\), 0, 3},
 
 	\{FT\(diff\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
-	\{FT\(diff\), "\^-\.\*", A\(RE\)},
-	\{FT\(diff\), "\^\\\\\+\.\*", A\(GR\)},
-	\{FT\(diff\), "\^@\.\*", A\(CY\)},1??0?
-1??+2m 121q0?
-%f+ 	\{FT\(html\), NULL, A\(AY \| SYN_BGMK\(RE1\)\), 0, 3},
+225reg +2220reg p OK conf.c:228:a1 2sc %4?! %@2272sc!224reg 	\{FT\(html\), NULL, A\(AY \| SYN_BGMK\(RE1\)\), 0, 3},
 
-	\{FT\(diff\), NULL, A\(CY1 \| SYN_BD\), 1, 2},4??0?
-4??+2m 12220reg p OK conf.c:231:a42sc %? %@2152sc!1q0?
-grp 1%f+ 	\{FT\(html\), NULL, A\(AY \| SYN_BGMK\(RE1\)\), 0, 3},.*?
-.*?
-(	\{FT\(diff\), NULL, A\(CY1 \| SYN_BD\), 1, 2},)7??0?
-grp 07??m 12220reg p OK conf.c:231:a72sc %? %@2152sc!1q0?
+	\{FT\(diff\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 111??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 		A\(NA \| SYN_IGN, YE \| SYN_OWR \| SYN_EATT, 2, AY1 \| SYN_BATT, GR1 \| SYN_BATT, MA1\), 4},.*?
+	\{FT\(html\), NULL, A\(CY1 \| SYN_BD\), 1, 2},.*?
+(	\{FT\(html\), NULL, A\(RE1\), 0, 1},)7??0?
+grp 07??m 111??220reg p OK conf.c:228:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	\{FT\(html\), "\^\[\^\{]\*\(\?=\^\\\\\{\)", A\(SYN_SKIP\), 4},
 	\{FT\(html\), "\(\?:\^\|\[ \\t\{;]\)\(\[\^\\t -,\.-/:-@\[-\^\{-~]\+:\)\\
 \(\?:\[ \\t]\*\(fixed\|absolute\|relative\|\.\+!important\)\|\.\+\?\)\(\?:\(\?=\^;\)\|\(\?=\^}\\n\)\)",.*(	\{FT\(go\), NULL, A\(CY1 \| SYN_BD\), 1, 2},)
 	\{FT\(go\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\.\)\*\\\\\*/\(\?#-1\)\(\?<\\"\.\*\\\\\*/\.\*\\"\)\)",
 		A\(BL \| SYN_IT, BL \| SYN_BLK, SYN_BSE \| SYN_BEDP, BL \| SYN_BLK, SYN_BSE \| SYN_BSD\)},8??0?
-grp 08??-6m 12220reg p OK conf.c:231:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-9m 111??220reg p OK conf.c:228:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{FT\(html\), "\(\?:#\\\\<\[A-Fa-f0-9]\+\\\\>\)\|\[-\+]\?\\\\<\(\?:0\[xX]\[0-9a-fA-F]\+\|\[0-9]\+\\
 \(\?:\\\\\.\[0-9]\+\)\?\(\?:em\|rem\|px\|pt\|pc\|cm\|mm\|in\|ch\|ex\|vw\|vh\|vmin\|vmax\|dvh\|dvw\|svh\|svw\|lvh\|lvw\|\\
 fr\|deg\|rad\|turn\|grad\|ms\|s\|hz\|khz\|dpi\|dpcm\|dppx\|%\|\)\)\\\\>", A\(RE1 \| SYN_ATT, 4, 69, NA, AY1, YE\), 3},.*(	\{FT\(go\), NULL, A\(RE1 \| SYN_BGMK\(BL1\)\), 0, 3},)
 	\{FT\(go\), NULL, A\(RE1\), 0, 1},
 	\{FT\(go\), "\\\\<\(\?:any\|bool\|byte\|comparable\|complex64\|complex128\|error\|float32\|float64\|\\9??0?
-grp 09??-9m 12220reg p OK conf.c:231:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg conf.c:2312sc %? %@2132sc!0?
-?0?
-%f+ 		A\(BL \| SYN_IT, BL \| SYN_BLK, SYN_BSE \| SYN_BEDP, BL \| SYN_BLK, SYN_BSE \| SYN_BSD\)},
+grp 09??-12m 111??220reg p OK conf.c:228:a92sc %? %@2152sc!'\''00?
+1??!219reg conf.c:2282sc %? %@2132sc!1??'\''11+1;0??!$;$0?
+222reg 	\{FT\(html\), NULL, A\(AY \| SYN_BGMK\(RE1\)\), 0, 3},
+
+	\{FT\(diff\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
+223reg xs/x//223224reg 	\{FT\(diff\), "\^-\.\*", A\(RE\)},
+	\{FT\(diff\), "\^\\\\\+\.\*", A\(GR\)},
+	\{FT\(diff\), "\^@\.\*", A\(CY\)},
+225reg +2220reg p OK conf.c:231:a1 2sc %4?! %@2272sc!224reg 	\{FT\(diff\), "\^-\.\*", A\(RE\)},
+	\{FT\(diff\), "\^\\\\\+\.\*", A\(GR\)},
+	\{FT\(diff\), "\^@\.\*", A\(CY\)},
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 121??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 	\{FT\(html\), NULL, A\(AY \| SYN_BGMK\(RE1\)\), 0, 3},.*?
+.*?
+(	\{FT\(diff\), NULL, A\(CY1 \| SYN_BD\), 1, 2},)7??0?
+grp 07??m 121??220reg p OK conf.c:231:a72sc %? %@2152sc!1q0?
+m 01;0grp 1%f> 	\{FT\(html\), "\^\[\^\{]\*\(\?=\^\\\\\{\)", A\(SYN_SKIP\), 4},
+	\{FT\(html\), "\(\?:\^\|\[ \\t\{;]\)\(\[\^\\t -,\.-/:-@\[-\^\{-~]\+:\)\\
+\(\?:\[ \\t]\*\(fixed\|absolute\|relative\|\.\+!important\)\|\.\+\?\)\(\?:\(\?=\^;\)\|\(\?=\^}\\n\)\)",.*(	\{FT\(go\), NULL, A\(CY1 \| SYN_BD\), 1, 2},)
+	\{FT\(go\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\.\)\*\\\\\*/\(\?#-1\)\(\?<\\"\.\*\\\\\*/\.\*\\"\)\)",
+		A\(BL \| SYN_IT, BL \| SYN_BLK, SYN_BSE \| SYN_BEDP, BL \| SYN_BLK, SYN_BSE \| SYN_BSD\)},8??0?
+grp 08??-6m 121??220reg p OK conf.c:231:a82sc %? %@2152sc!'\''08??1q0?
+m 01;0grp 1%f> 	\{FT\(html\), "\(\?:#\\\\<\[A-Fa-f0-9]\+\\\\>\)\|\[-\+]\?\\\\<\(\?:0\[xX]\[0-9a-fA-F]\+\|\[0-9]\+\\
+\(\?:\\\\\.\[0-9]\+\)\?\(\?:em\|rem\|px\|pt\|pc\|cm\|mm\|in\|ch\|ex\|vw\|vh\|vmin\|vmax\|dvh\|dvw\|svh\|svw\|lvh\|lvw\|\\
+fr\|deg\|rad\|turn\|grad\|ms\|s\|hz\|khz\|dpi\|dpcm\|dppx\|%\|\)\)\\\\>", A\(RE1 \| SYN_ATT, 4, 69, NA, AY1, YE\), 3},.*(	\{FT\(go\), NULL, A\(RE1 \| SYN_BGMK\(BL1\)\), 0, 3},)
+	\{FT\(go\), NULL, A\(RE1\), 0, 1},
+	\{FT\(go\), "\\\\<\(\?:any\|bool\|byte\|comparable\|complex64\|complex128\|error\|float32\|float64\|\\9??0?
+grp 09??-9m 121??220reg p OK conf.c:231:a92sc %? %@2152sc!'\''00?
+1??!219reg conf.c:2312sc %? %@2132sc!1??'\''12+1;0??!$;$0?
+222reg 		A\(BL \| SYN_IT, BL \| SYN_BLK, SYN_BSE \| SYN_BEDP, BL \| SYN_BLK, SYN_BSE \| SYN_BSD\)},
 	\{FT\(go\), NULL, A\(RE1 \| SYN_BGMK\(BL1\)\), 0, 3},
 	\{FT\(go\), NULL, A\(RE1\), 0, 1},
-	\{FT\(go\), "\\\\<\(\?:any\|bool\|byte\|comparable\|complex64\|complex128\|error\|float32\|float64\|\\
+223reg xs/x//223224reg 	\{FT\(go\), "\\\\<\(\?:any\|bool\|byte\|comparable\|complex64\|complex128\|error\|float32\|float64\|\\
 int\|int8\|int16\|int32\|int64\|rune\|string\|uint\|uint8\|uint16\|uint32\|uint64\|uintptr\|\\
-chan\|interface\|map\|struct\|\(true\|false\|iota\|nil\|append\|cap\|close\|complex\|copy\|delete\|imag\|\\1??0?
-1??+2m 131q0?
-%f+ 		A\(BL \| SYN_IT, BL \| SYN_BLK, SYN_BSE \| SYN_BEDP, BL \| SYN_BLK, SYN_BSE \| SYN_BSD\)},
-	\{FT\(go\), NULL, A\(RE1 \| SYN_BGMK\(BL1\)\), 0, 3},
-	\{FT\(go\), NULL, A\(RE1\), 0, 1},4??0?
-4??+2m 13220reg p OK conf.c:241:a42sc %? %@2152sc!1q0?
-grp 1%f+ 		A\(BL \| SYN_IT, BL \| SYN_BLK, SYN_BSE \| SYN_BEDP, BL \| SYN_BLK, SYN_BSE \| SYN_BSD\)},.*?
+chan\|interface\|map\|struct\|\(true\|false\|iota\|nil\|append\|cap\|close\|complex\|copy\|delete\|imag\|\\
+225reg +2220reg p OK conf.c:241:a1 2sc %4?! %@2272sc!224reg 	\{FT\(go\), "\\\\<\(\?:any\|bool\|byte\|comparable\|complex64\|complex128\|error\|float32\|float64\|\\
+int\|int8\|int16\|int32\|int64\|rune\|string\|uint\|uint8\|uint16\|uint32\|uint64\|uintptr\|\\
+chan\|interface\|map\|struct\|\(true\|false\|iota\|nil\|append\|cap\|close\|complex\|copy\|delete\|imag\|\\
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 131??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 		A\(BL \| SYN_IT, BL \| SYN_BLK, SYN_BSE \| SYN_BEDP, BL \| SYN_BLK, SYN_BSE \| SYN_BSD\)},.*?
 	\{FT\(go\), NULL, A\(RE1 \| SYN_BGMK\(BL1\)\), 0, 3},.*?
 (	\{FT\(go\), NULL, A\(RE1\), 0, 1},)7??0?
-grp 07??m 13220reg p OK conf.c:241:a72sc %? %@2152sc!1q0?
+grp 07??m 131??220reg p OK conf.c:241:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	\{FT\(diff\), "\^\\\\\+\.\*", A\(GR\)},
 	\{FT\(diff\), "\^@\.\*", A\(CY\)},
 	\{FT\(diff\), "\^diff \.\*", A\(SYN_BD\)},.*(len\|make\|new\|panic\|print\|println\|real\|recover\)\|\(break\|case\|const\|continue\|default\|defer\|\\)
 else\|fallthrough\|for\|func\|go\|goto\|if\|import\|package\|range\|\\
 return\|select\|switch\|type\|var\)\)\\\\>", A\(GR1, BL1 \| SYN_BD, YE1\)},8??0?
-grp 08??-4m 13220reg p OK conf.c:241:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 131??220reg p OK conf.c:241:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{FT\(html\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(html\), NULL, A\(RE1\), 0, 1},
 	\{FT\(html\), NULL, A\(AY \| SYN_BGMK\(RE1\)\), 0, 3},.*(	\{FT\(go\), "//\.\*", A\(BL \| SYN_IT\)},)
 	\{FT\(go\), "\\"\(\?:\[\^\\"\\\\\\\\]\|\\\\\\\\\.\)\*\\"", A\(MA\)},
 	\{FT\(go\), "`\[\^`]\*`", A\(MA\)},9??0?
-grp 09??-7m 13220reg p OK conf.c:241:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg conf.c:2412sc %? %@2132sc!0?
-?0?
-%f+ 
+grp 09??-7m 131??220reg p OK conf.c:241:a92sc %? %@2152sc!'\''00?
+1??!219reg conf.c:2412sc %? %@2132sc!1??'\''13+1;0??!$;$0?
+222reg 
 	\{FT\(md\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(md\), NULL, A\(RE1\), 0, 1},
-	\{FT\(md\), "\^# \.\*", A\(RE \| SYN_BD\)},
+223reg xs/x//223224reg 	\{FT\(md\), "\^# \.\*", A\(RE \| SYN_BD\)},
 	\{FT\(md\), "\^## \.\*", A\(GR \| SYN_BD\)},
-	\{FT\(md\), "\^### \.\*", A\(YE \| SYN_BD\)},1??0?
-1??+2m 141q0?
-%f+ 
-	\{FT\(md\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
-	\{FT\(md\), NULL, A\(RE1\), 0, 1},4??0?
-4??+2m 14220reg p OK conf.c:256:a42sc %? %@2152sc!1q0?
-grp 1%f+ .*?
+	\{FT\(md\), "\^### \.\*", A\(YE \| SYN_BD\)},
+225reg +2220reg p OK conf.c:256:a1 2sc %4?! %@2272sc!224reg 	\{FT\(md\), "\^# \.\*", A\(RE \| SYN_BD\)},
+	\{FT\(md\), "\^## \.\*", A\(GR \| SYN_BD\)},
+	\{FT\(md\), "\^### \.\*", A\(YE \| SYN_BD\)},
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 141??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> .*?
 	\{FT\(md\), NULL, A\(CY1 \| SYN_BD\), 1, 2},.*?
 (	\{FT\(md\), NULL, A\(RE1\), 0, 1},)7??0?
-grp 07??m 14220reg p OK conf.c:256:a72sc %? %@2152sc!1q0?
+grp 07??m 141??220reg p OK conf.c:256:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	\{FT\(go\), "\[a-zA-Z0-9_]\+\(\?=\^\\\\\(\)", A\(SYN_BD\)},
 	\{FT\(go\), "'\''\(\?:\[\^\\\\\\\\]\|\\\\\\\\\.\|\\\\\\\\x\[0-9a-fA-F]\{2}\|\\\\\\\\u\[0-9a-fA-F]\{4}\|\\\\\\\\U\[0-9a-fA-F]\{8}\|\\\\\\\\\[0-7]\{3}\)'\''", A\(MA\)},
 	\{FT\(go\), "\[-\+\.]\?\\\\<\(\?:0\[xX]\[0-9a-fA-F]\+\|0\[oO]\[0-7]\+\|0\[bB]\[01]\+\|\[0-9]\+\\\\\.\?\[0-9eEi]\*\|\[0-9]\+\)\\\\>", A\(RE1\)},.*(	\{FT\(md\), "\^#### \.\*", A\(BL \| SYN_BD\)},)
 	\{FT\(md\), "\^##### \.\*", A\(MA \| SYN_BD\)},
 	\{FT\(md\), "\^###### \.\*", A\(CY \| SYN_BD\)},8??0?
-grp 08??-4m 14220reg p OK conf.c:256:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 141??220reg p OK conf.c:256:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{FT\(go\), "//\.\*", A\(BL \| SYN_IT\)},
 	\{FT\(go\), "\\"\(\?:\[\^\\"\\\\\\\\]\|\\\\\\\\\.\)\*\\"", A\(MA\)},
 	\{FT\(go\), "`\[\^`]\*`", A\(MA\)},.*(	\{FT\(md\), "\[\*]\[\*]\[\^\*]\+\[\*]\[\*]\|__\[\^_]\+__", A\(YE \| SYN_BD\)},)
 	\{FT\(md\), "\[\*]\[\^\*]\+\[\*]\|_\[\^_]\+_", A\(YE \| SYN_IT\)},
 	\{FT\(md\), "~~\[\^~]\+~~", A\(AY \| SYN_IT\)},9??0?
-grp 09??-7m 14220reg p OK conf.c:256:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg conf.c:2562sc %? %@2132sc!0?
-?0?
-%f+ \(\?:\(\[,;]#\?\)\[ \\t]\*\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\
+grp 09??-7m 141??220reg p OK conf.c:256:a92sc %? %@2152sc!'\''00?
+1??!219reg conf.c:2562sc %? %@2132sc!1??'\''14+1;0??!$;$0?
+222reg \(\?:\(\[,;]#\?\)\[ \\t]\*\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\
 \(\?:'\''\[0-9]\+\)\|\(\[\.\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\(\[0-9]\+\)\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\)\*\[ \\t]\*\)\*\)\\
 \(\(pac\|pr\|ai\|ish\|err\|fr\|ic\|grp\|mpt\|rr\|shape\|seq\|ts\|td\|order\|hl\[lwpr]\?\|left\|lim\|led\|vis\)\\
-\|\[@&!dj]\|m!\?\|=\\\\\?\{0,1}\|\\\\\?~\|\\\\\?\{1,2}\[\?!]\?\|b\[psx]\?\|p\[uh]\?\|ac\|e\[f!]\?!\?\|f\[-\+><tdp]\?\|inc\|i\|sc!\?\|\\
-\(\?:g!\?\|s\)\[ \\t]\?\(\.\)\?\|q!\?\|reg\?\\\\\+\?\|rd\?\|w\(\?:q!\|\[q!]\)\?\|u\[czbd]\|x!\?\|ya\[!\+]\?\|cm!\?\|cd\?\)\?",
+223reg \|\[@&!dj]\|m!\?\|=\\\\\?\{0,1}\|\\\\\?~\|\\\\\?\{1,2}\[\?!]\?\|b\[psx]\?\|p\[uh]\?\|ac\|e\[f!]\?!\?\|f\[-\+><tdp]\?\|inc\|i\|sc!\?\|\\
+224reg \(\?:g!\?\|s\)\[ \\t]\?\(\.\)\?\|q!\?\|reg\?\\\\\+\?\|rd\?\|w\(\?:q!\|\[q!]\)\?\|u\[czbd]\|x!\?\|ya\[!\+]\?\|cm!\?\|cd\?\)\?",
 		A\(BL1 \| SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1\)},
-	\{ex_ft, "\\\\\\\\\(\.\)", A\(AY1 \| SYN_BD, YE\)},1??0?
-1??+3m 151q0?
-%f+ \|\[@&!dj]\|m!\?\|=\\\\\?\{0,1}\|\\\\\?~\|\\\\\?\{1,2}\[\?!]\?\|b\[psx]\?\|p\[uh]\?\|ac\|e\[f!]\?!\?\|f\[-\+><tdp]\?\|inc\|i\|sc!\?\|\\
-\(\?:g!\?\|s\)\[ \\t]\?\(\.\)\?\|q!\?\|reg\?\\\\\+\?\|rd\?\|w\(\?:q!\|\[q!]\)\?\|u\[czbd]\|x!\?\|ya\[!\+]\?\|cm!\?\|cd\?\)\?",
+	\{ex_ft, "\\\\\\\\\(\.\)", A\(AY1 \| SYN_BD, YE\)},
+225reg +3220reg p OK conf.c:301:a1 2sc %4?! %@2272sc!224reg \(\?:g!\?\|s\)\[ \\t]\?\(\.\)\?\|q!\?\|reg\?\\\\\+\?\|rd\?\|w\(\?:q!\|\[q!]\)\?\|u\[czbd]\|x!\?\|ya\[!\+]\?\|cm!\?\|cd\?\)\?",
 		A\(BL1 \| SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1\)},
-	\{ex_ft, "\\\\\\\\\(\.\)", A\(AY1 \| SYN_BD, YE\)},2??0?
-2??m 15220reg p OK conf.c:301:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^\|\[@&!dj]\|m!\?\|=\\\\\?\{0,1}\|\\\\\?~\|\\\\\?\{1,2}\[\?!]\?\|b\[psx]\?\|p\[uh]\?\|ac\|e\[f!]\?!\?\|f\[-\+><tdp]\?\|inc\|i\|sc!\?\|\\$3??0?
-3??m 15220reg p OK conf.c:301:a32sc %? %@2152sc!fr 981qfr 980?
-%f+ \(\?:\(\[,;]#\?\)\[ \\t]\*\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\
+	\{ex_ft, "\\\\\\\\\(\.\)", A\(AY1 \| SYN_BD, YE\)},
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!6?! %@2261??.%@225m 151??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> \(\?:\(\[,;]#\?\)\[ \\t]\*\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\
 \(\?:'\''\[0-9]\+\)\|\(\[\.\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\(\[0-9]\+\)\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\)\*\[ \\t]\*\)\*\)\\
 \(\(pac\|pr\|ai\|ish\|err\|fr\|ic\|grp\|mpt\|rr\|shape\|seq\|ts\|td\|order\|hl\[lwpr]\?\|left\|lim\|led\|vis\)\\4??0?
-4??+3m 15220reg p OK conf.c:301:a42sc %? %@2152sc!1q0?
-%f+ \(\?:g!\?\|s\)\[ \\t]\?\(\.\)\?\|q!\?\|reg\?\\\\\+\?\|rd\?\|w\(\?:q!\|\[q!]\)\?\|u\[czbd]\|x!\?\|ya\[!\+]\?\|cm!\?\|cd\?\)\?",
+4??+3m 151??220reg p OK conf.c:301:a42sc %? %@2152sc!1q0?
+%f> \(\?:g!\?\|s\)\[ \\t]\?\(\.\)\?\|q!\?\|reg\?\\\\\+\?\|rd\?\|w\(\?:q!\|\[q!]\)\?\|u\[czbd]\|x!\?\|ya\[!\+]\?\|cm!\?\|cd\?\)\?",
 		A\(BL1 \| SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1\)},
 	\{ex_ft, "\\\\\\\\\(\.\)", A\(AY1 \| SYN_BD, YE\)},5??0?
-5??-1m 15220reg p OK conf.c:301:a52sc %? %@2152sc!1q0?
-%f+ \(\?:..,;..... ...........\(.....\\....\|.\\..\.\?......\[ .........\(..<\(...\^..........\\.......>.\?.\[.>....].\\.........\).\\
+5??-1m 151??220reg p OK conf.c:301:a52sc %? %@2152sc!1q0?
+%f> \(\?:..,;..... ...........\(.....\\....\|.\\..\.\?......\[ .........\(..<\(...\^..........\\.......>.\?.\[.>....].\\.........\).\\
 .\?:...-..............9 .t...\?\)\)\(...\[..-...].\[......\[..9]..\[.......\(... ....\\\\....\[.\|\\....\|..\\..\?..\\..\?....\\.....\)\\
 \(\(.a.\|.r.a.\|is.........i........t......a......\|.....\|or.er........]\?...................
 \|........m!.....\?\{..1....\?~.\\.\?...2..\?..........\?...........e.....!\?...-...........c.i....\?.\\
 .....\?.... .t.................\+...d\?.....q..\[.!.....\[..b.]..!\?.y..............\?....
 	.A........Y........,..E...., ..,......M..,.......,..H....E,..R1.....,....\).,
 ...._.t.....\\..\........Y..\|.S...B.. ....,6??0?
-6??+3m 15220reg p OK conf.c:301:a62sc %? %@2152sc!1q0?
-grp 1%f+ \(\?:\(\[,;]#\?\)\[ \\t]\*\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\.*?
+6??+3m 151??220reg p OK conf.c:301:a62sc %? %@2152sc!1q0?
+grp 1%f> \(\?:\(\[,;]#\?\)\[ \\t]\*\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\.*?
 \(\?:'\''\[0-9]\+\)\|\(\[\.\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\(\[0-9]\+\)\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\)\*\[ \\t]\*\)\*\)\\.*?
 \(\(pac\|pr\|ai\|ish\|err\|fr\|ic\|grp\|mpt\|rr\|shape\|seq\|ts\|td\|order\|hl\[lwpr]\?\|left\|lim\|led\|vis\)\\.*?
 (\|\[@&!dj]\|m!\?\|=\\\\\?\{0,1}\|\\\\\?~\|\\\\\?\{1,2}\[\?!]\?\|b\[psx]\?\|p\[uh]\?\|ac\|e\[f!]\?!\?\|f\[-\+><tdp]\?\|inc\|i\|sc!\?\|\\)7??0?
-grp 07??m 15220reg p OK conf.c:301:a72sc %? %@2152sc!1q0?
+grp 07??m 151??220reg p OK conf.c:301:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	\{ex_ft, "\.\+", A\(AY1 \| SYN_BD\), 1},
 	\{ex_ft, ":\[ \\t]\*\(\(\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\
 \(\?:'\''\[0-9]\+\)\|\(\[\.%\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\[0-9]\+\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\)\[ \\t]\*\\.*(	\{vs_ft, "\.\+", A\(AY1 \| SYN_BD\), 1},)
 	\{vs_ft, "\(\^\[\?/]\)\|\(\\\\\\\\\[<>]\|\\\\\(\\\\\?\[:=!<>#]\|\\\\\[\\\\\^\?\(\(\?:\\\\\\\\\.\?\|\[\^\\\\]]\)\*\)]\|\\\\\[\|\[\.\^\$\\\\\(\)\*\+\|\?]\|\\\\\{\(\[0-9]\*\(,\)\?\[0-9]\*\)\?}\?\)\|\\\\\\\\\(\.\)",
 		A\(SYN_BD, BL1, WH1, GR1, RE1, WH1, YE\)},8??0?
-grp 08??-6m 15220reg p OK conf.c:301:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 151??220reg p OK conf.c:301:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{ac_ft, "\[\^ \\t-/:-@\[-\^\{-~]\+\(\?:\(\\n\$\)\|\\n\)\|\\n\|\(\[\^\\n]\+\(\\n\)\)",
 		A\(NA, SYN_BGMK\(RE1\), SYN_BGMK\(AY1\), SYN_BGMK\(AY\)\)},
 	\{ac_ft, "\[\^ \\t-/:-@\[-\^\{-~]\+\$\|\(\.\+\$\)", A\(NA, SYN_BGMK\(AY1\)\)},.*(	\{vs_ft, "\(\\\\\\\\\)\(\.\)\(\?:\(-\)\(\?:\(\\\\\\\\\(\.\)\)\|\[\^\\\\\\\\\\\\]]\)\)\?\|\[\^\\\\\\\\\[\^]\(-\)\(\?:\(\\\\\\\\\(\.\)\)\|\.\)\|\\)
 \[\^\\\\\\\\\[\^]\\\\\^\(-\)\(\?:\(\\\\\\\\\(\.\)\)\|\[\^\\\\\\\\]\)\|\\\\\^\(-\)\[\^\\\\\\\\]",
 		A\(GR1 \| SYN_BD \| SYN_ATT, 1, GR1, AY1, YE, WH1, AY1, YE, WH1, AY1, YE, WH1, AY1, YE, WH1\), 2},9??0?
-grp 09??-9m 15220reg p OK conf.c:301:a92sc %? %@2152sc!'\''00?
-1;2;3;4;5;6;7;8;9??!219reg conf.c:3012sc %? %@2132sc!0?
+grp 09??-9m 151??220reg p OK conf.c:301:a92sc %? %@2152sc!'\''00?
+1??!219reg conf.c:3012sc %? %@2132sc!0?
 '\''1i /* att of the :hi slot, HI_LEN entries of variable length as in any other att */
 #define HI	A(WH1 | SYN_BGMK(MA) | SYN_OWR, 0, 0, 0, 0, 0, 0, 0, \
 		0, 0, 0, 0, 0, 0, 0, 0)
@@ -516,61 +537,63 @@ return\|select\|switch\|type\|var\)\)\\\\>", A\(GR1, BL1 \| SYN_BD, YE1\)},8??
 ??!219reg conf.c:241:m132sc %? %@2142sc!0?
 '\''14i 	{FT(md), NULL, HI, 0, 4},
 ??!219reg conf.c:256:m142sc %? %@2142sc!0?
-'\''15s/\?\|i/?|hi|i/??!219reg conf.c:301:m152sc %? %@2142sc!b1m!%ya 98?0?
-%f> 	return NULL;
+'\''15s/\?\|i/?|hi|i/??!219reg conf.c:301:m152sc %? %@2142sc!b1m!%ya 981;00?
+222reg 	return NULL;
 }
 
-static void \*ec_cmap\(char \*loc, char \*cmd, char \*arg\)
+223reg xs/x//223224reg static void \*ec_cmap\(char \*loc, char \*cmd, char \*arg\)
 \{
-	if \(arg\[0]\)1??0?
-1??+2m 11q0?
-%f> 	return NULL;
-}
-
-4??0?
-4??+2m 1220reg p OK ex.c:1322:a42sc %? %@2152sc!1q0?
+	if \(arg\[0]\)
+225reg +2220reg p OK ex.c:1322:a1 2sc %4?! %@2272sc!224reg static void \*ec_cmap\(char \*loc, char \*cmd, char \*arg\)
+\{
+	if \(arg\[0]\)
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+1??!0?
 m 01;0grp 1%f> 	led_extcut\(\);
 	for \(i = 0; i < hloptslen; i\+\+\)
 		syn_reloadft\(syn_findhl\(hlopts\[i]\), 0\);.*(		xkmap_alt = conf_kmapfind\(arg\);)
 	else
 		ex_print\(conf_kmap\(xkmap\)\[0], msg_ft\)8??0?
-grp 08??-4m 1220reg p OK ex.c:1322:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 11??220reg p OK ex.c:1322:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	xb_ft = loc;
 	if \(!\*arg\)
 		ex_print\(xb_ft, msg_ft\).*(	if \(arg\[0] && !strchr\(cmd, '\''!'\''\)\))
 		xkmap = xkmap_alt;
 	return NULL;9??0?
-grp 09??-7m 1220reg p OK ex.c:1322:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg ex.c:13222sc %? %@2132sc!0?
-?0?
-%f+ 	EO\(hlp\),
+grp 09??-7m 11??220reg p OK ex.c:1322:a92sc %? %@2152sc!'\''00?
+1??!219reg ex.c:13222sc %? %@2132sc!1??'\''1+1;0??!$;$0?
+222reg 	EO\(hlp\),
 	EO\(hlr\),
 	EO\(hl\),
-	EO\(left\),
+223reg xs/x//223224reg 	EO\(left\),
 	EO\(lim\),
-	EO\(led\),1??0?
-1??+2m 21q0?
-%f+ 	EO\(hlp\),
-	EO\(hlr\),
-	EO\(hl\),4??0?
-4??+2m 2220reg p OK ex.c:1828:a42sc %? %@2152sc!1q0?
-grp 1%f+ 	EO\(hlp\),.*?
+	EO\(led\),
+225reg +2220reg p OK ex.c:1828:a1 2sc %4?! %@2272sc!224reg 	EO\(left\),
+	EO\(lim\),
+	EO\(led\),
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 	EO\(hlp\),.*?
 	EO\(hlr\),.*?
 (	EO\(hl\),)7??0?
-grp 07??m 2220reg p OK ex.c:1828:a72sc %? %@2152sc!1q0?
+grp 07??m 21??220reg p OK ex.c:1828:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	EO\(order\),
 	EO\(hll\),
 	EO\(hlw\),.*(	EO\(vis\),)
 	\{"", ec_print}, /\* do not remove \*/
 	\{"", ec_print}, /\* do not remove \*/8??0?
-grp 08??-4m 2220reg p OK ex.c:1828:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 21??220reg p OK ex.c:1828:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{"j", ec_join},
 	EO\(ts\),
 	EO\(td\),.*(/\* parse command argument expanding % and ! \*/)
 static const char \*ex_arg\(const char \*src, sbuf \*sb, int \*arg\)
 \{9??0?
-grp 09??-9m 2220reg p OK ex.c:1828:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg ex.c:18282sc %? %@2132sc!0?
+grp 09??-9m 21??220reg p OK ex.c:1828:a92sc %? %@2152sc!'\''00?
+1??!219reg ex.c:18282sc %? %@2132sc!0?
 '\''1i /* walk att exactly like syn_highlight to bound its variable length entries */
 static int hi_walk(int *att, int grps)
 {

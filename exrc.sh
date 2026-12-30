@@ -23,141 +23,147 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: ex.c
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1211reg ? %@221'\
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+$//224??225reg+ -01???226reg %f> (^|(?>^
+))%@222%@223%@2241??1??!s/[^
+]*
+//222??225reg+ -1??!s/[^
+]*
+$//224??225reg+ -01???228reg fr 225f> [0-9]-??%@215fr 98211reg ? %@221'\
 "${DBG1:+213reg ? %@217? %@210215reg ? %@220}\
 ${DBG2:+ya!214ya!216}\
 ${QF1:+210reg vis 2q!1}\
 ${QF2:+ya!221}\
 ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! |:vis 3q1}"\
-'fr 98b0m!%ya 98?0?
-%f> int xleft;			/\* the first visible column \*/
+'fr 98b0m!%ya 981;00?
+222reg xs/x//222223reg xs/x//223224reg int xleft;			/\* the first visible column \*/
 int xvis;			/\* startup flags \*/
-int xai = 1;			/\* autoindent option \*/1??0?
-1??m 11q0?
-;0fr.,$f> ^int xleft;			/\* the first visible column \*/$4??0?
-4??m 1220reg p OK ex.c:0:a42sc %? %@2152sc!fr 98fr 980?
-1;4??!219reg ex.c:02sc %? %@2132sc!0?
-?0?
-%f+ EO\(pac\) EO\(pr\) EO\(ai\) EO\(err\) EO\(fr\) EO\(ish\) EO\(ic\) EO\(mpt\)
+int xai = 1;			/\* autoindent option \*/
+225reg +0220reg p OK ex.c:0:a1 2sc %1?! %@2271??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+1??!219reg ex.c:02sc %? %@2132sc!1??'\''1+0;0??!$;$0?
+222reg EO\(pac\) EO\(pr\) EO\(ai\) EO\(err\) EO\(fr\) EO\(ish\) EO\(ic\) EO\(mpt\)
 EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\)
 EO\(hlp\) EO\(hl\) EO\(lim\) EO\(led\) EO\(vis\)
-
+223reg xs/x//223224reg 
 _EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 1, 2\) return NULL;\)
-_EO\(td, xtd = \*arg \? eo_val\(arg\) : !xtd; RST_NULL\(0, 1\) return NULL;\)1??0?
-1??+2m 21q0?
-%f+ EO\(pac\) EO\(pr\) EO\(ai\) EO\(err\) EO\(fr\) EO\(ish\) EO\(ic\) EO\(mpt\)
-EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\)
-EO\(hlp\) EO\(hl\) EO\(lim\) EO\(led\) EO\(vis\)4??0?
-4??+2m 2220reg p OK ex.c:1709:a42sc %? %@2152sc!1q0?
-grp 1%f+ EO\(pac\) EO\(pr\) EO\(ai\) EO\(err\) EO\(fr\) EO\(ish\) EO\(ic\) EO\(mpt\).*?
+_EO\(td, xtd = \*arg \? eo_val\(arg\) : !xtd; RST_NULL\(0, 1\) return NULL;\)
+225reg +2220reg p OK ex.c:1709:a1 2sc %4?! %@2272sc!224reg 
+_EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 1, 2\) return NULL;\)
+_EO\(td, xtd = \*arg \? eo_val\(arg\) : !xtd; RST_NULL\(0, 1\) return NULL;\)
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> EO\(pac\) EO\(pr\) EO\(ai\) EO\(err\) EO\(fr\) EO\(ish\) EO\(ic\) EO\(mpt\).*?
 EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\).*?
 (EO\(hlp\) EO\(hl\) EO\(lim\) EO\(led\) EO\(vis\))7??0?
-grp 07??m 2220reg p OK ex.c:1709:a72sc %? %@2152sc!1q0?
+grp 07??m 21??220reg p OK ex.c:1709:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	return uc_isdigit\(\*arg\) \|\| \(\*arg == '\''-'\'' && uc_isdigit\(arg\[1]\)\) \?
 		atoi\(arg\) : \(unsigned char\)\*arg;
 }.*(_EO\(hlr,)
 	xhlr = \*arg \? eo_val\(arg\) : !xhlr;
 	led_ext \*p = led_extfind\(ext_hlr\);8??0?
-grp 08??-6m 2220reg p OK ex.c:1709:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-6m 21??220reg p OK ex.c:1709:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		x->att\[j\+1] = syn_merge\(x->att\[j\+1], conf_hlrev\);
 	}
 }.*(	if \(xhlr && !p\))
 		led_extreg\(\)->ext_func = ext_hlr;
 	else if \(!xhlr && p\)9??0?
-grp 09??-9m 2220reg p OK ex.c:1709:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg ex.c:17092sc %? %@2132sc!0?
-?0?
-%f+ 	\{"p", ec_print},
+grp 09??-9m 21??220reg p OK ex.c:1709:a92sc %? %@2152sc!'\''00?
+1??!219reg ex.c:17092sc %? %@2132sc!1??'\''2+1;0??!$;$0?
+222reg 	\{"p", ec_print},
 	EO\(ai\),
 	\{"ac", ec_setacreg},
-	EO\(err\),
+223reg xs/x//223224reg 	EO\(err\),
 	\{"ef!", ec_fuzz},
-	\{"ef", ec_fuzz},1??0?
-1??+2m 31q0?
-%f+ 	\{"p", ec_print},
-	EO\(ai\),
-	\{"ac", ec_setacreg},4??0?
-4??+2m 3220reg p OK ex.c:1764:a42sc %? %@2152sc!1q0?
-grp 1%f+ 	\{"p", ec_print},.*?
+	\{"ef", ec_fuzz},
+225reg +2220reg p OK ex.c:1764:a1 2sc %4?! %@2272sc!224reg 	EO\(err\),
+	\{"ef!", ec_fuzz},
+	\{"ef", ec_fuzz},
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+grp 1%f> 	\{"p", ec_print},.*?
 	EO\(ai\),.*?
 (	\{"ac", ec_setacreg},)7??0?
-grp 07??m 3220reg p OK ex.c:1764:a72sc %? %@2152sc!1q0?
+grp 07??m 31??220reg p OK ex.c:1764:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	EO\(pr\),
 	\{"pu", ec_put},
 	\{"ph", ec_setenc},.*(	\{"e!", ec_edit},)
 	\{"e", ec_edit},
 	\{"ft", ec_ft},8??0?
-grp 08??-4m 3220reg p OK ex.c:1764:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 31??220reg p OK ex.c:1764:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	\{"bx", ec_setbufsmax},
 	\{"b", ec_buffer},
 	EO\(pac\),.*(	\{"fd", ec_setdir},)
 	\{"fp", ec_setdir},
 	EO\(fr\),9??0?
-grp 09??-7m 3220reg p OK ex.c:1764:a92sc %? %@2152sc!'\''00?
-1;4;7;8;9??!219reg ex.c:17642sc %? %@2132sc!0?
-?0?
-%f+ 	xgrec--;
+grp 09??-7m 31??220reg p OK ex.c:1764:a92sc %? %@2152sc!'\''00?
+1??!219reg ex.c:17642sc %? %@2132sc!1??'\''3+1;0??!$;$0?
+222reg 	xgrec--;
 }
 
-void ex_init\(char \*\*files, int n\)
+223reg xs/x//223224reg void ex_init\(char \*\*files, int n\)
 \{
-	xbufsalloc = MAX\(n, xbufsalloc\);1??0?
-1??+2m 41q0?
-%f+ 	xgrec--;
-}
-
-4??0?
-4??+2m 4220reg p OK ex.c:1991:a42sc %? %@2152sc!1q0?
+	xbufsalloc = MAX\(n, xbufsalloc\);
+225reg +2220reg p OK ex.c:1991:a1 2sc %4?! %@2272sc!224reg void ex_init\(char \*\*files, int n\)
+\{
+	xbufsalloc = MAX\(n, xbufsalloc\);
+1??!225reg +2-1s/[^
+]*
+//2222sc %1??!3?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+1??!0?
 m 01;0grp 1%f> 	}
 	syn_setft\(xb_ft\);
 	free\(sb->s\);.*(	ec_setbufsmax\(NULL, NULL, ""\);)
 	char \*s = files\[0] \? files\[0] : "";
 	do \{8??0?
-grp 08??-4m 4220reg p OK ex.c:1991:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 41??220reg p OK ex.c:1991:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		} else
 			esc = 0;
 		sbuf_cut\(sb, 0\).*(		xmpt = 0;)
 		ec_edit\("", "e", s\);
 		s = \*\(\+\+files\);9??0?
-grp 09??-7m 4220reg p OK ex.c:1991:a92sc %? %@2152sc!'\''00?
-1;4;8;9??!219reg ex.c:19912sc %? %@2132sc!0?
-?0?
-%f+ 		s = \*\(\+\+files\);
+grp 09??-7m 41??220reg p OK ex.c:1991:a92sc %? %@2152sc!'\''00?
+1??!219reg ex.c:19912sc %? %@2132sc!1??'\''4+1;0??!$;$0?
+222reg 		s = \*\(\+\+files\);
 	} while \(--n > 0\);
 	xvis &= ~4;
-	if \(\(s = getenv\("EXINIT"\)\) && \*s\)
-		ex_command\(s\)1??0?
-1??+3m 51q0?
-%f+ 	if \(\(s = getenv\("EXINIT"\)\) && \*s\)
-		ex_command\(s\)2??0?
-2??m 5220reg p OK ex.c:2003:a22sc %? %@2152sc!1q0?
-;0fr.,$f+ ^	if \(\(s = getenv\("EXINIT"\)\) && \*s\)$3??0?
-3??m 5220reg p OK ex.c:2003:a32sc %? %@2152sc!fr 981qfr 980?
-%f+ 		s = \*\(\+\+files\);
+223reg 	if \(\(s = getenv\("EXINIT"\)\) && \*s\)
+224reg 		ex_command\(s\)
+225reg +3220reg p OK ex.c:2003:a1 2sc %2?! %@2272sc!224reg 		ex_command\(s\)
+1??!225reg +3-1s/[^
+]*
+//2222sc %1??!4?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
+1??!0?
+%f> 		s = \*\(\+\+files\);
 	} while \(--n > 0\);
 	xvis &= ~4;4??0?
-4??+3m 5220reg p OK ex.c:2003:a42sc %? %@2152sc!1q0?
-;0fr.,$f+ ^		ex_command\(s\)$5??0?
-5??-1m 5220reg p OK ex.c:2003:a52sc %? %@2152sc!fr 981qfr 980?
-%f+ 		.....\(\+....e.\).
+4??+3m 51??220reg p OK ex.c:2003:a42sc %? %@2152sc!1q0?
+;0fr.,$f> ^		ex_command\(s\)$5??0?
+5??-1m 51??220reg p OK ex.c:2003:a52sc %? %@2152sc!fr 981qfr 980?
+%f> 		.....\(\+....e.\).
 ......l...-.n...0..
 ..vi..&.....
 	i.........e....\(....NIT.....&....
 ..e...om...d.s\)6??0?
-6??+3m 5220reg p OK ex.c:2003:a62sc %? %@2152sc!1q0?
-grp 1%f+ 		s = \*\(\+\+files\);.*?
+6??+3m 51??220reg p OK ex.c:2003:a62sc %? %@2152sc!1q0?
+grp 1%f> 		s = \*\(\+\+files\);.*?
 	} while \(--n > 0\);.*?
 	xvis &= ~4;.*?
 (	if \(\(s = getenv\("EXINIT"\)\) && \*s\))7??0?
-grp 07??m 5220reg p OK ex.c:2003:a72sc %? %@2152sc!0?
-1;2;3;4;5;6;7??!219reg ex.c:20032sc %? %@2132sc!0?
-?0?
-%f+ 		ex_command\(s\)
-}1??0?
-1??m 61q0?
-;0fr.,$f+ ^		ex_command\(s\)$4??0?
-4??m 6220reg p OK ex.c:2004:a42sc %? %@2152sc!fr 98fr 980?
-1;4??!219reg ex.c:20042sc %? %@2132sc!0?
+grp 07??m 51??220reg p OK ex.c:2003:a72sc %? %@2152sc!0?
+1??!219reg ex.c:20032sc %? %@2132sc!1??'\''5+1;0??!$;$0?
+222reg 		ex_command\(s\)
+223reg xs/x//223224reg }
+225reg +0220reg p OK ex.c:2004:a1 2sc %2?! %@2272sc!224reg }
+1??!225reg +0-1s/[^
+]*
+//2222sc %1??!1?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
+1??!219reg ex.c:20042sc %? %@2132sc!0?
 '\''1-1i int xexrc = 0;			/* read .exrc from the current directory */
 ??!219reg ex.c:0:m12sc %? %@2142sc!0?
 '\''2i EO(exrc)
