@@ -5411,7 +5411,7 @@ static int agent_pack_accept(char *original, char *why, size_t whylen)
 	agent_pack.summary = NULL;
 	if (bad) {
 		snprintf(why, whylen, "%s", bad);
-		snprintf(note, sizeof(note), "compaction not accepted: %s; steer "
+		snprintf(note, sizeof(note), "compaction not accepted: %s, steer "
 			"it with asum, or ^C to give up", why);
 		agent_log("NOTICE", note);
 		return 0;
@@ -5983,13 +5983,12 @@ static void agent_epoch_merge(void)
 	if (n < 2 || tokens <= xaepo)
 		return;
 	snprintf(arg, sizeof(arg),
-		"The log holds only compaction summaries: %d EPOCH entries of ~%lu\n"
-		"tokens, over the budget of %d tokens for stacked summaries.\n"
-		"Merge them into one summary, well under %d tokens, in time order.\n"
-		"Keep the key goals, decisions, changes, constraints and unfinished\n"
-		"work that still matter; condense older detail and drop what later\n"
-		"summaries superseded. It replaces every EPOCH entry.\n",
-		n, (unsigned long)tokens, xaepo, xaepo);
+		"The log stacks %d compaction summaries. ~%lu tokens.\n"
+		"Merge them into one summary within %d tokens.\n"
+		"Keep the time order, key goals, decisions, changes, constraints and unfinished\n"
+		"work that still matters.\n"
+		"Condense older detail and drop what later summaries superseded.\n",
+		n, (unsigned long)tokens, xaepo);
 	agent_merging = 1;
 	agent_headless_pack(0, arg, "aepo merge");
 	agent_merging = 0;
@@ -12461,22 +12460,22 @@ For forward or backward search+print try:\n\
 			(c->ec == ec_write && c->name[0] == '\''x'\'')) {
 		why = "agent execution";
 		if (!strcmp(c->name, "a"))
-			tail = "\na is not append; use i: Ni inserts after line N (exspec i)";
+			tail = "\na is not append: use Ni to insert after line N (exspec i)";
 	} else if (c->ec == ec_aout)		/* guardrail recovery is always allowed */
 		return NULL;
 	else if (agent_cp.kind == PH_CHECKPOINT && agent_cp_ronly && c->ec == ec_anote)
-		why = "the rate-only checkpoint; rate with arate, then adone";
+		why = "the rate-only checkpoint: rate with arate, then adone";
 	else if (agent_cp.kind == PH_CHECKPOINT && c->ec != ec_anote &&
 			c->ec != ec_arate && c->ec != ec_adone && c->ec != ec_acp &&
 			c->ec != ec_ali)
-		why = "the checkpoint; acp command prints the instructions";
+		why = "the checkpoint: call acp for instructions";
 	else if (agent_cp.kind == PH_BUDGET && c->ec != ec_acheck)
-		why = "the budget check; only acheck N or acheck runs";
+		why = "the budget check: call acheck N or acheck";
 	else if (agent_cp.kind == PH_THINK && c->ec != ec_acap) {
-		why = "the budget check; only acap N [note] or acap runs";
+		why = "the budget check: call acap N [note] or acap";
 		tail = agent_think_retry();
 	} else if (c->ec != ec_asum && agent_pack_over())
-		why = "compaction past aco; record the summary with asum";
+		why = "compaction past aco: record the summary with asum";
 	if (!why)
 		return NULL;
 	snprintf(xaerr, sizeof(xaerr), "%s%sduring %s%s", c->name, *c->name ?
@@ -13975,10 +13974,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..253e4980
+index 00000000..b9bd5cf0
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5964 @@
+@@ -0,0 +1,5963 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -19360,7 +19359,7 @@ index 00000000..253e4980
 +	agent_pack.summary = NULL;
 +	if (bad) {
 +		snprintf(why, whylen, "%s", bad);
-+		snprintf(note, sizeof(note), "compaction not accepted: %s; steer "
++		snprintf(note, sizeof(note), "compaction not accepted: %s, steer "
 +			"it with asum, or ^C to give up", why);
 +		agent_log("NOTICE", note);
 +		return 0;
@@ -19932,13 +19931,12 @@ index 00000000..253e4980
 +	if (n < 2 || tokens <= xaepo)
 +		return;
 +	snprintf(arg, sizeof(arg),
-+		"The log holds only compaction summaries: %d EPOCH entries of ~%lu\n"
-+		"tokens, over the budget of %d tokens for stacked summaries.\n"
-+		"Merge them into one summary, well under %d tokens, in time order.\n"
-+		"Keep the key goals, decisions, changes, constraints and unfinished\n"
-+		"work that still matter; condense older detail and drop what later\n"
-+		"summaries superseded. It replaces every EPOCH entry.\n",
-+		n, (unsigned long)tokens, xaepo, xaepo);
++		"The log stacks %d compaction summaries. ~%lu tokens.\n"
++		"Merge them into one summary within %d tokens.\n"
++		"Keep the time order, key goals, decisions, changes, constraints and unfinished\n"
++		"work that still matters.\n"
++		"Condense older detail and drop what later summaries superseded.\n",
++		n, (unsigned long)tokens, xaepo);
 +	agent_merging = 1;
 +	agent_headless_pack(0, arg, "aepo merge");
 +	agent_merging = 0;
@@ -24248,7 +24246,7 @@ index 2ca2790d..aba4a9fc 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index 2d8518dd..c4f10f99 100644
+index 2d8518dd..b2109695 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -24908,22 +24906,22 @@ index 2d8518dd..c4f10f99 100644
 +			(c->ec == ec_write && c->name[0] == 'x')) {
 +		why = "agent execution";
 +		if (!strcmp(c->name, "a"))
-+			tail = "\na is not append; use i: Ni inserts after line N (exspec i)";
++			tail = "\na is not append: use Ni to insert after line N (exspec i)";
 +	} else if (c->ec == ec_aout)		/* guardrail recovery is always allowed */
 +		return NULL;
 +	else if (agent_cp.kind == PH_CHECKPOINT && agent_cp_ronly && c->ec == ec_anote)
-+		why = "the rate-only checkpoint; rate with arate, then adone";
++		why = "the rate-only checkpoint: rate with arate, then adone";
 +	else if (agent_cp.kind == PH_CHECKPOINT && c->ec != ec_anote &&
 +			c->ec != ec_arate && c->ec != ec_adone && c->ec != ec_acp &&
 +			c->ec != ec_ali)
-+		why = "the checkpoint; acp command prints the instructions";
++		why = "the checkpoint: call acp for instructions";
 +	else if (agent_cp.kind == PH_BUDGET && c->ec != ec_acheck)
-+		why = "the budget check; only acheck N or acheck runs";
++		why = "the budget check: call acheck N or acheck";
 +	else if (agent_cp.kind == PH_THINK && c->ec != ec_acap) {
-+		why = "the budget check; only acap N [note] or acap runs";
++		why = "the budget check: call acap N [note] or acap";
 +		tail = agent_think_retry();
 +	} else if (c->ec != ec_asum && agent_pack_over())
-+		why = "compaction past aco; record the summary with asum";
++		why = "compaction past aco: record the summary with asum";
 +	if (!why)
 +		return NULL;
 +	snprintf(xaerr, sizeof(xaerr), "%s%sduring %s%s", c->name, *c->name ?
