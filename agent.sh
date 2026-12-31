@@ -84,9 +84,8 @@ static struct agent_pack {
 	 * once the pack is accepted. */
 	char *summary;
 } agent_pack;
-/* Bytes of the earlier summaries a running aepo merge was given on top of
- * b-4, which its summary replaces; 0 outside a merge. */
-static size_t agent_merging;
+/* An aepo merge pack is running: b-4 holds the summaries it merges. */
+static int agent_merging;
 /* asum recorded a summary in the turn being run. */
 static int agent_summed;
 static char agent_pack_retry[] =
@@ -1299,7 +1298,7 @@ static char *agent_summary_refused(const char *summary)
 {
 	static char why[160];
 	struct lbuf *lb = tempbufs[3].lb;
-	unsigned long len = strlen(summary), replaced = agent_merging;
+	unsigned long len = strlen(summary), replaced = 0;
 	for (int i = 0; i < lbuf_len(lb); i++)
 		replaced += strlen(lb->ln[i]);
 	if (len < replaced)
@@ -5677,6 +5676,13 @@ static char *agent_compact_task(int browse, char *arg, int automatic)
 			"parts is a list of part indexes or role names to print.\n"
 			"Example: print the commands of entries N through M\n"
 			"N,Maget EX\n");
+	/* A merge reads the summaries after their list, before what to do. */
+	if (agent_merging) {
+		char *log = agent_text(tempbufs[3].lb);
+		sbuf_chr(task, '\''\n'\'')
+		sbuf_str(task, log)
+		free(log);
+	}
 	/* The pack must know that no earlier summary outlives its own. */
 	for (int k = cnt - 1; k >= 0 && !agent_merging; k--)
 		if (spans[k].role == AE_EPOCH) {
@@ -5839,7 +5845,8 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 		exspec_reset();
 	int spec = exspec_pack(1);
 	agent_messages = NULL;
-	agent_history(!browse);
+	/* The task of an aepo merge holds the log itself. */
+	agent_history(!browse && !agent_merging);
 	/* An accepted apack session still running keeps its mark. */
 	agent_pack = (struct agent_pack){.on = 1, .browse = browse,
 		.log = original, .accepted = agent_pack.accepted};
@@ -5940,29 +5947,27 @@ static int agent_autocompact(void)
 	return ok;
 }
 
-/* aepo N follows a compaction with a merge: a headless apack of the log,
- * now the new summary alone, given up to N-1 earlier summaries from b-7,
- * writes one that replaces it. Earlier merges are passed over for the
- * summaries they were made from: a merge is an EPOCH with no USER or TURN
- * entry since the EPOCH before it. A failed merge leaves the new summary,
- * and none starts another. */
+/* aepo N follows a compaction with a merge: up to N-1 earlier summaries
+ * from b-7 go back to b-4 before the new one, in time order, and a headless
+ * apack of that log writes one that replaces them all. Earlier merges are
+ * passed over for the summaries they were made from: a merge is an EPOCH
+ * with no USER or TURN entry since the EPOCH before it. A failed merge
+ * leaves the new summary alone in b-4, and none starts another. */
 static void agent_epoch_merge(void)
 {
 	struct lbuf *lb = tempbufs[6].lb;
 	struct agent_span *spans, *new;
+	unsigned long last = 0, tokens = 0, epoch = agent_epoch;
 	int cnt, k, n = 0, work = 1;
-	size_t bytes = 0;
-	char ln[640];
+	char arg[640];
 	if (xaepo < 2 || agent_merging)
 		return;
 	cnt = agent_spans(&new);
-	for (k = cnt - 1; k >= 0 && new[k].role != AE_EPOCH; k--)
-		;
-	if (k < 0) {
-		free(new);
-		return;
-	}
-	unsigned long last = new[k].n, tokens = agent_span_tokens(new + k);
+	for (k = 0; k < cnt; k++)
+		if (new[k].role == AE_EPOCH) {
+			last = new[k].n;
+			tokens = agent_span_tokens(new + k);
+		}
 	free(new);
 	/* Summaries first, in order, then only the latest of them. */
 	cnt = agent_spans_of(lb, &spans);
@@ -5978,29 +5983,32 @@ static void agent_epoch_merge(void)
 		free(spans);
 		return;
 	}
+	char *newest = agent_text(tempbufs[3].lb);
+	sbuf_smake(log, 4096)
 	k = MAX(0, n - (xaepo - 1));
-	sbuf_smake(arg, 4096)
-	snprintf(ln, sizeof(ln), "The log is the newest compaction summary, EPOCH "
-		"%lu. Earlier ones, oldest first:\n\n", last);
-	sbuf_str(arg, ln)
-	for (; k < n; k++)
-		for (int i = spans[k].beg; i < spans[k].end; i++) {
-			sbuf_str(arg, lb->ln[i])
-			bytes += strlen(lb->ln[i]);
-		}
+	cnt = n - k + 1;
+	for (; k < n; k++) {
+		tokens += agent_span_tokens(spans + k);
+		for (int i = spans[k].beg; i < spans[k].end; i++)
+			sbuf_str(log, lb->ln[i])
+	}
 	free(spans);
-	snprintf(ln, sizeof(ln), "\nMerge them all into one summary that replaces EPOCH "
-		"%lu as the whole log.\n"
-		"The newest one is right about the current state and the next steps.\n"
-		"From the earlier ones add only the goals, decisions, constraints and\n"
-		"findings that it lost and that still hold. Leave out finished work,\n"
-		"duplicates and anything a later summary superseded.\n"
-		"Stay near the length of the newest one, ~%lu tokens.\n", last, tokens);
-	sbufn_str(arg, ln)
-	agent_merging = bytes;
-	agent_headless_pack(0, arg->s, "aepo merge");
+	sbufn_str(log, newest)
+	snprintf(arg, sizeof(arg),
+		"The log stacks %d compaction summaries. ~%lu tokens.\n"
+		"Merge them into one summary.\n"
+		"Keep the time order, key goals, decisions, changes, constraints and unfinished\n"
+		"work that still matters.\n"
+		"Condense older detail and drop what later summaries superseded.\n",
+		cnt, tokens);
+	agent_log_restore(log->s);
+	agent_merging = 1;
+	/* A new session started meanwhile keeps its own log. */
+	if (!agent_headless_pack(0, arg, "aepo merge") && epoch == agent_epoch)
+		agent_log_restore(newest);
 	agent_merging = 0;
-	free(arg->s);
+	free(log->s);
+	free(newest);
 }
 ??!219reg agent.c:-1:m2sc %? %@2142sc!b1m!0?
 i /* agent.c: embedded request loop and editor integration */
@@ -14040,10 +14048,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..bb42daaf
+index 00000000..25489eac
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5964 @@
+@@ -0,0 +1,5972 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -14090,9 +14098,8 @@ index 00000000..bb42daaf
 +	 * once the pack is accepted. */
 +	char *summary;
 +} agent_pack;
-+/* Bytes of the earlier summaries a running aepo merge was given on top of
-+ * b-4, which its summary replaces; 0 outside a merge. */
-+static size_t agent_merging;
++/* An aepo merge pack is running: b-4 holds the summaries it merges. */
++static int agent_merging;
 +/* asum recorded a summary in the turn being run. */
 +static int agent_summed;
 +static char agent_pack_retry[] =
@@ -15305,7 +15312,7 @@ index 00000000..bb42daaf
 +{
 +	static char why[160];
 +	struct lbuf *lb = tempbufs[3].lb;
-+	unsigned long len = strlen(summary), replaced = agent_merging;
++	unsigned long len = strlen(summary), replaced = 0;
 +	for (int i = 0; i < lbuf_len(lb); i++)
 +		replaced += strlen(lb->ln[i]);
 +	if (len < replaced)
@@ -19683,6 +19690,13 @@ index 00000000..bb42daaf
 +			"parts is a list of part indexes or role names to print.\n"
 +			"Example: print the commands of entries N through M\n"
 +			"N,Maget EX\n");
++	/* A merge reads the summaries after their list, before what to do. */
++	if (agent_merging) {
++		char *log = agent_text(tempbufs[3].lb);
++		sbuf_chr(task, '\n')
++		sbuf_str(task, log)
++		free(log);
++	}
 +	/* The pack must know that no earlier summary outlives its own. */
 +	for (int k = cnt - 1; k >= 0 && !agent_merging; k--)
 +		if (spans[k].role == AE_EPOCH) {
@@ -19845,7 +19859,8 @@ index 00000000..bb42daaf
 +		exspec_reset();
 +	int spec = exspec_pack(1);
 +	agent_messages = NULL;
-+	agent_history(!browse);
++	/* The task of an aepo merge holds the log itself. */
++	agent_history(!browse && !agent_merging);
 +	/* An accepted apack session still running keeps its mark. */
 +	agent_pack = (struct agent_pack){.on = 1, .browse = browse,
 +		.log = original, .accepted = agent_pack.accepted};
@@ -19946,29 +19961,27 @@ index 00000000..bb42daaf
 +	return ok;
 +}
 +
-+/* aepo N follows a compaction with a merge: a headless apack of the log,
-+ * now the new summary alone, given up to N-1 earlier summaries from b-7,
-+ * writes one that replaces it. Earlier merges are passed over for the
-+ * summaries they were made from: a merge is an EPOCH with no USER or TURN
-+ * entry since the EPOCH before it. A failed merge leaves the new summary,
-+ * and none starts another. */
++/* aepo N follows a compaction with a merge: up to N-1 earlier summaries
++ * from b-7 go back to b-4 before the new one, in time order, and a headless
++ * apack of that log writes one that replaces them all. Earlier merges are
++ * passed over for the summaries they were made from: a merge is an EPOCH
++ * with no USER or TURN entry since the EPOCH before it. A failed merge
++ * leaves the new summary alone in b-4, and none starts another. */
 +static void agent_epoch_merge(void)
 +{
 +	struct lbuf *lb = tempbufs[6].lb;
 +	struct agent_span *spans, *new;
++	unsigned long last = 0, tokens = 0, epoch = agent_epoch;
 +	int cnt, k, n = 0, work = 1;
-+	size_t bytes = 0;
-+	char ln[640];
++	char arg[640];
 +	if (xaepo < 2 || agent_merging)
 +		return;
 +	cnt = agent_spans(&new);
-+	for (k = cnt - 1; k >= 0 && new[k].role != AE_EPOCH; k--)
-+		;
-+	if (k < 0) {
-+		free(new);
-+		return;
-+	}
-+	unsigned long last = new[k].n, tokens = agent_span_tokens(new + k);
++	for (k = 0; k < cnt; k++)
++		if (new[k].role == AE_EPOCH) {
++			last = new[k].n;
++			tokens = agent_span_tokens(new + k);
++		}
 +	free(new);
 +	/* Summaries first, in order, then only the latest of them. */
 +	cnt = agent_spans_of(lb, &spans);
@@ -19984,29 +19997,32 @@ index 00000000..bb42daaf
 +		free(spans);
 +		return;
 +	}
++	char *newest = agent_text(tempbufs[3].lb);
++	sbuf_smake(log, 4096)
 +	k = MAX(0, n - (xaepo - 1));
-+	sbuf_smake(arg, 4096)
-+	snprintf(ln, sizeof(ln), "The log is the newest compaction summary, EPOCH "
-+		"%lu. Earlier ones, oldest first:\n\n", last);
-+	sbuf_str(arg, ln)
-+	for (; k < n; k++)
-+		for (int i = spans[k].beg; i < spans[k].end; i++) {
-+			sbuf_str(arg, lb->ln[i])
-+			bytes += strlen(lb->ln[i]);
-+		}
++	cnt = n - k + 1;
++	for (; k < n; k++) {
++		tokens += agent_span_tokens(spans + k);
++		for (int i = spans[k].beg; i < spans[k].end; i++)
++			sbuf_str(log, lb->ln[i])
++	}
 +	free(spans);
-+	snprintf(ln, sizeof(ln), "\nMerge them all into one summary that replaces EPOCH "
-+		"%lu as the whole log.\n"
-+		"The newest one is right about the current state and the next steps.\n"
-+		"From the earlier ones add only the goals, decisions, constraints and\n"
-+		"findings that it lost and that still hold. Leave out finished work,\n"
-+		"duplicates and anything a later summary superseded.\n"
-+		"Stay near the length of the newest one, ~%lu tokens.\n", last, tokens);
-+	sbufn_str(arg, ln)
-+	agent_merging = bytes;
-+	agent_headless_pack(0, arg->s, "aepo merge");
++	sbufn_str(log, newest)
++	snprintf(arg, sizeof(arg),
++		"The log stacks %d compaction summaries. ~%lu tokens.\n"
++		"Merge them into one summary.\n"
++		"Keep the time order, key goals, decisions, changes, constraints and unfinished\n"
++		"work that still matters.\n"
++		"Condense older detail and drop what later summaries superseded.\n",
++		cnt, tokens);
++	agent_log_restore(log->s);
++	agent_merging = 1;
++	/* A new session started meanwhile keeps its own log. */
++	if (!agent_headless_pack(0, arg, "aepo merge") && epoch == agent_epoch)
++		agent_log_restore(newest);
 +	agent_merging = 0;
-+	free(arg->s);
++	free(log->s);
++	free(newest);
 +}
 diff --git a/agent.h b/agent.h
 new file mode 100644
