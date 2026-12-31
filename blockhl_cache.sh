@@ -23,10 +23,10 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: lbuf.c ren.c vi.c vi.h
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
-$//224??225reg+ -01???226reg %f> (^|(?>^
+$//224??225reg+ -01???226reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
 //222??225reg+ -1??!s/[^
@@ -44,12 +44,13 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 223reg xs/x//223224reg 	if \(s\) \{
 		for \(; \*s; n_ins\+\+\) \{
 			int l = linelength\(s\);
-225reg +2220reg p OK lbuf.c:109:a1 2sc %4?! %@2272sc!224reg 	if \(s\) \{
+225reg +2220reg p OK lbuf.c:109:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	if \(s\) \{
 		for \(; \*s; n_ins\+\+\) \{
 			int l = linelength\(s\);
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> static int lbuf_replace\(struct lbuf \*lb, sbuf \*sb, char \*s, struct lopt \*lo, int n_del, int n_ins\).*?
 \{.*?
@@ -76,12 +77,13 @@ int syn_blockhl;
 223reg xs/x//223224reg static int syn_initft\(int fti, int n, char \*name, int flg\)
 \{
 	if \(fti >= ftmidx\)
-225reg +2220reg p OK ren.c:253:a1 2sc %4?! %@2272sc!224reg static int syn_initft\(int fti, int n, char \*name, int flg\)
+225reg +2220reg p OK ren.c:253:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg static int syn_initft\(int fti, int n, char \*name, int flg\)
 \{
 	if \(fti >= ftmidx\)
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 m 01;0grp 1%f> static rset \*syn_ftrs;
 static int blockatt, blockflg, blockdep;
@@ -103,12 +105,13 @@ void syn_scdir\(int scdir\)
 224reg 		syn_scdirl = scdir;
 		syn_blockhl = -1;
 		blockdep = 0;
-225reg +3220reg p OK ren.c:297:a1 2sc %4?! %@2272sc!224reg 		syn_scdirl = scdir;
+225reg +3220reg p OK ren.c:297:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		syn_scdirl = scdir;
 		syn_blockhl = -1;
 		blockdep = 0;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 
 void syn_scdir\(int scdir\)
@@ -151,12 +154,13 @@ void syn_highlight\(int \*att, char \*s, int n\)
 224reg 	re:;
 	rset \*rs = ftmap\[fti]\.rs;
 	int subs\[rs->nsubc], \*catt, \*iatt, sl, c;
-225reg +3220reg p OK ren.c:323:a1 2sc %4?! %@2272sc!224reg 	re:;
+225reg +3220reg p OK ren.c:323:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	re:;
 	rset \*rs = ftmap\[fti]\.rs;
 	int subs\[rs->nsubc], \*catt, \*iatt, sl, c;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 
 void syn_highlight\(int \*att, char \*s, int n\)
@@ -198,12 +202,13 @@ void syn_highlight\(int \*att, char \*s, int n\).*?
 223reg xs/x//223224reg 	if \(syn_blockhl < 0 \|\| blockhl < 0\)
 		return;
 	for \(j = 0; j < n; j\+\+\)
-225reg +2220reg p OK ren.c:408:a1 2sc %4?! %@2272sc!224reg 	if \(syn_blockhl < 0 \|\| blockhl < 0\)
+225reg +2220reg p OK ren.c:408:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	if \(syn_blockhl < 0 \|\| blockhl < 0\)
 		return;
 	for \(j = 0; j < n; j\+\+\)
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	fti\+\+;.*?
 	if \(ftmidx > fti && ftmap\[fti-1]\.ft == ftmap\[fti]\.ft\).*?
@@ -383,12 +388,13 @@ static void hl_scan_until(int target_row)
 223reg xs/x//223224reg 	char \*c, \*s;
 	static char ch\[5] = "~";
 	if \(xmpt == 1 && !vi_status && row == xtop \+ xrows - 1\)
-225reg +2220reg p OK vi.c:85:a1 2sc %4?! %@2272sc!224reg 	char \*c, \*s;
+225reg +2220reg p OK vi.c:85:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	char \*c, \*s;
 	static char ch\[5] = "~";
 	if \(xmpt == 1 && !vi_status && row == xtop \+ xrows - 1\)
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> static void vi_drawrow\(int row\).*?
 \{.*?
@@ -413,12 +419,13 @@ static void hl_scan_until(int target_row)
 223reg xs/x//223224reg 			goto skip;
 		}
 		char tmp\[xcols\+3], snum\[32];
-225reg +2220reg p OK vi.c:95:a1 2sc %4?! %@2272sc!224reg 			goto skip;
+225reg +2220reg p OK vi.c:95:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 			goto skip;
 		}
 		char tmp\[xcols\+3], snum\[32];
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 		if \(row != xrow\+1 \|\| !c \|\| \*c == '\''\\n'\''\) \{.*?
 			vi_rshift = \(row > xrow\+1 && c && \*c != '\''\\n'\''\);.*?
@@ -442,11 +449,12 @@ static void hl_scan_until(int target_row)
 	s = lbuf_get\(xb, row\);
 223reg xs/x//223224reg 	skip:
 	rstate \+= row != xrow;
-225reg +2220reg p OK vi.c:127:a1 2sc %3?! %@2272sc!224reg 	skip:
+225reg +2220reg p OK vi.c:127:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
+2sc!224reg 	skip:
 	rstate \+= row != xrow;
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 		return;.*?
 	}.*?
@@ -469,10 +477,11 @@ static void hl_scan_until(int target_row)
 	rstate \+= row != xrow;
 223reg 	if \(!s\)
 224reg 		s = row \? ch : ch\+1;
-225reg +2220reg p OK vi.c:130:a1 2sc %2?! %@2272sc!224reg 		s = row \? ch : ch\+1;
+225reg +2220reg p OK vi.c:130:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg 		s = row \? ch : ch\+1;
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??3?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	skip:
 	rstate \+= row != xrow;4??0?
@@ -506,12 +515,13 @@ static void hl_scan_until(int target_row)
 224reg 		char tmp\[32], tmp1\[32], \*p;
 		c = tmp, i = 0, i1 = 0;
 		if \(lnnum == 1 \|\| lnnum & 2\) \{
-225reg +1220reg p OK vi.c:132:a1 2sc %4?! %@2272sc!224reg 		char tmp\[32], tmp1\[32], \*p;
+225reg +1220reg p OK vi.c:132:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		char tmp\[32], tmp1\[32], \*p;
 		c = tmp, i = 0, i1 = 0;
 		if \(lnnum == 1 \|\| lnnum & 2\) \{
 1??!225reg +1-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 ;0fr.,$f> ^		s = row \? ch : ch\+1;$4??0?
 4??+1m 51??220reg p OK vi.c:132:a42sc %? %@2152sc!fr 981qfr 980?
@@ -545,10 +555,11 @@ static void hl_scan_until(int target_row)
 		memset\(c, '\'' '\'', l1 - \(c - tmp\)\);
 		c\[l1 - \(c - tmp\)] = '\''\\0'\'';
 223reg xs/x//223224reg 		led_crender\(s, row - xtop, l1, xleft, xleft \+ xcols - l1\)
-225reg +2220reg p OK vi.c:150:a1 2sc %2?! %@2272sc!224reg 		led_crender\(s, row - xtop, l1, xleft, xleft \+ xcols - l1\)
+225reg +2220reg p OK vi.c:150:a1 2sc %2?! %@2270?
+2sc!224reg 		led_crender\(s, row - xtop, l1, xleft, xleft \+ xcols - l1\)
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 		vi_lncol = dir_context\(s\) < 0 \? 0 : l1;.*?
 		memset\(c, '\'' '\'', l1 - \(c - tmp\)\);.*?
@@ -571,7 +582,8 @@ static void hl_scan_until(int target_row)
 223reg xs/x//223224reg 		preserve\(int, syn_blockhl, syn_blockhl = -1;\)
 		preserve\(int, ftidx,\)
 		syn_setft\(nn_ft\);
-225reg +0220reg p OK vi.c:151:a1 2sc %4?! %@2272sc!224reg 		preserve\(int, syn_blockhl, syn_blockhl = -1;\)
+225reg +0220reg p OK vi.c:151:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 		preserve\(int, syn_blockhl, syn_blockhl = -1;\)
 		preserve\(int, ftidx,\)
 		syn_setft\(nn_ft\);
 1??!225reg +0-1s/[^
@@ -595,10 +607,11 @@ static void hl_scan_until(int target_row)
 		return;
 	}
 223reg xs/x//223224reg 	led_crender\(s, row - xtop, 0, xleft, xleft \+ xcols\)
-225reg +2220reg p OK vi.c:169:a1 2sc %2?! %@2272sc!224reg 	led_crender\(s, row - xtop, 0, xleft, xleft \+ xcols\)
+225reg +2220reg p OK vi.c:169:a1 2sc %2?! %@2270?
+2sc!224reg 	led_crender\(s, row - xtop, 0, xleft, xleft \+ xcols\)
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 m 01;0grp 1%f> 		}
 		RST\(2, led_prender\(tmp, row - xtop, 0, 0, l1\)\)
@@ -617,7 +630,8 @@ static void vi_drawagain\(int i\)
 223reg xs/x//223224reg 	rstate = rstates;
 }
 
-225reg +0220reg p OK vi.c:170:a1 2sc %4?! %@2272sc!224reg 	rstate = rstates;
+225reg +0220reg p OK vi.c:170:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	rstate = rstates;
 }
 
 1??!225reg +0-1s/[^
@@ -662,12 +676,13 @@ void syn_init\(void\);
 223reg xs/x//223224reg 
 /\* uc\.c: utf-8 helper functions \*/
 extern unsigned char utf8_length\[256];
-225reg +2220reg p OK vi.h:314:a1 2sc %4?! %@2272sc!224reg 
+225reg +2220reg p OK vi.h:314:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 
 /\* uc\.c: utf-8 helper functions \*/
 extern unsigned char utf8_length\[256];
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> int syn_findhl\(int id\);.*?
 int syn_addhl\(char \*reg, int id\);.*?

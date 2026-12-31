@@ -22,10 +22,10 @@ fi
 ( : > /tmp/p2vi.$$.d ) 2>/dev/null && P2VIF=/tmp/p2vi.$$ || P2VIF=./p2vi.$$
 trap 'rm -f "$P2VIF".*' EXIT
 
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
-$//224??225reg+ -01???226reg %f> (^|(?>^
+$//224??225reg+ -01???226reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
 //222??225reg+ -1??!s/[^
@@ -48,10 +48,11 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 		snprintf\(vi_msg, sizeof\(vi_msg\),
 223reg 			"\\"%s\\"%s%dL %d%% L%d C%d B%td",
 224reg 			xb_path\[0] \? xb_path : "unnamed",
-225reg +3220reg p OK vi.c:473:a1 2sc %2?! %@2272sc!224reg 			xb_path\[0] \? xb_path : "unnamed",
+225reg +3220reg p OK vi.c:473:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg 			xb_path\[0] \? xb_path : "unnamed",
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 			xoff, col\);
 	} else \{
@@ -89,12 +90,13 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 224reg 			istempbuf\(ex_buf\) \? tempbufs - ex_buf - 1 : ex_buf - bufs\);
 	}
 	vi_drawmsg_mpt\(vi_msg\)
-225reg +1220reg p OK vi.c:475:a1 2sc %4?! %@2272sc!224reg 			istempbuf\(ex_buf\) \? tempbufs - ex_buf - 1 : ex_buf - bufs\);
+225reg +1220reg p OK vi.c:475:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 			istempbuf\(ex_buf\) \? tempbufs - ex_buf - 1 : ex_buf - bufs\);
 	}
 	vi_drawmsg_mpt\(vi_msg\)
 1??!225reg +1-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 ;0fr.,$f> ^			xb_path\[0] \? xb_path : "unnamed",$4??0?
 4??+1m 21??220reg p OK vi.c:475:a42sc %? %@2152sc!fr 981qfr 980?
@@ -140,12 +142,13 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 224reg 			xb_path\[0] \? xb_path : "unnamed",
 			xb->modified \? "modified" : "unmodified",
 			xrow\+1, lbuf_len\(xb\),
-225reg +3220reg p OK vi.c:616:a1 2sc %4?! %@2272sc!224reg 			xb_path\[0] \? xb_path : "unnamed",
+225reg +3220reg p OK vi.c:616:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 			xb_path\[0] \? xb_path : "unnamed",
 			xb->modified \? "modified" : "unmodified",
 			xrow\+1, lbuf_len\(xb\),
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 			xoff, col, vs\);
 	} else \{

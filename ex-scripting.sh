@@ -23,10 +23,10 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: ex.c term.c vi.h
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
-$//224??225reg+ -01???226reg %f> (^|(?>^
+$//224??225reg+ -01???226reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
 //222??225reg+ -1??!s/[^
@@ -41,7 +41,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg xs/x//222223reg xs/x//223224reg int xleft;			/\* the first visible column \*/
 int xvis;			/\* startup flags \*/
 int xai = 1;			/\* autoindent option \*/
-225reg +0220reg p OK ex.c:0:a1 2sc %1?! %@2271??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+225reg +0220reg p OK ex.c:0:a1 2sc %?! %@2271??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!219reg ex.c:02sc %? %@2132sc!1??'\''1+0;0??!$;$0?
 222reg 	return xkwdrs \? NULL : xserr;
 }
@@ -49,12 +49,13 @@ int xai = 1;			/\* autoindent option \*/
 223reg xs/x//223224reg static void ext_hlr\(led_ext \*p, led_ctx \*x\)
 \{
 	ren_state \*r = x->r;
-225reg +2220reg p OK ex.c:1675:a1 2sc %4?! %@2272sc!224reg static void ext_hlr\(led_ext \*p, led_ctx \*x\)
+225reg +2220reg p OK ex.c:1675:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg static void ext_hlr\(led_ext \*p, led_ctx \*x\)
 \{
 	ren_state \*r = x->r;
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 m 01;0grp 1%f> 		ex_krsset\(sb->s, \+1\);
 		free\(sb->s\);
@@ -75,12 +76,13 @@ int xai = 1;			/\* autoindent option \*/
 223reg xs/x//223224reg 	\{"s", ec_substitute},
 	\{"x!", ec_write},
 	\{"x", ec_write},
-225reg +2220reg p OK ex.c:1809:a1 2sc %4?! %@2272sc!224reg 	\{"s", ec_substitute},
+225reg +2220reg p OK ex.c:1809:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	\{"s", ec_substitute},
 	\{"x!", ec_write},
 	\{"x", ec_write},
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	EO\(seq\),.*?
 	\{"sc!", ec_specials},.*?
@@ -149,12 +151,13 @@ int xai = 1;			/\* autoindent option \*/
 224reg 		_exit\(71\);	/\* EX_OSERR: cannot exec \*/
 	}
 	if \(ifd\)
-225reg +3220reg p OK term.c:239:a1 2sc %4?! %@2272sc!224reg 		_exit\(71\);	/\* EX_OSERR: cannot exec \*/
+225reg +3220reg p OK term.c:239:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		_exit\(71\);	/\* EX_OSERR: cannot exec \*/
 	}
 	if \(ifd\)
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 			close\(pipefds1\[0]\);
 			close\(pipefds1\[1]\);
@@ -199,7 +202,8 @@ int xai = 1;			/\* autoindent option \*/
 223reg xs/x//223224reg 
 /\* helper macros \*/
 #define LEN\(a\)		\(int\)\(sizeof\(a\) / sizeof\(\(a\)\[0]\)\)
-225reg +0220reg p OK vi.h:1:a1 2sc %4?! %@2272sc!224reg 
+225reg +0220reg p OK vi.h:1:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 
 /\* helper macros \*/
 #define LEN\(a\)		\(int\)\(sizeof\(a\) / sizeof\(\(a\)\[0]\)\)
 1??!225reg +0-1s/[^

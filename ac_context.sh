@@ -23,10 +23,10 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: led.c
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
-$//224??225reg+ -01???226reg %f> (^|(?>^
+$//224??225reg+ -01???226reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
 //222??225reg+ -1??!s/[^
@@ -43,10 +43,11 @@ static sbuf \*extsb;
 
 223reg static int search\(const char \*pattern, int l\)
 224reg \{
-225reg +3220reg p OK led.c:5:a1 2sc %2?! %@2272sc!224reg \{
+225reg +3220reg p OK led.c:5:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg \{
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> static sbuf \*acsb;
 static sbuf \*extsb;
@@ -72,12 +73,13 @@ static sbuf \*extsb;.*?
 224reg 		return 0;
 	sbuf_cut\(suggestsb, 0\)
 	sbuf_smake\(sylsb, 1024\)
-225reg +1220reg p OK led.c:7:a1 2sc %4?! %@2272sc!224reg 		return 0;
+225reg +1220reg p OK led.c:7:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		return 0;
 	sbuf_cut\(suggestsb, 0\)
 	sbuf_smake\(sylsb, 1024\)
 1??!225reg +1-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 ;0fr.,$f> ^\{$4??0?
 4??+1m 21??220reg p OK led.c:7:a42sc %? %@2152sc!fr 981qfr 980?
@@ -104,14 +106,15 @@ static sbuf \*extsb;.*?
 		while \(\*part != '\''\\n'\''\)
 			part--;
 		int len = dstrlen\(\+\+part, '\''\\n'\''\);
-225reg +3220reg p OK led.c:11:a1 2sc %6?! %@2272sc!224reg 	while \(part\) \{
+225reg +3220reg p OK led.c:11:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??5?! %@2270?
+2sc!224reg 	while \(part\) \{
 		char \*part1 = part;
 		while \(\*part != '\''\\n'\''\)
 			part--;
 		int len = dstrlen\(\+\+part, '\''\\n'\''\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!8?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??8?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		return 0;
 	sbuf_cut\(suggestsb, 0\)
@@ -143,11 +146,12 @@ static sbuf \*extsb;.*?
 223reg 		if \(len\+\+ != l\) \{
 224reg 			if \(part == part1\)
 				sbuf_mem\(suggestsb, part, len\)
-225reg +5220reg p OK led.c:17:a1 2sc %3?! %@2272sc!224reg 			if \(part == part1\)
+225reg +5220reg p OK led.c:17:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??2?! %@2270?
+2sc!224reg 			if \(part == part1\)
 				sbuf_mem\(suggestsb, part, len\)
 1??!225reg +5-1s/[^
 ]*
-//2222sc %1??!7?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??7?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		while \(\*part != '\''\\n'\''\)
 			part--;
@@ -174,11 +178,12 @@ static sbuf \*extsb;.*?
 223reg 			else
 224reg 				sbuf_mem\(sylsb, part, len\)
 		}
-225reg +2220reg p OK led.c:20:a1 2sc %3?! %@2272sc!224reg 				sbuf_mem\(sylsb, part, len\)
+225reg +2220reg p OK led.c:20:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??2?! %@2270?
+2sc!224reg 				sbuf_mem\(sylsb, part, len\)
 		}
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 			if \(part == part1\)
 				sbuf_mem\(suggestsb, part, len\)4??0?
@@ -203,12 +208,13 @@ static sbuf \*extsb;.*?
 224reg 	}
 	sbuf_mem\(suggestsb, sylsb->s, sylsb->s_n\)
 	free\(sylsb->s\);
-225reg +2220reg p OK led.c:23:a1 2sc %4?! %@2272sc!224reg 	}
+225reg +2220reg p OK led.c:23:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	}
 	sbuf_mem\(suggestsb, sylsb->s, sylsb->s_n\)
 	free\(sylsb->s\);
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!5?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??5?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 				sbuf_mem\(sylsb, part, len\)
 		}4??0?
@@ -235,12 +241,13 @@ static sbuf \*extsb;.*?
 223reg xs/x//223224reg 	do \{
 		led_printparts\(sb, pre, ps, \*post, postn, poff\);
 		len = sb->s_n;
-225reg +2220reg p OK led.c:501:a1 2sc %4?! %@2272sc!224reg 	do \{
+225reg +2220reg p OK led.c:501:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	do \{
 		led_printparts\(sb, pre, ps, \*post, postn, poff\);
 		len = sb->s_n;
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	char \*cs;.*?
 	int len, c, i;.*?
@@ -266,12 +273,13 @@ static sbuf \*extsb;.*?
 224reg 			if \(is->_sug\) \{
 				if \(suggestsb->s_n == is->sug - suggestsb->s\)
 					continue;
-225reg +3220reg p OK led.c:600:a1 2sc %4?! %@2272sc!224reg 			if \(is->_sug\) \{
+225reg +3220reg p OK led.c:600:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 			if \(is->_sug\) \{
 				if \(suggestsb->s_n == is->sug - suggestsb->s\)
 					continue;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		case TK_CTL\('\''n'\''\):
 			if \(!suggestsb\)
@@ -316,13 +324,14 @@ static sbuf \*extsb;.*?
 				continue;
 			}
 			lookup:
-225reg +3220reg p OK led.c:611:a1 2sc %5?! %@2272sc!224reg 				is->sug = is->_sug\+1;
+225reg +3220reg p OK led.c:611:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??4?! %@2270?
+2sc!224reg 				is->sug = is->_sug\+1;
 				continue;
 			}
 			lookup:
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!7?! %@2261??.%@225m 91??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??7?! %@2261??.%@225m 91??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 				}
 				suggest:
@@ -367,12 +376,13 @@ static sbuf \*extsb;.*?
 224reg 				is->sug = suggestsb->s;
 				if \(!\(is->_sug = strchr\(is->sug, '\''\\n'\''\)\)\)
 					continue;
-225reg +4220reg p OK led.c:617:a1 2sc %4?! %@2272sc!224reg 				is->sug = suggestsb->s;
+225reg +4220reg p OK led.c:617:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 				is->sug = suggestsb->s;
 				if \(!\(is->_sug = strchr\(is->sug, '\''\\n'\''\)\)\)
 					continue;
 1??!225reg +4-1s/[^
 ]*
-//2222sc %1??!7?! %@2261??.%@225m 101??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??7?! %@2261??.%@225m 101??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 				continue;
 			}
@@ -416,12 +426,13 @@ static sbuf \*extsb;.*?
 224reg 					is->sug = suggestsb->s;
 					pac_:;
 					preserve\(int, xtd, xtd = 2;\)
-225reg +3220reg p OK led.c:631:a1 2sc %4?! %@2272sc!224reg 					is->sug = suggestsb->s;
+225reg +3220reg p OK led.c:631:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 					is->sug = suggestsb->s;
 					pac_:;
 					preserve\(int, xtd, xtd = 2;\)
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 111??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 111??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 				int r = crow-ctop\+1;
 				if \(is->sug\)

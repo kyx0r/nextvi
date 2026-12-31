@@ -23,10 +23,10 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: lbuf.c vi.c vi.h
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
-$//224??225reg+ -01???226reg %f> (^|(?>^
+$//224??225reg+ -01???226reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
 //222??225reg+ -1??!s/[^
@@ -44,12 +44,13 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 223reg xs/x//223224reg int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\)
 \{
 	if \(!lb->hist_u\)
-225reg +2220reg p OK lbuf.c:404:a1 2sc %4?! %@2272sc!224reg int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\)
+225reg +2220reg p OK lbuf.c:404:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\)
 \{
 	if \(!lb->hist_u\)
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 m 01;0grp 1%f> 	free\(sb->s\);
 	return 0;
@@ -105,12 +106,13 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 223reg xs/x//223224reg 			case TK_CTL\('\''v'\''\):
 				vi_arg = \(vi_wsel % 5\) \+ !!\*vi_word;
 			case TK_CTL\('\''c'\''\):
-225reg +2220reg p OK vi.c:1401:a1 2sc %4?! %@2272sc!224reg 			case TK_CTL\('\''v'\''\):
+225reg +2220reg p OK vi.c:1401:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 			case TK_CTL\('\''v'\''\):
 				vi_arg = \(vi_wsel % 5\) \+ !!\*vi_word;
 			case TK_CTL\('\''c'\''\):
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 				vi_hidch = !vi_hidch;.*?
 				vi_mod \|= 1;.*?
@@ -147,12 +149,13 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 223reg xs/x//223224reg };
 #define lbuf_len\(lb\) lb->ln_n
 #define lbuf_s\(ln\) \(\(struct linfo\*\)\(ln - sizeof\(struct linfo\)\)\)
-225reg +2220reg p OK vi.h:194:a1 2sc %4?! %@2272sc!224reg };
+225reg +2220reg p OK vi.h:194:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg };
 #define lbuf_len\(lb\) lb->ln_n
 #define lbuf_s\(ln\) \(\(struct linfo\*\)\(ln - sizeof\(struct linfo\)\)\)
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	int hist_sz;			/\* size of hist\[] \*/.*?
 	int hist_n;			/\* current history head in hist\[] \*/.*?
@@ -177,12 +180,13 @@ struct lopt \*lbuf_opt\(struct lbuf \*lb, int beg, int o1, int n_del\);
 223reg xs/x//223224reg void lbuf_mark\(struct lbuf \*lb, int mk, int pos, int off\);
 int lbuf_jump\(struct lbuf \*lb, int mk, int \*pos, int \*off\);
 int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\);
-225reg +2220reg p OK vi.h:212:a1 2sc %4?! %@2272sc!224reg void lbuf_mark\(struct lbuf \*lb, int mk, int pos, int off\);
+225reg +2220reg p OK vi.h:212:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg void lbuf_mark\(struct lbuf \*lb, int mk, int pos, int off\);
 int lbuf_jump\(struct lbuf \*lb, int mk, int \*pos, int \*off\);
 int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\);
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> void lbuf_smark\(struct lbuf \*lb, struct lopt \*lo, int beg, int o1\);.*?
 void lbuf_emark\(struct lbuf \*lb, struct lopt \*lo, int end, int o2\);.*?

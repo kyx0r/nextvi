@@ -22,10 +22,10 @@ fi
 ( : > /tmp/p2vi.$$.d ) 2>/dev/null && P2VIF=/tmp/p2vi.$$ || P2VIF=./p2vi.$$
 trap 'rm -f "$P2VIF".*' EXIT
 
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
-$//224??225reg+ -01???226reg %f> (^|(?>^
+$//224??225reg+ -01???226reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
 //222??225reg+ -1??!s/[^
@@ -52,12 +52,13 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 224reg \|\[@&!dj]\|m!\?\|=\\\\\?\{0,1}\|\\\\\?~\|\\\\\?\{1,2}\[\?!]\?\|b\[psx]\?\|p\[uh]\?\|ac\|e\[f!]\?!\?\|f\[-\+><tdp]\?\|inc\|i\|sc!\?\|\\
 \(\?:g!\?\|s\)\[ \\t]\?\(\.\)\?\|q!\?\|reg\?\\\\\+\?\|rd\?\|w\(\?:q!\|\[q!]\)\?\|u\[czbd]\|x!\?\|ya\[!\+]\?\|cm!\?\|cd\?\)\?",
 		A\(BL1 \| SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1\)},
-225reg +3220reg p OK conf.c:300:a1 2sc %4?! %@2272sc!224reg \|\[@&!dj]\|m!\?\|=\\\\\?\{0,1}\|\\\\\?~\|\\\\\?\{1,2}\[\?!]\?\|b\[psx]\?\|p\[uh]\?\|ac\|e\[f!]\?!\?\|f\[-\+><tdp]\?\|inc\|i\|sc!\?\|\\
+225reg +3220reg p OK conf.c:300:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg \|\[@&!dj]\|m!\?\|=\\\\\?\{0,1}\|\\\\\?~\|\\\\\?\{1,2}\[\?!]\?\|b\[psx]\?\|p\[uh]\?\|ac\|e\[f!]\?!\?\|f\[-\+><tdp]\?\|inc\|i\|sc!\?\|\\
 \(\?:g!\?\|s\)\[ \\t]\?\(\.\)\?\|q!\?\|reg\?\\\\\+\?\|rd\?\|w\(\?:q!\|\[q!]\)\?\|u\[czbd]\|x!\?\|ya\[!\+]\?\|cm!\?\|cd\?\)\?",
 		A\(BL1 \| SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1\)},
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> \(\?:'\''\[0-9]\+\)\|\(\[\.%\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\[0-9]\+\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\)\[ \\t]\*\\
 \(\?:\(\[,;]#\?\)\[ \\t]\*\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\
@@ -100,12 +101,13 @@ int xts = 8;			/\* number of spaces for tab \*/
 223reg xs/x//223224reg int xish;			/\* interactive shell \*/
 int xgrp;			/\* regex search group \*/
 int xpac;			/\* print autocomplete options \*/
-225reg +2220reg p OK ex.c:14:a1 2sc %4?! %@2272sc!224reg int xish;			/\* interactive shell \*/
+225reg +2220reg p OK ex.c:14:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg int xish;			/\* interactive shell \*/
 int xgrp;			/\* regex search group \*/
 int xpac;			/\* print autocomplete options \*/
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> int xshape = 1;			/\* perform letter shaping \*/.*?
 int xorder = 1;			/\* change the order of characters \*/.*?
@@ -130,12 +132,13 @@ int xerr = 1;			/\* error handling -
 223reg xs/x//223224reg 	bufs\[i]\.mtime = -1;
 	return i;
 }
-225reg +2220reg p OK ex.c:169:a1 2sc %4?! %@2272sc!224reg 	bufs\[i]\.mtime = -1;
+225reg +2220reg p OK ex.c:169:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	bufs\[i]\.mtime = -1;
 	return i;
 }
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	bufs\[i]\.off = 0;.*?
 	bufs\[i]\.top = 0;.*?
@@ -160,12 +163,13 @@ int xerr = 1;			/\* error handling -
 223reg xs/x//223224reg 	tempbufs\[i]\.mtime = -1;
 	tempbufs\[i]\.ft = ft;
 }
-225reg +2220reg p OK ex.c:182:a1 2sc %4?! %@2272sc!224reg 	tempbufs\[i]\.mtime = -1;
+225reg +2220reg p OK ex.c:182:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	tempbufs\[i]\.mtime = -1;
 	tempbufs\[i]\.ft = ft;
 }
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	tempbufs\[i]\.off = 0;.*?
 	tempbufs\[i]\.top = 0;.*?
@@ -190,12 +194,13 @@ int xerr = 1;			/\* error handling -
 223reg xs/x//223224reg static void \*ec_edit\(char \*loc, char \*cmd, char \*arg\)
 \{
 	char msg\[512];
-225reg +2220reg p OK ex.c:418:a1 2sc %4?! %@2272sc!224reg static void \*ec_edit\(char \*loc, char \*cmd, char \*arg\)
+225reg +2220reg p OK ex.c:418:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg static void \*ec_edit\(char \*loc, char \*cmd, char \*arg\)
 \{
 	char msg\[512];
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 m 01;0grp 1%f> 	}
 	bufs_switch\(bufs_open\(path, len\)\);
@@ -216,12 +221,13 @@ int xerr = 1;			/\* error handling -
 223reg xs/x//223224reg }
 
 static void \*ec_setpath\(char \*loc, char \*cmd, char \*arg\)
-225reg +2220reg p OK ex.c:676:a1 2sc %4?! %@2272sc!224reg }
+225reg +2220reg p OK ex.c:676:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg }
 
 static void \*ec_setpath\(char \*loc, char \*cmd, char \*arg\)
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	p->mtime = mtime\(p->path\);.*?
 	p->ft = syn_filetype\(p->path\);.*?
@@ -245,11 +251,12 @@ EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\)
 EO\(hlp\) EO\(hl\) EO\(lim\) EO\(led\) EO\(vis\)
 223reg xs/x//223224reg 
 _EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 1, 2\) return NULL;\)
-225reg +2220reg p OK ex.c:1709:a1 2sc %3?! %@2272sc!224reg 
+225reg +2220reg p OK ex.c:1709:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
+2sc!224reg 
 _EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 1, 2\) return NULL;\)
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> EO\(pac\) EO\(pr\) EO\(ai\) EO\(err\) EO\(fr\) EO\(ish\) EO\(ic\) EO\(mpt\).*?
 EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\).*?
@@ -273,12 +280,13 @@ _EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 
 223reg xs/x//223224reg _EO\(td, xtd = \*arg \? eo_val\(arg\) : !xtd; RST_NULL\(0, 1\) return NULL;\)
 _EO\(grp, xgrp = \(\*arg \? eo_val\(arg\) : !xgrp\) \* 2; xgrp = MAX\(0, xgrp\); return NULL;\)
 
-225reg +1220reg p OK ex.c:1711:a1 2sc %4?! %@2272sc!224reg _EO\(td, xtd = \*arg \? eo_val\(arg\) : !xtd; RST_NULL\(0, 1\) return NULL;\)
+225reg +1220reg p OK ex.c:1711:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg _EO\(td, xtd = \*arg \? eo_val\(arg\) : !xtd; RST_NULL\(0, 1\) return NULL;\)
 _EO\(grp, xgrp = \(\*arg \? eo_val\(arg\) : !xgrp\) \* 2; xgrp = MAX\(0, xgrp\); return NULL;\)
 
 1??!225reg +1-1s/[^
 ]*
-//2222sc %1??!2?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??2?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> .*?
 (_EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 1, 2\) return NULL;\))7??0?
@@ -302,12 +310,13 @@ _EO\(grp, xgrp = \(\*arg \? eo_val\(arg\) : !xgrp\) \* 2; xgrp = MAX\(0, xgrp\);
 223reg xs/x//223224reg 	\{"e!", ec_edit},
 	\{"e", ec_edit},
 	\{"ft", ec_ft},
-225reg +2220reg p OK ex.c:1767:a1 2sc %4?! %@2272sc!224reg 	\{"e!", ec_edit},
+225reg +2220reg p OK ex.c:1767:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	\{"e!", ec_edit},
 	\{"e", ec_edit},
 	\{"ft", ec_ft},
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	EO\(err\),.*?
 	\{"ef!", ec_fuzz},.*?
@@ -332,12 +341,13 @@ _EO\(grp, xgrp = \(\*arg \? eo_val\(arg\) : !xgrp\) \* 2; xgrp = MAX\(0, xgrp\);
 223reg xs/x//223224reg 	EO\(ish\),
 	\{"inc", ec_setincl},
 	EO\(ic\),
-225reg +2220reg p OK ex.c:1778:a1 2sc %4?! %@2272sc!224reg 	EO\(ish\),
+225reg +2220reg p OK ex.c:1778:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	EO\(ish\),
 	\{"inc", ec_setincl},
 	EO\(ic\),
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 91??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 91??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	\{"f>", ec_find},.*?
 	\{"f<", ec_find},.*?
@@ -362,12 +372,13 @@ _EO\(grp, xgrp = \(\*arg \? eo_val\(arg\) : !xgrp\) \* 2; xgrp = MAX\(0, xgrp\);
 223reg xs/x//223224reg 	\{"s", ec_substitute},
 	\{"x!", ec_write},
 	\{"x", ec_write},
-225reg +2220reg p OK ex.c:1809:a1 2sc %4?! %@2272sc!224reg 	\{"s", ec_substitute},
+225reg +2220reg p OK ex.c:1809:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	\{"s", ec_substitute},
 	\{"x!", ec_write},
 	\{"x", ec_write},
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 101??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 101??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	EO\(seq\),.*?
 	\{"sc!", ec_specials},.*?
@@ -463,11 +474,12 @@ int xidt = 500;			/* auto-detect indent on file open */
 223reg 			sbuf_chr\(sb, '\''\\t'\''\)
 224reg 			sbuf_str\(sb, cs\)
 			free\(cs\);
-225reg +3220reg p OK led.c:528:a1 2sc %3?! %@2272sc!224reg 			sbuf_str\(sb, cs\)
+225reg +3220reg p OK led.c:528:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??2?! %@2270?
+2sc!224reg 			sbuf_str\(sb, cs\)
 			free\(cs\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!5?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??5?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		case TK_CTL\('\''t'\''\):
 			cs = sdup\(sb->s \+ ps, sb->s_n - ps\);
@@ -506,11 +518,12 @@ int xidt = 500;			/* auto-detect indent on file open */
 223reg 			pre\+\+;
 224reg 			break;
 		case TK_CTL\('\''d'\''\):
-225reg +2220reg p OK led.c:531:a1 2sc %3?! %@2272sc!224reg 			break;
+225reg +2220reg p OK led.c:531:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??2?! %@2270?
+2sc!224reg 			break;
 		case TK_CTL\('\''d'\''\):
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 			sbuf_str\(sb, cs\)
 			free\(cs\);4??0?
@@ -549,14 +562,15 @@ int xidt = 500;			/* auto-detect indent on file open */
 				pre -= pre > ps;
 			}
 			break;
-225reg +2220reg p OK led.c:534:a1 2sc %6?! %@2272sc!224reg 				memmove\(&sb->s\[ps], &sb->s\[ps\+1], len - ps - 1\);
+225reg +2220reg p OK led.c:534:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??5?! %@2270?
+2sc!224reg 				memmove\(&sb->s\[ps], &sb->s\[ps\+1], len - ps - 1\);
 				sb->s_n--;
 				pre -= pre > ps;
 			}
 			break;
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!7?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??7?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 			break;
 		case TK_CTL\('\''d'\''\):4??0?
@@ -597,12 +611,13 @@ int xidt = 500;			/* auto-detect indent on file open */
 223reg xs/x//223224reg 		case TK_CTL\('\'']'\''\):
 		case TK_CTL\('\''\\\\'\''\):
 			if \(c == TK_CTL\('\'']'\''\)\) \{
-225reg +4220reg p OK led.c:539:a1 2sc %4?! %@2272sc!224reg 		case TK_CTL\('\'']'\''\):
+225reg +4220reg p OK led.c:539:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 		case TK_CTL\('\'']'\''\):
 		case TK_CTL\('\''\\\\'\''\):
 			if \(c == TK_CTL\('\'']'\''\)\) \{
 1??!225reg +4-1s/[^
 ]*
-//2222sc %1??!5?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??5?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 				pre -= pre > ps;
 			}
@@ -659,12 +674,13 @@ int xidt = 500;			/* auto-detect indent on file open */
 224reg 		}
 		sbufn_str\(sb, ln\)
 		lbuf_edit\(xb, sb->s, i, i \+ 1, 0, 0\);
-225reg +3220reg p OK vi.c:903:a1 2sc %4?! %@2272sc!224reg 		}
+225reg +3220reg p OK vi.c:903:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		}
 		sbufn_str\(sb, ln\)
 		lbuf_edit\(xb, sb->s, i, i \+ 1, 0, 0\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 			if \(dir < 0\) \{
 				if \(\*ln != '\'' '\'' && \*ln != '\''\\t'\''\)
@@ -722,12 +738,13 @@ int xidt = 500;			/* auto-detect indent on file open */
 223reg xs/x//223224reg };
 /\* ex options \*/
 extern int xleft;
-225reg +2220reg p OK vi.h:477:a1 2sc %4?! %@2272sc!224reg };
+225reg +2220reg p OK vi.h:477:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg };
 /\* ex options \*/
 extern int xleft;
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	int plen, row, off, top;.*?
 	long mtime;			/\* modification time \*/.*?
@@ -752,12 +769,13 @@ extern int xts;
 223reg xs/x//223224reg extern int xish;
 extern int xgrp;
 extern int xpac;
-225reg +2220reg p OK vi.h:493:a1 2sc %4?! %@2272sc!224reg extern int xish;
+225reg +2220reg p OK vi.h:493:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg extern int xish;
 extern int xgrp;
 extern int xpac;
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> extern int xshape;.*?
 extern int xorder;.*?
@@ -785,7 +803,8 @@ extern int xfr;9??0?
 	buf->off = xoff; \\
 	buf->top = xtop; \\
 	buf->td = xtd; \\
-225reg +2220reg p OK vi.h:534:a1 2sc %7?! %@2272sc!224reg 
+225reg +2220reg p OK vi.h:534:a1 2sc %?! %@2271??!f> %@222%@223??6?! %@2270?
+2sc!224reg 
 #define exbuf_save\(buf\) \\
 	buf->row = xrow; \\
 	buf->off = xoff; \\
@@ -821,12 +840,13 @@ void ex\(void\);9??0?
 223reg xs/x//223224reg 
 #define bufs_switchwft\(idx\) \\
 \{ if \(&bufs\[idx] != ex_buf\) \{ bufs_switch\(idx\); syn_setft\(xb_ft\); } } \\
-225reg +5220reg p OK vi.h:540:a1 2sc %4?! %@2272sc!224reg 
+225reg +5220reg p OK vi.h:540:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 
 #define bufs_switchwft\(idx\) \\
 \{ if \(&bufs\[idx] != ex_buf\) \{ bufs_switch\(idx\); syn_setft\(xb_ft\); } } \\
 1??!225reg +5-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??6?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	buf->off = xoff; \\
 	buf->top = xtop; \\
@@ -876,12 +896,13 @@ printf '%s\n' '2sc!fr 98b4m!%ya 981;00?
 224reg 
 #define exbuf_save\(buf\) \\
 	buf->row = xrow; \\
-225reg +3220reg p OK vi.h:566:a1 2sc %4?! %@2272sc!224reg 
+225reg +3220reg p OK vi.h:566:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 
 #define exbuf_save\(buf\) \\
 	buf->row = xrow; \\
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	xtop = b->top; \\
 	xtd = b->td; \\
@@ -911,12 +932,13 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 224reg 		case TK_CTL\('\'']'\''\):
 		case TK_CTL\('\''\\\\'\''\):
 			if \(c == TK_CTL\('\'']'\''\)\) \{
-225reg +3220reg p OK led.c:557:a1 2sc %4?! %@2272sc!224reg 		case TK_CTL\('\'']'\''\):
+225reg +3220reg p OK led.c:557:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		case TK_CTL\('\'']'\''\):
 		case TK_CTL\('\''\\\\'\''\):
 			if \(c == TK_CTL\('\'']'\''\)\) \{
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 				pre -= pre > ps;
 			}
@@ -934,12 +956,13 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 224reg 				sbuf_str\(sb, cs\)
 		}
 		is->sug = NULL;
-225reg +3220reg p OK led.c:743:a1 2sc %4?! %@2272sc!224reg 				sbuf_str\(sb, cs\)
+225reg +3220reg p OK led.c:743:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 				sbuf_str\(sb, cs\)
 		}
 		is->sug = NULL;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 			if \(c == '\''\\n'\'' \|\| TK_INT\(c\)\)
 				return c;

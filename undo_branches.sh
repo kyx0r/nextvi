@@ -23,10 +23,10 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: conf.c ex.c lbuf.c vi.h
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
-$//224??225reg+ -01???226reg %f> (^|(?>^
+$//224??225reg+ -01???226reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
 //222??225reg+ -1??!s/[^
@@ -45,12 +45,13 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 224reg 		A\(BL1 \| SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1\)},
 	\{ex_ft, "\\\\\\\\\(\.\)", A\(AY1 \| SYN_BD, YE\)},
 	\{ex_ft, "!\(\?:\[\^!\\\\\\\\]\|\\\\\\\\\.\?\)\*!\?\|%\(\?:#\|\[0-9]\+\|@\(\[0-9]\+\)\)\?", A\(WH1 \| SYN_BD, CY1\)},
-225reg +3220reg p OK conf.c:302:a1 2sc %4?! %@2272sc!224reg 		A\(BL1 \| SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1\)},
+225reg +3220reg p OK conf.c:302:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		A\(BL1 \| SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1\)},
 	\{ex_ft, "\\\\\\\\\(\.\)", A\(AY1 \| SYN_BD, YE\)},
 	\{ex_ft, "!\(\?:\[\^!\\\\\\\\]\|\\\\\\\\\.\?\)\*!\?\|%\(\?:#\|\[0-9]\+\|@\(\[0-9]\+\)\)\?", A\(WH1 \| SYN_BD, CY1\)},
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> \(\?:'\''\[0-9]\+\)\|\(\[\.\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\(\[0-9]\+\)\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\)\*\[ \\t]\*\)\*\)\\
 \(\(pac\|pr\|ai\|ish\|err\|fr\|ic\|grp\|mpt\|rr\|shape\|seq\|ts\|td\|order\|hl\[lwpr]\?\|left\|lim\|led\|vis\)\\
@@ -93,12 +94,13 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 223reg xs/x//223224reg static void ext_hlr\(led_ext \*p, led_ctx \*x\)
 \{
 	ren_state \*r = x->r;
-225reg +2220reg p OK ex.c:1675:a1 2sc %4?! %@2272sc!224reg static void ext_hlr\(led_ext \*p, led_ctx \*x\)
+225reg +2220reg p OK ex.c:1675:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg static void ext_hlr\(led_ext \*p, led_ctx \*x\)
 \{
 	ren_state \*r = x->r;
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 m 01;0grp 1%f> 		ex_krsset\(sb->s, \+1\);
 		free\(sb->s\);
@@ -119,12 +121,13 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 223reg xs/x//223224reg 	\{"ud", ec_undoredo},
 	EO\(shape\),
 	EO\(seq\),
-225reg +2220reg p OK ex.c:1804:a1 2sc %4?! %@2272sc!224reg 	\{"ud", ec_undoredo},
+225reg +2220reg p OK ex.c:1804:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	\{"ud", ec_undoredo},
 	EO\(shape\),
 	EO\(seq\),
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	\{"uc", ec_setenc},.*?
 	\{"uz", ec_setenc},.*?
@@ -164,12 +167,13 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 223reg xs/x//223224reg 	lb->mark_sb\[0] = -1;
 	lb->mark_se\[0] = -1;
 	return lb;
-225reg +2220reg p OK lbuf.c:4:a1 2sc %4?! %@2272sc!224reg 	lb->mark_sb\[0] = -1;
+225reg +2220reg p OK lbuf.c:4:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	lb->mark_sb\[0] = -1;
 	lb->mark_se\[0] = -1;
 	return lb;
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> \{.*?
 	struct lbuf \*lb = emalloc\(sizeof\(\*lb\)\);.*?
@@ -184,7 +188,8 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 	int i;
 	for \(i = 0; i < lb->ln_n; i\+\+\)
 		lbuf_rfree\(lb->ln\[i]\);
-225reg +2220reg p OK lbuf.c:86:a1 2sc %6?! %@2272sc!224reg void lbuf_free\(struct lbuf \*lb\)
+225reg +2220reg p OK lbuf.c:86:a1 2sc %?! %@2271??!f> %@222%@223??5?! %@2270?
+2sc!224reg void lbuf_free\(struct lbuf \*lb\)
 \{
 	int i;
 	for \(i = 0; i < lb->ln_n; i\+\+\)
@@ -216,12 +221,13 @@ static int lbuf_replace\(struct lbuf \*lb, sbuf \*sb, char \*s, struct lopt \*lo
 224reg 	free\(lb->hist\);
 	free\(lb->mark\);
 	free\(lb->ln\);
-225reg +5220reg p OK lbuf.c:92:a1 2sc %4?! %@2272sc!224reg 	free\(lb->hist\);
+225reg +5220reg p OK lbuf.c:92:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	free\(lb->hist\);
 	free\(lb->mark\);
 	free\(lb->ln\);
 1??!225reg +5-1s/[^
 ]*
-//2222sc %1??!8?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??8?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	int i;
 	for \(i = 0; i < lb->ln_n; i\+\+\)
@@ -264,12 +270,13 @@ static int lbuf_replace\(struct lbuf \*lb, sbuf \*sb, char \*s, struct lopt \*lo
 223reg xs/x//223224reg /\* append undo/redo history \*/
 struct lopt \*lbuf_opt\(struct lbuf \*lb, int beg, int o1, int n_del\)
 \{
-225reg +2220reg p OK lbuf.c:168:a1 2sc %4?! %@2272sc!224reg /\* append undo/redo history \*/
+225reg +2220reg p OK lbuf.c:168:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg /\* append undo/redo history \*/
 struct lopt \*lbuf_opt\(struct lbuf \*lb, int beg, int o1, int n_del\)
 \{
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 m 01;0grp 1%f> 	lb->mark_se\[0] = end;
 	lb->mark_se\[1] = o2;
@@ -292,12 +299,13 @@ struct lopt \*lbuf_opt\(struct lbuf \*lb, int beg, int o1, int n_del\)
 224reg 		lb->hist_n = lb->hist_u;
 		if \(lb->hist_n == lb->hist_sz\) \{
 			int sz = lb->hist_sz \+ \(lb->hist_sz \? lb->hist_sz : 128\);
-225reg +3220reg p OK lbuf.c:177:a1 2sc %4?! %@2272sc!224reg 		lb->hist_n = lb->hist_u;
+225reg +3220reg p OK lbuf.c:177:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		lb->hist_n = lb->hist_u;
 		if \(lb->hist_n == lb->hist_sz\) \{
 			int sz = lb->hist_sz \+ \(lb->hist_sz \? lb->hist_sz : 128\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	if \(xseq < 0\)
 		lo = &slo;
@@ -340,12 +348,13 @@ struct lopt \*lbuf_opt\(struct lbuf \*lb, int beg, int o1, int n_del\)
 223reg xs/x//223224reg 	lo->ref = 2;
 	return lo;
 }
-225reg +2220reg p OK lbuf.c:203:a1 2sc %4?! %@2272sc!224reg 	lo->ref = 2;
+225reg +2220reg p OK lbuf.c:203:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	lo->ref = 2;
 	return lo;
 }
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	lo->n_ins = 0;.*?
 	lo->n_del = n_del;.*?
@@ -371,12 +380,13 @@ void lbuf_edit\(struct lbuf \*lb, char \*buf, int beg, int end, int o1, int o2\)
 224reg 		lb->saved = -1;
 	if \(xseq < 0 \|\| !lo->n_ins\)
 		free\(sb->s\);
-225reg +3220reg p OK lbuf.c:224:a1 2sc %4?! %@2272sc!224reg 		lb->saved = -1;
+225reg +3220reg p OK lbuf.c:224:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		lb->saved = -1;
 	if \(xseq < 0 \|\| !lo->n_ins\)
 		free\(sb->s\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		lbuf_smark\(lb, lo, beg, o1\);
 	lbuf_emark\(lb, lo, beg \+ \(lo->n_ins \? lo->n_ins - 1 : 0\), o2\);
@@ -418,12 +428,13 @@ void lbuf_edit\(struct lbuf \*lb, char \*buf, int beg, int end, int o1, int o2\)
 223reg xs/x//223224reg int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\)
 \{
 	if \(!lb->hist_u\)
-225reg +2220reg p OK lbuf.c:404:a1 2sc %4?! %@2272sc!224reg int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\)
+225reg +2220reg p OK lbuf.c:404:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\)
 \{
 	if \(!lb->hist_u\)
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 m 01;0grp 1%f> 	free\(sb->s\);
 	return 0;
@@ -445,12 +456,13 @@ void lbuf_edit\(struct lbuf \*lb, char \*buf, int beg, int end, int o1, int o2\)
 224reg 	return 0;
 }
 
-225reg +3220reg p OK lbuf.c:426:a1 2sc %4?! %@2272sc!224reg 	return 0;
+225reg +3220reg p OK lbuf.c:426:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	return 0;
 }
 
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 91??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 91??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	\*off = MAX\(0, lo->pos_off\);
 	lbuf_copymark\(lb->mark_sb, lo->mark_sb\)
@@ -495,12 +507,13 @@ void lbuf_edit\(struct lbuf \*lb, char \*buf, int beg, int end, int o1, int o2\)
 224reg 	return 0;
 }
 
-225reg +3220reg p OK lbuf.c:453:a1 2sc %4?! %@2272sc!224reg 	return 0;
+225reg +3220reg p OK lbuf.c:453:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	return 0;
 }
 
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 101??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 101??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		lbuf_copymark\(lb->mark_sb, lb->tmp_mark\)
 		lbuf_copymark\(lb->mark_se, \(lb->tmp_mark \+ 2\)\)
@@ -545,11 +558,12 @@ void lbuf_saved\(struct lbuf \*lb, int clear\)
 			lopt_done\(&lb->hist\[i]\);
 224reg 		lb->hist_n = 0;
 		lb->hist_u = 0;
-225reg +3220reg p OK lbuf.c:461:a1 2sc %3?! %@2272sc!224reg 		lb->hist_n = 0;
+225reg +3220reg p OK lbuf.c:461:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??2?! %@2270?
+2sc!224reg 		lb->hist_n = 0;
 		lb->hist_u = 0;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!5?! %@2261??.%@225m 111??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??5?! %@2261??.%@225m 111??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> void lbuf_saved\(struct lbuf \*lb, int clear\)
 \{
@@ -588,11 +602,12 @@ void lbuf_saved\(struct lbuf \*lb, int clear\)
 		lb->hist_u = 0;
 223reg xs/x//223224reg 	}
 	lb->modified = 0;
-225reg +1220reg p OK lbuf.c:464:a1 2sc %3?! %@2272sc!224reg 	}
+225reg +1220reg p OK lbuf.c:464:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
+2sc!224reg 	}
 	lb->modified = 0;
 1??!225reg +1-1s/[^
 ]*
-//2222sc %1??!2?! %@2261??.%@225m 121??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??2?! %@2261??.%@225m 121??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 		lb->hist_n = 0;.*?
 (		lb->hist_u = 0;)7??0?
@@ -616,12 +631,13 @@ void lbuf_saved\(struct lbuf \*lb, int clear\)
 224reg }
 
 int lbuf_indents\(struct lbuf \*lb, int r\)
-225reg +2220reg p OK lbuf.c:467:a1 2sc %4?! %@2272sc!224reg }
+225reg +2220reg p OK lbuf.c:467:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg }
 
 int lbuf_indents\(struct lbuf \*lb, int r\)
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!5?! %@2261??.%@225m 131??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??5?! %@2261??.%@225m 131??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	}
 	lb->modified = 0;4??0?
@@ -773,12 +789,13 @@ char *lbuf_getleafs(struct lbuf *lb)
 223reg xs/x//223224reg 	int ref;		/\* ins/del ref exists on lbuf \*/
 };
 struct linfo \{
-225reg +2220reg p OK vi.h:172:a1 2sc %4?! %@2272sc!224reg 	int ref;		/\* ins/del ref exists on lbuf \*/
+225reg +2220reg p OK vi.h:172:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	int ref;		/\* ins/del ref exists on lbuf \*/
 };
 struct linfo \{
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	int pos, pos_off;	/\* modification location \*/.*?
 	int n_ins, n_del;	/\* modification range \*/.*?
@@ -803,12 +820,13 @@ struct linfo \{
 223reg xs/x//223224reg 	int \*mark;			/\* mark id, row & off triplets \*/
 	int mark_n;			/\* number of marks in mark\[] \*/
 	int mark_sb\[2];			/\* \[ mark row & off \*/
-225reg +2220reg p OK vi.h:181:a1 2sc %4?! %@2272sc!224reg 	int \*mark;			/\* mark id, row & off triplets \*/
+225reg +2220reg p OK vi.h:181:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	int \*mark;			/\* mark id, row & off triplets \*/
 	int mark_n;			/\* number of marks in mark\[] \*/
 	int mark_sb\[2];			/\* \[ mark row & off \*/
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> struct lbuf \{.*?
 	char \*\*ln;			/\* buffer lines \*/.*?
@@ -834,12 +852,13 @@ struct linfo \{.*(	int ln_sz;			/\* size of ln\[] \*/)
 224reg 	int hist_sz;			/\* size of hist\[] \*/
 	int hist_n;			/\* current history head in hist\[] \*/
 	int hist_u;			/\* current undo head in hist\[] \*/
-225reg +3220reg p OK vi.h:191:a1 2sc %4?! %@2272sc!224reg 	int hist_sz;			/\* size of hist\[] \*/
+225reg +3220reg p OK vi.h:191:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	int hist_sz;			/\* size of hist\[] \*/
 	int hist_n;			/\* current history head in hist\[] \*/
 	int hist_u;			/\* current undo head in hist\[] \*/
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	int ln_sz;			/\* size of ln\[] \*/
 	int useq;			/\* current operation sequence \*/
@@ -881,12 +900,13 @@ int lbuf_search\(struct lbuf \*lb, rset \*re, int dir, int beg, int end, int psk
 223reg xs/x//223224reg #define lbuf_dedup\(lb, str, n\) \\
 \{ for \(int i = 0; i < lbuf_len\(lb\);\) \{ \\
 	char \*s = lbuf_get\(lb, i\); \\
-225reg +2220reg p OK vi.h:223:a1 2sc %4?! %@2272sc!224reg #define lbuf_dedup\(lb, str, n\) \\
+225reg +2220reg p OK vi.h:223:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg #define lbuf_dedup\(lb, str, n\) \\
 \{ for \(int i = 0; i < lbuf_len\(lb\);\) \{ \\
 	char \*s = lbuf_get\(lb, i\); \\
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> int lbuf_findchar\(struct lbuf \*lb, char \*cs, int cmd, int n, int \*r, int \*o\);.*?
 int lbuf_search\(struct lbuf \*lb, rset \*re, int dir, int beg, int end, int pskip,.*?

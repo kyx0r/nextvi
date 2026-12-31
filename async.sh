@@ -23,10 +23,10 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: cbuild.sh conf.c ex.c term.c vi.c
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
-$//224??225reg+ -01???226reg %f> (^|(?>^
+$//224??225reg+ -01???226reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
 //222??225reg+ -1??!s/[^
@@ -45,12 +45,13 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 224reg \$CFLAGS"
 
 case "\$OS" in
-225reg +3220reg p OK cbuild.sh:49:a1 2sc %4?! %@2272sc!224reg \$CFLAGS"
+225reg +3220reg p OK cbuild.sh:49:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg \$CFLAGS"
 
 case "\$OS" in
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> -Wno-missing-field-initializers \\
 -Wno-unused-parameter \\
@@ -94,12 +95,13 @@ case "\$OS" in5??0?
 224reg \(\?:g!\?\|s\)\[ \\t]\?\(\.\)\?\|q!\?\|reg\?\\\\\+\?\|rd\?\|w\(\?:q!\|\[q!]\)\?\|u\[czbd]\|x!\?\|ya\[!\+]\?\|cm!\?\|cd\?\)\?",
 		A\(BL1 \| SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1\)},
 	\{ex_ft, "\\\\\\\\\(\.\)", A\(AY1 \| SYN_BD, YE\)},
-225reg +3220reg p OK conf.c:301:a1 2sc %4?! %@2272sc!224reg \(\?:g!\?\|s\)\[ \\t]\?\(\.\)\?\|q!\?\|reg\?\\\\\+\?\|rd\?\|w\(\?:q!\|\[q!]\)\?\|u\[czbd]\|x!\?\|ya\[!\+]\?\|cm!\?\|cd\?\)\?",
+225reg +3220reg p OK conf.c:301:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg \(\?:g!\?\|s\)\[ \\t]\?\(\.\)\?\|q!\?\|reg\?\\\\\+\?\|rd\?\|w\(\?:q!\|\[q!]\)\?\|u\[czbd]\|x!\?\|ya\[!\+]\?\|cm!\?\|cd\?\)\?",
 		A\(BL1 \| SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1\)},
 	\{ex_ft, "\\\\\\\\\(\.\)", A\(AY1 \| SYN_BD, YE\)},
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> \(\?:\(\[,;]#\?\)\[ \\t]\*\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\
 \(\?:'\''\[0-9]\+\)\|\(\[\.\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\(\[0-9]\+\)\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\)\*\[ \\t]\*\)\*\)\\
@@ -142,12 +144,13 @@ static void \*xpret;		/\* previous ex command return value \*/
 223reg xs/x//223224reg static signed char \*xcid;	/\* capture status by id, -1 if unset \*/
 static unsigned int xcid_n;	/\* number of allocated capture ids \*/
 static int xcid_keep;		/\* keep capture statuses across ex_exec calls \*/
-225reg +2220reg p OK ex.c:59:a1 2sc %4?! %@2272sc!224reg static signed char \*xcid;	/\* capture status by id, -1 if unset \*/
+225reg +2220reg p OK ex.c:59:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg static signed char \*xcid;	/\* capture status by id, -1 if unset \*/
 static unsigned int xcid_n;	/\* number of allocated capture ids \*/
 static int xcid_keep;		/\* keep capture statuses across ex_exec calls \*/
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> static char xirerr\[] = "invalid range";.*?
 static char \*xrerr;.*?
@@ -172,12 +175,13 @@ d = dtest; \\9??0?
 223reg xs/x//223224reg /\* commands & opts must be sorted longest of its kind topmost \*/
 static struct excmd \{
 	char \*name;
-225reg +2220reg p OK ex.c:1737:a1 2sc %4?! %@2272sc!224reg /\* commands & opts must be sorted longest of its kind topmost \*/
+225reg +2220reg p OK ex.c:1737:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg /\* commands & opts must be sorted longest of its kind topmost \*/
 static struct excmd \{
 	char \*name;
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 m 01;0grp 1%f> 		xleft = ren_position\(lbuf_get\(xb, xrow\)\)->pos\[MIN\(xoff, rstate->n\)];
 	return NULL;
@@ -198,12 +202,13 @@ static struct excmd \{
 223reg xs/x//223224reg 	EO\(ai\),
 	\{"ac", ec_setacreg},
 	EO\(err\),
-225reg +2220reg p OK ex.c:1762:a1 2sc %4?! %@2272sc!224reg 	EO\(ai\),
+225reg +2220reg p OK ex.c:1762:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	EO\(ai\),
 	\{"ac", ec_setacreg},
 	EO\(err\),
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	\{"pu", ec_put},.*?
 	\{"ph", ec_setenc},.*?
@@ -228,12 +233,13 @@ static struct excmd \{
 223reg xs/x//223224reg /\* execute a single ex command chain \*/
 void \*ex_exec\(const char \*ln\)
 \{
-225reg +2220reg p OK ex.c:1931:a1 2sc %4?! %@2272sc!224reg /\* execute a single ex command chain \*/
+225reg +2220reg p OK ex.c:1931:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg /\* execute a single ex command chain \*/
 void \*ex_exec\(const char \*ln\)
 \{
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 m 01;0grp 1%f> 	}
 	if \(\*src == '\'' '\'' \|\| \*src == '\''\\t'\''\)
@@ -254,12 +260,13 @@ void \*ex_exec\(const char \*ln\)
 223reg xs/x//223224reg 		ret = excmds\[idx]\.ec\(sb->s, excmds\[idx]\.name, sb->s \+ arg\);
 		xpret = ret;
 		if \(ret && ret != xuerr && xerr & 1\) \{
-225reg +2220reg p OK ex.c:1944:a1 2sc %4?! %@2272sc!224reg 		ret = excmds\[idx]\.ec\(sb->s, excmds\[idx]\.name, sb->s \+ arg\);
+225reg +2220reg p OK ex.c:1944:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 		ret = excmds\[idx]\.ec\(sb->s, excmds\[idx]\.name, sb->s \+ arg\);
 		xpret = ret;
 		if \(ret && ret != xuerr && xerr & 1\) \{
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	do \{.*?
 		sbuf_cut\(sb, 0\).*?
@@ -284,12 +291,13 @@ void \*ex_exec\(const char \*ln\)
 223reg xs/x//223224reg 		if \(xcid && !xcid_keep\)
 			xcid_free\(\);
 		xqprop = 0;
-225reg +2220reg p OK ex.c:1959:a1 2sc %4?! %@2272sc!224reg 		if \(xcid && !xcid_keep\)
+225reg +2220reg p OK ex.c:1959:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 		if \(xcid && !xcid_keep\)
 			xcid_free\(\);
 		xqprop = 0;
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 			\|\| tmpxquit < -256\).*?
 		restore\(xquit\).*?
@@ -423,7 +431,8 @@ static void ex_asyncwait(void)
 223reg xs/x//223224reg struct pollfd term_ufd = \{STDIN_FILENO, POLLIN};
 sbuf \*term_sbuf;
 int term_record;
-225reg +0220reg p OK term.c:1:a1 2sc %4?! %@2272sc!224reg struct pollfd term_ufd = \{STDIN_FILENO, POLLIN};
+225reg +0220reg p OK term.c:1:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg struct pollfd term_ufd = \{STDIN_FILENO, POLLIN};
 sbuf \*term_sbuf;
 int term_record;
 1??!225reg +0-1s/[^
@@ -439,12 +448,13 @@ int term_record;
 224reg 		fcntl\(ifd, F_SETFL, fcntl\(ifd, F_GETFL, 0\) \| O_NONBLOCK\);
 	fds\[0]\.fd = ofd;
 	fds\[0]\.events = POLLIN;
-225reg +3220reg p OK term.c:294:a1 2sc %4?! %@2272sc!224reg 		fcntl\(ifd, F_SETFL, fcntl\(ifd, F_GETFL, 0\) \| O_NONBLOCK\);
+225reg +3220reg p OK term.c:294:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		fcntl\(ifd, F_SETFL, fcntl\(ifd, F_GETFL, 0\) \| O_NONBLOCK\);
 	fds\[0]\.fd = ofd;
 	fds\[0]\.events = POLLIN;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	sbuf \*sb;
 	sbuf_make\(sb, sizeof\(buf\)\+1\)
@@ -487,10 +497,11 @@ int term_record;
 	if \(!ibuf\) \{
 223reg 		if \(term_sbuf\)
 224reg 			term_init\(\);
-225reg +3220reg p OK term.c:365:a1 2sc %2?! %@2272sc!224reg 			term_init\(\);
+225reg +3220reg p OK term.c:365:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg 			term_init\(\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	tcsetpgrp\(term_ufd\.fd, getpgrp\(\)\);
 	signal\(SIGTTOU, SIG_DFL\);
@@ -520,7 +531,8 @@ int term_record;
 223reg xs/x//223224reg 	} else if \(xish && term_sbuf && !ioctl\(term_ufd\.fd, TIOCGWINSZ, &win\) &&
 			\(win\.ws_row != xrows \|\| win\.ws_col != xcols\)\)
 		term_winch\+\+;	/\* SIGWINCH went to the shell, which owned the tty \*/
-225reg +0220reg p OK term.c:366:a1 2sc %4?! %@2272sc!224reg 	} else if \(xish && term_sbuf && !ioctl\(term_ufd\.fd, TIOCGWINSZ, &win\) &&
+225reg +0220reg p OK term.c:366:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	} else if \(xish && term_sbuf && !ioctl\(term_ufd\.fd, TIOCGWINSZ, &win\) &&
 			\(win\.ws_row != xrows \|\| win\.ws_col != xcols\)\)
 		term_winch\+\+;	/\* SIGWINCH went to the shell, which owned the tty \*/
 1??!225reg +0-1s/[^
@@ -555,12 +567,13 @@ static pthread_mutex_t term_mtx = PTHREAD_MUTEX_INITIALIZER;
 223reg xs/x//223224reg #include <termios\.h>
 #include <limits\.h>
 #include <sys/stat\.h>
-225reg +2220reg p OK vi.c:10:a1 2sc %4?! %@2272sc!224reg #include <termios\.h>
+225reg +2220reg p OK vi.c:10:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg #include <termios\.h>
 #include <limits\.h>
 #include <sys/stat\.h>
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> #include <signal\.h>.*?
 #include <unistd\.h>.*?

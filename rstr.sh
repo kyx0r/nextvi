@@ -23,10 +23,10 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: ex.c lbuf.c regex.c vi.c vi.h
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
-$//224??225reg+ -01???226reg %f> (^|(?>^
+$//224??225reg+ -01???226reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
 //222??225reg+ -1??!s/[^
@@ -45,12 +45,13 @@ sbuf \*xacreg;			/\* autocomplete db filter regex \*/
 224reg sbuf \*\*xregs;			/\* string registers \*/
 int xregs_n;			/\* allocated register count \*/
 int xdefreg;			/\* ex default register \*/
-225reg +3220reg p OK ex.c:40:a1 2sc %4?! %@2272sc!224reg sbuf \*\*xregs;			/\* string registers \*/
+225reg +3220reg p OK ex.c:40:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg sbuf \*\*xregs;			/\* string registers \*/
 int xregs_n;			/\* allocated register count \*/
 int xdefreg;			/\* ex default register \*/
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> int xesc = '\''\\\\'\'';		/\* ex command arg escape character \*/
 int xexec_dep;			/\* ex_exec recursion depth \*/
@@ -95,12 +96,13 @@ static int xbufsmax;		/\* number of buffers \*/9??0?
 224reg 		xkwdcnt\+\+;
 		ex_regput\('\''/'\'', kwd, 0\);
 		xkwddir = dir;
-225reg +3220reg p OK ex.c:231:a1 2sc %4?! %@2272sc!224reg 		xkwdcnt\+\+;
+225reg +3220reg p OK ex.c:231:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		xkwdcnt\+\+;
 		ex_regput\('\''/'\'', kwd, 0\);
 		xkwddir = dir;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> \{
 	sbuf \*reg = ex_regget\('\''/'\''\);
@@ -145,12 +147,13 @@ static int xbufsmax;		/\* number of buffers \*/9??0?
 224reg 			xrerr = xgerr;
 			return -2;
 		}
-225reg +3220reg p OK ex.c:282:a1 2sc %4?! %@2272sc!224reg 			xrerr = xgerr;
+225reg +3220reg p OK ex.c:282:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 			xrerr = xgerr;
 			return -2;
 		}
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		if \(!xkwdrs\) \{
 			xrerr = xserr;
@@ -193,12 +196,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\)
 224reg 	char \*path, \*p, buf\[128], trunc\[128], \*sret = NULL;
 	int c, pos, subs\[2], inst = -1, lnum = -1;
 	int beg, end, max = INT_MAX, dwid1, dwid2;
-225reg +3220reg p OK ex.c:453:a1 2sc %4?! %@2272sc!224reg 	char \*path, \*p, buf\[128], trunc\[128], \*sret = NULL;
+225reg +3220reg p OK ex.c:453:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	char \*path, \*p, buf\[128], trunc\[128], \*sret = NULL;
 	int c, pos, subs\[2], inst = -1, lnum = -1;
 	int beg, end, max = INT_MAX, dwid1, dwid2;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 
 static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\)
@@ -239,10 +243,11 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 		c = 0;
 223reg 		rs = rset_smake\(fuzz->s, xic \? flg \| REG_ICASE : flg\);
 224reg 		if \(rs\) \{
-225reg +3220reg p OK ex.c:483:a1 2sc %2?! %@2272sc!224reg 		if \(rs\) \{
+225reg +3220reg p OK ex.c:483:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg 		if \(rs\) \{
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	while \(1\) \{
 		sbuf_nul\(fuzz\)
@@ -282,7 +287,8 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 			dwid1 = max == INT_MAX \? dwid2 : MIN\(dwid1, dwid2\);
 			for \(pos = beg; c < max && pos < end; pos\+\+\) \{
 				path = xb->ln\[pos];
-225reg +1220reg p OK ex.c:485:a1 2sc %7?! %@2272sc!224reg 			term_record = !!term_sbuf;
+225reg +1220reg p OK ex.c:485:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??6?! %@2270?
+2sc!224reg 			term_record = !!term_sbuf;
 			end = MIN\(end, lbuf_len\(xb\)\);
 			dwid2 = itoalen\(end\);
 			dwid1 = max == INT_MAX \? dwid2 : MIN\(dwid1, dwid2\);
@@ -290,7 +296,7 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 				path = xb->ln\[pos];
 1??!225reg +1-1s/[^
 ]*
-//2222sc %1??!7?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??7?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 ;0fr.,$f> ^		if \(rs\) \{$4??0?
 4??+1m 61??220reg p OK ex.c:485:a42sc %? %@2152sc!fr 981qfr 980?
@@ -330,12 +336,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 					sbuf_mem\(sb, &pos, sizeof\(pos\)\)
 					p = itoa\(c\+\+, buf\);
 					int z, wid = p - buf;
-225reg +6220reg p OK ex.c:492:a1 2sc %4?! %@2272sc!224reg 					sbuf_mem\(sb, &pos, sizeof\(pos\)\)
+225reg +6220reg p OK ex.c:492:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 					sbuf_mem\(sb, &pos, sizeof\(pos\)\)
 					p = itoa\(c\+\+, buf\);
 					int z, wid = p - buf;
 1??!225reg +6-1s/[^
 ]*
-//2222sc %1??!9?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??9?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 			dwid1 = max == INT_MAX \? dwid2 : MIN\(dwid1, dwid2\);
 			for \(pos = beg; c < max && pos < end; pos\+\+\) \{
@@ -378,12 +385,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 		sbuf_cut\(sb, 0\)
 		if \(pflg\) \{
 			term_clean\(\);
-225reg +3220reg p OK ex.c:530:a1 2sc %4?! %@2272sc!224reg 		sbuf_cut\(sb, 0\)
+225reg +3220reg p OK ex.c:530:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		sbuf_cut\(sb, 0\)
 		if \(pflg\) \{
 			term_clean\(\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 				break;
 			}
@@ -426,12 +434,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 		xrow = lnum;
 		xoff = uc_off\(path, subs\[0]\);
 	} else if \(path\) \{
-225reg +3220reg p OK ex.c:557:a1 2sc %4?! %@2272sc!224reg 		xrow = lnum;
+225reg +3220reg p OK ex.c:557:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		xrow = lnum;
 		xoff = uc_off\(path, subs\[0]\);
 	} else if \(path\) \{
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 91??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 91??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	free\(sb->s\);
 	path = lbuf_get\(xb, lnum\);
@@ -474,12 +483,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 	return sret;
 }
 
-225reg +3220reg p OK ex.c:566:a1 2sc %4?! %@2272sc!224reg 	return sret;
+225reg +3220reg p OK ex.c:566:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	return sret;
 }
 
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 101??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 101??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		path\[lbuf_s\(path\)->len] = '\''\\n'\'';
 	} else if \(\*cmd != '\''f'\''\)
@@ -523,11 +533,12 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 223reg 	else if \(xgrp >= xkwdrs->nsubc\)
 224reg 		return xgerr;
 	if \(xfr\) \{
-225reg +3220reg p OK ex.c:586:a1 2sc %3?! %@2272sc!224reg 		return xgerr;
+225reg +3220reg p OK ex.c:586:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??2?! %@2270?
+2sc!224reg 		return xgerr;
 	if \(xfr\) \{
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!5?! %@2261??.%@225m 111??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??5?! %@2261??.%@225m 111??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	ex_krsset\(arg, dir\);
 	if \(!xkwdrs\)
@@ -568,13 +579,14 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 		if \(!sb\)
 			return "uninitialized register";
 		if \(!\*loc \|\| e == 2\) \{
-225reg +2220reg p OK ex.c:589:a1 2sc %5?! %@2272sc!224reg 		sbuf \*sb = ex_regget\(xfr\);
+225reg +2220reg p OK ex.c:589:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??4?! %@2270?
+2sc!224reg 		sbuf \*sb = ex_regget\(xfr\);
 		if \(!sb\)
 			return "uninitialized register";
 		if \(!\*loc \|\| e == 2\) \{
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 121??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 121??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		return xgerr;
 	if \(xfr\) \{4??0?
@@ -615,12 +627,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 				return xuerr;
 			return NULL;
 		}
-225reg +4220reg p OK ex.c:594:a1 2sc %4?! %@2272sc!224reg 				return xuerr;
+225reg +4220reg p OK ex.c:594:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 				return xuerr;
 			return NULL;
 		}
 1??!225reg +4-1s/[^
 ]*
-//2222sc %1??!7?! %@2261??.%@225m 131??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??7?! %@2261??.%@225m 131??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		if \(!sb\)
 			return "uninitialized register";
@@ -663,12 +676,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 				\|\| offs\[xgrp] < 0
 				\|\| lbuf_off2pos\(xb, beg, o1, end - 1, o2,
 						off \+ offs\[xgrp], &xrow, &xoff\)\)
-225reg +3220reg p OK ex.c:603:a1 2sc %4?! %@2272sc!224reg 				\|\| offs\[xgrp] < 0
+225reg +3220reg p OK ex.c:603:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 				\|\| offs\[xgrp] < 0
 				\|\| lbuf_off2pos\(xb, beg, o1, end - 1, o2,
 						off \+ offs\[xgrp], &xrow, &xoff\)\)
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 141??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 141??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		off = pin \? 0 : lbuf_pos2off\(xb, beg, o1, end - 1, o2,
 				xrow, xoff \+ \(cmd\[1] == '\''\+'\''\)\);
@@ -711,12 +725,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 	int i, first = -1, last = 0;
 	struct lopt \*lo;
 	sbuf text, \*rb;
-225reg +3220reg p OK ex.c:1125:a1 2sc %4?! %@2272sc!224reg 	int i, first = -1, last = 0;
+225reg +3220reg p OK ex.c:1125:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	int i, first = -1, last = 0;
 	struct lopt \*lo;
 	sbuf text, \*rb;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 151??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 151??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	int beg, end, o1 = -1, o2 = -2, flg, grp, reg = -1;
 	char \*pat, \*rep = NULL, \*_rep, \*p, \*err = NULL;
@@ -758,10 +773,11 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 223reg 		rs = rset_smake\(pat, xic \? REG_ICASE : 0\);
 	if \(!rs \|\| xgrp >= rs->nsubc\) \{
 224reg 		if \(rs != xkwdrs\)
-225reg +3220reg p OK ex.c:1134:a1 2sc %2?! %@2272sc!224reg 		if \(rs != xkwdrs\)
+225reg +3220reg p OK ex.c:1134:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg 		if \(rs != xkwdrs\)
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 161??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 161??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		return xrerr;
 	pat = ex_re_read\(&s\);
@@ -799,12 +815,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 		free\(pat\);
 		return rs \? xgerr : xserr;
 	}
-225reg +1220reg p OK ex.c:1137:a1 2sc %4?! %@2272sc!224reg 		free\(pat\);
+225reg +1220reg p OK ex.c:1137:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		free\(pat\);
 		return rs \? xgerr : xserr;
 	}
 1??!225reg +1-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 171??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 171??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 ;0fr.,$f> ^		if \(rs != xkwdrs\)$4??0?
 4??+1m 171??220reg p OK ex.c:1137:a42sc %? %@2152sc!fr 981qfr 980?
@@ -841,12 +858,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 	char \*lnb, \*ln, \*suf = "", \*fr = NULL;
 	int b1 = 0, pend, rflg = REG_NEWLINE, hit = 0;
 	sbuf_smake\(r, 256\)
-225reg +3220reg p OK ex.c:1146:a1 2sc %4?! %@2272sc!224reg 	char \*lnb, \*ln, \*suf = "", \*fr = NULL;
+225reg +3220reg p OK ex.c:1146:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	char \*lnb, \*ln, \*suf = "", \*fr = NULL;
 	int b1 = 0, pend, rflg = REG_NEWLINE, hit = 0;
 	sbuf_smake\(r, 256\)
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 181??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 181??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		rep = ex_re_read\(&s\);
 	}
@@ -889,12 +907,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 			if \(!\(flg & 4\)\)	/\* only the first search is at bol \*/
 				rflg \|= REG_NOTBOL;
 			if \(offs\[xgrp] < 0\) \{
-225reg +3220reg p OK ex.c:1204:a1 2sc %4?! %@2272sc!224reg 			if \(!\(flg & 4\)\)	/\* only the first search is at bol \*/
+225reg +3220reg p OK ex.c:1204:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 			if \(!\(flg & 4\)\)	/\* only the first search is at bol \*/
 				rflg \|= REG_NOTBOL;
 			if \(offs\[xgrp] < 0\) \{
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 191??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 191??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		hit = 0;
 		sbuf_cut\(r, 0\)
@@ -936,11 +955,12 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 223reg 						\(grp \* 10 \+ _rep\[1] - '\''0'\''\) < \(rs->nsubc >> 1\)\)
 224reg 						grp = grp \* 10 \+ \*\+\+_rep - '\''0'\'';
 					grp \*= 2;
-225reg +3220reg p OK ex.c:1221:a1 2sc %3?! %@2272sc!224reg 						grp = grp \* 10 \+ \*\+\+_rep - '\''0'\'';
+225reg +3220reg p OK ex.c:1221:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??2?! %@2270?
+2sc!224reg 						grp = grp \* 10 \+ \*\+\+_rep - '\''0'\'';
 					grp \*= 2;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!5?! %@2261??.%@225m 201??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??5?! %@2261??.%@225m 201??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 					}
 					grp = \*_rep - '\''0'\'';
@@ -980,12 +1000,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 						sbuf_chr\(r, \*_rep\)
 					else if \(offs\[grp] >= 0\)
 						sbuf_mem\(r, ln \+ offs\[grp], offs\[grp \+ 1] - offs\[grp]\)
-225reg +2220reg p OK ex.c:1224:a1 2sc %4?! %@2272sc!224reg 						sbuf_chr\(r, \*_rep\)
+225reg +2220reg p OK ex.c:1224:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 						sbuf_chr\(r, \*_rep\)
 					else if \(offs\[grp] >= 0\)
 						sbuf_mem\(r, ln \+ offs\[grp], offs\[grp \+ 1] - offs\[grp]\)
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!5?! %@2261??.%@225m 211??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??5?! %@2261??.%@225m 211??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 						grp = grp \* 10 \+ \*\+\+_rep - '\''0'\'';
 					grp \*= 2;4??0?
@@ -1025,12 +1046,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 	free\(rep\);
 	return err \? err : first < 0 \? xuerr : NULL;
 }
-225reg +3220reg p OK ex.c:1273:a1 2sc %4?! %@2272sc!224reg 	free\(rep\);
+225reg +3220reg p OK ex.c:1273:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	free\(rep\);
 	return err \? err : first < 0 \? xuerr : NULL;
 }
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 221??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 221??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	free\(fr\);
 	free\(r->s\);
@@ -1073,12 +1095,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 	if \(!loc\[0] && !xgdep\)
 		loc = "%";
 	if \(ex_vregion\(loc, &beg, &end\)\)
-225reg +3220reg p OK ex.c:1339:a1 2sc %4?! %@2272sc!224reg 	if \(!loc\[0] && !xgdep\)
+225reg +3220reg p OK ex.c:1339:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	if \(!loc\[0] && !xgdep\)
 		loc = "%";
 	if \(ex_vregion\(loc, &beg, &end\)\)
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 231??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 231??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	int i, beg, end, not;
 	void \*ret = xuerr;
@@ -1119,10 +1142,11 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 	if \(pat && \*pat\)
 223reg 		rs = rset_smake\(pat, xic \? REG_ICASE : 0\);
 224reg 	else
-225reg +3220reg p OK ex.c:1347:a1 2sc %2?! %@2272sc!224reg 	else
+225reg +3220reg p OK ex.c:1347:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg 	else
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 241??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 241??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	not = !!strchr\(cmd, '\''!'\''\);
 	pat = ex_re_read\(&s\);
@@ -1159,12 +1183,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 	free\(pat\);
 	if \(!rs\)
 		return xserr;
-225reg +1220reg p OK ex.c:1349:a1 2sc %4?! %@2272sc!224reg 	free\(pat\);
+225reg +1220reg p OK ex.c:1349:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	free\(pat\);
 	if \(!rs\)
 		return xserr;
 1??!225reg +1-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 251??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 251??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 ;0fr.,$f> ^	else$4??0?
 4??+1m 251??220reg p OK ex.c:1349:a42sc %? %@2152sc!fr 981qfr 980?
@@ -1201,12 +1226,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 			xrow = i;
 			if \(\(ret = ex_exec\(s\)\)\)
 				break;
-225reg +3220reg p OK ex.c:1359:a1 2sc %4?! %@2272sc!224reg 			xrow = i;
+225reg +3220reg p OK ex.c:1359:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 			xrow = i;
 			if \(\(ret = ex_exec\(s\)\)\)
 				break;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 261??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 261??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	for \(i = beg; i < lbuf_len\(xb\);\) \{
 		char \*ln = lbuf_get\(xb, i\);
@@ -1249,12 +1275,13 @@ static void \*ec_fuzz\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 	xgdep /= 2;
 	return ret;
 }
-225reg +3220reg p OK ex.c:1368:a1 2sc %4?! %@2272sc!224reg 	xgdep /= 2;
+225reg +3220reg p OK ex.c:1368:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	xgdep /= 2;
 	return ret;
 }
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 271??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 271??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		while \(i < lbuf_len\(xb\) && !\(lbuf_i\(xb, i\)->grec & xgdep\)\)
 			i\+\+;
@@ -1296,11 +1323,12 @@ static void \*ec_setincl\(char \*loc, char \*cmd, char \*arg\)
 223reg 	rset_free\(fsincl\);
 224reg 	if \(!\*arg\)
 		fsincl = NULL;
-225reg +3220reg p OK ex.c:1511:a1 2sc %3?! %@2272sc!224reg 	if \(!\*arg\)
+225reg +3220reg p OK ex.c:1511:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??2?! %@2270?
+2sc!224reg 	if \(!\*arg\)
 		fsincl = NULL;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!5?! %@2261??.%@225m 281??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??5?! %@2261??.%@225m 281??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 
 static void \*ec_setincl\(char \*loc, char \*cmd, char \*arg\)
@@ -1340,12 +1368,13 @@ static void \*ec_setincl\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 		return xserr;
 	return NULL;
 }
-225reg +2220reg p OK ex.c:1514:a1 2sc %4?! %@2272sc!224reg 		return xserr;
+225reg +2220reg p OK ex.c:1514:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		return xserr;
 	return NULL;
 }
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!5?! %@2261??.%@225m 291??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??5?! %@2261??.%@225m 291??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	if \(!\*arg\)
 		fsincl = NULL;4??0?
@@ -1425,12 +1454,13 @@ static void \*ec_setincl\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 		int nskip, int \*r, int \*o\)
 \{
 	int r0 = \*r, o0 = \*o;
-225reg +3220reg p OK lbuf.c:502:a1 2sc %4?! %@2272sc!224reg 		int nskip, int \*r, int \*o\)
+225reg +3220reg p OK lbuf.c:502:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		int nskip, int \*r, int \*o\)
 \{
 	int r0 = \*r, o0 = \*o;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	return n != 0;
 }
@@ -1474,12 +1504,13 @@ static void \*ec_setincl\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 	char \*s = lbuf_get\(lb, i\);
 	int off, g1, g2, _o, step, flg;
 	if \(pskip >= 0 && s\)
-225reg +3220reg p OK lbuf.c:506:a1 2sc %4?! %@2272sc!224reg 	char \*s = lbuf_get\(lb, i\);
+225reg +3220reg p OK lbuf.c:506:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	char \*s = lbuf_get\(lb, i\);
 	int off, g1, g2, _o, step, flg;
 	if \(pskip >= 0 && s\)
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		int nskip, int \*r, int \*o\)
 \{
@@ -1522,12 +1553,13 @@ static void \*ec_setincl\(char \*loc, char \*cmd, char \*arg\).*?
 224reg 			flg \|= REG_NOTBOL;
 			g1 = offs\[xgrp], g2 = offs\[xgrp \+ 1];
 			if \(g1 < 0\) \{
-225reg +3220reg p OK lbuf.c:519:a1 2sc %4?! %@2272sc!224reg 			flg \|= REG_NOTBOL;
+225reg +3220reg p OK lbuf.c:519:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 			flg \|= REG_NOTBOL;
 			g1 = offs\[xgrp], g2 = offs\[xgrp \+ 1];
 			if \(g1 < 0\) \{
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		step = 0;
 		flg = REG_NEWLINE;
@@ -1570,7 +1602,8 @@ static void \*ec_setincl\(char \*loc, char \*cmd, char \*arg\).*?
 222reg \{
 	return re_pikevm\(rs->regex, s, NULL, 0, flg\);
 }
-223reg xs/x//223224reg xs/x//224225reg +2220reg p OK regex.c:774:a1 2sc %1?! %@2272sc!1??!225reg +2-1s/[^
+223reg xs/x//223224reg xs/x//224225reg +2220reg p OK regex.c:774:a1 2sc %?! %@2270?
+2sc!1??!225reg +2-1s/[^
 ]*
 //2222sc %1??!2?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
@@ -1730,12 +1763,13 @@ void rstr_free(rstr *rs)
 224reg 		vi_drawmsg_mpt\(xkwdrs \? "invalid grp" : "syntax error"\)
 		return 1;
 	}
-225reg +3220reg p OK vi.c:283:a1 2sc %4?! %@2272sc!224reg 		vi_drawmsg_mpt\(xkwdrs \? "invalid grp" : "syntax error"\)
+225reg +3220reg p OK vi.c:283:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		vi_drawmsg_mpt\(xkwdrs \? "invalid grp" : "syntax error"\)
 		return 1;
 	}
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		ex_krsset\(ex_regget\('\''/'\''\) \? ex_regget\('\''/'\''\)->s : NULL, xkwddir\);
 	if \(!lbuf_len\(xb\) \|\| !xkwddir\)
@@ -1778,12 +1812,13 @@ void rstr_free(rstr *rs)
 224reg static int fspos;
 static int fsdir;
 
-225reg +3220reg p OK vi.c:343:a1 2sc %4?! %@2272sc!224reg static int fspos;
+225reg +3220reg p OK vi.c:343:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg static int fspos;
 static int fsdir;
 
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	ex_regput\(c, s, app\);
 }
@@ -1829,12 +1864,13 @@ static int fsdir;
 224reg 					sbuf_mem\(sb, cpath, pathlen \+ len\)
 					sbuf_chr\(sb, '\''\\n'\''\)
 				}
-225reg +3220reg p OK vi.c:387:a1 2sc %4?! %@2272sc!224reg 					sbuf_mem\(sb, cpath, pathlen \+ len\)
+225reg +3220reg p OK vi.c:387:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 					sbuf_mem\(sb, cpath, pathlen \+ len\)
 					sbuf_chr\(sb, '\''\\n'\''\)
 				}
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 				memcpy\(ptrs\[i]\.path, cpath, ptrs\[i]\.len \+ 1\);
 				i\+\+;
@@ -1882,7 +1918,8 @@ rset \*rset_smake\(char \*pat, int flg\);
 int rset_find\(rset \*re, char \*s, int \*grps, int flg\);
 int rset_match\(rset \*rs, char \*s, int flg\);
 void rset_free\(rset \*re\);
-225reg +2220reg p OK vi.h:155:a1 2sc %6?! %@2272sc!224reg rset \*rset_make\(int n, char \*\*pat, int flg\);
+225reg +2220reg p OK vi.h:155:a1 2sc %?! %@2271??!f> %@222%@223??5?! %@2270?
+2sc!224reg rset \*rset_make\(int n, char \*\*pat, int flg\);
 rset \*rset_smake\(char \*pat, int flg\);
 int rset_find\(rset \*re, char \*s, int \*grps, int flg\);
 int rset_match\(rset \*rs, char \*s, int flg\);
@@ -1916,12 +1953,13 @@ void rset_free\(rset \*re\);
 223reg xs/x//223224reg 
 /\* lbuf\.c: line buffer \*/
 struct lopt \{
-225reg +4220reg p OK vi.h:160:a1 2sc %4?! %@2272sc!224reg 
+225reg +4220reg p OK vi.h:160:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 
 /\* lbuf\.c: line buffer \*/
 struct lopt \{
 1??!225reg +4-1s/[^
 ]*
-//2222sc %1??!5?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??5?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> int rset_find\(rset \*re, char \*s, int \*grps, int flg\);
 int rset_match\(rset \*rs, char \*s, int flg\);
@@ -1949,10 +1987,11 @@ int lbuf_next\(struct lbuf \*lb, int dir, int \*r, int \*o\);
 int lbuf_findchar\(struct lbuf \*lb, char \*cs, int cmd, int n, int \*r, int \*o\);
 223reg int lbuf_search\(struct lbuf \*lb, rset \*re, int dir, int beg, int end, int pskip,
 224reg 		int nskip, int \*r, int \*o\);
-225reg +3220reg p OK vi.h:222:a1 2sc %2?! %@2272sc!224reg 		int nskip, int \*r, int \*o\);
+225reg +3220reg p OK vi.h:222:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg 		int nskip, int \*r, int \*o\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> int lbuf_eol\(struct lbuf \*lb, int r, int state\);
 int lbuf_next\(struct lbuf \*lb, int dir, int \*r, int \*o\);
@@ -1988,7 +2027,8 @@ int lbuf_wordbeg\(struct lbuf \*lb, int big, int dir, int \*row, int \*off\);9
 223reg xs/x//223224reg #define lbuf_dedup\(lb, str, n\) \\
 \{ for \(int i = 0; i < lbuf_len\(lb\);\) \{ \\
 	char \*s = lbuf_get\(lb, i\); \\
-225reg +0220reg p OK vi.h:223:a1 2sc %4?! %@2272sc!224reg #define lbuf_dedup\(lb, str, n\) \\
+225reg +0220reg p OK vi.h:223:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg #define lbuf_dedup\(lb, str, n\) \\
 \{ for \(int i = 0; i < lbuf_len\(lb\);\) \{ \\
 	char \*s = lbuf_get\(lb, i\); \\
 1??!225reg +0-1s/[^
@@ -2015,12 +2055,13 @@ extern sbuf \*xacreg;
 224reg extern sbuf \*\*xregs;
 extern int xregs_n;
 extern int xdefreg;
-225reg +3220reg p OK vi.h:518:a1 2sc %4?! %@2272sc!224reg extern sbuf \*\*xregs;
+225reg +3220reg p OK vi.h:518:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg extern sbuf \*\*xregs;
 extern int xregs_n;
 extern int xdefreg;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> extern int xesc;
 extern int xexec_dep;
@@ -2063,12 +2104,13 @@ void ex_bufpostfix\(struct buf \*p, int clear\);
 224reg void ex_krsset\(char \*kwd, int dir\);
 void ex_regesc\(sbuf \*sb, char \*beg, char \*end, int ex\);
 int ex_edit\(const char \*path, int len\);
-225reg +3220reg p OK vi.h:558:a1 2sc %4?! %@2272sc!224reg void ex_krsset\(char \*kwd, int dir\);
+225reg +3220reg p OK vi.h:558:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg void ex_krsset\(char \*kwd, int dir\);
 void ex_regesc\(sbuf \*sb, char \*beg, char \*end, int ex\);
 int ex_edit\(const char \*path, int len\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> #define ex_print\(line, ft\) \{ RST\(2, ex_cprint\(line, ft, -1, 0, 0, 1\)\); }
 void ex_init\(char \*\*files, int n\);
@@ -2109,10 +2151,11 @@ extern int vi_lncol;
 /\* filesystem \*/
 223reg extern rset \*fsincl;
 224reg void dir_calc\(char \*path\);
-225reg +3220reg p OK vi.h:621:a1 2sc %2?! %@2272sc!224reg void dir_calc\(char \*path\);
+225reg +3220reg p OK vi.h:621:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg void dir_calc\(char \*path\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> extern int vi_hidch;
 extern int vi_lncol;

@@ -23,10 +23,10 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: ren.c uc.c vi.c vi.h
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
-$//224??225reg+ -01???226reg %f> (^|(?>^
+$//224??225reg+ -01???226reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
 //222??225reg+ -1??!s/[^
@@ -44,10 +44,11 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 223reg 	} else
 		for \(n = 0; \(l = uc_len\(ss\)\); n\+\+\)
 224reg 			ss \+= l;
-225reg +3220reg p OK ren.c:113:a1 2sc %2?! %@2272sc!224reg 			ss \+= l;
+225reg +3220reg p OK ren.c:113:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg 			ss \+= l;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		rstate->holelen = uc_len\(ss\);
 		memcpy\(rstate->nulhole, ss, rstate->holelen\);
@@ -84,7 +85,8 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 223reg xs/x//223224reg 	unsigned int b = n \+ 1, c = 2, i;
 	int cpos = 0, wid, \*col;
 	int \*pos = emalloc\(\(b \* 2 \* sizeof\(pos\[0]\)\) \+ b \* sizeof\(char\*\)\);
-225reg +0220reg p OK ren.c:115:a1 2sc %4?! %@2272sc!224reg 	unsigned int b = n \+ 1, c = 2, i;
+225reg +0220reg p OK ren.c:115:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	unsigned int b = n \+ 1, c = 2, i;
 	int cpos = 0, wid, \*col;
 	int \*pos = emalloc\(\(b \* 2 \* sizeof\(pos\[0]\)\) \+ b \* sizeof\(char\*\)\);
 1??!225reg +0-1s/[^
@@ -147,12 +149,13 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 223reg xs/x//223224reg 	for \(; \(l = uc_len\(s\)\); n\+\+\)
 		s \+= l;
 	return n;
-225reg +2220reg p OK uc.c:24:a1 2sc %4?! %@2272sc!224reg 	for \(; \(l = uc_len\(s\)\); n\+\+\)
+225reg +2220reg p OK uc.c:24:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	for \(; \(l = uc_len\(s\)\); n\+\+\)
 		s \+= l;
 	return n;
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> int uc_slen\(char \*s\).*?
 \{.*?
@@ -203,7 +206,7 @@ char \*uc_beg\(char \*beg, char \*s\)
 222reg xs/x//222223reg xs/x//223224reg #include <ctype\.h>
 #include <fcntl\.h>
 #include <stdio\.h>
-225reg +0220reg p OK vi.c:0:a1 2sc %1?! %@2271??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+225reg +0220reg p OK vi.c:0:a1 2sc %?! %@2271??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!219reg vi.c:02sc %? %@2132sc!0?
 '\''1-1i #ifdef __SSE2__
 #include <stdint.h>
@@ -216,12 +219,13 @@ static int dstrlen\(const char \*s, char delim\)
 223reg xs/x//223224reg 	register const char \*i;
 	for \(i=s; \*i && \*i != delim; \+\+i\);
 	return i-s;
-225reg +2220reg p OK vi.h:42:a1 2sc %4?! %@2272sc!224reg 	register const char \*i;
+225reg +2220reg p OK vi.h:42:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	register const char \*i;
 	for \(i=s; \*i && \*i != delim; \+\+i\);
 	return i-s;
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> .*?
 static int dstrlen\(const char \*s, char delim\).*?
@@ -246,12 +250,13 @@ static int dstrlen\(const char \*s, char delim\).*?
 223reg xs/x//223224reg }
 
 static char \*itoa\(int n, char s\[]\)
-225reg +2220reg p OK vi.h:45:a1 2sc %4?! %@2272sc!224reg }
+225reg +2220reg p OK vi.h:45:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg }
 
 static char \*itoa\(int n, char s\[]\)
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	register const char \*i;.*?
 	for \(i=s; \*i && \*i != delim; \+\+i\);.*?

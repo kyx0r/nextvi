@@ -22,10 +22,10 @@ fi
 ( : > /tmp/p2vi.$$.d ) 2>/dev/null && P2VIF=/tmp/p2vi.$$ || P2VIF=./p2vi.$$
 trap 'rm -f "$P2VIF".*' EXIT
 
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
-$//224??225reg+ -01???226reg %f> (^|(?>^
+$//224??225reg+ -01???226reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
 //222??225reg+ -1??!s/[^
@@ -51,12 +51,13 @@ const int conf_hlrev = SYN_BGMK\(8\);
 223reg xs/x//223224reg /\* right-to-left characters \*/
 #define CR2L		"ء-يپچژکگی‌-‍؛،»«؟ً-ْٔ"
 /\* neutral characters \*/
-225reg +2220reg p OK conf.c:334:a1 2sc %4?! %@2272sc!224reg /\* right-to-left characters \*/
+225reg +2220reg p OK conf.c:334:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg /\* right-to-left characters \*/
 #define CR2L		"ء-يپچژکگی‌-‍؛،»«؟ً-ْٔ"
 /\* neutral characters \*/
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 m 01;0grp 1%f> /\* ids of optional hls, reset and reloaded on filetype change \*/
 const int hlopts\[] = \{1, 2};
@@ -84,12 +85,13 @@ const int conf_hlmatc = RE1 | SYN_BGMK(8);
 223reg xs/x//223224reg 		case TK_CTL\('\''h'\''\):
 			c = 127;
 		case 127:
-225reg +2220reg p OK led.c:507:a1 2sc %4?! %@2272sc!224reg 		case TK_CTL\('\''h'\''\):
+225reg +2220reg p OK led.c:507:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 		case TK_CTL\('\''h'\''\):
 			c = 127;
 		case 127:
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 		c = term_read\(TK_CTL\('\''l'\''\)\);.*?
 		noredraw:.*?
@@ -114,12 +116,13 @@ const int conf_hlmatc = RE1 | SYN_BGMK(8);
 223reg xs/x//223224reg 			if \(\(cs = led_read\(kmap, c\)\)\)
 				sbuf_str\(sb, cs\)
 		}
-225reg +2220reg p OK led.c:717:a1 2sc %4?! %@2272sc!224reg 			if \(\(cs = led_read\(kmap, c\)\)\)
+225reg +2220reg p OK led.c:717:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 			if \(\(cs = led_read\(kmap, c\)\)\)
 				sbuf_str\(sb, cs\)
 		}
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 		default:.*?
 			if \(c == '\''\\n'\'' \|\| TK_INT\(c\)\).*?
@@ -151,11 +154,12 @@ const int conf_hlmatc = RE1 | SYN_BGMK(8);
 
 223reg xs/x//223224reg static int vi_search\(int cmd, int cnt, int \*row, int \*off, int msg\)
 \{
-225reg +2220reg p OK vi.c:264:a1 2sc %3?! %@2272sc!224reg static int vi_search\(int cmd, int cnt, int \*row, int \*off, int msg\)
+225reg +2220reg p OK vi.c:264:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
+2sc!224reg static int vi_search\(int cmd, int cnt, int \*row, int \*off, int msg\)
 \{
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 m 01;0grp 1%f> 	ren_state \*r = ren_position\(ln\);
 	if \(col >= r->cmax\)
@@ -175,11 +179,12 @@ const int conf_hlmatc = RE1 | SYN_BGMK(8);
 223reg 	int i, dir, ret;
 224reg 	char vi_msg\[512];
 	if \(cmd == '\''/'\'' \|\| cmd == '\''\?'\''\) \{
-225reg +2220reg p OK vi.c:267:a1 2sc %3?! %@2272sc!224reg 	char vi_msg\[512];
+225reg +2220reg p OK vi.c:267:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??2?! %@2270?
+2sc!224reg 	char vi_msg\[512];
 	if \(cmd == '\''/'\'' \|\| cmd == '\''\?'\''\) \{
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> static int vi_search\(int cmd, int cnt, int \*row, int \*off, int msg\)
 \{4??0?
@@ -217,12 +222,13 @@ const int conf_hlmatc = RE1 | SYN_BGMK(8);
 224reg 		vi_drawmsg_mpt\(kw\)
 		if \(!ret\) \{
 			free\(kw\);
-225reg +2220reg p OK vi.c:270:a1 2sc %4?! %@2272sc!224reg 		vi_drawmsg_mpt\(kw\)
+225reg +2220reg p OK vi.c:270:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		vi_drawmsg_mpt\(kw\)
 		if \(!ret\) \{
 			free\(kw\);
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!5?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??5?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	char vi_msg\[512];
 	if \(cmd == '\''/'\'' \|\| cmd == '\''\?'\''\) \{4??0?
@@ -263,12 +269,13 @@ const int conf_hlmatc = RE1 | SYN_BGMK(8);
 224reg 		if \(lbuf_search\(xb, xkwdrs, dir, 0, lbuf_len\(xb\),
 				msg \? dir : -1, 1, row, off\)\) \{
 			if \(msg\) \{
-225reg +3220reg p OK vi.c:288:a1 2sc %4?! %@2272sc!224reg 		if \(lbuf_search\(xb, xkwdrs, dir, 0, lbuf_len\(xb\),
+225reg +3220reg p OK vi.c:288:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		if \(lbuf_search\(xb, xkwdrs, dir, 0, lbuf_len\(xb\),
 				msg \? dir : -1, 1, row, off\)\) \{
 			if \(msg\) \{
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		return 1;
 	}
@@ -433,12 +440,13 @@ extern const int conf_hlrev;
 223reg xs/x//223224reg char \*\*conf_kmap\(int id\);
 int conf_kmapfind\(char \*name\);
 char \*conf_digraph\(int c1, int c2\);
-225reg +2220reg p OK vi.h:611:a1 2sc %4?! %@2272sc!224reg char \*\*conf_kmap\(int id\);
+225reg +2220reg p OK vi.h:611:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg char \*\*conf_kmap\(int id\);
 int conf_kmapfind\(char \*name\);
 char \*conf_digraph\(int c1, int c2\);
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> extern struct placeholder \*ph;.*?
 extern int phlen;.*?
@@ -469,12 +477,13 @@ static void vi_isearchhl\(sbuf \*sb\)
 224reg 	int cnt\[xrows], ola\[3];
 	int row, off, beg, end, flg, i, n;
 	char \*s;
-225reg +3220reg p OK vi.c:270:a1 2sc %4?! %@2272sc!224reg 	int cnt\[xrows], ola\[3];
+225reg +3220reg p OK vi.c:270:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	int cnt\[xrows], ola\[3];
 	int row, off, beg, end, flg, i, n;
 	char \*s;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f>    the triples are staged in sb, one led_ext extension per row \*/
 static void vi_isearchhl\(sbuf \*sb\)
@@ -492,12 +501,13 @@ static void vi_isearchhl\(sbuf \*sb\)
 224reg 			flg \|= REG_NOTBOL;
 			beg = offs\[xgrp], end = offs\[xgrp \+ 1];
 			if \(beg < 0\) \{
-225reg +3220reg p OK vi.c:279:a1 2sc %4?! %@2272sc!224reg 			flg \|= REG_NOTBOL;
+225reg +3220reg p OK vi.c:279:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 			flg \|= REG_NOTBOL;
 			beg = offs\[xgrp], end = offs\[xgrp \+ 1];
 			if \(beg < 0\) \{
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		off = 0;
 		flg = REG_NEWLINE;
@@ -515,12 +525,13 @@ static void vi_isearchhl\(sbuf \*sb\)
 224reg 				found = !lbuf_search\(xb, xkwdrs, sdir, 0, lbuf_len\(xb\),
 						sdir, 1, &row, &off\);
 				if \(found\)
-225reg +3220reg p OK vi.c:347:a1 2sc %4?! %@2272sc!224reg 				found = !lbuf_search\(xb, xkwdrs, sdir, 0, lbuf_len\(xb\),
+225reg +3220reg p OK vi.c:347:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 				found = !lbuf_search\(xb, xkwdrs, sdir, 0, lbuf_len\(xb\),
 						sdir, 1, &row, &off\);
 				if \(found\)
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		if \(sb->s_n > \*mlen\) \{
 			row = srow, off = soff;
@@ -538,12 +549,13 @@ static void vi_isearchhl\(sbuf \*sb\)
 224reg 		xkwdrs = NULL;
 	}
 	free\(okwd\);
-225reg +3220reg p OK vi.c:372:a1 2sc %4?! %@2272sc!224reg 		xkwdrs = NULL;
+225reg +3220reg p OK vi.c:372:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		xkwdrs = NULL;
 	}
 	free\(okwd\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	} else if \(okwd\)	/\* the preview must not alter the last keyword \*/
 		ex_krsset\(okwd, \*ret \? dir : odir \* 2\);
@@ -570,12 +582,13 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 224reg 		s = lbuf_get\(xb, row\);
 		off = 0;
 		flg = REG_NEWLINE;
-225reg +3220reg p OK vi.c:354:a1 2sc %4?! %@2272sc!224reg 		s = lbuf_get\(xb, row\);
+225reg +3220reg p OK vi.c:354:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		s = lbuf_get\(xb, row\);
 		off = 0;
 		flg = REG_NEWLINE;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	int cnt\[xrows], ola\[3];
 	int row, off, beg, end, flg, i, n;
@@ -595,13 +608,14 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 			}
 		}
 		term_record = 1;
-225reg +3220reg p OK vi.c:432:a1 2sc %5?! %@2272sc!224reg 				vi_isearchhl\(hsb\);
+225reg +3220reg p OK vi.c:432:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??4?! %@2270?
+2sc!224reg 				vi_isearchhl\(hsb\);
 			}
 		}
 		term_record = 1;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!7?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??7?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 						sdir, 1, &row, &off\);
 				if \(found\)
@@ -620,12 +634,13 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 224reg 		term_commit\(\);
 		drawn = 1;
 	}
-225reg +4220reg p OK vi.c:438:a1 2sc %4?! %@2272sc!224reg 		term_commit\(\);
+225reg +4220reg p OK vi.c:438:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		term_commit\(\);
 		drawn = 1;
 	}
 1??!225reg +4-1s/[^
 ]*
-//2222sc %1??!7?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??7?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 			}
 		}

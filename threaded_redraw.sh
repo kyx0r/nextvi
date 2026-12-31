@@ -23,10 +23,10 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: cbuild.sh ren.c term.c vi.c vi.h
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
-$//224??225reg+ -01???226reg %f> (^|(?>^
+$//224??225reg+ -01???226reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
 //222??225reg+ -1??!s/[^
@@ -44,12 +44,13 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 223reg xs/x//223224reg -Wno-missing-field-initializers \\
 -Wno-unused-parameter \\
 -Wno-unused-result \\
-225reg +2220reg p OK cbuild.sh:45:a1 2sc %4?! %@2272sc!224reg -Wno-missing-field-initializers \\
+225reg +2220reg p OK cbuild.sh:45:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg -Wno-missing-field-initializers \\
 -Wno-unused-parameter \\
 -Wno-unused-result \\
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> CFLAGS="\\.*?
 -pedantic -Wall -Wextra \\.*?
@@ -76,10 +77,11 @@ esac9??0?
 223reg /\* 0 = current line, 1 = all other lines,
 2 = aux rendering \(never lbuf backed by construction\) \*/
 224reg ren_state rstates\[3];
-225reg +3220reg p OK ren.c:88:a1 2sc %2?! %@2272sc!224reg ren_state rstates\[3];
+225reg +3220reg p OK ren.c:88:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg ren_state rstates\[3];
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	return uc_wid\(c\);
 }
@@ -118,12 +120,13 @@ esac9??0?
 224reg 
 /\* specify the screen position of the characters in s \*/
 ren_state \*ren_position\(char \*s\)
-225reg +1220reg p OK ren.c:91:a1 2sc %4?! %@2272sc!224reg 
+225reg +1220reg p OK ren.c:91:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 
 /\* specify the screen position of the characters in s \*/
 ren_state \*ren_position\(char \*s\)
 1??!225reg +1-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 ;0fr.,$f> ^ren_state rstates\[3];$4??0?
 4??+1m 21??220reg p OK ren.c:91:a42sc %? %@2152sc!fr 981qfr 980?
@@ -163,12 +166,13 @@ r.n...a...\*.e._...iti.n.........6??0?
 223reg xs/x//223224reg 	if \(ticmd_pos < sizeof\(ticmd\)\)
 		ticmd\[ticmd_pos\+\+] = tibuf\[tibuf_pos];
 	return tibuf\[tibuf_pos\+\+];
-225reg +2220reg p OK term.c:178:a1 2sc %4?! %@2272sc!224reg 	if \(ticmd_pos < sizeof\(ticmd\)\)
+225reg +2220reg p OK term.c:178:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	if \(ticmd_pos < sizeof\(ticmd\)\)
 		ticmd\[ticmd_pos\+\+] = tibuf\[tibuf_pos];
 	return tibuf\[tibuf_pos\+\+];
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 		tibuf_cnt = 1;.*?
 		tibuf_pos = 0;.*?
@@ -195,12 +199,13 @@ char \*term_att\(int att\)
 223reg xs/x//223224reg #include "vi\.h"
 #include "conf\.c"
 #include "ex\.c"
-225reg +2220reg p OK vi.c:15:a1 2sc %4?! %@2272sc!224reg #include "vi\.h"
+225reg +2220reg p OK vi.c:15:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg #include "vi\.h"
 #include "conf\.c"
 #include "ex\.c"
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> #include <sys/stat\.h>.*?
 #include <sys/ioctl\.h>.*?
@@ -225,12 +230,13 @@ char \*term_att\(int att\)
 223reg xs/x//223224reg int vi_hidch;			/\* show hidden chars \*/
 int vi_lncol;			/\* line numbers cursor offset \*/
 static int vi_lnnum;		/\* line numbers \*/
-225reg +2220reg p OK vi.c:25:a1 2sc %4?! %@2272sc!224reg int vi_hidch;			/\* show hidden chars \*/
+225reg +2220reg p OK vi.c:25:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg int vi_hidch;			/\* show hidden chars \*/
 int vi_lncol;			/\* line numbers cursor offset \*/
 static int vi_lnnum;		/\* line numbers \*/
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 m 01;0grp 1%f> #include "led\.c"
 #include "regex\.c"
@@ -252,12 +258,13 @@ static int vi_wsel = 1;9??0?
 224reg 	if \(!s\)
 		s = row \? ch : ch\+1;
 	else if \(lnnum && xled\) \{
-225reg +3220reg p OK vi.c:129:a1 2sc %4?! %@2272sc!224reg 	if \(!s\)
+225reg +3220reg p OK vi.c:129:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	if \(!s\)
 		s = row \? ch : ch\+1;
 	else if \(lnnum && xled\) \{
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	}
 	s = lbuf_get\(xb, row\);
@@ -302,7 +309,8 @@ static void vc_status\(int type\)
 	int l, col;
 	unsigned int cp;
 	char cbuf\[8] = "", vi_msg\[512], \*c;
-225reg +2220reg p OK vi.c:455:a1 2sc %7?! %@2272sc!224reg 
+225reg +2220reg p OK vi.c:455:a1 2sc %?! %@2271??!f> %@222%@223??6?! %@2270?
+2sc!224reg 
 static void vc_status\(int type\)
 \{
 	int l, col;
@@ -338,12 +346,13 @@ static void vc_status\(int type\)
 223reg xs/x//223224reg 	col = vi_off2col\(xb, xrow, xoff\);
 	col = ren_cursor\(lbuf_get\(xb, xrow\), col\) \+ 1;
 	if \(type && lbuf_get\(xb, xrow\)\) \{
-225reg +5220reg p OK vi.c:461:a1 2sc %4?! %@2272sc!224reg 	col = vi_off2col\(xb, xrow, xoff\);
+225reg +5220reg p OK vi.c:461:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	col = vi_off2col\(xb, xrow, xoff\);
 	col = ren_cursor\(lbuf_get\(xb, xrow\), col\) \+ 1;
 	if \(type && lbuf_get\(xb, xrow\)\) \{
 1??!225reg +5-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??6?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	int l, col;
 	unsigned int cp;
@@ -372,12 +381,13 @@ static void vc_status\(int type\)
 223reg xs/x//223224reg 	vi_drawmsg_mpt\(vi_msg\)
 }
 
-225reg +2220reg p OK vi.c:478:a1 2sc %4?! %@2272sc!224reg 	vi_drawmsg_mpt\(vi_msg\)
+225reg +2220reg p OK vi.c:478:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	vi_drawmsg_mpt\(vi_msg\)
 }
 
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 			xrow \* 100 / MAX\(1, lbuf_len\(xb\)-1\), xrow\+1, col,.*?
 			istempbuf\(ex_buf\) \? tempbufs - ex_buf - 1 : ex_buf - bufs\);.*?
@@ -403,12 +413,13 @@ static void vc_status\(int type\)
 224reg 		if \(vi_mod & 1 \|\| xleft != oleft
 				\|\| \(vi_lnnum && orow != xrow && !\(vi_lnnum == 2\)\)
 				\|\| \(\*vi_word && orow != xrow\)\)
-225reg +3220reg p OK vi.c:1771:a1 2sc %4?! %@2272sc!224reg 		if \(vi_mod & 1 \|\| xleft != oleft
+225reg +3220reg p OK vi.c:1771:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		if \(vi_mod & 1 \|\| xleft != oleft
 				\|\| \(vi_lnnum && orow != xrow && !\(vi_lnnum == 2\)\)
 				\|\| \(\*vi_word && orow != xrow\)\)
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 				}
 			}
@@ -449,10 +460,11 @@ static void vc_status\(int type\)
 		term_commit\(\);
 223reg 		xb->useq \+= xseq;
 224reg 	}
-225reg +3220reg p OK vi.c:1803:a1 2sc %2?! %@2272sc!224reg 	}
+225reg +3220reg p OK vi.c:1803:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg 	}
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		}
 		term_pos\(xrow - xtop, n \+ vi_lncol\);
@@ -492,10 +504,11 @@ static void vc_status\(int type\)
 		else
 			term_kill\(\);
 224reg 	}
-225reg +1220reg p OK vi.c:1805:a1 2sc %2?! %@2272sc!224reg 	}
+225reg +1220reg p OK vi.c:1805:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg 	}
 1??!225reg +1-1s/[^
 ]*
-//2222sc %1??!2?! %@2261??.%@225m 91??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??2?! %@2261??.%@225m 91??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 ;0fr.,$f> ^	}$4??0?
 4??+1m 91??220reg p OK vi.c:1805:a42sc %? %@2152sc!fr 981qfr 980?
@@ -528,7 +541,8 @@ static void vc_status\(int type\)
 223reg xs/x//223224reg }
 
 static void sighandler\(int signo\)
-225reg +0220reg p OK vi.c:1811:a1 2sc %4?! %@2272sc!224reg }
+225reg +0220reg p OK vi.c:1811:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg }
 
 static void sighandler\(int signo\)
 1??!225reg +0-1s/[^
@@ -685,12 +699,13 @@ extern ren_state rstates\[3];
 224reg #define RST\(n, func\) \{ rstate = rstates\+n; rstate->s = NULL; func; rstate -= n; }
 #define RST_NULL\(\.\.\.\) \{ \\
 	int i_\[] = \{__VA_ARGS__}; \\
-225reg +3220reg p OK vi.h:253:a1 2sc %4?! %@2272sc!224reg #define RST\(n, func\) \{ rstate = rstates\+n; rstate->s = NULL; func; rstate -= n; }
+225reg +3220reg p OK vi.h:253:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg #define RST\(n, func\) \{ rstate = rstates\+n; rstate->s = NULL; func; rstate -= n; }
 #define RST_NULL\(\.\.\.\) \{ \\
 	int i_\[] = \{__VA_ARGS__}; \\
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	char nulhole\[4];
 } ren_state;
@@ -732,12 +747,13 @@ void vi\(int init\);
 223reg xs/x//223224reg extern int vi_hidch;
 extern int vi_lncol;
 /\* filesystem \*/
-225reg +2220reg p OK vi.h:617:a1 2sc %4?! %@2272sc!224reg extern int vi_hidch;
+225reg +2220reg p OK vi.h:617:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg extern int vi_hidch;
 extern int vi_lncol;
 /\* filesystem \*/
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> .*?
 /\* vi\.c: main \*/.*?

@@ -23,10 +23,10 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: ex.c vi.c vi.h
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
-$//224??225reg+ -01???226reg %f> (^|(?>^
+$//224??225reg+ -01???226reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
 //222??225reg+ -1??!s/[^
@@ -45,12 +45,13 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 224reg \{
 	xbufsalloc = MAX\(n, xbufsalloc\);
 	ec_setbufsmax\(NULL, NULL, ""\);
-225reg +3220reg p OK ex.c:1992:a1 2sc %4?! %@2272sc!224reg \{
+225reg +3220reg p OK ex.c:1992:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg \{
 	xbufsalloc = MAX\(n, xbufsalloc\);
 	ec_setbufsmax\(NULL, NULL, ""\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	xgrec--;
 }
@@ -91,10 +92,11 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 	if \(\(s = getenv\("EXINIT"\)\) && \*s\)
 		ex_command\(s\)
 223reg xs/x//223224reg }
-225reg +2220reg p OK ex.c:2004:a1 2sc %2?! %@2272sc!224reg }
+225reg +2220reg p OK ex.c:2004:a1 2sc %2?! %@2270?
+2sc!224reg }
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	xvis &= ~4;.*?
 	if \(\(s = getenv\("EXINIT"\)\) && \*s\).*?
@@ -112,12 +114,13 @@ int main\(int argc, char \*argv\[]\)
 224reg 	setup_signals\(\);
 	dir_init\(\);
 	syn_init\(\);
-225reg +3220reg p OK vi.c:1829:a1 2sc %4?! %@2272sc!224reg 	setup_signals\(\);
+225reg +3220reg p OK vi.c:1829:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	setup_signals\(\);
 	dir_init\(\);
 	syn_init\(\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 
 int main\(int argc, char \*argv\[]\)
@@ -158,10 +161,11 @@ int main\(int argc, char \*argv\[]\).*?
 				xvis = 0;
 223reg 			else \{
 224reg 				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);
-225reg +3220reg p OK vi.c:1852:a1 2sc %2?! %@2272sc!224reg 				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);
+225reg +3220reg p OK vi.c:1852:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg 				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 				xvis \|= 8;
 			else if \(argv\[i]\[j] == '\''v'\''\)
@@ -198,12 +202,13 @@ int main\(int argc, char \*argv\[]\).*?
 224reg 				return EXIT_FAILURE;
 			}
 		}
-225reg +1220reg p OK vi.c:1854:a1 2sc %4?! %@2272sc!224reg 				return EXIT_FAILURE;
+225reg +1220reg p OK vi.c:1854:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 				return EXIT_FAILURE;
 			}
 		}
 1??!225reg +1-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 ;0fr.,$f> ^				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);$4??0?
 4??+1m 31??220reg p OK vi.c:1854:a42sc %? %@2152sc!fr 981qfr 980?
@@ -240,12 +245,13 @@ int main\(int argc, char \*argv\[]\).*?
 224reg 	if \(xvis & 2\)
 		ex\(\);
 	else
-225reg +3220reg p OK vi.c:1864:a1 2sc %4?! %@2272sc!224reg 	if \(xvis & 2\)
+225reg +3220reg p OK vi.c:1864:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	if \(xvis & 2\)
 		ex\(\);
 	else
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		term_init\(\);
 	if \(xvis & 8\)
@@ -306,12 +312,13 @@ int main\(int argc, char \*argv\[]\).*?
 224reg void ex_bufpostfix\(struct buf \*p, int clear\);
 int ex_krs\(rset \*\*krs, int \*dir\);
 void ex_krsset\(char \*kwd, int dir\);
-225reg +3220reg p OK vi.h:556:a1 2sc %4?! %@2272sc!224reg void ex_bufpostfix\(struct buf \*p, int clear\);
+225reg +3220reg p OK vi.h:556:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg void ex_bufpostfix\(struct buf \*p, int clear\);
 int ex_krs\(rset \*\*krs, int \*dir\);
 void ex_krsset\(char \*kwd, int dir\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> void ex_cprint\(char \*line, char \*ft, int r, int c, int left, int flg\);
 #define ex_cprint2\(line, ft, r, c, left, flg\) \{ RST\(2, ex_cprint\(line, ft, r, c, left, flg\)\); }

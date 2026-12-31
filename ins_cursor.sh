@@ -23,10 +23,10 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: conf.c led.c vi.h
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
-$//224??225reg+ -01???226reg %f> (^|(?>^
+$//224??225reg+ -01???226reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
 //222??225reg+ -1??!s/[^
@@ -44,12 +44,13 @@ const int conf_hlrev = SYN_BGMK\(8\);
 223reg xs/x//223224reg /\* right-to-left characters \*/
 #define CR2L		"ء-يپچژکگی‌-‍؛،»«؟ً-ْٔ"
 /\* neutral characters \*/
-225reg +2220reg p OK conf.c:334:a1 2sc %4?! %@2272sc!224reg /\* right-to-left characters \*/
+225reg +2220reg p OK conf.c:334:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg /\* right-to-left characters \*/
 #define CR2L		"ء-يپچژکگی‌-‍؛،»«؟ً-ْٔ"
 /\* neutral characters \*/
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 m 01;0grp 1%f> /\* ids of optional hls, reset and reloaded on filetype change \*/
 const int hlopts\[] = \{1, 2};
@@ -75,10 +76,11 @@ char conf_curnorm[] = "\x1b[2 q";	/* normal mode: block */
 223reg 			term_suspend\(\);
 			if \(ai_max >= 0\)
 224reg 				led_redraw\(sb->s, 0, orow, crow, ctop, flg\);
-225reg +3220reg p OK led.c:588:a1 2sc %2?! %@2272sc!224reg 				led_redraw\(sb->s, 0, orow, crow, ctop, flg\);
+225reg +3220reg p OK led.c:588:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg 				led_redraw\(sb->s, 0, orow, crow, ctop, flg\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 			}
 			goto redo_suggest;
@@ -115,7 +117,8 @@ char conf_curnorm[] = "\x1b[2 q";	/* normal mode: block */
 223reg xs/x//223224reg 			continue;
 		case TK_CTL\('\''x'\''\):
 			is->sug_pt = is->sug_pt == len \? -1 : len;
-225reg +0220reg p OK led.c:590:a1 2sc %4?! %@2272sc!224reg 			continue;
+225reg +0220reg p OK led.c:590:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 			continue;
 		case TK_CTL\('\''x'\''\):
 			is->sug_pt = is->sug_pt == len \? -1 : len;
 1??!225reg +0-1s/[^
@@ -143,7 +146,8 @@ char conf_curnorm[] = "\x1b[2 q";	/* normal mode: block */
 			preserve\(int, ftidx,\)
 			led_modeswap\(\);
 			restore\(ftidx\)
-225reg +2220reg p OK led.c:699:a1 2sc %6?! %@2272sc!224reg 			preserve\(struct buf\*, ex_buf,\)
+225reg +2220reg p OK led.c:699:a1 2sc %?! %@2271??!f> %@222%@223??5?! %@2270?
+2sc!224reg 			preserve\(struct buf\*, ex_buf,\)
 			int bidx = istempbuf\(ex_buf\) \? -1 : ex_buf - bufs;
 			preserve\(int, ftidx,\)
 			led_modeswap\(\);
@@ -177,12 +181,13 @@ char conf_curnorm[] = "\x1b[2 q";	/* normal mode: block */
 223reg xs/x//223224reg 			if \(bidx < 0\) \{
 				if \(ex_buf == tmpex_buf\)
 					continue;
-225reg +4220reg p OK led.c:704:a1 2sc %4?! %@2272sc!224reg 			if \(bidx < 0\) \{
+225reg +4220reg p OK led.c:704:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 			if \(bidx < 0\) \{
 				if \(ex_buf == tmpex_buf\)
 					continue;
 1??!225reg +4-1s/[^
 ]*
-//2222sc %1??!5?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??5?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 			preserve\(int, ftidx,\)
 			led_modeswap\(\);
@@ -213,7 +218,8 @@ char conf_curnorm[] = "\x1b[2 q";	/* normal mode: block */
 		key = led_line\(sb, sb->s_n, ps, &post, postn, &postref,
 			ai_max, &xoff, &xkmap, &is, row, crow, ctop, flg\);
 		if \(key != '\''\\n'\''\) \{
-225reg +2220reg p OK led.c:764:a1 2sc %6?! %@2272sc!224reg 	while \(1\) \{
+225reg +2220reg p OK led.c:764:a1 2sc %?! %@2271??!f> %@222%@223??5?! %@2270?
+2sc!224reg 	while \(1\) \{
 		ins_init\(is\)
 		key = led_line\(sb, sb->s_n, ps, &post, postn, &postref,
 			ai_max, &xoff, &xkmap, &is, row, crow, ctop, flg\);
@@ -247,12 +253,13 @@ char conf_curnorm[] = "\x1b[2 q";	/* normal mode: block */
 223reg xs/x//223224reg 			\*pren = sb->s_n;
 			if \(!xled\) \{
 				xoff = uc_slen\(sb->s\+ps\);
-225reg +4220reg p OK led.c:769:a1 2sc %4?! %@2272sc!224reg 			\*pren = sb->s_n;
+225reg +4220reg p OK led.c:769:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 			\*pren = sb->s_n;
 			if \(!xled\) \{
 				xoff = uc_slen\(sb->s\+ps\);
 1??!225reg +4-1s/[^
 ]*
-//2222sc %1??!5?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??5?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		key = led_line\(sb, sb->s_n, ps, &post, postn, &postref,
 			ai_max, &xoff, &xkmap, &is, row, crow, ctop, flg\);
@@ -299,12 +306,13 @@ extern const int conf_hlrev;
 223reg xs/x//223224reg char \*\*conf_kmap\(int id\);
 int conf_kmapfind\(char \*name\);
 char \*conf_digraph\(int c1, int c2\);
-225reg +2220reg p OK vi.h:611:a1 2sc %4?! %@2272sc!224reg char \*\*conf_kmap\(int id\);
+225reg +2220reg p OK vi.h:611:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg char \*\*conf_kmap\(int id\);
 int conf_kmapfind\(char \*name\);
 char \*conf_digraph\(int c1, int c2\);
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> extern struct placeholder \*ph;.*?
 extern int phlen;.*?

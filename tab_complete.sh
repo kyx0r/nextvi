@@ -22,10 +22,10 @@ fi
 ( : > /tmp/p2vi.$$.d ) 2>/dev/null && P2VIF=/tmp/p2vi.$$ || P2VIF=./p2vi.$$
 trap 'rm -f "$P2VIF".*' EXIT
 
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
-$//224??225reg+ -01???226reg %f> (^|(?>^
+$//224??225reg+ -01???226reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
 //222??225reg+ -1??!s/[^
@@ -56,12 +56,13 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 224reg \|\[@&!dj]\|m!\?\|=\\\\\?\{0,1}\|\\\\\?~\|\\\\\?\{1,2}\[\?!]\?\|b\[psx]\?\|p\[uh]\?\|ac\|e\[f!]\?!\?\|f\[-\+><tdp]\?\|inc\|i\|sc!\?\|\\
 \(\?:g!\?\|s\)\[ \\t]\?\(\.\)\?\|q!\?\|reg\?\\\\\+\?\|rd\?\|w\(\?:q!\|\[q!]\)\?\|u\[czbd]\|x!\?\|ya\[!\+]\?\|cm!\?\|cd\?\)\?",
 		A\(BL1 \| SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1\)},
-225reg +3220reg p OK conf.c:300:a1 2sc %4?! %@2272sc!224reg \|\[@&!dj]\|m!\?\|=\\\\\?\{0,1}\|\\\\\?~\|\\\\\?\{1,2}\[\?!]\?\|b\[psx]\?\|p\[uh]\?\|ac\|e\[f!]\?!\?\|f\[-\+><tdp]\?\|inc\|i\|sc!\?\|\\
+225reg +3220reg p OK conf.c:300:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg \|\[@&!dj]\|m!\?\|=\\\\\?\{0,1}\|\\\\\?~\|\\\\\?\{1,2}\[\?!]\?\|b\[psx]\?\|p\[uh]\?\|ac\|e\[f!]\?!\?\|f\[-\+><tdp]\?\|inc\|i\|sc!\?\|\\
 \(\?:g!\?\|s\)\[ \\t]\?\(\.\)\?\|q!\?\|reg\?\\\\\+\?\|rd\?\|w\(\?:q!\|\[q!]\)\?\|u\[czbd]\|x!\?\|ya\[!\+]\?\|cm!\?\|cd\?\)\?",
 		A\(BL1 \| SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1\)},
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> \(\?:'\''\[0-9]\+\)\|\(\[\.%\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\[0-9]\+\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\)\[ \\t]\*\\
 \(\?:\(\[,;]#\?\)\[ \\t]\*\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\
@@ -104,12 +105,13 @@ int xpac;			/\* print autocomplete options \*/
 223reg xs/x//223224reg int xmpt;			/\* whether to prompt after printing > 1 lines in vi \*/
 int xpr;			/\* ex_cprint register \*/
 int xlim = -1;			/\* rendering cutoff for non cursor lines \*/
-225reg +2220reg p OK ex.c:17:a1 2sc %4?! %@2272sc!224reg int xmpt;			/\* whether to prompt after printing > 1 lines in vi \*/
+225reg +2220reg p OK ex.c:17:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg int xmpt;			/\* whether to prompt after printing > 1 lines in vi \*/
 int xpr;			/\* ex_cprint register \*/
 int xlim = -1;			/\* rendering cutoff for non cursor lines \*/
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> int xish;			/\* interactive shell \*/.*?
 int xgrp;			/\* regex search group \*/.*?
@@ -135,12 +137,13 @@ EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\)
 224reg 
 _EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 1, 2\) return NULL;\)
 _EO\(td, xtd = \*arg \? eo_val\(arg\) : !xtd; RST_NULL\(0, 1\) return NULL;\)
-225reg +3220reg p OK ex.c:1709:a1 2sc %4?! %@2272sc!224reg 
+225reg +3220reg p OK ex.c:1709:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 
 _EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 1, 2\) return NULL;\)
 _EO\(td, xtd = \*arg \? eo_val\(arg\) : !xtd; RST_NULL\(0, 1\) return NULL;\)
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 
 EO\(pac\) EO\(pr\) EO\(ai\) EO\(err\) EO\(fr\) EO\(ish\) EO\(ic\) EO\(mpt\)
@@ -182,12 +185,13 @@ EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\).*?
 223reg xs/x//223224reg 	EO\(order\),
 	EO\(hll\),
 	EO\(hlw\),
-225reg +2220reg p OK ex.c:1822:a1 2sc %4?! %@2272sc!224reg 	EO\(order\),
+225reg +2220reg p OK ex.c:1822:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	EO\(order\),
 	EO\(hll\),
 	EO\(hlw\),
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 	\{"j", ec_join},.*?
 	EO\(ts\),.*?
@@ -216,12 +220,13 @@ static sbuf \*acsb;
 223reg xs/x//223224reg static sbuf \*extsb;
 
 static int search\(const char \*pattern, int l\)
-225reg +1220reg p OK led.c:2:a1 2sc %4?! %@2272sc!224reg static sbuf \*extsb;
+225reg +1220reg p OK led.c:2:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg static sbuf \*extsb;
 
 static int search\(const char \*pattern, int l\)
 1??!225reg +1-1s/[^
 ]*
-//2222sc %1??!2?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??2?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> static sbuf \*suggestsb;.*?
 (static sbuf \*acsb;)7??0?
@@ -233,12 +238,13 @@ static int search\(const char \*pattern, int l\)
 223reg xs/x//223224reg static void led_printparts\(sbuf \*sb, int pre, int ps,
 	char \*post, int postn, int \*poff\)
 \{
-225reg +2220reg p OK led.c:350:a1 2sc %4?! %@2272sc!224reg static void led_printparts\(sbuf \*sb, int pre, int ps,
+225reg +2220reg p OK led.c:350:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg static void led_printparts\(sbuf \*sb, int pre, int ps,
 	char \*post, int postn, int \*poff\)
 \{
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 m 01;0grp 1%f> 	kind = r > s \? uc_kind\(r\) : 0;
 	while \(r > s && uc_kind\(uc_beg\(s, r - 1\)\) == kind\)
@@ -260,12 +266,13 @@ static int search\(const char \*pattern, int l\)
 224reg \{ \\
 	int ola\[3]; \\
 	led_ext \*la; \\
-225reg +3220reg p OK led.c:427:a1 2sc %4?! %@2272sc!224reg \{ \\
+225reg +3220reg p OK led.c:427:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg \{ \\
 	int ola\[3]; \\
 	led_ext \*la; \\
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	return NULL;
 }
@@ -309,12 +316,13 @@ static int search\(const char \*pattern, int l\)
 224reg 	sbuf_cut\(sb, len\) \\
 	led_extdel\(la\); \\
 	c = term_read\(TK_CTL\('\''l'\''\)\); \\
-225reg +3220reg p OK led.c:438:a1 2sc %4?! %@2272sc!224reg 	sbuf_cut\(sb, len\) \\
+225reg +3220reg p OK led.c:438:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	sbuf_cut\(sb, len\) \\
 	led_extdel\(la\); \\
 	c = term_read\(TK_CTL\('\''l'\''\)\); \\
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	la->usr = ola; \\
 	la->blen = sizeof\(ola\); \\
@@ -356,12 +364,13 @@ static int search\(const char \*pattern, int l\)
 223reg xs/x//223224reg static void led_redraw\(char \*cs, int r, int orow, int crow, int ctop, int flg\)
 \{
 	rstate\+\+;
-225reg +2220reg p OK led.c:445:a1 2sc %4?! %@2272sc!224reg static void led_redraw\(char \*cs, int r, int orow, int crow, int ctop, int flg\)
+225reg +2220reg p OK led.c:445:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg static void led_redraw\(char \*cs, int r, int orow, int crow, int ctop, int flg\)
 \{
 	rstate\+\+;
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 m 01;0grp 1%f> 	led_extdel\(la\); \\
 	c = term_read\(TK_CTL\('\''l'\''\)\); \\
@@ -382,12 +391,13 @@ static int search\(const char \*pattern, int l\)
 223reg xs/x//223224reg 		default:
 			if \(c == '\''\\n'\'' \|\| TK_INT\(c\)\)
 				return c;
-225reg +2220reg p OK led.c:714:a1 2sc %4?! %@2272sc!224reg 		default:
+225reg +2220reg p OK led.c:714:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 		default:
 			if \(c == '\''\\n'\'' \|\| TK_INT\(c\)\)
 				return c;
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 61??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 				exbuf_load\(ex_buf\).*?
 			}.*?
@@ -410,10 +420,11 @@ static int search\(const char \*pattern, int l\)
 		sbuf_free\(acsb\)
 	}
 223reg xs/x//223224reg }
-225reg +2220reg p OK led.c:804:a1 2sc %2?! %@2272sc!224reg }
+225reg +2220reg p OK led.c:804:a1 2sc %2?! %@2270?
+2sc!224reg }
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> 		sbuf_free\(suggestsb\).*?
 		sbuf_free\(acsb\).*?
@@ -557,12 +568,13 @@ extern int xpac;
 223reg xs/x//223224reg extern int xmpt;
 extern int xpr;
 extern int xlim;
-225reg +2220reg p OK vi.h:496:a1 2sc %4?! %@2272sc!224reg extern int xmpt;
+225reg +2220reg p OK vi.h:496:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg extern int xmpt;
 extern int xpr;
 extern int xlim;
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f> extern int xish;.*?
 extern int xgrp;.*?
@@ -589,16 +601,18 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 			}
 			break;
 223reg xs/x//223224reg 		case '\''\\t'\'':
-225reg +2220reg p OK led.c:643:a1 2sc %2?! %@2272sc!224reg 		case '\''\\t'\'':
+225reg +2220reg p OK led.c:643:a1 2sc %2?! %@2270?
+2sc!224reg 		case '\''\\t'\'':
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!219reg led.c:643:r2312sc %? %@2132sc!1??'\''1+1;0??!$;$0?
 222reg 		case '\''\\t'\'':
 223reg xs/x//223224reg 			if \(xet\)
 				for \(int _l = 0; _l < xsw; _l\+\+\)
 					sbuf_chr\(sb, '\'' '\''\)
-225reg +0220reg p OK led.c:644:a1 2sc %4?! %@2272sc!224reg 			if \(xet\)
+225reg +0220reg p OK led.c:644:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 			if \(xet\)
 				for \(int _l = 0; _l < xsw; _l\+\+\)
 					sbuf_chr\(sb, '\'' '\''\)
 1??!225reg +0-1s/[^
@@ -638,12 +652,13 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 224reg 		default:
 			if \(c == '\''\\n'\'' \|\| TK_INT\(c\)\)
 				return c;
-225reg +3220reg p OK led.c:826:a1 2sc %4?! %@2272sc!224reg 		default:
+225reg +3220reg p OK led.c:826:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		default:
 			if \(c == '\''\\n'\'' \|\| TK_INT\(c\)\)
 				return c;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 				exbuf_load\(ex_buf\)
 			}
@@ -696,12 +711,13 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 224reg 		case TK_CTL\('\''h'\''\):
 			c = 127;
 		case 127:
-225reg +3220reg p OK led.c:600:a1 2sc %4?! %@2272sc!224reg 		case TK_CTL\('\''h'\''\):
+225reg +3220reg p OK led.c:600:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		case TK_CTL\('\''h'\''\):
 			c = 127;
 		case 127:
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		c = term_read\(TK_CTL\('\''l'\''\)\);
 		noredraw:
@@ -718,12 +734,13 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 223reg xs/x//223224reg 			if \(xtc && ai_max < 0 && sb->s\[ps] == '\'':'\''\) \{
 				int typed, full = c == TK_CTL\('\''_'\''\) \|\| xtc > 1;
 				if \(!compsb\)
-225reg +2220reg p OK led.c:813:a1 2sc %4?! %@2272sc!224reg 			if \(xtc && ai_max < 0 && sb->s\[ps] == '\'':'\''\) \{
+225reg +2220reg p OK led.c:813:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 			if \(xtc && ai_max < 0 && sb->s\[ps] == '\'':'\''\) \{
 				int typed, full = c == TK_CTL\('\''_'\''\) \|\| xtc > 1;
 				if \(!compsb\)
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!219reg led.c:813:r2322sc %? %@2132sc!1??'\''2+1;0??!$;$0?
 222reg 		default:
 			if \(c == '\''\\n'\'' \|\| TK_INT\(c\)\)
@@ -732,12 +749,13 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 224reg 			if \(\(cs = led_read\(kmap, c\)\)\)
 				sbuf_str\(sb, cs\)
 		}
-225reg +3220reg p OK led.c:842:a1 2sc %4?! %@2272sc!224reg 			if \(\(cs = led_read\(kmap, c\)\)\)
+225reg +3220reg p OK led.c:842:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 			if \(\(cs = led_read\(kmap, c\)\)\)
 				sbuf_str\(sb, cs\)
 		}
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 31??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		default:
 			if \(c == '\''\\n'\'' \|\| TK_INT\(c\)\)
@@ -762,12 +780,13 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 224reg 						c = term_read\(TK_CTL\('\''l'\''\)\);
 					} while \(page && \(c == '\''\\t'\'' \|\| c == TK_CTL\('\''_'\''\)\)\);
 					term_clean\(\);
-225reg +3220reg p OK led.c:899:a1 2sc %4?! %@2272sc!224reg 						c = term_read\(TK_CTL\('\''l'\''\)\);
+225reg +3220reg p OK led.c:899:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 						c = term_read\(TK_CTL\('\''l'\''\)\);
 					} while \(page && \(c == '\''\\t'\'' \|\| c == TK_CTL\('\''_'\''\)\)\);
 					term_clean\(\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 						page = led_complist\(compsb, page\);
 						term_pos\(0, 0\);
@@ -788,12 +807,13 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 224reg 		case TK_CTL\('\'']'\''\):
 		case TK_CTL\('\''\\\\'\''\):
 			if \(c == TK_CTL\('\'']'\''\)\) \{
-225reg +3220reg p OK led.c:644:a1 2sc %4?! %@2272sc!224reg 		case TK_CTL\('\'']'\''\):
+225reg +3220reg p OK led.c:644:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 		case TK_CTL\('\'']'\''\):
 		case TK_CTL\('\''\\\\'\''\):
 			if \(c == TK_CTL\('\'']'\''\)\) \{
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 				pre -= pre > ps;
 			}
@@ -810,12 +830,13 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 223reg xs/x//223224reg 			if \(flg & 2\)	/\* the caller steps the search match \*/
 				break;
 			if \(xtc && ai_max < 0 && sb->s\[ps] == '\'':'\''\) \{
-225reg +2220reg p OK led.c:819:a1 2sc %4?! %@2272sc!224reg 			if \(flg & 2\)	/\* the caller steps the search match \*/
+225reg +2220reg p OK led.c:819:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 			if \(flg & 2\)	/\* the caller steps the search match \*/
 				break;
 			if \(xtc && ai_max < 0 && sb->s\[ps] == '\'':'\''\) \{
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!219reg led.c:819:r2342sc %? %@2132sc!0?
 '\''1d??!219reg led.c:644:r234:m12sc %? %@2142sc!0?
 '\''2i 		case TK_CTL('\''_'\''):       /* list the matches on their own screen */

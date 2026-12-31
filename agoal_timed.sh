@@ -32,10 +32,10 @@ fi
 trap 'rm -f "$P2VIF"' EXIT
 
 # Patch: agent.c cbuild.sh
-printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (^|(?>^
+printf '%s%s%s\n' '|sc! |:vis 3ic 0217reg prFp FAIL %@219pr? %@212214reg ? %@217? %@211216reg ? %@220221reg vis 2q!1227reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
-$//224??225reg+ -01???226reg %f> (^|(?>^
+$//224??225reg+ -01???226reg %f> (?:^|(?>^
 ))%@222%@223%@2241??1??!s/[^
 ]*
 //222??225reg+ -1??!s/[^
@@ -51,10 +51,11 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
  \* dropping it would change the request prefix and void the server cache \*/
 static char \*agent_banner_was, \*agent_banner_was_key;
 223reg xs/x//223224reg static char agent_goal_ask\[] =
-225reg +2220reg p OK agent.c:106:a1 2sc %2?! %@2272sc!224reg static char agent_goal_ask\[] =
+225reg +2220reg p OK agent.c:106:a1 2sc %2?! %@2270?
+2sc!224reg static char agent_goal_ask\[] =
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 grp 1%f>  \* a cleared goal keeps its banner while message 1 extends that one, since.*?
  \* dropping it would change the request prefix and void the server cache \*/.*?
@@ -76,10 +77,11 @@ static void agent_reparse\(void\);9??0?
 222reg static char agent_goal_ask\[] =
 223reg 	"The goal is still set:\\n%s\\n\\nIs it finished\? If so, clear it with "
 224reg 	"agoal and then reply\. If not, keep working toward it\.";
-225reg +1220reg p OK agent.c:108:a1 2sc %2?! %@2272sc!224reg 	"agoal and then reply\. If not, keep working toward it\.";
+225reg +1220reg p OK agent.c:108:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg 	"agoal and then reply\. If not, keep working toward it\.";
 1??!225reg +1-1s/[^
 ]*
-//2222sc %1??!2?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??2?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 ;0fr.,$f> ^static char agent_goal_ask\[] =$4??0?
 4??+1m 21??220reg p OK agent.c:108:a42sc %? %@2152sc!fr 981qfr 980?
@@ -109,7 +111,8 @@ static void agent_reparse\(void\);9??0?
 223reg xs/x//223224reg #define AGENT_THINK_TRIES	5	/\* retries a thinking question allows \*/
 #define AGENT_CP_TRIES		2	/\* reminders to go on with a checkpoint or budget check \*/
 #define AGENT_PACK_TRIES	3	/\* times a pack without a summary is sent on \*/
-225reg +0220reg p OK agent.c:109:a1 2sc %4?! %@2272sc!224reg #define AGENT_THINK_TRIES	5	/\* retries a thinking question allows \*/
+225reg +0220reg p OK agent.c:109:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg #define AGENT_THINK_TRIES	5	/\* retries a thinking question allows \*/
 #define AGENT_CP_TRIES		2	/\* reminders to go on with a checkpoint or budget check \*/
 #define AGENT_PACK_TRIES	3	/\* times a pack without a summary is sent on \*/
 1??!225reg +0-1s/[^
@@ -137,12 +140,13 @@ static void agent_goal_question\(void\)
 224reg 	agent_run_user\(msg\);
 	free\(msg\);
 }
-225reg +3220reg p OK agent.c:3553:a1 2sc %4?! %@2272sc!224reg 	agent_run_user\(msg\);
+225reg +3220reg p OK agent.c:3553:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	agent_run_user\(msg\);
 	free\(msg\);
 }
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!6?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 41??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> /\* Answer a reply that ends the run while a goal is set\. \*/
 static void agent_goal_question\(void\)
@@ -184,10 +188,11 @@ static void agent_bad_response\(cJSON \*root, const char \*body,
 	}
 223reg 	if \(agent_goal\)
 224reg 		AST\("goal       %\.200s", agent_goal\);
-225reg +3220reg p OK agent.c:4269:a1 2sc %2?! %@2272sc!224reg 		AST\("goal       %\.200s", agent_goal\);
+225reg +3220reg p OK agent.c:4269:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg 		AST\("goal       %\.200s", agent_goal\);
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 51??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		AST\("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
 			agent_notes_live\(0\), removed, epochs, n\);
@@ -223,7 +228,8 @@ static void agent_bad_response\(cJSON \*root, const char \*body,
 223reg xs/x//223224reg 	if \(lbuf_len\(tempbufs\[6]\.lb\)\) \{
 		struct agent_span \*spans;
 		int n = agent_spans_of\(tempbufs\[6]\.lb, &spans\);
-225reg +0220reg p OK agent.c:4270:a1 2sc %4?! %@2272sc!224reg 	if \(lbuf_len\(tempbufs\[6]\.lb\)\) \{
+225reg +0220reg p OK agent.c:4270:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+2sc!224reg 	if \(lbuf_len\(tempbufs\[6]\.lb\)\) \{
 		struct agent_span \*spans;
 		int n = agent_spans_of\(tempbufs\[6]\.lb, &spans\);
 1??!225reg +0-1s/[^
@@ -249,11 +255,12 @@ static void agent_bad_response\(cJSON \*root, const char \*body,
 223reg /\* agoal text sets the goal, agoal alone clears it\. \*/
 224reg static void \*ec_agoal\(char \*loc, char \*cmd, char \*arg\)
 \{
-225reg +3220reg p OK agent.c:4407:a1 2sc %3?! %@2272sc!224reg static void \*ec_agoal\(char \*loc, char \*cmd, char \*arg\)
+225reg +3220reg p OK agent.c:4407:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??2?! %@2270?
+2sc!224reg static void \*ec_agoal\(char \*loc, char \*cmd, char \*arg\)
 \{
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!5?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??5?! %@2261??.%@225m 71??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	return NULL;
 }
@@ -293,10 +300,11 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,8??0?
 223reg 	if \(\*loc\)
 		return "agoal takes no range";
 224reg 	arg \+= strspn\(arg, " \\t\\n"\);
-225reg +2220reg p OK agent.c:4410:a1 2sc %2?! %@2272sc!224reg 	arg \+= strspn\(arg, " \\t\\n"\);
+225reg +2220reg p OK agent.c:4410:a1 2sc %?! %@2271??!f> %@2232??2??1?! %@2270?
+2sc!224reg 	arg \+= strspn\(arg, " \\t\\n"\);
 1??!225reg +2-1s/[^
 ]*
-//2222sc %1??!3?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??3?! %@2261??.%@225m 81??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> static void \*ec_agoal\(char \*loc, char \*cmd, char \*arg\)
 \{4??0?
@@ -328,7 +336,8 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,8??0?
 1??!219reg agent.c:44102sc %? %@2132sc!1??'\''8+2;0??!$;$0?
 222reg 	arg \+= strspn\(arg, " \\t\\n"\);
 223reg xs/x//223224reg 	free\(agent_goal\);
-225reg +0220reg p OK agent.c:4412:a1 2sc %2?! %@2272sc!224reg 	free\(agent_goal\);
+225reg +0220reg p OK agent.c:4412:a1 2sc %2?! %@2270?
+2sc!224reg 	free\(agent_goal\);
 1??!225reg +0-1s/[^
 ]*
 //2222sc %1??!1?! %@2261??.%@225m 91??1??220reg+ %@225? %@2282sc!0?
@@ -348,7 +357,8 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,8??0?
 1??!219reg agent.c:44122sc %? %@2132sc!1??'\''9+1;0??!$;$0?
 222reg 	free\(agent_goal\);
 223reg xs/x//223224reg 	agent_goal = \*arg \? agent_safe_text\(arg, strlen\(arg\)\) : NULL;
-225reg +0220reg p OK agent.c:4413:a1 2sc %2?! %@2272sc!224reg 	agent_goal = \*arg \? agent_safe_text\(arg, strlen\(arg\)\) : NULL;
+225reg +0220reg p OK agent.c:4413:a1 2sc %2?! %@2270?
+2sc!224reg 	agent_goal = \*arg \? agent_safe_text\(arg, strlen\(arg\)\) : NULL;
 1??!225reg +0-1s/[^
 ]*
 //2222sc %1??!1?! %@2261??.%@225m 101??1??220reg+ %@225? %@2282sc!0?
@@ -371,12 +381,13 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,8??0?
 224reg 	return NULL;
 }
 
-225reg +1220reg p OK agent.c:4415:a1 2sc %4?! %@2272sc!224reg 	return NULL;
+225reg +1220reg p OK agent.c:4415:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg 	return NULL;
 }
 
 1??!225reg +1-1s/[^
 ]*
-//2222sc %1??!4?! %@2261??.%@225m 111??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??4?! %@2261??.%@225m 111??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 ;0fr.,$f> ^	agent_goal = \*arg \? agent_safe_text\(arg, strlen\(arg\)\) : NULL;$4??0?
 4??+1m 111??220reg p OK agent.c:4415:a42sc %? %@2152sc!fr 981qfr 980?
@@ -533,7 +544,8 @@ static char *agent_goal_lefts(char *buf, long s)
                 "does not end the run: the agent is shown the goal and asked whether\\n" \\
                 "it is finished, and the run ends only with a reply without commands\\n" \\
                 "after the goal is cleared\. Ctrl-C and the tool round limit still end\\n" \\
-225reg +3220reg p OK cbuild.sh:253:a1 2sc %7?! %@2272sc!224reg                 "Text sets the goal; agoal alone clears it\. While a goal is set,\\n" \\
+225reg +3220reg p OK cbuild.sh:253:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??6?! %@2270?
+2sc!224reg                 "Text sets the goal; agoal alone clears it\. While a goal is set,\\n" \\
                 "every agent request opens with it\. The session log does not hold it,\\n" \\
                 "so trimming and compaction leave it\. An agent reply without commands\\n" \\
                 "does not end the run: the agent is shown the goal and asked whether\\n" \\
@@ -541,7 +553,7 @@ static char *agent_goal_lefts(char *buf, long s)
                 "after the goal is cleared\. Ctrl-C and the tool round limit still end\\n" \\
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!9?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??9?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f>                 "else runs meanwhile; after five retries the answer is taken as acap\.\\n" \\
                 "A cut reply without text and commands is requested again either\\n" \\
@@ -589,12 +601,13 @@ static char *agent_goal_lefts(char *buf, long s)
 224reg             spec\("aep\[endpoint]", "Set the agent endpoint",
                 "Changes the parts of the endpoint url the argument names and keeps\\n" \\
                 "the rest\. A number or :number sets the port; /path sets the path;\\n" \\
-225reg +6220reg p OK cbuild.sh:260:a1 2sc %4?! %@2272sc!224reg             spec\("aep\[endpoint]", "Set the agent endpoint",
+225reg +6220reg p OK cbuild.sh:260:a1 2sc %?! %@2271??!f> %@2232??2??f> %@222%@223??3?! %@2270?
+2sc!224reg             spec\("aep\[endpoint]", "Set the agent endpoint",
                 "Changes the parts of the endpoint url the argument names and keeps\\n" \\
                 "the rest\. A number or :number sets the port; /path sets the path;\\n" \\
 1??!225reg +6-1s/[^
 ]*
-//2222sc %1??!9?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??9?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f>                 "does not end the run: the agent is shown the goal and asked whether\\n" \\
                 "it is finished, and the run ends only with a reply without commands\\n" \\
