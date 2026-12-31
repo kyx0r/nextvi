@@ -450,8 +450,8 @@ limit.
 "apack" compacts the conversation using the current agent context;
 "apack!" starts a fresh agent. "asum text" records the compaction
 summary while a pack or automatic compaction runs; when it ends the
-harness writes it to b-4 as an EPOCH entry replacing the log, or
-stacking after earlier ones with aepo, and a later "asum" replaces it.
+harness writes it to b-4 as an EPOCH entry replacing the log, and a
+later "asum" replaces it.
 Its specification is not deferred, so one call records it.
 A browsing pack ("apack!", "aco!") pins every live entry rated 3, or the
 main entry N for an "arate same as entry N" rating. Each pin must be
@@ -463,16 +463,15 @@ once their shared token threshold is reached. The threshold starts at
 0 (off); a bare "aco" or "aco!" selects its mode at 85000, or turns the
 threshold off if that mode is already on. "ast" shows the selected mode.
 
-The "aepo" option budgets stacked compaction summaries in tokens,
-counted as bytes / 3. With a positive value each compaction appends its
-summary to b-4 as a new EPOCH entry after the earlier ones, which are
-kept, and only other entries are replaced. Once a compaction commits
-and those entries pass the budget, an automatic "apack" of the log,
-which then holds only EPOCH entries, merges them into one, moving the
-merged ones to b-7, where "aget" still reads them; that merge starts no
-other and a failed one leaves them stacked. No argument toggles between
-0 and 4000. With 0, the default, a compaction replaces all of b-4,
-earlier EPOCH entries included.
+The "aepo" option merges the latest compaction summaries. A compaction
+always replaces all of b-4 with one summary, moving the one before it to
+b-7. With "aepo" N of 2 or more, an automatic "apack" then merges the new
+summary with up to N-1 earlier ones from b-7 into one that replaces it,
+to restore what the new one lost. Results of earlier merges are not
+merged again, only the summaries they came from. A failed merge leaves
+the new summary. It costs a pack after each compaction, and helps "aco"
+most, as "aco!" can already read earlier epochs. No argument toggles
+between 0 and 5; 0 is the default, and 0 or 1 merges nothing.
 
 "acm" toggles the caveman response style skill.
 "=p" prints lines with line numbers.
