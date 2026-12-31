@@ -2238,7 +2238,7 @@ static char \*agent_snapshot\(char \*loc\)
 grp 08??-4m 531??220reg p OK agent.c:3658:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			\(xaco > 0 \? agent_context_bytes\(\) \+ agent_capture_total < xaco \* 3
 			: agent_capture_total < \(unsigned int\)xagr \* 5\)
-			\? " \(consider aout command to print withheld output\)" : ""\);.*(/\* Run the calls of a reply in order, each result in place of a pending one,)
+			\? ", consider aout command to print withheld output" : ""\);.*(/\* Run the calls of a reply in order, each result in place of a pending one,)
  \* so the pairs are complete should a command edit or submit\. \*/
 static void agent_run_calls\(cJSON \*calls\)9??0?
 grp 09??-10m 531??220reg p OK agent.c:3658:a92sc %? %@2152sc!'\''00?
@@ -3415,7 +3415,7 @@ static void agent_adv_name_reply(char *text, int st, int attempt)
 		return;
 	}
 	if (!text) {
-		agent_adv_note("no reply naming the session, %s",
+		agent_adv_note("no reply naming the session: %s",
 			agent_adv_why(st));
 		if (attempt + 1 >= ADV_ATTEMPTS) {
 			agent_adv_named = 2;
@@ -3909,7 +3909,7 @@ static void agent_adv_collect(void)
 			continue;
 		}
 		if (!js[i].text) {
-			agent_adv_note("no reply for entry %lu, %s", n,
+			agent_adv_note("no reply for entry %lu: %s", n,
 				agent_adv_why(st));
 			agent_adv_add(&agent_adv_gaveup, &agent_adv_ngaveup, n);
 			free(js[i].text);
@@ -4012,7 +4012,7 @@ static void agent_adv_parse(unsigned long want, const char *reply)
 		goto done;
 	}
 	if (prose) {
-		agent_adv_note("entry %lu: no rating on the reply, staged as ?",
+		agent_adv_note("entry %lu reply held no rating: staged as ?",
 			want);
 		agent_adv_stage(want, -1, prose);
 	}
@@ -4903,7 +4903,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index b9bd5cf0..2a101984 100644
+index 4263ea94..98507596 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -17,6 +17,16 @@ static unsigned long agent_tool_calls;	/* ex tool calls executed, cumulative */
@@ -6118,7 +6118,7 @@ index b9bd5cf0..2a101984 100644
 +		return;
 +	}
 +	if (!text) {
-+		agent_adv_note("no reply naming the session, %s",
++		agent_adv_note("no reply naming the session: %s",
 +			agent_adv_why(st));
 +		if (attempt + 1 >= ADV_ATTEMPTS) {
 +			agent_adv_named = 2;
@@ -6612,7 +6612,7 @@ index b9bd5cf0..2a101984 100644
 +			continue;
 +		}
 +		if (!js[i].text) {
-+			agent_adv_note("no reply for entry %lu, %s", n,
++			agent_adv_note("no reply for entry %lu: %s", n,
 +				agent_adv_why(st));
 +			agent_adv_add(&agent_adv_gaveup, &agent_adv_ngaveup, n);
 +			free(js[i].text);
@@ -6715,7 +6715,7 @@ index b9bd5cf0..2a101984 100644
 +		goto done;
 +	}
 +	if (prose) {
-+		agent_adv_note("entry %lu: no rating on the reply, staged as ?",
++		agent_adv_note("entry %lu reply held no rating: staged as ?",
 +			want);
 +		agent_adv_stage(want, -1, prose);
 +	}
@@ -7205,7 +7205,7 @@ index aba4a9fc..377ec125 100644
  (?:g!?|s)[ \t]?(.)?|q!?|reg?\\+?|rd?|w(?:q!|[q!])?|u[czbd]|x!?|ya[!+]?|cm!?|cd?)?",
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
 diff --git a/ex.c b/ex.c
-index b2109695..03c9f434 100644
+index 10fd7027..43cb63f5 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -43,7 +43,7 @@ sbuf **xregs;			/* string registers */
