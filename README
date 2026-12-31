@@ -574,14 +574,12 @@ and request_extra, all of which must be set; advagent.sh builds on it.
 The "adv" option, ":adv", turns it on; no argument toggles 0 and 1 and
 it is off by default. With 1 the worker rates, oldest first and one per
 request, the closed USER and TURN entries of b-4 at or above the last
-EPOCH, so a compaction drops what it covered. It also rates EPOCH
-summaries: the newest one, and with aepo set, the older ones kept below
-it. Skipped are entries the agent rated itself, ones still queued or
+EPOCH, so a compaction drops what it covered. It also rates the EPOCH
+summary in b-4. Skipped are entries the agent rated itself, ones still queued or
 staged, and ones it gave up on. The newest 64 ratings of b-6 for live
 entries and the staged ones ride along as context. A rating is 0 to 3,
 as "arate" gives it, with one short sentence; a reply carrying no rating
-stages as "?" for the agent to rate. An entry is never asked twice,
-except a kept summary each time a compaction unrates it.
+stages as "?" for the agent to rate. An entry is never asked twice.
 
 A rating goes into b-6 as soon as it arrives, where "arate" reads and
 replaces it and "ali" and the checkpoint lists show it. It waits in
@@ -651,9 +649,7 @@ byte, then the notes changed since, the summary under "Epoch:" and the
 window notes. The prefix is rebuilt only on a new compaction, past
 16 KiB of changes, or at :adv 0. The reply is one line, a rating and a
 sentence: the sentence replaces the epoch's note and the rating goes on
-the marker, "EPOCH N R", so an epoch is asked once. A compaction that
-stacks on kept summaries (aepo) clears their ratings, and they are
-asked again.
+the marker, "EPOCH N R", so an epoch is asked once.
 
 The rating filters only the list "apack!" and "aco!" are shown: 0 drops
 the epoch, its summary and its window; 1 keeps only the summary; 2
