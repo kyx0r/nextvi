@@ -507,7 +507,7 @@ struct agent_adv_work \{
 grp 09??-12m 131??220reg p OK agent.c:4723:a92sc %? %@2152sc!'\''00?
 1??!219reg agent.c:47232sc %? %@2132sc!1??'\''13+1;0??!$;$0?
 222reg 		if \(!js\[i]\.text\) \{
-223reg 			agent_adv_note\("no reply for entry %lu, %s", n,
+223reg 			agent_adv_note\("no reply for entry %lu: %s", n,
 				agent_adv_why\(st\)\);
 224reg 			agent_adv_add\(&agent_adv_gaveup, &agent_adv_ngaveup, n\);
 			free\(js\[i]\.text\);
@@ -526,15 +526,15 @@ struct agent_adv_work \{
 			free\(js\[i]\.text\);
 			continue;5??0?
 5??-2m 141??220reg p OK agent.c:4725:a52sc %? %@2152sc!1q0?
-%f> .... ...s.i.\...xt..\{
-.	.....................e.l..for ...r..%.....s"....
-......e.t.adv_wh.......
-.	.ag.nt..d._....&......ad....v..p. ...en..a.v.n....... ..;
-.....e.....i...e....
-..	.o.t.....6??0?
+%f> .....\(..s..]\....t...
+..	..e.._..v.n..e.".o..e..y f............:..."....
+........._.....hy\(.....
+	..........v........e....d...a.eu.......nt..d..ng...u...n..
+.....e.\(............
+.	..o...nue.6??0?
 6??+1m 141??220reg p OK agent.c:4725:a62sc %? %@2152sc!1q0?
 grp 1%f> 		if \(!js\[i]\.text\) \{.*?
-(			agent_adv_note\("no reply for entry %lu, %s", n,)7??0?
+(			agent_adv_note\("no reply for entry %lu: %s", n,)7??0?
 grp 07??m 141??220reg p OK agent.c:4725:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 				continue;
 			}
@@ -552,7 +552,7 @@ struct agent_adv_work \{
 222reg 		goto done;
 	}
 	if \(prose\) \{
-223reg 		agent_adv_note\("entry %lu: no rating on the reply, staged as \?",
+223reg 		agent_adv_note\("entry %lu reply held no rating: staged as \?",
 			want\);
 224reg 		agent_adv_stage\(want, -1, prose\);
 	}
@@ -573,19 +573,19 @@ done:
 	}
 done:5??0?
 5??-2m 151??220reg p OK agent.c:4828:a52sc %? %@2152sc!1q0?
-%f> ..go...do...
+%f> .	.o........
 	.
-... \(p..... .
-	.a...t.....n...."e.t................g....... .........a...... \?".
-		.w..t..
-	.a...t...._s.........,.-., ..o....
+	...\(...se..\{
+.....n...d...ot...e......l....pl..h.l...o........ .t...d ......
+	........
+.	....._a.....a...w..........r.s.\).
 	.
-d...:6??0?
+d....6??0?
 6??+3m 151??220reg p OK agent.c:4828:a62sc %? %@2152sc!1q0?
 grp 1%f> 		goto done;.*?
 	}.*?
 	if \(prose\) \{.*?
-(		agent_adv_note\("entry %lu: no rating on the reply, staged as \?",)7??0?
+(		agent_adv_note\("entry %lu reply held no rating: staged as \?",)7??0?
 grp 07??m 151??220reg p OK agent.c:4828:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		rate = \*p - '\''0'\'';
 		p = p \+ 1 \+ strspn\(p \+ 1, " \\t:=-\.\*`\)"\);
@@ -1529,11 +1529,11 @@ static void agent_adv_collect2(struct agent_adv_job *j)
 			continue;
 		}
 ??!219reg agent.c:4723:m132sc %? %@2142sc!0?
-'\''14,#+1c 			agent_adv_note("no reply for %s %lu, %s",
+'\''14,#+1c 			agent_adv_note("no reply for %s %lu: %s",
 				n & ADV_EPOCH ? "epoch" : "entry",
 				n & ~ADV_EPOCH, agent_adv_why(st));
 ??!219reg agent.c:4725:m142sc %? %@2142sc!0?
-'\''15,#+1c 		agent_adv_note("%s %lu: no rating on the reply, staged as ?",
+'\''15,#+1c 		agent_adv_note("%s %lu reply held no rating: staged as ?",
 			want & ADV_EPOCH ? "epoch" : "entry", want & ~ADV_EPOCH);
 ??!219reg agent.c:4828:m152sc %? %@2142sc!0?
 '\''16c 	int cnt;
@@ -1718,7 +1718,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 10a3ef15..13670079 100644
+index 7d30bf06..7eae2976 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -130,6 +130,9 @@ static int agent_autocompact(void);
@@ -2225,9 +2225,9 @@ index 10a3ef15..13670079 100644
 +			continue;
 +		}
  		if (!js[i].text) {
--			agent_adv_note("no reply for entry %lu, %s", n,
+-			agent_adv_note("no reply for entry %lu: %s", n,
 -				agent_adv_why(st));
-+			agent_adv_note("no reply for %s %lu, %s",
++			agent_adv_note("no reply for %s %lu: %s",
 +				n & ADV_EPOCH ? "epoch" : "entry",
 +				n & ~ADV_EPOCH, agent_adv_why(st));
  			agent_adv_add(&agent_adv_gaveup, &agent_adv_ngaveup, n);
@@ -2237,9 +2237,9 @@ index 10a3ef15..13670079 100644
  		goto done;
  	}
  	if (prose) {
--		agent_adv_note("entry %lu: no rating on the reply, staged as ?",
+-		agent_adv_note("entry %lu reply held no rating: staged as ?",
 -			want);
-+		agent_adv_note("%s %lu: no rating on the reply, staged as ?",
++		agent_adv_note("%s %lu reply held no rating: staged as ?",
 +			want & ADV_EPOCH ? "epoch" : "entry", want & ~ADV_EPOCH);
  		agent_adv_stage(want, -1, prose);
  	}
