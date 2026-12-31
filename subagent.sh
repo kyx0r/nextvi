@@ -1778,11 +1778,11 @@ static cJSON \*agent_reply\(cJSON \*root\)
 			err = "skipped: asum ended the pack";
 223reg (?:)224reg 		else if \(!cJSON_IsString\(name\) \|\|
 				strcmp\(name->valuestring, "ex"\)\)
-			err = "unknown tool \(expected ex\)";
+			err = "unknown tool: expected ex";
 225reg +4220reg p OK agent.c:3707:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
 2sc!224reg 		else if \(!cJSON_IsString\(name\) \|\|
 				strcmp\(name->valuestring, "ex"\)\)
-			err = "unknown tool \(expected ex\)";
+			err = "unknown tool: expected ex";
 1??!225reg +4-1s/[^
 ]*
 //2222sc %1??!f> %@224??5?! %@2261??.%@225m 441??1??220reg+ %@225? %@2282sc!0?
@@ -2021,9 +2021,9 @@ static cJSON \*agent_reply\(cJSON \*root\)
 		 \* turn that recorded the summary\. \*/9??0?
 grp 09??-8m 491??220reg p OK agent.c:4012:a92sc %? %@2152sc!'\''00?
 1??!219reg agent.c:40122sc %? %@2132sc!1??'\''49+1;0??!$;$0?
-222reg 						"ex tool with command %s%s", textcall \? ": your reply "
-						"wrote a tool call as text, or called a tool that does "
-						"not exist\. The only tool is ex" : "",
+222reg 						"ex tool with command %s%s", textcall \? "your reply "
+						"wrote a tool call as text or called a tool that does "
+						"not exist, ex is the only tool, " : "",
 223reg (?:)224reg 						think \? "acap N \[note] or acap" : "acheck N or acheck",
 						agent_think_retry\(\)\);
 					agent_run_user\(msg\);
@@ -2035,13 +2035,13 @@ static cJSON \*agent_reply\(cJSON \*root\)
 ]*
 //2222sc %1??!f> %@224??3?! %@2261??.%@225m 501??1??220reg+ %@225? %@2282sc!0?
 1??!0?
-grp 1%f> 						"ex tool with command %s%s", textcall \? ": your reply ".*?
-						"wrote a tool call as text, or called a tool that does ".*?
-(						"not exist\. The only tool is ex" : "",)7??0?
+grp 1%f> 						"ex tool with command %s%s", textcall \? "your reply ".*?
+						"wrote a tool call as text or called a tool that does ".*?
+(						"not exist, ex is the only tool, " : "",)7??0?
 grp 07??m 501??220reg p OK agent.c:4095:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 				if \(!has_calls\) \{
 					char msg\[224];
-					snprintf\(msg, sizeof\(msg\), "Nothing ran%s; call the ".*(				agent_cp\.refused\+\+;)
+					snprintf\(msg, sizeof\(msg\), "Nothing ran: %scall the ".*(				agent_cp\.refused\+\+;)
 				continue;
 			}8??0?
 grp 08??-5m 501??220reg p OK agent.c:4095:a82sc %? %@2152sc!'\''08??1q0?
@@ -2401,7 +2401,7 @@ static char agent_fork_join[] =
 	"The subagent fork is done. Full log in b-9. Its last message:\n%s";
 /* afork: what the parent goes on with when the user gave up the fork */
 static char agent_fork_cancelled[] =
-	"The user cancelled the subagent fork; its partial log is in b-9.";
+	"The user cancelled the subagent fork: its partial log is in b-9.";
 static char *agent_fork_res;	/* the fork result for afork to return */
 /* 1 once the running fork question was answered with a fork: its exchange
  * stays in the context, and the fork result joins it there */
@@ -2419,7 +2419,7 @@ static char agent_fork_sum_ask[] =
 static char agent_fork_sum_again[] =
 	"Your reply had no summary text, and no command in it ran. The fork is "
 	"over its context limit: reply now with the summary as plain text, no "
-	"commands, no tool calls; retry: %d/%d";
+	"commands, no tool calls; retry %d/%d";
 ??!219reg agent.c:109:m32sc %? %@2142sc!0?
 '\''4i static void agent_fork_run(char *instr);
 ??!219reg agent.c:115:m42sc %? %@2142sc!0?
@@ -2666,7 +2666,7 @@ static void *ec_apass(char *loc, char *cmd, char *arg)
 	if (!*arg || *s || (n = strtol(arg, NULL, 10)) <= 0 || n > INT_MAX)
 		return "apass takes a positive token count";
 	if (agent_forking)
-		return "a fork is running; a fork cannot fork";
+		return "a fork is running: a fork cannot fork";
 	if (!agent_ready || !agent_messages)
 		return "apass needs a running agent";
 	/* A deferral sets the mark when it is given, as acheck N does,
@@ -2688,7 +2688,7 @@ static void *ec_apass(char *loc, char *cmd, char *arg)
 static void *ec_afork(char *loc, char *cmd, char *arg)
 {
 	if (agent_forking)
-		return "a fork is running; a fork cannot fork";
+		return "a fork is running: a fork cannot fork";
 	if (!agent_ready || !agent_messages)
 		return "afork needs a running agent";
 	while (*arg && strchr(" \t\n", *arg))
@@ -2700,12 +2700,12 @@ static void *ec_afork(char *loc, char *cmd, char *arg)
 	agent_cp.done = agent_fork_posted;
 	agent_fork_run(arg);
 	if (!agent_fork_res)
-		return "afork: the fork ended without a last message";
+		return "the fork ended without a last message";
 	sbuf_smake(sb, 256)
 	/* Answering the fork question, the result joins the conversation
 	 * as a user message at the checkpoint'\''s end: not twice. */
 	if (agent_fork_posted && agent_cp.kind == PH_FORK)
-		sbuf_str(sb, "afork: the fork is done; its last message "
+		sbuf_str(sb, "the fork is done: its last message "
 			"joins the conversation next")
 	else
 		sbuf_str(sb, agent_fork_res)
@@ -3419,7 +3419,7 @@ _EO\(aepo, xaepo = \*arg \? MAX\(0, eo_val\(arg\)\) : xaepo \? 0 : 4000; return 
 223reg (?:)224reg 	else if \(agent_cp\.kind == PH_THINK && c->ec != ec_acap\) \{
 		why = "the budget check: call acap N \[note] or acap";
 		tail = agent_think_retry\(\);
-225reg +2220reg p OK ex.c:2325:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
+225reg +2220reg p OK ex.c:2324:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
 2sc!224reg 	else if \(agent_cp\.kind == PH_THINK && c->ec != ec_acap\) \{
 		why = "the budget check: call acap N \[note] or acap";
 		tail = agent_think_retry\(\);
@@ -3430,20 +3430,20 @@ _EO\(aepo, xaepo = \*arg \? MAX\(0, eo_val\(arg\)\) : xaepo \? 0 : 4000; return 
 grp 1%f> 		why = "the checkpoint: call acp for instructions";.*?
 	else if \(agent_cp\.kind == PH_BUDGET && c->ec != ec_acheck\).*?
 (		why = "the budget check: call acheck N or acheck";)7??0?
-grp 07??m 51??220reg p OK ex.c:2325:a72sc %? %@2152sc!1q0?
+grp 07??m 51??220reg p OK ex.c:2324:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	else if \(agent_cp\.kind == PH_CHECKPOINT && c->ec != ec_anote &&
 			c->ec != ec_arate && c->ec != ec_adone && c->ec != ec_acp &&
 			c->ec != ec_ali\).*(	} else if \(c->ec != ec_asum && agent_pack_over\(\)\))
 		why = "compaction past aco: record the summary with asum";
 	if \(!why\)8??0?
-grp 08??-4m 51??220reg p OK ex.c:2325:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 51??220reg p OK ex.c:2324:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		return NULL;
 	else if \(agent_cp\.kind == PH_CHECKPOINT && agent_cp_ronly && c->ec == ec_anote\)
 		why = "the rate-only checkpoint: rate with arate, then adone";.*(		return NULL;)
 	snprintf\(xaerr, sizeof\(xaerr\), "%s%sduring %s%s", c->name, \*c->name \?
 		" command unavailable " : "unknown command ", why, tail\);9??0?
-grp 09??-7m 51??220reg p OK ex.c:2325:a92sc %? %@2152sc!'\''00?
-1??!219reg ex.c:23252sc %? %@2132sc!0?
+grp 09??-7m 51??220reg p OK ex.c:2324:a92sc %? %@2152sc!'\''00?
+1??!219reg ex.c:23242sc %? %@2132sc!0?
 '\''1s/8/9/??!219reg ex.c:46:m12sc %? %@2142sc!0?
 '\''2s/ud"/ud", "afork"/??!219reg ex.c:1839:m22sc %? %@2142sc!0?
 '\''3i _EO(afa, xafa = *arg ? MAX(0, eo_val(arg)) : (xafa ? 0 : 5000);
@@ -3457,8 +3457,8 @@ _EO(afco, xafco = *arg ? MAX(0, eo_val(arg)) : xafco ? 0 : 20000; return NULL;)
 ??!219reg ex.c:2095:m42sc %? %@2142sc!0?
 '\''5i 	else if (agent_cp.kind == PH_FORK && c->ec != ec_afork &&
 			c->ec != ec_apass)
-		why = "the afa fork question; only apass or afork runs";
-??!219reg ex.c:2325:m52sc %? %@2142sc!b5m!%ya 981;00?
+		why = "the afa fork question: call apass N or afork [instructions]";
+??!219reg ex.c:2324:m52sc %? %@2142sc!b5m!%ya 981;00?
 222reg extern int xregs_n;
 extern int xdefreg;
 extern struct buf \*bufs;
@@ -4929,7 +4929,7 @@ exit 0
 === END COMPAT 231 ===
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index b9bd5cf0..a45ee3a9 100644
+index 4263ea94..94e731b9 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -4,14 +4,14 @@ static unsigned long agent_epoch, agent_serial;
@@ -4961,7 +4961,7 @@ index b9bd5cf0..a45ee3a9 100644
 +	"The subagent fork is done. Full log in b-9. Its last message:\n%s";
 +/* afork: what the parent goes on with when the user gave up the fork */
 +static char agent_fork_cancelled[] =
-+	"The user cancelled the subagent fork; its partial log is in b-9.";
++	"The user cancelled the subagent fork: its partial log is in b-9.";
 +static char *agent_fork_res;	/* the fork result for afork to return */
 +/* 1 once the running fork question was answered with a fork: its exchange
 + * stays in the context, and the fork result joins it there */
@@ -4979,7 +4979,7 @@ index b9bd5cf0..a45ee3a9 100644
 +static char agent_fork_sum_again[] =
 +	"Your reply had no summary text, and no command in it ran. The fork is "
 +	"over its context limit: reply now with the summary as plain text, no "
-+	"commands, no tool calls; retry: %d/%d";
++	"commands, no tool calls; retry %d/%d";
  #define AGENT_THINK_TRIES	5	/* retries a thinking question allows */
  #define AGENT_CP_TRIES		2	/* reminders to go on with a checkpoint or budget check */
  #define AGENT_PACK_TRIES	3	/* times a pack without a summary is sent on */
@@ -5366,7 +5366,7 @@ index b9bd5cf0..a45ee3a9 100644
 +				"only a text summary is accepted";
  		else if (!cJSON_IsString(name) ||
  				strcmp(name->valuestring, "ex"))
- 			err = "unknown tool (expected ex)";
+ 			err = "unknown tool: expected ex";
 @@ -3799,7 +3925,7 @@ static void agent_run_loop(const char *input)
  			agent_reparse();
  		/* All of these come before aco, and wait for the reply that
@@ -5459,9 +5459,9 @@ index b9bd5cf0..a45ee3a9 100644
  		int summed = agent_summed;
  		char *finish = agent_finish(root);
 @@ -4093,6 +4265,7 @@ reply:
- 						"ex tool with command %s%s", textcall ? ": your reply "
- 						"wrote a tool call as text, or called a tool that does "
- 						"not exist. The only tool is ex" : "",
+ 						"ex tool with command %s%s", textcall ? "your reply "
+ 						"wrote a tool call as text or called a tool that does "
+ 						"not exist, ex is the only tool, " : "",
 +						agent_cp.kind == PH_FORK ? "apass or afork" :
  						think ? "acap N [note] or acap" : "acheck N or acheck",
  						agent_think_retry());
@@ -5504,7 +5504,7 @@ index b9bd5cf0..a45ee3a9 100644
 +	if (!*arg || *s || (n = strtol(arg, NULL, 10)) <= 0 || n > INT_MAX)
 +		return "apass takes a positive token count";
 +	if (agent_forking)
-+		return "a fork is running; a fork cannot fork";
++		return "a fork is running: a fork cannot fork";
 +	if (!agent_ready || !agent_messages)
 +		return "apass needs a running agent";
 +	/* A deferral sets the mark when it is given, as acheck N does,
@@ -5526,7 +5526,7 @@ index b9bd5cf0..a45ee3a9 100644
 +static void *ec_afork(char *loc, char *cmd, char *arg)
 +{
 +	if (agent_forking)
-+		return "a fork is running; a fork cannot fork";
++		return "a fork is running: a fork cannot fork";
 +	if (!agent_ready || !agent_messages)
 +		return "afork needs a running agent";
 +	while (*arg && strchr(" \t\n", *arg))
@@ -5538,12 +5538,12 @@ index b9bd5cf0..a45ee3a9 100644
 +	agent_cp.done = agent_fork_posted;
 +	agent_fork_run(arg);
 +	if (!agent_fork_res)
-+		return "afork: the fork ended without a last message";
++		return "the fork ended without a last message";
 +	sbuf_smake(sb, 256)
 +	/* Answering the fork question, the result joins the conversation
 +	 * as a user message at the checkpoint's end: not twice. */
 +	if (agent_fork_posted && agent_cp.kind == PH_FORK)
-+		sbuf_str(sb, "afork: the fork is done; its last message "
++		sbuf_str(sb, "the fork is done: its last message "
 +			"joins the conversation next")
 +	else
 +		sbuf_str(sb, agent_fork_res)
@@ -5932,7 +5932,7 @@ index aba4a9fc..fd238024 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index b2109695..30f8312e 100644
+index 10fd7027..be036f95 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -43,7 +43,7 @@ sbuf **xregs;			/* string registers */
@@ -5974,13 +5974,13 @@ index b2109695..30f8312e 100644
  	{"aco!", eo_aco},
  	EO(aco),
  	EO(aclr),
-@@ -2323,6 +2330,9 @@ For forward or backward search+print try:\n\
+@@ -2322,6 +2329,9 @@ static char *agent_gate(struct excmd *c, char *loc)
  		why = "the checkpoint: call acp for instructions";
  	else if (agent_cp.kind == PH_BUDGET && c->ec != ec_acheck)
  		why = "the budget check: call acheck N or acheck";
 +	else if (agent_cp.kind == PH_FORK && c->ec != ec_afork &&
 +			c->ec != ec_apass)
-+		why = "the afa fork question; only apass or afork runs";
++		why = "the afa fork question: call apass N or afork [instructions]";
  	else if (agent_cp.kind == PH_THINK && c->ec != ec_acap) {
  		why = "the budget check: call acap N [note] or acap";
  		tail = agent_think_retry();
