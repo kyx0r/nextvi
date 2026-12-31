@@ -110,6 +110,7 @@ static void sb_printf(sbuf *sb, const char *fmt, ...)
  * skip 0 and 1). */
 #define NPAT 5
 #define LOOP_PID 1	/* pattern id and capture tag of the exact loop */
+#define PROBE_ALL 2	/* capture tag: the deleted lines are in the file */
 #define CTX_CAP 3	/* context lines the patterns after the loop use */
 #define NFUZZ 1   /* max file-validated fuzzed candidates per group (loosest kept) */
 #define NGRP 1    /* file-validated :grp-capture window (TEXT.*? + last captured) */
@@ -1728,6 +1729,13 @@ static void emit_ctx_reg(sbuf *out, int reg, char **lines, int n)
  * Part of one side together with part of the other is never tried: covering
  * that takes a search per combination.
  *
+ * A miss scans the whole file, so once the whole window has missed, the lines
+ * that all the remaining windows share are searched for first: the deleted
+ * lines for both passes, then the leading and deleted lines for pass 1, or the
+ * following lines for pass 2 of a pure add. A pass that cannot match is
+ * skipped. These searches move nothing and are not tied to a line start, so
+ * they never rule out a window that would have matched.
+ *
  * REG_OFF is the offset from match start to target and the path taken in one:
  * it starts at the leading line count and collects "-1" per leading line
  * dropped and "-0" per following line dropped. The m command evaluates it, and
@@ -1736,7 +1744,7 @@ static void emit_ctx_reg(sbuf *out, int reg, char **lines, int n)
  *
  * LOOP_PID is captured again after the mark: a pure add found by its following
  * lines at the top of the file has no line above to mark, which has to count
- * as a miss. The loop bodies are shared (emit_loop_bodies).
+ * as a miss. The loop bodies are shared (emit_loop_body).
  */
 static void emit_exact_loop(sbuf *out, group_t *g, int target_line)
 {
@@ -1763,9 +1771,47 @@ static void emit_exact_loop(sbuf *out, group_t *g, int target_line)
 	EMIT_SEP(out);
 	sb_str(out, "2sc %");
 	EMIT_SEP(out);
-	sb_printf(out, "%d?! %%@%d", n1, REG_PASS1);
+	int esc = dyn_esc ? dyn_esc : '\\';
+	/* del: every window left holds the deleted lines, look for them first.
+	 * p1: the same for pass 1 with the leading lines.
+	 * p2: a pure add whose pass 2 windows all hold the whole post. */
+	int del = g->ndel && n1 - 1 + n2 > 1 && exact_win_ok(g, 0, 0);
+	int p1 = n1 > 2 && np;
+	int p2 = !g->ndel && n2 > 1 && n2 <= np && ns;
+	/* no count is one iteration */
+	if (!del && !p1 && n1 > 1)
+		sb_printf(out, "%d", n1);
+	sb_printf(out, "?! %%@%d", REG_PASS1);
 	EMIT_SEP(out);
+	/* each check is read by the command right after it; only pass 2 needs
+	 * the deleted lines' one later, past pass 1 */
+	if (del) {
+		sb_printf(out, "%d?" "?!f> %c%%@%d", LOOP_PID, esc, REG_DEL);
+		EMIT_SEP(out);
+		if (n2) {
+			sb_printf(out, "%d?" "?", PROBE_ALL);
+			EMIT_SEP(out);
+		}
+	}
+	if (p1) {
+		if (del && n2)
+			sb_printf(out, "%d?" "?", PROBE_ALL);
+		else if (del)
+			sb_str(out, "?" "?");
+		else
+			sb_printf(out, "%d?" "?!", LOOP_PID);
+		sb_printf(out, "f> %c%%@%d%c%%@%d", esc, REG_PRE, esc, REG_DEL);
+		EMIT_SEP(out);
+	}
+	if ((del || p1) && n1 > 1) {
+		if (del && !p1 && n2)
+			sb_printf(out, "%d", PROBE_ALL);
+		sb_printf(out, "?" "?%d?! %c%%@%d", n1 - 1, esc, REG_PASS1);
+		EMIT_SEP(out);
+	}
 	if (n2) {
+		EMIT_LB(out);
+		EMIT_SEP(out);
 		/* registers are written while % is inert */
 		sb_str(out, "2sc!");
 		EMIT_SEP(out);
@@ -1777,8 +1823,16 @@ static void emit_exact_loop(sbuf *out, group_t *g, int target_line)
 		EMIT_SEP(out);
 		sb_str(out, "2sc %");
 		EMIT_SEP(out);
-		sb_printf(out, "%d?" "?!%d?! %c%%@%d", LOOP_PID, n2,
-			  dyn_esc ? dyn_esc : '\\', REG_PASS2);
+		sb_printf(out, "%d?" "?!", LOOP_PID);
+		if (del)	/* one level deeper, so % is escaped twice */
+			sb_printf(out, "%d?" "?%d?! %c%c%c%%@%d", PROBE_ALL,
+				  n2, esc, esc, esc, REG_PASS2);
+		else if (p2) {
+			sb_printf(out, "f> %c%%@%d", esc, REG_POST);
+			EMIT_SEP(out);
+			sb_printf(out, "?" "?%d?! %c%%@%d", n2, esc, REG_PASS2);
+		} else
+			sb_printf(out, "%d?! %c%%@%d", n2, esc, REG_PASS2);
 		EMIT_SEP(out);
 	}
 	sb_printf(out, "%d?" "?.%%@%dm %d", LOOP_PID, REG_OFF, g->mark_id);
@@ -3152,7 +3206,7 @@ static void emit_qf2_assert(sbuf *out);
 static void emit_loop_body(sbuf *out, int reg, int pre)
 {
 	int lvl = 3;
-	sb_printf(out, "%dreg %%f> (^|(?>^\n))%%@%d%%@%d%%@%d", reg,
+	sb_printf(out, "%dreg %%f> (?:^|(?>^\n))%%@%d%%@%d%%@%d", reg,
 		  REG_PRE, REG_DEL, REG_POST);
 	EMIT_ESCSEP(out);
 	sb_printf(out, "%d?" "?", LOOP_PID);
