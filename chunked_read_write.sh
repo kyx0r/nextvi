@@ -348,7 +348,7 @@ if \(fd >= 0\) \{ \\.*?
 grp 09??-33m 21??220reg p OK lbuf.c:247:a92sc %? %@2152sc!'\''00?
 1??!219reg lbuf.c:2472sc %? %@2132sc!1??'\''2+6;0??!$;$0?
 222reg 		}
-223reg xs/x//223224reg 	}
+223reg (?:)224reg 	}
 225reg +0220reg p OK lbuf.c:253:a1 2sc %2?! %@2270?
 2sc!224reg 	}
 1??!225reg +0-1s/[^
@@ -418,7 +418,7 @@ if \(fd >= 0\) \{ \\.*?
 222reg 	return nr != 0;
 }
 
-223reg xs/x//223224reg int lbuf_wr\(struct lbuf \*lb, int fd, int beg, int end\)
+223reg (?:)224reg int lbuf_wr\(struct lbuf \*lb, int fd, int beg, int end\)
 \{
 225reg +2220reg p OK lbuf.c:260:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg int lbuf_wr\(struct lbuf \*lb, int fd, int beg, int end\)
@@ -442,7 +442,7 @@ if \(fd >= 0\) \{ \\.*?
 1??!219reg lbuf.c:2602sc %? %@2132sc!1??'\''5+1;0??!$;$0?
 222reg int lbuf_wr\(struct lbuf \*lb, int fd, int beg, int end\)
 \{
-223reg xs/x//223224reg 	for \(int i = beg; i < end; i\+\+\) \{
+223reg (?:)224reg 	for \(int i = beg; i < end; i\+\+\) \{
 		char \*ln = lb->ln\[i];
 225reg +1220reg p OK lbuf.c:262:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg 	for \(int i = beg; i < end; i\+\+\) \{
@@ -551,7 +551,7 @@ if \(fd >= 0\) \{ \\.*?
 1??!219reg lbuf.c:2672sc %? %@2132sc!1??'\''8+5;0??!$;$0?
 222reg 		}
 	}
-223reg xs/x//223224reg 	return 0;
+223reg (?:)224reg 	return 0;
 }
 
 225reg +1220reg p OK lbuf.c:273:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

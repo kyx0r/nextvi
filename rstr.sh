@@ -1602,7 +1602,7 @@ static void \*ec_setincl\(char \*loc, char \*cmd, char \*arg\).*?
 222reg \{
 	return re_pikevm\(rs->regex, s, NULL, 0, flg\);
 }
-223reg xs/x//223224reg xs/x//224225reg +2220reg p OK regex.c:774:a1 2sc %?! %@2270?
+223reg (?:)224reg (?:)225reg +2220reg p OK regex.c:774:a1 2sc %?! %@2270?
 2sc!1??!225reg +2-1s/[^
 ]*
 //2222sc %1??!2?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
@@ -1913,7 +1913,7 @@ static int fsdir;
 222reg 	int nsubc;		/\* total sub count \*/
 	int n;			/\* number of regular expressions in this set \*/
 } rset;
-223reg xs/x//223224reg rset \*rset_make\(int n, char \*\*pat, int flg\);
+223reg (?:)224reg rset \*rset_make\(int n, char \*\*pat, int flg\);
 rset \*rset_smake\(char \*pat, int flg\);
 int rset_find\(rset \*re, char \*s, int \*grps, int flg\);
 int rset_match\(rset \*rs, char \*s, int flg\);
@@ -1950,7 +1950,7 @@ rset \*rset_smake\(char \*pat, int flg\);
 int rset_find\(rset \*re, char \*s, int \*grps, int flg\);
 int rset_match\(rset \*rs, char \*s, int flg\);
 void rset_free\(rset \*re\);
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 /\* lbuf\.c: line buffer \*/
 struct lopt \{
 225reg +4220reg p OK vi.h:160:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2024,7 +2024,7 @@ int lbuf_wordbeg\(struct lbuf \*lb, int big, int dir, int \*row, int \*off\);9
 grp 09??-11m 31??220reg p OK vi.h:222:a92sc %? %@2152sc!'\''00?
 1??!219reg vi.h:2222sc %? %@2132sc!1??'\''3+1;0??!$;$0?
 222reg 		int nskip, int \*r, int \*o\);
-223reg xs/x//223224reg #define lbuf_dedup\(lb, str, n\) \\
+223reg (?:)224reg #define lbuf_dedup\(lb, str, n\) \\
 \{ for \(int i = 0; i < lbuf_len\(lb\);\) \{ \\
 	char \*s = lbuf_get\(lb, i\); \\
 225reg +0220reg p OK vi.h:223:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

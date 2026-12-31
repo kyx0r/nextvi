@@ -50,7 +50,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 	return n;
 }
 
-223reg xs/x//223224reg /\* A browsing pack \(apack!, aco!\) cannot stop until it has aget every live
+223reg (?:)224reg /\* A browsing pack \(apack!, aco!\) cannot stop until it has aget every live
  \* entry rated 3, a "same as" rating counting as its main entry: unread
  \* lists the ones it has not, read ones removed\. \*/
 225reg +2220reg p OK agent.c:1870:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -77,7 +77,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 	pthread_cond_t cv;	/\* signalled when there is work or a quit \*/
 	int run;		/\* :adv on, as the worker sees it \*/
 	int quit;		/\* process exit \*/
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 	/\* Two askers share the queue, the mutex and the rules: slot 0 asks
 	 \* adv_endpoint whenever :adv is on, slot 1 asks the agent'\''s own
 225reg +2220reg p OK agent.c:3684:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -206,7 +206,7 @@ static int agent_adv_name_wait;.*(		int thread;		/\* its worker is running \*/)
 222reg 	pthread_mutex_unlock\(&agent_adv\.mtx\);
 }
 
-223reg xs/x//223224reg /\* End the request slot i has in flight, if any: how is 1 to drop it, so a
+223reg (?:)224reg /\* End the request slot i has in flight, if any: how is 1 to drop it, so a
  \* later fill asks it again, or 2 to hand it back to the queue whole\. The
  \* pid is read under the mutex, so it is never a process already reaped\. \*/
 225reg +2220reg p OK agent.c:5407:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -382,7 +382,7 @@ static void agent_fork_run\(char \*instr\)
 222reg 	int acl_count\[2] = \{agent_acl_count\[0], agent_acl_count\[1]};
 	double fork_mark = agent_fork_mark, fork_budget = agent_fork_budget;
 	int fork_sum = agent_fork_sum;
-223reg xs/x//223224reg 	char \*last, \*task;
+223reg (?:)224reg 	char \*last, \*task;
 	/\* Store indices rather than pointers: a tool can grow the array\. \*/
 	int savedtemp = istempbuf\(ex_buf\);
 225reg +2220reg p OK agent.c:8809:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -413,7 +413,7 @@ static void agent_fork_run\(char \*instr\)
 222reg 	preserve\(int, agent_child_status, agent_child_status = 0;\)
 	preserve\(int, agent_shown, agent_shown = 0;\)
 	agent_fork_from = lbuf_len\(fb\);
-223reg xs/x//223224reg 	agent_run\(task\);
+223reg (?:)224reg 	agent_run\(task\);
 	/\* ESC stops the fork as it stops a pack: the prompt steers it in
 	 \* b-10, each message going on in its context, until a run ends on
 225reg +2220reg p OK agent.c:8859:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -444,7 +444,7 @@ static void agent_fork_run\(char \*instr\)
 222reg 		if \(agent_cancel == 2\)
 			agent_cancel = 0;
 	}
-223reg xs/x//223224reg 	/\* \^C gives up the fork alone: the parent goes on with a note\. \*/
+223reg (?:)224reg 	/\* \^C gives up the fork alone: the parent goes on with a note\. \*/
 	int cancelled = agent_cancel == 1;
 	if \(cancelled\)
 225reg +2220reg p OK agent.c:8876:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

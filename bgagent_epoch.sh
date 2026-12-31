@@ -50,7 +50,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg static void agent_epoch_merge\(void\);
 static void agent_reparse\(void\);
 static void agent_adv_resync\(void\);
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 static const char agent_tools\[] =
 	"\[\{\\"type\\":\\"function\\",\\"function\\":\{"
 225reg +2220reg p OK agent.c:132:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -130,7 +130,7 @@ static int agent_autocompact\(void\);.*(	"\\"name\\":\\"ex\\",\\"description\\":
 222reg 	snprintf\(head, sizeof\(head\), "EPOCH %lu\\n", n\);
 	lbuf_edit\(tempbufs\[5]\.lb, head, lbuf_len\(tempbufs\[5]\.lb\),
 		lbuf_len\(tempbufs\[5]\.lb\), 0, 0\);
-223reg xs/x//223224reg 	restore\(agent_syncing\)
+223reg (?:)224reg 	restore\(agent_syncing\)
 	restore\(agent_tool\)
 	free\(sb->s\);
 225reg +2220reg p OK agent.c:1396:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -161,7 +161,7 @@ static int agent_autocompact\(void\);.*(	"\\"name\\":\\"ex\\",\\"description\\":
 222reg 	return 0;
 }
 
-223reg xs/x//223224reg /\* Whether spans holds the entry numbered n\. \*/
+223reg (?:)224reg /\* Whether spans holds the entry numbered n\. \*/
 static int agent_span_numbered\(struct agent_span \*spans, int cnt, unsigned long n\)
 \{
 225reg +2220reg p OK agent.c:1490:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -237,7 +237,7 @@ static int agent_notes_live\(unsigned long from\)
 222reg 				agent_epoch_marked\(n\)\)
 			continue;
 		note = strchr\(lb->ln\[i], '\'' '\''\) \+ 3;
-223reg xs/x//223224reg 		ref = agent_note_ref\(note\);
+223reg (?:)224reg 		ref = agent_note_ref\(note\);
 		end = n;
 		while \(i \+ 1 < lbuf_len\(lb\) &&
 225reg +2220reg p OK agent.c:1883:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -366,7 +366,7 @@ static int agent_notes_live\(unsigned long from\)
 222reg #define ADV_NAME_MAX 2000		/\* log bytes the name request shows \*/
 #define ADV_NAME_WORDS 4		/\* words the identifier may hold \*/
 #define ADV_NAME_LEN 48			/\* bytes of the identifier \*/
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 /\* One prompt waiting for the worker, one answer waiting for the main
  \* thread; each owns the heap text it carries\. The endpoint travels with the
 225reg +2220reg p OK agent.c:3394:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -397,7 +397,7 @@ struct agent_adv_work \{
 222reg 	pthread_cond_broadcast\(&agent_adv\.cv\);
 }
 
-223reg xs/x//223224reg static char agent_adv_name_intro\[] =
+223reg (?:)224reg static char agent_adv_name_intro\[] =
 	"You name the session log of another model\.\\n"
 	"You have no access to the editor: you only answer with a name\.\\n"
 225reg +2220reg p OK agent.c:3842:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -424,7 +424,7 @@ struct agent_adv_work \{
 222reg 		agent_adv_note\("--- prompt, entry %lu ---", n\);
 		idle = 0;
 	}
-223reg xs/x//223224reg }
+223reg (?:)224reg }
 
 /\* Read what curl wrote, from a descriptor kept at the start of the file\. \*/
 225reg +2220reg p OK agent.c:4304:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -455,7 +455,7 @@ struct agent_adv_work \{
 222reg  \* \(held in memory only while b-6 is held\)\. One answer per entry: what the
  \* model said is taken as it came, so an entry is never asked twice\. Main
  \* thread\. \*/
-223reg xs/x//223224reg static void agent_adv_collect\(void\)
+223reg (?:)224reg static void agent_adv_collect\(void\)
 \{
 	struct agent_adv_job \*js;
 225reg +2220reg p OK agent.c:4682:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -486,7 +486,7 @@ struct agent_adv_work \{
 222reg 			free\(js\[i]\.text\);
 			continue;
 		}
-223reg xs/x//223224reg 		if \(!js\[i]\.text\) \{
+223reg (?:)224reg 		if \(!js\[i]\.text\) \{
 225reg +2220reg p OK agent.c:4723:a1 2sc %2?! %@2270?
 2sc!224reg 		if \(!js\[i]\.text\) \{
 1??!225reg +2-1s/[^
@@ -701,7 +701,7 @@ static int agent_async_left\(int \*p1, int \*fly\)5??0?
 222reg 			\(\*p1\)\+\+;
 	}
 	free\(spans\);
-223reg xs/x//223224reg 	pthread_mutex_lock\(&agent_adv\.mtx\);
+223reg (?:)224reg 	pthread_mutex_lock\(&agent_adv\.mtx\);
 	\*fly = agent_adv\.nqueue \+ agent_adv\.nout \+ !!\*agent_adv\.lost;
 	for \(int i = 0; i < 2; i\+\+\)
 225reg +2220reg p OK agent.c:5053:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -732,7 +732,7 @@ static void agent_async_show\(int p1, int fly, const char \*keys\)9??0?
 222reg void agent_adv_off\(void\)
 \{
 	agent_adv\.on = 0;
-223reg xs/x//223224reg 	if \(!agent_adv\.slot\[0]\.thread\)
+223reg (?:)224reg 	if \(!agent_adv\.slot\[0]\.thread\)
 		return;
 	agent_adv_run_set\(0\);
 225reg +2220reg p OK agent.c:5198:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -763,7 +763,7 @@ void agent_adv_halt\(void\)
 222reg 	cnt = agent_spans\(&spans\);
 	preserve\(int, agent_syncing, agent_syncing = 1;\)
 	for \(int i = 0; i < agent_adv_nstaged; i\+\+\) \{
-223reg xs/x//223224reg 		if \(!\(s = agent_adv_live\(spans, cnt, agent_adv_staged\[i]\.n,
+223reg (?:)224reg 		if \(!\(s = agent_adv_live\(spans, cnt, agent_adv_staged\[i]\.n,
 				floor\)\) \|\| !agent_adv_open\(s\)\)
 			continue;
 225reg +2220reg p OK agent.c:5250:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -794,7 +794,7 @@ void agent_adv_halt\(void\)
 222reg 	 \* rated, merged or vanished one is done with\. \*/
 	for \(int i = 0; i < agent_adv_nstaged; \) \{
 		if \(!agent_adv_staged\[i]\.merged &&
-223reg xs/x//223224reg 				\(s = agent_adv_live\(spans, cnt,
+223reg (?:)224reg 				\(s = agent_adv_live\(spans, cnt,
 					agent_adv_staged\[i]\.n, floor\)\) &&
 225reg +2220reg p OK agent.c:5264:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg 				\(s = agent_adv_live\(spans, cnt,
@@ -966,7 +966,7 @@ void agent_adv_halt\(void\)
 222reg 			sbuf_str\(task, " rating note"\)
 		sbuf_chr\(task, '\''\\n'\''\)
 		sbuf_chr\(task, '\''\\n'\''\)
-223reg xs/x//223224reg 		agent_entry_list\(task, spans, cnt, 1, rated, trimmed > 0,
+223reg (?:)224reg 		agent_entry_list\(task, spans, cnt, 1, rated, trimmed > 0,
 			reasoned, from\);
 225reg +2220reg p OK agent.c:7715:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg 		agent_entry_list\(task, spans, cnt, 1, rated, trimmed > 0,
@@ -994,7 +994,7 @@ void agent_adv_halt\(void\)
 1??!219reg agent.c:77152sc %? %@2132sc!1??'\''25+1;0??!$;$0?
 222reg 		agent_entry_list\(task, spans, cnt, 1, rated, trimmed > 0,
 			reasoned, from\);
-223reg xs/x//223224reg 	}
+223reg (?:)224reg 	}
 	if \(rated\) \{
 		/\* The legend covers only the ratings listed, each with its
 225reg +1220reg p OK agent.c:7717:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1073,7 +1073,7 @@ static void agent_epoch_merge\(void\)9??0?
 222reg static int agent_autocompact\(void\)
 \{
 	int ok = agent_headless_pack\(xaco_browse, "", "autocompact"\);
-223reg xs/x//223224reg 	if \(ok\)
+223reg (?:)224reg 	if \(ok\)
 		agent_epoch_merge\(\);
 	return ok;
 225reg +2220reg p OK agent.c:8027:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

@@ -619,7 +619,7 @@ void lbuf_markclear(struct lbuf *lb)
 222reg void rset_free\(rset \*re\);
 
 /\* lbuf\.c: line buffer \*/
-223reg xs/x//223224reg struct lopt \{
+223reg (?:)224reg struct lopt \{
 	char \*\*ins;		/\* inserted lines \*/
 	char \*\*del;		/\* deleted lines \*/
 225reg +2220reg p OK vi.h:162:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -752,7 +752,7 @@ struct linfo \{.*(	int modified;			/\* modification state \*/)
 222reg void lbuf_emark\(struct lbuf \*lb, struct lopt \*lo, int end, int o2\);
 struct lopt \*lbuf_opt\(struct lbuf \*lb, int beg, int o1, int n_del\);
 void lbuf_mark\(struct lbuf \*lb, int mk, int pos, int off\);
-223reg xs/x//223224reg int lbuf_jump\(struct lbuf \*lb, int mk, int \*pos, int \*off\);
+223reg (?:)224reg int lbuf_jump\(struct lbuf \*lb, int mk, int \*pos, int \*off\);
 int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\);
 int lbuf_redo\(struct lbuf \*lb, int \*row, int \*off\);
 225reg +2220reg p OK vi.h:213:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

@@ -41,7 +41,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg char n_ft\[] = "/#";	/\* numbers highlight for \^v \*/
 char nn_ft\[] = "/##";	/\* numbers highlight for # \*/
 char ac_ft\[] = "/ac";	/\* autocomplete dropdown \*/
-223reg xs/x//223224reg char ex_ft\[] = "/ex";	/\* ex mode \(is never '\''\\n'\'' terminated\) \*/
+223reg (?:)224reg char ex_ft\[] = "/ex";	/\* ex mode \(is never '\''\\n'\'' terminated\) \*/
 char vs_ft\[] = "/vs";	/\* vi search prompt \(is never '\''\\n'\'' terminated\) \*/
 char bar_ft\[] = "/-";	/\* status bar \(is never '\''\\n'\'' terminated\) \*/
 225reg +2220reg p OK conf.c:15:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -72,7 +72,7 @@ FTGEN\(html\) FTGEN\(diff\) FTGEN\(go\) FTGEN\(md\).*(struct filetype fts\[] = \
 222reg 	\{n_ft, NULL},
 	\{nn_ft, NULL},
 	\{ac_ft, NULL},
-223reg xs/x//223224reg 	\{ex_ft, NULL},
+223reg (?:)224reg 	\{ex_ft, NULL},
 	\{vs_ft, NULL},
 	\{bar_ft, NULL},
 225reg +2220reg p OK conf.c:39:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -103,7 +103,7 @@ FTGEN\(html\) FTGEN\(diff\) FTGEN\(go\) FTGEN\(md\).*(struct filetype fts\[] = \
 222reg 		A\(NA, SYN_BGMK\(RE1\), SYN_BGMK\(AY1\), SYN_BGMK\(AY\)\)},
 	\{ac_ft, "\[\^ \\t-/:-@\[-\^\{-~]\+\$\|\(\.\+\$\)", A\(NA, SYN_BGMK\(AY1\)\)},
 
-223reg xs/x//223224reg 	\{ex_ft, "\.\+", A\(AY1 \| SYN_BD\), 1},
+223reg (?:)224reg 	\{ex_ft, "\.\+", A\(AY1 \| SYN_BD\), 1},
 	\{ex_ft, ":\[ \\t]\*\(\(\(\(\?:\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\(\?:\(\?:<\(\?:\[\^<\\\\\\\\]\|\\\\\\\\\.\?\)\*<\?\|>\(\?:\[\^>\\\\\\\\]\|\\\\\\\\\.\?\)\*>\?\)\|\\
 \(\?:'\''\[0-9]\+\)\|\(\[\.%\$]\|\[0-9 \\t]\*\)\?\)\)\(\?:\(\[-\*-\+/%]\)\[ \\t]\*\[0-9]\+\[ \\t]\*\)\*\(\?:\[ \\t]\*\\\\\|\(\?:\[\^\|\\\\\\\\]\|\\\\\\\\\.\?\)\*\\\\\|\?\[ \\t]\*\)\*\)\[ \\t]\*\\
 225reg +2220reg p OK conf.c:294:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -479,7 +479,7 @@ static int rep_len;
 222reg 				break;
 		break;
 	case TK_CTL\('\'']'\''\):	/\* this is also \^5 on some systems \*/
-223reg xs/x//223224reg 	case TK_CTL\('\''p'\''\):
+223reg (?:)224reg 	case TK_CTL\('\''p'\''\):
 		#define open_saved\(n\) \\
 		if \(savepath\[n]\) \{ \\
 225reg +2220reg p OK vi.c:627:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -549,7 +549,7 @@ static int rep_len;
 grp 09??-8m 81??220reg p OK vi.c:646:a92sc %? %@2152sc!'\''00?
 1??!219reg vi.c:6462sc %? %@2132sc!1??'\''8+1;0??!$;$0?
 222reg 			fsdir = 1;
-223reg xs/x//223224reg 		} else \{
+223reg (?:)224reg 		} else \{
 			fspos -= fsdir > 0 \? 1 : 0;
 			if \(!fs_searchback\(1, row, off\)\) \{
 225reg +0220reg p OK vi.c:647:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -627,7 +627,7 @@ static int rep_len;
 222reg 					}
 					ln = vi_enprompt\(":", buf, &k, &n\);
 					goto do_excmd; }
-223reg xs/x//223224reg 				case '\''r'\'': \{
+223reg (?:)224reg 				case '\''r'\'': \{
 					cs = vi_curword\(xb, xrow, xoff, vi_arg, 1\);
 					n = cs \? strlen\(cs\) : 0;
 225reg +2220reg p OK vi.c:1380:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -654,7 +654,7 @@ static int rep_len;
 222reg 	temp_open\(0, "/hist/", _ft\);
 	temp_open\(1, "/fm/", fm_ft\);
 	temp_open\(2, "/sc/", _ft\);
-223reg xs/x//223224reg 	for \(i = 1; i < argc && argv\[i]\[0] == '\''-'\''; i\+\+\) \{
+223reg (?:)224reg 	for \(i = 1; i < argc && argv\[i]\[0] == '\''-'\''; i\+\+\) \{
 		if \(argv\[i]\[1] == '\''-'\'' && !argv\[i]\[2]\) \{
 			i\+\+;
 225reg +2220reg p OK vi.c:1835:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

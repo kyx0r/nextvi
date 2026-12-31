@@ -50,7 +50,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg  \* a cleared goal keeps its banner while message 1 extends that one, since
  \* dropping it would change the request prefix and void the server cache \*/
 static char \*agent_banner_was, \*agent_banner_was_key;
-223reg xs/x//223224reg static char agent_goal_ask\[] =
+223reg (?:)224reg static char agent_goal_ask\[] =
 225reg +2220reg p OK agent.c:106:a1 2sc %2?! %@2270?
 2sc!224reg static char agent_goal_ask\[] =
 1??!225reg +2-1s/[^
@@ -108,7 +108,7 @@ static void agent_reparse\(void\);9??0?
 grp 09??-8m 21??220reg p OK agent.c:108:a92sc %? %@2152sc!'\''00?
 1??!219reg agent.c:1082sc %? %@2132sc!1??'\''2+1;0??!$;$0?
 222reg 	"agoal and then reply\. If not, keep working toward it\.";
-223reg xs/x//223224reg #define AGENT_THINK_TRIES	5	/\* retries a thinking question allows \*/
+223reg (?:)224reg #define AGENT_THINK_TRIES	5	/\* retries a thinking question allows \*/
 #define AGENT_CP_TRIES		2	/\* reminders to go on with a checkpoint or budget check \*/
 #define AGENT_PACK_TRIES	3	/\* times a pack without a summary is sent on \*/
 225reg +0220reg p OK agent.c:109:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -225,7 +225,7 @@ static void agent_bad_response\(cJSON \*root, const char \*body,
 grp 09??-9m 51??220reg p OK agent.c:4269:a92sc %? %@2152sc!'\''00?
 1??!219reg agent.c:42692sc %? %@2132sc!1??'\''5+1;0??!$;$0?
 222reg 		AST\("goal       %\.200s", agent_goal\);
-223reg xs/x//223224reg 	if \(lbuf_len\(tempbufs\[6]\.lb\)\) \{
+223reg (?:)224reg 	if \(lbuf_len\(tempbufs\[6]\.lb\)\) \{
 		struct agent_span \*spans;
 		int n = agent_spans_of\(tempbufs\[6]\.lb, &spans\);
 225reg +0220reg p OK agent.c:4270:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -335,7 +335,7 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,8??0?
 grp 09??-12m 81??220reg p OK agent.c:4410:a92sc %? %@2152sc!'\''00?
 1??!219reg agent.c:44102sc %? %@2132sc!1??'\''8+2;0??!$;$0?
 222reg 	arg \+= strspn\(arg, " \\t\\n"\);
-223reg xs/x//223224reg 	free\(agent_goal\);
+223reg (?:)224reg 	free\(agent_goal\);
 225reg +0220reg p OK agent.c:4412:a1 2sc %2?! %@2270?
 2sc!224reg 	free\(agent_goal\);
 1??!225reg +0-1s/[^
@@ -356,7 +356,7 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,8??0?
 grp 09??-10m 91??220reg p OK agent.c:4412:a92sc %? %@2152sc!'\''00?
 1??!219reg agent.c:44122sc %? %@2132sc!1??'\''9+1;0??!$;$0?
 222reg 	free\(agent_goal\);
-223reg xs/x//223224reg 	agent_goal = \*arg \? agent_safe_text\(arg, strlen\(arg\)\) : NULL;
+223reg (?:)224reg 	agent_goal = \*arg \? agent_safe_text\(arg, strlen\(arg\)\) : NULL;
 225reg +0220reg p OK agent.c:4413:a1 2sc %2?! %@2270?
 2sc!224reg 	agent_goal = \*arg \? agent_safe_text\(arg, strlen\(arg\)\) : NULL;
 1??!225reg +0-1s/[^

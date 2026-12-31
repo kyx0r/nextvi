@@ -82,7 +82,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 grp 09??-9m 11??220reg p OK ren.c:113:a92sc %? %@2152sc!'\''00?
 1??!219reg ren.c:1132sc %? %@2132sc!1??'\''1+2;0??!$;$0?
 222reg 			ss \+= l;
-223reg xs/x//223224reg 	unsigned int b = n \+ 1, c = 2, i;
+223reg (?:)224reg 	unsigned int b = n \+ 1, c = 2, i;
 	int cpos = 0, wid, \*col;
 	int \*pos = emalloc\(\(b \* 2 \* sizeof\(pos\[0]\)\) \+ b \* sizeof\(char\*\)\);
 225reg +0220reg p OK ren.c:115:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -146,7 +146,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg int uc_slen\(char \*s\)
 \{
 	int n = 0, l;
-223reg xs/x//223224reg 	for \(; \(l = uc_len\(s\)\); n\+\+\)
+223reg (?:)224reg 	for \(; \(l = uc_len\(s\)\); n\+\+\)
 		s \+= l;
 	return n;
 225reg +2220reg p OK uc.c:24:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -203,7 +203,7 @@ char \*uc_beg\(char \*beg, char \*s\)
 	}
 #endif
 ??!219reg uc.c:24:m12sc %? %@2142sc!b2m!%ya 981;00?
-222reg xs/x//222223reg xs/x//223224reg #include <ctype\.h>
+222reg (?:)223reg (?:)224reg #include <ctype\.h>
 #include <fcntl\.h>
 #include <stdio\.h>
 225reg +0220reg p OK vi.c:0:a1 2sc %?! %@2271??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
@@ -216,7 +216,7 @@ char \*uc_beg\(char \*beg, char \*s\)
 222reg 
 static int dstrlen\(const char \*s, char delim\)
 \{
-223reg xs/x//223224reg 	register const char \*i;
+223reg (?:)224reg 	register const char \*i;
 	for \(i=s; \*i && \*i != delim; \+\+i\);
 	return i-s;
 225reg +2220reg p OK vi.h:42:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -247,7 +247,7 @@ static int dstrlen\(const char \*s, char delim\).*?
 222reg 	register const char \*i;
 	for \(i=s; \*i && \*i != delim; \+\+i\);
 	return i-s;
-223reg xs/x//223224reg }
+223reg (?:)224reg }
 
 static char \*itoa\(int n, char s\[]\)
 225reg +2220reg p OK vi.h:45:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

@@ -91,7 +91,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg int xhlw;			/\* highlight current word \*/
 int xhlp;			/\* highlight \{}\[]\(\) pair \*/
 int xhlr;			/\* highlight text in reverse direction \*/
-223reg xs/x//223224reg int xled = 1;			/\* use the line editor \*/
+223reg (?:)224reg int xled = 1;			/\* use the line editor \*/
 int xtd = \+1;			/\* current text direction \*/
 int xshape = 1;			/\* perform letter shaping \*/
 225reg +2220reg p OK ex.c:9:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -122,7 +122,7 @@ int xmpt;			/\* whether to prompt after printing > 1 lines in vi \*/9??0?
 222reg EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\)
 EO\(hlp\) EO\(hl\) EO\(lim\) EO\(led\) EO\(vis\)
 
-223reg xs/x//223224reg _EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 1, 2\) return NULL;\)
+223reg (?:)224reg _EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 1, 2\) return NULL;\)
 _EO\(td, xtd = \*arg \? eo_val\(arg\) : !xtd; RST_NULL\(0, 1\) return NULL;\)
 _EO\(grp, xgrp = \(\*arg \? eo_val\(arg\) : !xgrp\) \* 2; xgrp = MAX\(0, xgrp\); return NULL;\)
 225reg +2220reg p OK ex.c:1710:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -149,7 +149,7 @@ _EO\(grp, xgrp = \(\*arg \? eo_val\(arg\) : !xgrp\) \* 2; xgrp = MAX\(0, xgrp\);
 222reg 	EO\(ts\),
 	EO\(td\),
 	EO\(order\),
-223reg xs/x//223224reg 	EO\(hll\),
+223reg (?:)224reg 	EO\(hll\),
 	EO\(hlw\),
 	EO\(hlp\),
 225reg +2220reg p OK ex.c:1823:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -186,7 +186,7 @@ _EO\(grp, xgrp = \(\*arg \? eo_val\(arg\) : !xgrp\) \* 2; xgrp = MAX\(0, xgrp\);
 222reg 				word = cs;
 			}
 		}
-223reg xs/x//223224reg 		if \(xhlp && \(k = syn_findhl\(3\)\) >= 0\) \{
+223reg (?:)224reg 		if \(xhlp && \(k = syn_findhl\(3\)\) >= 0\) \{
 			int row = xrow, off = xoff, row1, off1;
 			static int ola\[2]\[3];
 225reg +2220reg p OK vi.c:1745:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

@@ -141,7 +141,7 @@ case "\$OS" in5??0?
 222reg static char xirerr\[] = "invalid range";
 static char \*xrerr;
 static void \*xpret;		/\* previous ex command return value \*/
-223reg xs/x//223224reg static signed char \*xcid;	/\* capture status by id, -1 if unset \*/
+223reg (?:)224reg static signed char \*xcid;	/\* capture status by id, -1 if unset \*/
 static unsigned int xcid_n;	/\* number of allocated capture ids \*/
 static int xcid_keep;		/\* keep capture statuses across ex_exec calls \*/
 225reg +2220reg p OK ex.c:59:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -172,7 +172,7 @@ d = dtest; \\9??0?
 222reg #undef EO
 #define EO\(opt\) \{#opt, eo_##opt}
 
-223reg xs/x//223224reg /\* commands & opts must be sorted longest of its kind topmost \*/
+223reg (?:)224reg /\* commands & opts must be sorted longest of its kind topmost \*/
 static struct excmd \{
 	char \*name;
 225reg +2220reg p OK ex.c:1737:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -199,7 +199,7 @@ static struct excmd \{
 222reg 	\{"pu", ec_put},
 	\{"ph", ec_setenc},
 	\{"p", ec_print},
-223reg xs/x//223224reg 	EO\(ai\),
+223reg (?:)224reg 	EO\(ai\),
 	\{"ac", ec_setacreg},
 	EO\(err\),
 225reg +2220reg p OK ex.c:1762:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -230,7 +230,7 @@ static struct excmd \{
 222reg 	return src;
 }
 
-223reg xs/x//223224reg /\* execute a single ex command chain \*/
+223reg (?:)224reg /\* execute a single ex command chain \*/
 void \*ex_exec\(const char \*ln\)
 \{
 225reg +2220reg p OK ex.c:1931:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -257,7 +257,7 @@ void \*ex_exec\(const char \*ln\)
 222reg 	do \{
 		sbuf_cut\(sb, 0\)
 		ln = ex_arg\(ex_cmd\(ln, sb, &idx\), sb, &arg\);
-223reg xs/x//223224reg 		ret = excmds\[idx]\.ec\(sb->s, excmds\[idx]\.name, sb->s \+ arg\);
+223reg (?:)224reg 		ret = excmds\[idx]\.ec\(sb->s, excmds\[idx]\.name, sb->s \+ arg\);
 		xpret = ret;
 		if \(ret && ret != xuerr && xerr & 1\) \{
 225reg +2220reg p OK ex.c:1944:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -288,7 +288,7 @@ void \*ex_exec\(const char \*ln\)
 222reg 			\|\| tmpxquit < -256\)
 		restore\(xquit\)
 	if \(!xexec_dep\) \{
-223reg xs/x//223224reg 		if \(xcid && !xcid_keep\)
+223reg (?:)224reg 		if \(xcid && !xcid_keep\)
 			xcid_free\(\);
 		xqprop = 0;
 225reg +2220reg p OK ex.c:1959:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -428,7 +428,7 @@ static void ex_asyncwait(void)
 '\''6i 		xasync = 0;
 ??!219reg ex.c:1959:m62sc %? %@2142sc!b3m!%ya 981;00?
 222reg static struct termios termios;
-223reg xs/x//223224reg struct pollfd term_ufd = \{STDIN_FILENO, POLLIN};
+223reg (?:)224reg struct pollfd term_ufd = \{STDIN_FILENO, POLLIN};
 sbuf \*term_sbuf;
 int term_record;
 225reg +0220reg p OK term.c:1:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -528,7 +528,7 @@ int term_record;
 grp 08??-5m 31??220reg p OK term.c:365:a82sc %? %@2152sc!'\''00?
 1??!219reg term.c:3652sc %? %@2132sc!1??'\''3+1;0??!$;$0?
 222reg 			term_init\(\);
-223reg xs/x//223224reg 	} else if \(xish && term_sbuf && !ioctl\(term_ufd\.fd, TIOCGWINSZ, &win\) &&
+223reg (?:)224reg 	} else if \(xish && term_sbuf && !ioctl\(term_ufd\.fd, TIOCGWINSZ, &win\) &&
 			\(win\.ws_row != xrows \|\| win\.ws_col != xcols\)\)
 		term_winch\+\+;	/\* SIGWINCH went to the shell, which owned the tty \*/
 225reg +0220reg p OK term.c:366:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -564,7 +564,7 @@ static pthread_mutex_t term_mtx = PTHREAD_MUTEX_INITIALIZER;
 222reg #include <signal\.h>
 #include <unistd\.h>
 #include <poll\.h>
-223reg xs/x//223224reg #include <termios\.h>
+223reg (?:)224reg #include <termios\.h>
 #include <limits\.h>
 #include <sys/stat\.h>
 225reg +2220reg p OK vi.c:10:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

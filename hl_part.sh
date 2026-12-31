@@ -39,7 +39,7 @@ ${QF2:+ya!221}\
 ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! |:vis 3q1}"\
 'fr 98b0m!%ya 981;00?
 222reg static sbuf \*suggestsb;
-223reg xs/x//223224reg static sbuf \*acsb;
+223reg (?:)224reg static sbuf \*acsb;
 static sbuf \*extsb;
 
 225reg +0220reg p OK led.c:1:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -53,7 +53,7 @@ static sbuf \*extsb;
 222reg 	if \(!xled\)
 		return;
 	ren_state \*r = ren_position\(s0\);
-223reg xs/x//223224reg 	int j, c, l, i, o, n = r->n;
+223reg (?:)224reg 	int j, c, l, i, o, n = r->n;
 	int att_old = 0, atti = 0, cterm = cend - cbeg;
 	char \*bound = NULL;
 	char \*\*chrs = r->chrs;	/\* chrs\[i]: the i-th character in s0 \*/
@@ -143,7 +143,7 @@ void led_render\(char \*s0, int cbeg, int cend\)
 222reg 				for \(; off\[i] == o; i\+\+\);
 			}
 		}
-223reg xs/x//223224reg 		stt\[0] = 0;
+223reg (?:)224reg 		stt\[0] = 0;
 		for \(i = 1; i < c; i\+\+\) \{
 			int key0 = att\[i];
 225reg +2220reg p OK led.c:276:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

@@ -97,7 +97,7 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 ?'\''1s/f!]\?!\?\|f\[-\+><tdp]\?\|inc\|i\|sc!\?/qf!]?!?|f[-+><tdp]?|inc|i|sc!?|vs|sp/1??1??1q'\''1s/(f!.*c!\?\|)/q\1vs|sp|/2??2??'\''1220reg p OK conf.c:301:s22sc %? %@2162sc!0?
 1;2??!219reg conf.c:301:m12sc %? %@2142sc!0?
 b1m!%ya 981;00?
-222reg xs/x//222223reg xs/x//223224reg int xleft;			/\* the first visible column \*/
+222reg (?:)223reg (?:)224reg int xleft;			/\* the first visible column \*/
 int xvis;			/\* startup flags \*/
 int xai = 1;			/\* autoindent option \*/
 225reg +0220reg p OK ex.c:0:a1 2sc %?! %@2271??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
@@ -160,7 +160,7 @@ static void \*ec_quit\(char \*loc, char \*cmd, char \*arg\).*?
 222reg 	return NULL;
 \)
 
-223reg xs/x//223224reg #undef EO
+223reg (?:)224reg #undef EO
 #define EO\(opt\) \{#opt, eo_##opt}
 
 225reg +2220reg p OK ex.c:1734:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -187,7 +187,7 @@ static struct excmd \{
 222reg 	EO\(err\),
 	\{"ef!", ec_fuzz},
 	\{"ef", ec_fuzz},
-223reg xs/x//223224reg 	\{"e!", ec_edit},
+223reg (?:)224reg 	\{"e!", ec_edit},
 	\{"e", ec_edit},
 	\{"ft", ec_ft},
 225reg +2220reg p OK ex.c:1767:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -218,7 +218,7 @@ static struct excmd \{
 222reg 	EO\(seq\),
 	\{"sc!", ec_specials},
 	\{"sc", ec_specials},
-223reg xs/x//223224reg 	\{"s", ec_substitute},
+223reg (?:)224reg 	\{"s", ec_substitute},
 	\{"x!", ec_write},
 	\{"x", ec_write},
 225reg +2220reg p OK ex.c:1809:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -249,7 +249,7 @@ static struct excmd \{
 222reg 	EO\(lim\),
 	EO\(led\),
 	EO\(vis\),
-223reg xs/x//223224reg 	\{"", ec_print}, /\* do not remove \*/
+223reg (?:)224reg 	\{"", ec_print}, /\* do not remove \*/
 	\{"", ec_print}, /\* do not remove \*/
 };
 225reg +2220reg p OK ex.c:1832:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -280,7 +280,7 @@ static const char \*ex_arg\(const char \*src, sbuf \*sb, int \*arg\)
 222reg 	xgrec--;
 }
 
-223reg xs/x//223224reg void ex_init\(char \*\*files, int n\)
+223reg (?:)224reg void ex_init\(char \*\*files, int n\)
 \{
 	xbufsalloc = MAX\(n, xbufsalloc\);
 	ec_setbufsmax\(NULL, NULL, ""\);
@@ -310,7 +310,7 @@ static const char \*ex_arg\(const char \*src, sbuf \*sb, int \*arg\)
 \{
 	xbufsalloc = MAX\(n, xbufsalloc\);
 	ec_setbufsmax\(NULL, NULL, ""\);
-223reg xs/x//223224reg 	char \*s = files\[0] \? files\[0] : "";
+223reg (?:)224reg 	char \*s = files\[0] \? files\[0] : "";
 	do \{
 		xmpt = 0;
 225reg +3220reg p OK ex.c:1995:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -632,7 +632,7 @@ int led_attidx\(led_ctx \*x, int off\)
 222reg 		return;
 	}
 	int dir, off, pos, psn = sb->s_n;
-223reg xs/x//223224reg 	int lncol = poff == &xoff \? vi_lncol : 0;
+223reg (?:)224reg 	int lncol = poff == &xoff \? vi_lncol : 0;
 	sbuf_str\(sb, post\)
 	sbuf_nul4\(sb\)
 225reg +2220reg p OK led.c:358:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -789,7 +789,7 @@ char \*led_read\(int \*kmap, int c\)
 grp 09??-14m 51??220reg p OK led.c:446:a92sc %? %@2152sc!'\''00?
 1??!219reg led.c:4462sc %? %@2132sc!1??'\''5+1;0??!$;$0?
 222reg \{
-223reg xs/x//223224reg 	rstate\+\+;
+223reg (?:)224reg 	rstate\+\+;
 225reg +0220reg p OK led.c:447:a1 2sc %2?! %@2270?
 2sc!224reg 	rstate\+\+;
 1??!225reg +0-1s/[^
@@ -1268,7 +1268,7 @@ char \*led_read\(int \*kmap, int c\)
 222reg 	term_out\("\\33\[K"\);
 }
 
-223reg xs/x//223224reg void term_room\(int n\)
+223reg (?:)224reg void term_room\(int n\)
 \{
 	char cmd\[64] = "\\33\[";
 225reg +2220reg p OK term.c:88:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1310,7 +1310,7 @@ void term_killw(int n)
 222reg }
 #define vi_drawmsg_mpt\(msg\) \{ vi_drawmsg\(msg\); if \(!xmpt\) xmpt = 1; }
 
-223reg xs/x//223224reg static int vi_nextcol\(char \*ln, int dir, int \*off\)
+223reg (?:)224reg static int vi_nextcol\(char \*ln, int dir, int \*off\)
 \{
 	int o = ren_off\(ln, ren_next\(ln, ren_pos\(ln, \*off\), dir\)\);
 225reg +2220reg p OK vi.c:59:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1386,7 +1386,7 @@ nrow = xrow; \\.*(	tmp\[l1] = \*snum; \\)
 222reg static void vi_drawrow\(int row\)
 \{
 	int l1, i, i1, lnnum = vi_lnnum;
-223reg xs/x//223224reg 	char \*c, \*s;
+223reg (?:)224reg 	char \*c, \*s;
 	static char ch\[5] = "~";
 225reg +2220reg p OK vi.c:85:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg 	char \*c, \*s;
@@ -1808,7 +1808,7 @@ static void vi_drawagain\(int i\)
 222reg 		vi_drawrow\(i\);
 }
 
-223reg xs/x//223224reg /\* update the screen \*/
+223reg (?:)224reg /\* update the screen \*/
 static void vi_drawupdate\(int i\)
 \{
 225reg +2220reg p OK vi.c:181:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2810,7 +2810,7 @@ else if \(xrow >= xtop \+ xrows\) \\
 				vi_tsm = 0;
 				status:
 				if \(vi_arg\) \{
-223reg xs/x//223224reg 					vi_status = vi_arg > 1 \? 0 : term_resized;
+223reg (?:)224reg 					vi_status = vi_arg > 1 \? 0 : term_resized;
 					xrows \+= vi_status \? -1 : 1;
 225reg +4220reg p OK vi.c:1284:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg 					vi_status = vi_arg > 1 \? 0 : term_resized;
@@ -2842,7 +2842,7 @@ else if \(xrow >= xtop \+ xrows\) \\
 1??!219reg vi.c:12842sc %? %@2132sc!1??'\''33+1;0??!$;$0?
 222reg 					vi_status = vi_arg > 1 \? 0 : term_resized;
 					xrows \+= vi_status \? -1 : 1;
-223reg xs/x//223224reg 				}
+223reg (?:)224reg 				}
 				vc_status\(vi_tsm\);
 				break;
 225reg +1220reg p OK vi.c:1286:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2872,7 +2872,7 @@ else if \(xrow >= xtop \+ xrows\) \\
 222reg 				case '\''v'\'':
 					term_push\(k == '\''v'\'' \? ":\\x01" : ":\\x02", 2\); /\* \^a : \^b \*/
 					break;
-223reg xs/x//223224reg 				case '\'';'\'':
+223reg (?:)224reg 				case '\'';'\'':
 					ln = vi_enprompt\(":", "!", &k, &n\);
 					goto do_excmd;
 225reg +2220reg p OK vi.c:1351:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -3003,7 +3003,7 @@ else if \(xrow >= xtop \+ xrows\) \\
 222reg 					term_done\(\);
 					term_init\(\);
 				}
-223reg xs/x//223224reg 				vi_mod \|= 1;
+223reg (?:)224reg 				vi_mod \|= 1;
 225reg +2220reg p OK vi.c:1544:a1 2sc %2?! %@2270?
 2sc!224reg 				vi_mod \|= 1;
 1??!225reg +2-1s/[^
@@ -3671,7 +3671,7 @@ static void vi_redraw(void)
 222reg void term_chr\(int ch\);
 void term_pos\(int r, int c\);
 void term_kill\(void\);
-223reg xs/x//223224reg void term_room\(int n\);
+223reg (?:)224reg void term_room\(int n\);
 int term_read\(int winch\);
 void term_commit\(void\);
 225reg +2220reg p OK vi.h:374:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -3751,7 +3751,7 @@ struct buf \{
 222reg 	long mtime;			/\* modification time \*/
 	signed char td;			/\* text direction \*/
 };
-223reg xs/x//223224reg /\* ex options \*/
+223reg (?:)224reg /\* ex options \*/
 extern int xleft;
 extern int xvis;
 225reg +2220reg p OK vi.h:478:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4043,7 +4043,7 @@ printf '%s\n' '2sc!fr 98b4m!%ya 981;00?
 222reg static int vi_visual;			/\* visual mode: 0=off, '\''v'\''=char, '\''V'\''=line '\''b'\''=block \*/
 static int vi_vrow;			/\* selection anchor row \*/
 static int vi_voff;			/\* selection anchor column \*/
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 static void vi_drawmsg\(char \*msg\)
 \{
 225reg +2220reg p OK vi.c:49:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4081,7 +4081,7 @@ static void vi_drawmsg\(char \*msg\)
 222reg 	preserve\(int, xleft,\)
 	preserve\(int, xtd,\)
 	do \{
-223reg xs/x//223224reg 		curwin = w;
+223reg (?:)224reg 		curwin = w;
 		xrow = w->row;
 		xoff = w->off;
 225reg +2220reg p OK vi.c:364:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4095,7 +4095,7 @@ static void vi_drawmsg\(char \*msg\)
 222reg 	} while \(w != wins\);
 	vi_draw_separators\(\);
 	curwin = cur;
-223reg xs/x//223224reg 	restore\(xrow\)
+223reg (?:)224reg 	restore\(xrow\)
 	restore\(xoff\)
 	restore\(xtop\)
 225reg +2220reg p OK vi.c:381:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

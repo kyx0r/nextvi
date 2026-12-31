@@ -93,7 +93,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 	return NULL;
 }
 
-223reg xs/x//223224reg static void \*ec_termexec\(char \*loc, char \*cmd, char \*arg\)
+223reg (?:)224reg static void \*ec_termexec\(char \*loc, char \*cmd, char \*arg\)
 \{
 	if \(\*arg && term_sbuf\)
 225reg +2220reg p OK ex.c:817:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -120,7 +120,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 	\{"rd", ec_undoredo},
 	EO\(rr\),
 	\{"r", ec_read},
-223reg xs/x//223224reg 	\{"wq!", ec_write},
+223reg (?:)224reg 	\{"wq!", ec_write},
 	\{"wq", ec_write},
 225reg +2220reg p OK ex.c:1797:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg 	\{"wq!", ec_write},
@@ -148,7 +148,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 1??!219reg ex.c:17972sc %? %@2132sc!1??'\''2+1;0??!$;$0?
 222reg 	\{"wq!", ec_write},
 	\{"wq", ec_write},
-223reg xs/x//223224reg 	\{"w!", ec_write},
+223reg (?:)224reg 	\{"w!", ec_write},
 	\{"w", ec_write},
 	\{"uc", ec_setenc},
 225reg +1220reg p OK ex.c:1799:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -178,7 +178,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 	\{"sc!", ec_specials},
 	\{"sc", ec_specials},
 	\{"s", ec_substitute},
-223reg xs/x//223224reg 	\{"x!", ec_write},
+223reg (?:)224reg 	\{"x!", ec_write},
 	\{"x", ec_write},
 	\{"ya!", ec_yank},
 225reg +2220reg p OK ex.c:1810:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

@@ -148,7 +148,7 @@ static int agent_gr_cap\(void\)8??0?
 222reg static char agent_goal_ask\[] =
 	"The goal is still set:\\n%s\\n\\nIs it finished\? If so, clear it with "
 	"agoal and then reply\. If not, keep working toward it\.";
-223reg xs/x//223224reg #define AGENT_THINK_TRIES	5	/\* retries a thinking question allows \*/
+223reg (?:)224reg #define AGENT_THINK_TRIES	5	/\* retries a thinking question allows \*/
 #define AGENT_CP_TRIES		2	/\* reminders to go on with a checkpoint or budget check \*/
 #define AGENT_PACK_TRIES	3	/\* times a pack without a summary is sent on \*/
 #define AGENT_PACK_ASKS		3	/\* times a refused summary is asked for again \*/
@@ -188,7 +188,7 @@ static int agent_banner_on;
 #define AGENT_PACK_ASKS		3	/\* times a refused summary is asked for again \*/
 #define AGENT_BAD_TRIES		5	/\* malformed-response retries before one nudge \*/
 static void agent_run\(const char \*input\);
-223reg xs/x//223224reg static int agent_autocompact\(void\);
+223reg (?:)224reg static int agent_autocompact\(void\);
 static void agent_epoch_merge\(void\);
 static void agent_reparse\(void\);
 225reg +5220reg p OK agent.c:115:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -223,7 +223,7 @@ static int agent_banner_on;
 222reg 	return due;
 }
 
-223reg xs/x//223224reg static void agent_record_usage\(cJSON \*root, double bytes\)
+223reg (?:)224reg static void agent_record_usage\(cJSON \*root, double bytes\)
 \{
 	cJSON \*usage = cJSON_GetObjectItem\(root, "usage"\);
 225reg +2220reg p OK agent.c:220:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -383,7 +383,7 @@ static void agent_sync_pending\(void\).*?
 222reg 		agent_log_edited = agent_log_stale\[1] = 1;
 	if \(lb == tempbufs\[7]\.lb && !agent_logging\)
 		agent_log_stale\[0] = 1;
-223reg xs/x//223224reg 	if \(!agent_ready \|\| agent_syncing\)
+223reg (?:)224reg 	if \(!agent_ready \|\| agent_syncing\)
 		return;
 225reg +2220reg p OK agent.c:650:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg 	if \(!agent_ready \|\| agent_syncing\)
@@ -457,7 +457,7 @@ static void agent_sync_pending\(void\).*?
 222reg 	temp_open\(5, "/notes/", _ft\);
 	temp_open\(6, "/discarded/", _ft\);
 	temp_open\(7, "/asides/", _ft\);
-223reg xs/x//223224reg 	lbuf_edit\(tempbufs\[4]\.lb, nextvi_skill, 0, 0, 0, 0\);
+223reg (?:)224reg 	lbuf_edit\(tempbufs\[4]\.lb, nextvi_skill, 0, 0, 0, 0\);
 	lbuf_saved\(tempbufs\[4]\.lb, 1\);
 	agent_history\(0\);
 }
@@ -747,7 +747,7 @@ static int agent_header_end\(char \*e, char \*end\)8??0?
 222reg 	}
 }
 
-223reg xs/x//223224reg /\* The number of the last entry of the log being written; sets open to the
+223reg (?:)224reg /\* The number of the last entry of the log being written; sets open to the
  \* END line of a body a hand edit left open, else empty\. Only an edit from
  \* outside agent_log_write needs a parse: its own entries are closed and
 225reg +2220reg p OK agent.c:1100:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1157,7 +1157,7 @@ static char \*agent_shown_text\(struct lbuf \*lb\)
 grp 09??-11m 251??220reg p OK agent.c:1373:a92sc %? %@2152sc!'\''00?
 1??!219reg agent.c:13732sc %? %@2132sc!1??'\''25+1;0??!$;$0?
 222reg 	agent_acl_count\[0] = agent_acl_count\[1] = 0;
-223reg xs/x//223224reg 	agent_reparse\(\);
+223reg (?:)224reg 	agent_reparse\(\);
 	return NULL;
 }
 225reg +0220reg p OK agent.c:1374:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1184,7 +1184,7 @@ static char \*agent_shown_text\(struct lbuf \*lb\)
 222reg 	\[PH_BUDGET] = \{"Answer the budget check\.",
 		"the previous budget check", "Previous budget check"},
 	\[PH_THINK] = \{"Answer the thinking budget check\.", NULL, NULL},
-223reg xs/x//223224reg 	\[PH_PACK] = \{"Continue the compaction\.", "compaction", "Compaction"},
+223reg (?:)224reg 	\[PH_PACK] = \{"Continue the compaction\.", "compaction", "Compaction"},
 225reg +2220reg p OK agent.c:1749:a1 2sc %2?! %@2270?
 2sc!224reg 	\[PH_PACK] = \{"Continue the compaction\.", "compaction", "Compaction"},
 1??!225reg +2-1s/[^
@@ -1209,7 +1209,7 @@ static int agent_cp_hold\(char \*unrated, int size\)
 grp 09??-14m 271??220reg p OK agent.c:1749:a92sc %? %@2152sc!'\''00?
 1??!219reg agent.c:17492sc %? %@2132sc!1??'\''27+1;0??!$;$0?
 222reg 	\[PH_PACK] = \{"Continue the compaction\.", "compaction", "Compaction"},
-223reg xs/x//223224reg };
+223reg (?:)224reg };
 
 225reg +0220reg p OK agent.c:1750:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg };
@@ -1466,7 +1466,7 @@ static cJSON \*agent_reply\(cJSON \*root\)
 	if \(kind == PH_THINK\)
 		snprintf\(note, sizeof\(note\), "\[ath thinking cut at ~%\.0f of "
 			"%d tokens]\\n", tokens, agent_think_was\);
-223reg xs/x//223224reg 	else
+223reg (?:)224reg 	else
 		snprintf\(note, sizeof\(note\), "\[%s %s ~%\.0f tokens]\\n",
 			agent_cp_ronly \? "aclr" : "acl",
 225reg +3220reg p OK agent.c:2167:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1550,7 +1550,7 @@ static cJSON \*agent_reply\(cJSON \*root\)
 222reg 	if \(!agent_cp\.open && agent_cp\.kind == PH_BUDGET\) \{
 		agent_cp\.open = agent_budget_open\(\);
 		agent_log\("USER", agent_cp\.open\);
-223reg xs/x//223224reg 	} else if \(!agent_cp\.open\) \{
+223reg (?:)224reg 	} else if \(!agent_cp\.open\) \{
 		sbuf_smake\(sb, 1024\)
 		agent_cp_status\(sb, 1\);
 225reg +2220reg p OK agent.c:2451:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1632,7 +1632,7 @@ static cJSON \*agent_reply\(cJSON \*root\)
 222reg 		agent_output\(note\);
 		return;
 	}
-223reg xs/x//223224reg 	agent_acl_budget\[r] = 0;
+223reg (?:)224reg 	agent_acl_budget\[r] = 0;
 	/\* Only trims edit b-4: a rate-only checkpoint keeps the context as
 	 \* sent, so the server cache continues from it\. \*/
 225reg +2220reg p OK agent.c:2518:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1659,7 +1659,7 @@ static cJSON \*agent_reply\(cJSON \*root\)
 222reg 	if \(c == TK_CTL\('\''c'\''\)\)
 		agent_cancel = 1;
 	if \(c == 27 && !agent_cancel\) \{
-223reg xs/x//223224reg 		agent_cancel = 2;
+223reg (?:)224reg 		agent_cancel = 2;
 		if \(agent_pack\.on\)
 			ex_print\("compaction stopped: steer it or cancel with \^C", msg_ft\)
 225reg +2220reg p OK agent.c:2833:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1690,7 +1690,7 @@ static cJSON \*agent_reply\(cJSON \*root\)
 222reg 		agent_cancel = 2;
 		if \(agent_pack\.on\)
 			ex_print\("compaction stopped: steer it or cancel with \^C", msg_ft\)
-223reg xs/x//223224reg 	}
+223reg (?:)224reg 	}
 	if \(c == TK_CTL\('\''o'\''\)\)
 		agent_pause = 1;
 225reg +2220reg p OK agent.c:2836:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1776,7 +1776,7 @@ static cJSON \*agent_reply\(cJSON \*root\)
 			err = "skipped: execution cancelled or suspended";
 		else if \(agent_pack\.stop && agent_pack\.on\)
 			err = "skipped: asum ended the pack";
-223reg xs/x//223224reg 		else if \(!cJSON_IsString\(name\) \|\|
+223reg (?:)224reg 		else if \(!cJSON_IsString\(name\) \|\|
 				strcmp\(name->valuestring, "ex"\)\)
 			err = "unknown tool \(expected ex\)";
 225reg +4220reg p OK agent.c:3707:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1909,7 +1909,7 @@ static cJSON \*agent_reply\(cJSON \*root\)
 222reg 			agent_rounds = 0;
 			serial = agent_serial;
 		}
-223reg xs/x//223224reg 		/\* The goal question waits out a checkpoint or budget check:
+223reg (?:)224reg 		/\* The goal question waits out a checkpoint or budget check:
 		 \* their opening would follow it as a second user message\. \*/
 		if \(goal_due && !agent_cp\.kind\) \{
 225reg +2220reg p OK agent.c:3822:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1993,7 +1993,7 @@ static cJSON \*agent_reply\(cJSON \*root\)
 222reg 		agent_run_calls\(calls\);
 		agent_turn_close\(\);
 		int has_calls = cJSON_GetArraySize\(calls\);
-223reg xs/x//223224reg 		/\* Read now: a pause below may run a nested session\. \*/
+223reg (?:)224reg 		/\* Read now: a pause below may run a nested session\. \*/
 		int summed = agent_summed;
 		char \*finish = agent_finish\(root\);
 225reg +2220reg p OK agent.c:4012:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2024,7 +2024,7 @@ static cJSON \*agent_reply\(cJSON \*root\)
 222reg 						"ex tool with command %s%s", textcall \? ": your reply "
 						"wrote a tool call as text, or called a tool that does "
 						"not exist\. The only tool is ex" : "",
-223reg xs/x//223224reg 						think \? "acap N \[note] or acap" : "acheck N or acheck",
+223reg (?:)224reg 						think \? "acap N \[note] or acap" : "acheck N or acheck",
 						agent_think_retry\(\)\);
 					agent_run_user\(msg\);
 225reg +2220reg p OK agent.c:4095:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2055,7 +2055,7 @@ static cJSON \*agent_reply\(cJSON \*root\)
 222reg 		AST\("notes      %d in b-6, %d removed, %d epochs, %d entries unrated",
 			agent_notes_live\(0\), removed, epochs, n\);
 	}
-223reg xs/x//223224reg 	if \(agent_goal\)
+223reg (?:)224reg 	if \(agent_goal\)
 		AST\("goal       %\.200s", agent_goal\);
 	if \(lbuf_len\(tempbufs\[6]\.lb\)\) \{
 225reg +2220reg p OK agent.c:4268:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2086,7 +2086,7 @@ static cJSON \*agent_reply\(cJSON \*root\)
 222reg 	return NULL;
 }
 
-223reg xs/x//223224reg /\* Split url u into scheme with "://", host, ":port" \(or empty\) and path
+223reg (?:)224reg /\* Split url u into scheme with "://", host, ":port" \(or empty\) and path
  \* \(or empty\); each output holds 256 bytes\. \*/
 static void agent_ep_split\(const char \*u, char \*sch, char \*host,
 225reg +2220reg p OK agent.c:4418:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2113,7 +2113,7 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,
 222reg 	int key, savedvis = xvis, term_owned = !term_sbuf, spec = 0;
 	cJSON \*config;
 	unsigned long epoch;
-223reg xs/x//223224reg 	if \(strchr\(cmd, '\''!'\''\)\)
+223reg (?:)224reg 	if \(strchr\(cmd, '\''!'\''\)\)
 		exspec_reset\(\);
 	/\* The session files are created on the first message, not here, so a
 225reg +2220reg p OK agent.c:5410:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2144,7 +2144,7 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,
 222reg 		 \* commit opens one in agent_epoch_commit\. \*/
 		if \(!compact\)
 			agent_acl_count\[0] = agent_acl_count\[1] = 0;
-223reg xs/x//223224reg 		if \(cmd\[1] == '\''!'\''\) \{
+223reg (?:)224reg 		if \(cmd\[1] == '\''!'\''\) \{
 			agent_temp_clear\(3\);
 			agent_entries\[1] = agent_turn\[1] = 0;
 225reg +2220reg p OK agent.c:5441:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2263,7 +2263,7 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,
 grp 09??-12m 561??220reg p OK agent.c:5479:a92sc %? %@2152sc!'\''00?
 1??!219reg agent.c:54792sc %? %@2132sc!1??'\''56+1;0??!$;$0?
 222reg 			break;
-223reg xs/x//223224reg 		if \(key == TK_CTL\('\''o'\''\)\) \{
+223reg (?:)224reg 		if \(key == TK_CTL\('\''o'\''\)\) \{
 			agent_editor\(\);
 			if \(epoch != agent_epoch\)
 225reg +0220reg p OK agent.c:5480:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2290,7 +2290,7 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,
 222reg 					ex_print\(agent_init_error, msg_ft\)
 				else \{
 					agent_status\(1\);
-223reg xs/x//223224reg 					agent_run\(draft->s\);
+223reg (?:)224reg 					agent_run\(draft->s\);
 					agent_status\(0\);
 				}
 				sbufn_cut\(draft, 0\)
@@ -2330,7 +2330,7 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,
 				sbufn_cut\(draft, 0\)
 				if \(agent_cancel == 1\)
 					break;
-223reg xs/x//223224reg 				/\* Only agent_pack_ended ends it; ESC leaves agent_cancel 2,
+223reg (?:)224reg 				/\* Only agent_pack_ended ends it; ESC leaves agent_cancel 2,
 				 \* so the pack stays live and the next message steers it\.
 				 \* A refused summary is asked for again, up to
 225reg +5220reg p OK agent.c:5517:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2365,7 +2365,7 @@ static void agent_ep_split\(const char \*u, char \*sch, char \*host,
 222reg 	return ok;
 }
 
-223reg xs/x//223224reg /\* aepo N budgets the EPOCH entries a compaction stacks in b-4 at ~N tokens
+223reg (?:)224reg /\* aepo N budgets the EPOCH entries a compaction stacks in b-4 at ~N tokens
  \* \(bytes / 3, as agent_span_tokens\)\. Over it, a headless apack of the log,
  \* which then holds only those entries, merges them into one and replaces
 225reg +2220reg p OK agent.c:5930:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2932,7 +2932,7 @@ static void agent_fork_run(char *instr)
 222reg  \* counts only if it leads to a checkpoint; a direct acheck neither
  \* counts nor is held back\. Index 0 is acl, 1 is aclr\. \*/
 static int agent_acl_limit\[2], agent_acl_count\[2];
-223reg xs/x//223224reg /\* the running checkpoint or budget check is for aclr \(1, rate-only, no
+223reg (?:)224reg /\* the running checkpoint or budget check is for aclr \(1, rate-only, no
  \* trimming\) or acl \(0\); also the agent_acl_mark/budget index \*/
 static int agent_cp_ronly;
 225reg +2220reg p OK agent.h:26:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2963,7 +2963,7 @@ enum \{
 222reg 	PH_BUDGET,	/\* acl < 0 budget check, only acheck runs \*/
 	PH_THINK,	/\* ath N,M thinking question, only acap runs; it can
 			 \* interrupt the two above as well \*/
-223reg xs/x//223224reg 	PH_PACK,	/\* never a kind: the row of a pack in agent_phases \*/
+223reg (?:)224reg 	PH_PACK,	/\* never a kind: the row of a pack in agent_phases \*/
 225reg +2220reg p OK agent.h:36:a1 2sc %2?! %@2270?
 2sc!224reg 	PH_PACK,	/\* never a kind: the row of a pack in agent_phases \*/
 1??!225reg +2-1s/[^
@@ -2988,7 +2988,7 @@ static int agent_cp_ronly;
 grp 09??-8m 21??220reg p OK agent.h:36:a92sc %? %@2152sc!'\''00?
 1??!219reg agent.h:362sc %? %@2132sc!1??'\''2+1;0??!$;$0?
 222reg 	PH_PACK,	/\* never a kind: the row of a pack in agent_phases \*/
-223reg xs/x//223224reg };
+223reg (?:)224reg };
 /\* The phase in progress \*/
 struct agent_cp \{
 225reg +0220reg p OK agent.h:37:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -3015,7 +3015,7 @@ static int agent_cp_ronly;
 222reg static void \*ec_ast\(char \*loc, char \*cmd, char \*arg\);
 static void \*ec_acap\(char \*loc, char \*cmd, char \*arg\);
 static void \*ec_agoal\(char \*loc, char \*cmd, char \*arg\);
-223reg xs/x//223224reg static void \*ec_aep\(char \*loc, char \*cmd, char \*arg\);
+223reg (?:)224reg static void \*ec_aep\(char \*loc, char \*cmd, char \*arg\);
 static void \*ec_arq\(char \*loc, char \*cmd, char \*arg\);
 static void \*ec_ath\(char \*loc, char \*cmd, char \*arg\);
 225reg +2220reg p OK agent.h:65:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -3071,7 +3071,7 @@ static void *ec_afork(char *loc, char *cmd, char *arg);
 222reg                 "shows them too\. Agents cannot run it\. Write each\\n" \\
                 "colon of the JSON as \\\\:, since : separates ex commands\.\\n\\n" \\
                 "Example: limit replies to 8192 tokens\\n:arq \{\\"max_tokens\\"\\\\:8192}"\)
-223reg xs/x//223224reg             done = 1
+223reg (?:)224reg             done = 1
         }
         /\^     ai\\\[1\\]/ && !aspec_done \{
 225reg +2220reg p OK cbuild.sh:282:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -3102,7 +3102,7 @@ static void *ec_afork(char *loc, char *cmd, char *arg);
 222reg             done = 1
         }
         /\^     ai\\\[1\\]/ && !aspec_done \{
-223reg xs/x//223224reg             spec\("\[count]acl\[0]  Checkpoint the agent context as it grows",
+223reg (?:)224reg             spec\("\[count]acl\[0]  Checkpoint the agent context as it grows",
                 "A positive value is the tokens of estimated context growth between\\n" \\
                 "checkpoints; a negative one leaves them to the agent, counting from\\n" \\
 225reg +2220reg p OK cbuild.sh:285:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -3168,7 +3168,7 @@ static void *ec_afork(char *loc, char *cmd, char *arg);
 222reg int xaco;	/\* autocompact input-token threshold; 0 disables \*/
 int xacl;	/\* agent context checkpoints \(:acl\); 0 off, positive growth tokens, negative budget check \*/
 int xaclr;	/\* rate-only checkpoints \(:aclr\), no trims; 0 off, positive growth tokens, negative budget check \*/
-223reg xs/x//223224reg static int xaco_browse;	/\* last selected mode: aco! rather than aco \*/
+223reg (?:)224reg static int xaco_browse;	/\* last selected mode: aco! rather than aco \*/
 
 /\* Complete specifications shown to the agent in place of the README ones\.
 225reg +2220reg p OK conf.c:20:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -3354,7 +3354,7 @@ static char xuerr\[] = "unreported error";9??0?
 222reg _EO\(aclr, xaclr = \*arg \? eo_val\(arg\) : \(xaclr \? 0 : 5000\);
 	agent_acl_limit\[1] = MAX\(0, atoi\(loc\)\); agent_acl_count\[1] = 0;
 	agent_acl_mark\[1] = agent_acl_budget\[1] = 0; return NULL;\)
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 _EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 1, 2\) return NULL;\)
 _EO\(td, xtd = \*arg \? eo_val\(arg\) : !xtd; RST_NULL\(0, 1\) return NULL;\)
 225reg +2220reg p OK ex.c:2016:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -3385,7 +3385,7 @@ _EO\(aepo, xaepo = \*arg \? MAX\(0, eo_val\(arg\)\) : xaepo \? 0 : 4000; return 
 222reg 	\{"acp", ec_acp},
 	\{"ali", ec_ali},
 	\{"auli", ec_acp},
-223reg xs/x//223224reg 	\{"aco!", eo_aco},
+223reg (?:)224reg 	\{"aco!", eo_aco},
 	EO\(aco\),
 	EO\(aclr\),
 225reg +2220reg p OK ex.c:2095:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -3416,7 +3416,7 @@ _EO\(aepo, xaepo = \*arg \? MAX\(0, eo_val\(arg\)\) : xaepo \? 0 : 4000; return 
 222reg 		why = "the checkpoint: call acp for instructions";
 	else if \(agent_cp\.kind == PH_BUDGET && c->ec != ec_acheck\)
 		why = "the budget check: call acheck N or acheck";
-223reg xs/x//223224reg 	else if \(agent_cp\.kind == PH_THINK && c->ec != ec_acap\) \{
+223reg (?:)224reg 	else if \(agent_cp\.kind == PH_THINK && c->ec != ec_acap\) \{
 		why = "the budget check: call acap N \[note] or acap";
 		tail = agent_think_retry\(\);
 225reg +2220reg p OK ex.c:2325:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -3692,7 +3692,7 @@ static void agent_sync_pending\(void\)
 222reg 		agent_log_stale\[0] = 1;
 	if \(lb == tempbufs\[8]\.lb && !agent_logging\)
 		agent_log_stale\[2] = 1;
-223reg xs/x//223224reg 	if \(!agent_ready \|\| agent_syncing\)
+223reg (?:)224reg 	if \(!agent_ready \|\| agent_syncing\)
 		return;
 225reg +2220reg p OK agent.c:703:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg 	if \(!agent_ready \|\| agent_syncing\)
@@ -3742,7 +3742,7 @@ static void agent_sync_pending\(void\)
 5??-1m 101??220reg p OK agent.c:761:a52sc %? %@2152sc!fr 98fr 980?
 1??!219reg agent.c:761:r2312sc %? %@2132sc!1??'\''10+1;0??!$;$0?
 222reg 	temp_open\(8, "/adversary/", _ft\);
-223reg xs/x//223224reg 	lbuf_edit\(tempbufs\[4]\.lb, nextvi_skill, 0, 0, 0, 0\);
+223reg (?:)224reg 	lbuf_edit\(tempbufs\[4]\.lb, nextvi_skill, 0, 0, 0, 0\);
 	lbuf_saved\(tempbufs\[4]\.lb, 1\);
 	agent_history\(0\);
 225reg +0220reg p OK agent.c:762:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4319,7 +4319,7 @@ static int agent_adv_name_apply\(const char \*name\)5??0?
 	if \(epoch == agent_epoch\) \{
 		cJSON_Delete\(agent_messages\);
 		agent_messages = history;
-223reg xs/x//223224reg 		agent_usage = usage;
+223reg (?:)224reg 		agent_usage = usage;
 		agent_acl_mark\[0] = acl_mark\[0];
 		agent_acl_mark\[1] = acl_mark\[1];
 225reg +4220reg p OK agent.c:8904:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

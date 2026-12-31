@@ -88,7 +88,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 grp 09??-8m 11??220reg p OK conf.c:302:a92sc %? %@2152sc!'\''00?
 1??!219reg conf.c:3022sc %? %@2132sc!0?
 '\''1s/rd/ro|rd/??!219reg conf.c:302:m12sc %? %@2142sc!b1m!%ya 981;00?
-222reg xs/x//222223reg xs/x//223224reg int xleft;			/\* the first visible column \*/
+222reg (?:)223reg (?:)224reg int xleft;			/\* the first visible column \*/
 int xvis;			/\* startup flags \*/
 int xai = 1;			/\* autoindent option \*/
 225reg +0220reg p OK ex.c:0:a1 2sc %?! %@2271??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
@@ -96,7 +96,7 @@ int xai = 1;			/\* autoindent option \*/
 222reg 	bufs\[i]\.top = 0;
 	bufs\[i]\.td = \+1;
 	bufs\[i]\.mtime = -1;
-223reg xs/x//223224reg 	return i;
+223reg (?:)224reg 	return i;
 }
 
 225reg +2220reg p OK ex.c:170:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -127,7 +127,7 @@ int xai = 1;			/\* autoindent option \*/
 222reg 		bufs_switch\(bufs_open\(arg\+cd, len\)\);
 		cd = 3; /\* XXX: quick hack to indicate new lbuf \*/
 	}
-223reg xs/x//223224reg 	readfile\(rd =\)
+223reg (?:)224reg 	readfile\(rd =\)
 	if \(cd == 3 \|\| \(!rd && fd >= 0\)\) \{
 		ex_bufpostfix\(ex_buf, arg\[0]\);
 225reg +2220reg p OK ex.c:437:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -158,7 +158,7 @@ int xai = 1;			/\* autoindent option \*/
 222reg 	} else if \(ret\)
 		return "other buffers modified";
 	if \(!strchr\(cmd, '\''!'\''\)\) \{
-223reg xs/x//223224reg 		if \(!strcmp\(xb_path, path\) && mtime\(path\) > ex_buf->mtime\)
+223reg (?:)224reg 		if \(!strcmp\(xb_path, path\) && mtime\(path\) > ex_buf->mtime\)
 			return "write failed: file changed";
 		if \(arg\[0] && mtime\(path\) >= 0\)
 225reg +2220reg p OK ex.c:789:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -189,7 +189,7 @@ int xai = 1;			/\* autoindent option \*/
 222reg 	return xkwdrs \? NULL : xserr;
 }
 
-223reg xs/x//223224reg static void ext_hlr\(led_ext \*p, led_ctx \*x\)
+223reg (?:)224reg static void ext_hlr\(led_ext \*p, led_ctx \*x\)
 \{
 	ren_state \*r = x->r;
 225reg +2220reg p OK ex.c:1675:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -216,7 +216,7 @@ int xai = 1;			/\* autoindent option \*/
 222reg 	\{"reg", ec_regprint},
 	\{"re", ec_krsset},
 	\{"rd", ec_undoredo},
-223reg xs/x//223224reg 	EO\(rr\),
+223reg (?:)224reg 	EO\(rr\),
 	\{"r", ec_read},
 	\{"wq!", ec_write},
 225reg +2220reg p OK ex.c:1795:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -266,7 +266,7 @@ int xai = 1;			/\* autoindent option \*/
 222reg 				xvis \|= 4;
 			else if \(argv\[i]\[j] == '\''a'\''\)
 				xvis \|= 8;
-223reg xs/x//223224reg 			else if \(argv\[i]\[j] == '\''v'\''\)
+223reg (?:)224reg 			else if \(argv\[i]\[j] == '\''v'\''\)
 				xvis = 0;
 			else \{
 				fprintf\(stderr, "Unknown option: -%c\\n", argv\[i]\[j]\);
@@ -353,7 +353,7 @@ int xai = 1;			/\* autoindent option \*/
 222reg 	int plen, row, off, top;
 	long mtime;			/\* modification time \*/
 	signed char td;			/\* text direction \*/
-223reg xs/x//223224reg };
+223reg (?:)224reg };
 /\* ex options \*/
 extern int xleft;
 225reg +2220reg p OK vi.h:477:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -384,7 +384,7 @@ extern int xhlw;9??0?
 222reg /\* filesystem \*/
 extern rset \*fsincl;
 void dir_calc\(char \*path\);
-223reg xs/x//223224reg xs/x//224225reg +2220reg p OK vi.h:622:a1 2sc %?! %@2270?
+223reg (?:)224reg (?:)225reg +2220reg p OK vi.h:622:a1 2sc %?! %@2270?
 2sc!1??!225reg +2-1s/[^
 ]*
 //2222sc %1??!2?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?

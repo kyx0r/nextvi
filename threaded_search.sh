@@ -46,7 +46,7 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 222reg -Wno-unused-parameter \\
 -Wno-unused-result \\
 -Wfatal-errors -std=c99 \\
-223reg xs/x//223224reg \$CFLAGS"
+223reg (?:)224reg \$CFLAGS"
 
 case "\$OS" in
 225reg +2220reg p OK cbuild.sh:49:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -620,7 +620,7 @@ if \(.r...... ...6??0?
 grp 09??-9m 21??220reg p OK regex.c:671:a92sc %? %@2152sc!'\''00?
 1??!219reg regex.c:6712sc %? %@2132sc!1??'\''2+1;0??!$;$0?
 222reg 		utf8_length\[eol_ch] = 0;
-223reg xs/x//223224reg 	if \(flg & REG_ICASE\)
+223reg (?:)224reg 	if \(flg & REG_ICASE\)
 		goto jmp_start1;
 	goto jmp_start2;
 225reg +0220reg p OK regex.c:672:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -649,7 +649,7 @@ if \(.r...... ...6??0?
 '\''3i 	else
 		flg &= ~REG_NEWLINE;
 ??!219reg regex.c:672:m32sc %? %@2142sc!b3m!%ya 981;00?
-222reg xs/x//222223reg unsigned char utf8_length\[256] = \{
+222reg (?:)223reg unsigned char utf8_length\[256] = \{
 224reg 	/\*	0  1  2  3  4  5  6  7  8  9  A  B  C  D  E  F \*/
 	/\* 0 \*/ 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 	/\* 1 \*/ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
@@ -668,7 +668,7 @@ if \(.r...... ...6??0?
 222reg 	/\* E \*/ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
 	/\* F \*/ 4, 4, 4, 4, 4, 4, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1
 };
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 /\* the number of utf-8 characters in a fat nulled s \*/
 int uc_slen\(char \*s\)
 225reg +2220reg p OK uc.c:19:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -702,7 +702,7 @@ char \*uc_beg\(char \*beg, char \*s\)
 222reg #include <sys/stat\.h>
 #include <sys/ioctl\.h>
 #include <sys/wait\.h>
-223reg xs/x//223224reg #include "vi\.h"
+223reg (?:)224reg #include "vi\.h"
 #include "conf\.c"
 #include "ex\.c"
 225reg +2220reg p OK vi.c:15:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -892,7 +892,7 @@ printf '%s\n' '2sc!fr 98b1m!%ya 981;00?
 222reg } \\
 break##gen:; \\
 
-223reg xs/x//223224reg #define rstr_match1\(gen, wbeg, wend, cmpcase, stopcond\) \\
+223reg (?:)224reg #define rstr_match1\(gen, wbeg, wend, cmpcase, stopcond\) \\
 225reg +2220reg p OK regex.c:844:a1 2sc %2?! %@2270?
 2sc!224reg #define rstr_match1\(gen, wbeg, wend, cmpcase, stopcond\) \\
 1??!225reg +2-1s/[^

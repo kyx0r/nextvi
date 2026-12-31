@@ -41,7 +41,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 	return pos >= 0 && pos < lb->ln_n \? lb->ln\[pos] : NULL;
 }
 
-223reg xs/x//223224reg int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\)
+223reg (?:)224reg int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\)
 \{
 	if \(!lb->hist_u\)
 225reg +2220reg p OK lbuf.c:404:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -103,7 +103,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 				vi_hidch = !vi_hidch;
 				vi_mod \|= 1;
 				break;
-223reg xs/x//223224reg 			case TK_CTL\('\''v'\''\):
+223reg (?:)224reg 			case TK_CTL\('\''v'\''\):
 				vi_arg = \(vi_wsel % 5\) \+ !!\*vi_word;
 			case TK_CTL\('\''c'\''\):
 225reg +2220reg p OK vi.c:1401:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -146,7 +146,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 	int hist_sz;			/\* size of hist\[] \*/
 	int hist_n;			/\* current history head in hist\[] \*/
 	int hist_u;			/\* current undo head in hist\[] \*/
-223reg xs/x//223224reg };
+223reg (?:)224reg };
 #define lbuf_len\(lb\) lb->ln_n
 #define lbuf_s\(ln\) \(\(struct linfo\*\)\(ln - sizeof\(struct linfo\)\)\)
 225reg +2220reg p OK vi.h:194:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -177,7 +177,7 @@ void lbuf_edit\(struct lbuf \*lb, char \*s, int beg, int end, int o1, int o2\);
 222reg void lbuf_smark\(struct lbuf \*lb, struct lopt \*lo, int beg, int o1\);
 void lbuf_emark\(struct lbuf \*lb, struct lopt \*lo, int end, int o2\);
 struct lopt \*lbuf_opt\(struct lbuf \*lb, int beg, int o1, int n_del\);
-223reg xs/x//223224reg void lbuf_mark\(struct lbuf \*lb, int mk, int pos, int off\);
+223reg (?:)224reg void lbuf_mark\(struct lbuf \*lb, int mk, int pos, int off\);
 int lbuf_jump\(struct lbuf \*lb, int mk, int \*pos, int \*off\);
 int lbuf_undo\(struct lbuf \*lb, int \*row, int \*off\);
 225reg +2220reg p OK vi.h:212:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

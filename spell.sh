@@ -41,7 +41,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 
 /\* access mode of new files \*/
 const int conf_mode = 0600;
-223reg xs/x//223224reg #define FTGEN\(ft\) static char ft##_ft\[] = #ft;
+223reg (?:)224reg #define FTGEN\(ft\) static char ft##_ft\[] = #ft;
 #define FT\(ft\) ft##_ft
 FTGEN\(c\) FTGEN\(roff\) FTGEN\(tex\) FTGEN\(mbox\)
 225reg +2220reg p OK conf.c:4:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -60,7 +60,7 @@ FTGEN\(c\) FTGEN\(roff\) FTGEN\(tex\) FTGEN\(mbox\)
 222reg };
 const int ftslen = LEN\(fts\);
 
-223reg xs/x//223224reg #define NA	0	/\* no attribute \*/
+223reg (?:)224reg #define NA	0	/\* no attribute \*/
 #define RE	1	/\* red \*/
 #define GR	2	/\* green \*/
 225reg +2220reg p OK conf.c:47:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -87,7 +87,7 @@ const int ftslen = LEN\(fts\);
 222reg #define WH1	15	/\* bright white \*/
 
 #define A\(\.\.\.\) \(int\[]\)\{__VA_ARGS__}
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 /\* At least 1 entry is required in this struct for fallback \*/
 /\* lbuf lines are \*always "\\n\\0" terminated, for \$ to work one needs to account for '\''\\n'\'' too \*/
 225reg +2220reg p OK conf.c:65:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -118,7 +118,7 @@ const int ftslen = LEN\(fts\);
 222reg 	\{_ft, NULL, A\(CY1 \| SYN_BD\), 1, 2},  /\* <-- optional, used by hll if set \*/
 	\{_ft, NULL, A\(RE1 \| SYN_BGMK\(GR1\)\), 0, 3}, /\* <-- optional, used by hlp if set \*/
 	\{_ft, NULL, A\(RE1\), 0, 1}, /\* <-- optional, used by hlw if set \*/
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 	\{FT\(c\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(c\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\(\?!\^//\)\.\)\*\\\\\*/\\
 225reg +2220reg p OK conf.c:72:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -149,7 +149,7 @@ double\|void\|enum\|union\|typedef\|static\|extern\|register\|struct\|s\(\?:64\|
 222reg 	\{FT\(c\), NULL, A\(RE1 \| SYN_BGMK\(BL1\)\), 0, 3},
 	\{FT\(c\), "\(\\\\\?\)\.\+\?\(:\)", A\(SYN_IGN, YE \| SYN_SATT, 2, NA, CY1,
 				YE \| SYN_SATT, 2, NA, CY1\), 5},
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 	\{FT\(roff\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(roff\), "\^\[\.'\'']\[ \\t]\*\(\(\[sS]\[hH]\.\*\)\|\(de\) \(\.\*\)\|\(\[\^ \\t\\\\\\\\]\{2,}\)\)\?\.\*",
 225reg +2220reg p OK conf.c:100:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -180,7 +180,7 @@ double\|void\|enum\|union\|typedef\|static\|extern\|register\|struct\|s\(\?:64\|
 222reg 	\{FT\(roff\), "\\\\\\\\\{1,2}\[\*\$fgkmns]\(\?:\[\^\[\\\\\(]\|\\\\\(\.\.\|\\\\\[\[\^\\\\]]\*\\\\]\)", A\(YE\)},
 	\{FT\(roff\), "\\\\\\\\\(\?:\[\^\[\\\\\(\*\$fgkmns]\|\\\\\(\.\.\|\\\\\[\[\^\\\\]]\*\\\\]\)", A\(YE\)},
 	\{FT\(roff\), "\\\\\$\[\^\$]\+\\\\\$", A\(YE\)},
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 	\{FT\(tex\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(tex\), NULL, A\(RE1\), 0, 1},
 225reg +2220reg p OK conf.c:109:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -211,7 +211,7 @@ double\|void\|enum\|union\|typedef\|static\|extern\|register\|struct\|s\(\?:64\|
 222reg 		A\(BL \| SYN_BD, NA, YE, NA, MA\)},
 	\{FT\(tex\), "\\\\\$\[\^\$]\+\\\\\$", A\(YE\)},
 	\{FT\(tex\), "%\.\*", A\(GR \| SYN_IT\)},
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 	\{FT\(mbox\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(mbox\), NULL, A\(RE1\), 0, 1},
 225reg +2220reg p OK conf.c:116:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -242,7 +242,7 @@ double\|void\|enum\|union\|typedef\|static\|extern\|register\|struct\|s\(\?:64\|
 222reg 	\{FT\(mbox\), "\^Cc: \(\.\*\)", A\(CY \| SYN_BD, MA \| SYN_BD\)},
 	\{FT\(mbox\), "\^\[-A-Za-z]\+: \.\+", A\(CY \| SYN_BD\)},
 	\{FT\(mbox\), "\^> \.\*", A\(GR \| SYN_IT\)},
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 	\{FT\(mk\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(mk\), NULL, A\(RE1\), 0, 1},
 225reg +2220reg p OK conf.c:126:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -273,7 +273,7 @@ double\|void\|enum\|union\|typedef\|static\|extern\|register\|struct\|s\(\?:64\|
 222reg 	\{FT\(mk\), "\\\\\$\[\\\\\(\{]\[a-zA-Z0-9_]\+\[\\\\\)}]\|\\\\\$\\\\\$", A\(YE\)},
 	\{FT\(mk\), "#\.\*", A\(GR \| SYN_IT\)},
 	\{FT\(mk\), "\(\[A-Za-z_%\.\\\\-]\+\):", A\(NA, SYN_BD\)},
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 	\{FT\(sh\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(sh\), NULL, A\(RE1\), 0, 1},
 225reg +2220reg p OK conf.c:133:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -304,7 +304,7 @@ double\|void\|enum\|union\|typedef\|static\|extern\|register\|struct\|s\(\?:64\|
 222reg 	\{FT\(sh\), "\\\\\$\(\?:\\\\\{\[\^}]\+}\|\[a-zA-Z_0-9]\+\|\[!#\$\?\*@-]\)", A\(RE\)},
 	\{FT\(sh\), "\^\(\[a-zA-Z_0-9]\* \*\\\\\(\\\\\)\) \*\\\\\{", A\(NA, SYN_BD\)},
 	\{FT\(sh\), "\^\\\\\. \.\*", A\(SYN_BD\)},
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 	\{FT\(py\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(py\), NULL, A\(RE1\), 0, 1},
 225reg +2220reg p OK conf.c:145:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -335,7 +335,7 @@ for\|from\|global\|if\|import\|in\|is\|lambda\|not\|or\|pass\|print\|raise\|retu
 222reg 		A\(CY \| SYN_BLK, SYN_BSE \| SYN_BSDP \| SYN_BEDP\)},
 	\{FT\(py\), "\[\\"]\(\?:\\\\\\\\\\"\|\[\^\\"]\)\*\?\[\\"]", A\(BL\)},
 	\{FT\(py\), "\['\'']\(\?:\\\\\\\\'\''\|\[\^'\'']\)\*\?\['\'']", A\(BL\)},
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 	\{FT\(js\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(js\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\.\)\*\\\\\*/\(\?!\[\\"'\''`]\)\)",
 225reg +2220reg p OK conf.c:157:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -366,7 +366,7 @@ let\|long\|native\|new\|null\|package\|private\|protected\|public\|return\|short
 222reg 	\{FT\(js\), "'\''\(\?:\[\^'\''\\\\\\\\]\|\\\\\\\\\.\)\*'\''", A\(MA\)},
 	\{FT\(js\), "\\"\(\?:\[\^\\"\\\\\\\\]\|\\\\\\\\\.\)\*\\"", A\(MA\)},
 	\{FT\(js\), "`\(\?:\[\^`\\\\\\\\]\|\\\\\\\\\.\)\*`", A\(MA\)},
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 	\{FT\(html\), "<\(/\)\?\(\?:\[\^>]\(\?:\\"\.\*\?\\"\)\*\(\?:'\''\.\*\?'\''\)\*\(\?:<\.\*\?>\)\*\)\+>", A\(YE, MA1\), 1},
 	\{FT\(html\), "\^\(\?:\[ \\t\.,#\*:a-zA-Z0-9_-]\+\(\?:\\\\\(\.\*\\\\\)\)\*\(\?:\\\\\[\.\*\\\\]\)\*\[ \\t\+~>]\?\)\*\(\?=\^\\\\\{\)", A\(WH1\), 2},
 225reg +2220reg p OK conf.c:175:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -397,7 +397,7 @@ method\|min\|multiple\|muted\|name\|novalidate\|onabort\|onafterprint\|onbeforep
 222reg 	\{FT\(html\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(html\), NULL, A\(RE1\), 0, 1},
 	\{FT\(html\), NULL, A\(AY \| SYN_BGMK\(RE1\)\), 0, 3},
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 	\{FT\(diff\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(diff\), "\^-\.\*", A\(RE\)},
 	\{FT\(diff\), "\^\\\\\+\.\*", A\(GR\)},
@@ -437,7 +437,7 @@ chan\|interface\|map\|struct\|\(true\|false\|iota\|nil\|append\|cap\|close\|comp
 	\{FT\(diff\), "\^\\\\\+\.\*", A\(GR\)},
 	\{FT\(diff\), "\^@\.\*", A\(CY\)},
 	\{FT\(diff\), "\^diff \.\*", A\(SYN_BD\)},
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 	\{FT\(go\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(go\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\.\)\*\\\\\*/\(\?#-1\)\(\?<\\"\.\*\\\\\*/\.\*\\"\)\)",
 225reg +5220reg p OK conf.c:235:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -472,7 +472,7 @@ chan\|interface\|map\|struct\|\(true\|false\|iota\|nil\|append\|cap\|close\|comp
 222reg 	\{FT\(go\), "\[a-zA-Z0-9_]\+\(\?=\^\\\\\(\)", A\(SYN_BD\)},
 	\{FT\(go\), "'\''\(\?:\[\^\\\\\\\\]\|\\\\\\\\\.\|\\\\\\\\x\[0-9a-fA-F]\{2}\|\\\\\\\\u\[0-9a-fA-F]\{4}\|\\\\\\\\U\[0-9a-fA-F]\{8}\|\\\\\\\\\[0-7]\{3}\)'\''", A\(MA\)},
 	\{FT\(go\), "\[-\+\.]\?\\\\<\(\?:0\[xX]\[0-9a-fA-F]\+\|0\[oO]\[0-7]\+\|0\[bB]\[01]\+\|\[0-9]\+\\\\\.\?\[0-9eEi]\*\|\[0-9]\+\)\\\\>", A\(RE1\)},
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 	\{FT\(md\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(md\), NULL, A\(RE1\), 0, 1},
 225reg +2220reg p OK conf.c:253:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -503,7 +503,7 @@ return\|select\|switch\|type\|var\)\)\\\\>", A\(GR1, BL1 \| SYN_BD, YE1\)},.*(	\
 222reg 	\{FT\(md\), "\^\[ \\t]\*\[0-9]\+\[\.] ", A\(YE\)},
 	\{FT\(md\), "\[\[]\[\^\[\\\\]]\+\[\\\\]]\\\\\(\[\^\\\\\(\\\\\)]\+\\\\\)", A\(CY\)},
 	\{FT\(md\), "!\[\[]\[\^\[\\\\]]\+\[\\\\]]\\\\\(\[\^\\\\\(\\\\\)]\+\\\\\)", A\(MA\)},
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 	\{fm_ft, "\^\.\+\\n\$", A\(AY1\), 1},
 	\{fm_ft, "\(\^\\\\\.\?\\\\\.\?\)/\|\(\\\\\.\\\\\.\(/\)\)\|\(\?:\[\^/]\+/\)\+", A\(CY, BL, BL, CY\), 2},
 225reg +2220reg p OK conf.c:276:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -586,7 +586,7 @@ return\|select\|switch\|type\|var\)\)\\\\>", A\(GR1, BL1 \| SYN_BD, YE1\)},.*(	\
 		A\(BL1 \| SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1\)},
 	\{ex_ft, "\\\\\\\\\(\.\)", A\(AY1 \| SYN_BD, YE\)},
 	\{ex_ft, "!\(\?:\[\^!\\\\\\\\]\|\\\\\\\\\.\?\)\*!\?\|%\(\?:#\|\[0-9]\+\|@\(\[0-9]\+\)\)\?", A\(WH1 \| SYN_BD, CY1\)},
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 	\{vs_ft, "\.\+", A\(AY1 \| SYN_BD\), 1},
 	\{vs_ft, "\(\^\[\?/]\)\|\(\\\\\\\\\[<>]\|\\\\\(\\\\\?\[:=!<>#]\|\\\\\[\\\\\^\?\(\(\?:\\\\\\\\\.\?\|\[\^\\\\]]\)\*\)]\|\\\\\[\|\[\.\^\$\\\\\(\)\*\+\|\?]\|\\\\\{\(\[0-9]\*\(,\)\?\[0-9]\*\)\?}\?\)\|\\\\\\\\\(\.\)",
 225reg +3220reg p OK conf.c:305:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -733,7 +733,7 @@ const int spell_ftslen = LEN(spell_fts);
 222reg 	return NULL;
 }
 
-223reg xs/x//223224reg static void \*ec_cmap\(char \*loc, char \*cmd, char \*arg\)
+223reg (?:)224reg static void \*ec_cmap\(char \*loc, char \*cmd, char \*arg\)
 \{
 	if \(arg\[0]\)
 225reg +2220reg p OK ex.c:1322:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -760,7 +760,7 @@ const int spell_ftslen = LEN(spell_fts);
 222reg 	EO\(seq\),
 	\{"sc!", ec_specials},
 	\{"sc", ec_specials},
-223reg xs/x//223224reg 	\{"s", ec_substitute},
+223reg (?:)224reg 	\{"s", ec_substitute},
 	\{"x!", ec_write},
 	\{"x", ec_write},
 225reg +2220reg p OK ex.c:1809:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -959,7 +959,7 @@ static void *ec_spell(char *loc, char *cmd, char *arg)
 222reg 	return cs\[0] == '\''\\n'\'' \? 1 : 2;
 }
 
-223reg xs/x//223224reg static void vc_execute\(int cmd\)
+223reg (?:)224reg static void vc_execute\(int cmd\)
 \{
 	static int exec_buf = -1;
 225reg +2220reg p OK vi.c:1091:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -986,7 +986,7 @@ static void *ec_spell(char *loc, char *cmd, char *arg)
 222reg 					ex_command\(cmd\)
 					restore\(xled\)
 					vi_mod \|= 1;
-223reg xs/x//223224reg 				} else if \(k == '\''~'\'' \|\| k == '\''u'\'' \|\| k == '\''U'\''\)
+223reg (?:)224reg 				} else if \(k == '\''~'\'' \|\| k == '\''u'\'' \|\| k == '\''U'\''\)
 					vc_motion\(k\);
 				break;
 225reg +2220reg p OK vi.c:1613:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1017,7 +1017,7 @@ static void *ec_spell(char *loc, char *cmd, char *arg)
 222reg 			if \(xmpt > 0\)
 				xmpt = 0;
 		}
-223reg xs/x//223224reg 		term_pos\(xrow - xtop, n \+ vi_lncol\);
+223reg (?:)224reg 		term_pos\(xrow - xtop, n \+ vi_lncol\);
 		term_commit\(\);
 		xb->useq \+= xseq;
 225reg +2220reg p OK vi.c:1800:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1118,7 +1118,7 @@ static void vi_spellmsg(void)
 222reg extern struct placeholder \*ph;
 extern int phlen;
 extern const int conf_hlrev;
-223reg xs/x//223224reg char \*\*conf_kmap\(int id\);
+223reg (?:)224reg char \*\*conf_kmap\(int id\);
 int conf_kmapfind\(char \*name\);
 char \*conf_digraph\(int c1, int c2\);
 225reg +2220reg p OK vi.h:611:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

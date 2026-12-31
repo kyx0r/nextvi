@@ -38,7 +38,7 @@ ${QF1:+210reg vis 2q!1}\
 ${QF2:+ya!221}\
 ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! |:vis 3q1}"\
 'fr 98b0m!%ya 981;00?
-222reg xs/x//222223reg xs/x//223224reg int xleft;			/\* the first visible column \*/
+222reg (?:)223reg (?:)224reg int xleft;			/\* the first visible column \*/
 int xvis;			/\* startup flags \*/
 int xai = 1;			/\* autoindent option \*/
 225reg +0220reg p OK ex.c:0:a1 2sc %?! %@2271??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
@@ -46,7 +46,7 @@ int xai = 1;			/\* autoindent option \*/
 222reg 	return xkwdrs \? NULL : xserr;
 }
 
-223reg xs/x//223224reg static void ext_hlr\(led_ext \*p, led_ctx \*x\)
+223reg (?:)224reg static void ext_hlr\(led_ext \*p, led_ctx \*x\)
 \{
 	ren_state \*r = x->r;
 225reg +2220reg p OK ex.c:1675:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -73,7 +73,7 @@ int xai = 1;			/\* autoindent option \*/
 222reg 	EO\(seq\),
 	\{"sc!", ec_specials},
 	\{"sc", ec_specials},
-223reg xs/x//223224reg 	\{"s", ec_substitute},
+223reg (?:)224reg 	\{"s", ec_substitute},
 	\{"x!", ec_write},
 	\{"x", ec_write},
 225reg +2220reg p OK ex.c:1809:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -199,7 +199,7 @@ int xai = 1;			/\* autoindent option \*/
 			execvp(argv[0], argv);
 ??!219reg term.c:239:m12sc %? %@2142sc!b2m!%ya 981;00?
 222reg /\* vi\.h: shared definitions across files \*/
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 /\* helper macros \*/
 #define LEN\(a\)		\(int\)\(sizeof\(a\) / sizeof\(\(a\)\[0]\)\)
 225reg +0220reg p OK vi.h:1:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

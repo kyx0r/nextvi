@@ -48,7 +48,7 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 222reg /\* how to highlight text in the reverse direction \*/
 const int conf_hlrev = SYN_BGMK\(8\);
 
-223reg xs/x//223224reg /\* right-to-left characters \*/
+223reg (?:)224reg /\* right-to-left characters \*/
 #define CR2L		"ء-يپچژکگی‌-‍؛،»«؟ً-ْٔ"
 /\* neutral characters \*/
 225reg +2220reg p OK conf.c:334:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -82,7 +82,7 @@ const int conf_hlmatc = RE1 | SYN_BGMK(8);
 222reg 		c = term_read\(TK_CTL\('\''l'\''\)\);
 		noredraw:
 		switch \(c\) \{
-223reg xs/x//223224reg 		case TK_CTL\('\''h'\''\):
+223reg (?:)224reg 		case TK_CTL\('\''h'\''\):
 			c = 127;
 		case 127:
 225reg +2220reg p OK led.c:507:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -113,7 +113,7 @@ const int conf_hlmatc = RE1 | SYN_BGMK(8);
 222reg 		default:
 			if \(c == '\''\\n'\'' \|\| TK_INT\(c\)\)
 				return c;
-223reg xs/x//223224reg 			if \(\(cs = led_read\(kmap, c\)\)\)
+223reg (?:)224reg 			if \(\(cs = led_read\(kmap, c\)\)\)
 				sbuf_str\(sb, cs\)
 		}
 225reg +2220reg p OK led.c:717:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -152,7 +152,7 @@ const int conf_hlmatc = RE1 | SYN_BGMK(8);
 222reg 	return r->col\[col];
 }
 
-223reg xs/x//223224reg static int vi_search\(int cmd, int cnt, int \*row, int \*off, int msg\)
+223reg (?:)224reg static int vi_search\(int cmd, int cnt, int \*row, int \*off, int msg\)
 \{
 225reg +2220reg p OK vi.c:264:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg static int vi_search\(int cmd, int cnt, int \*row, int \*off, int msg\)
@@ -437,7 +437,7 @@ static char *vi_isearch(int cmd, int *ret, int *mlen, int *frow, int *foff)
 222reg extern struct placeholder \*ph;
 extern int phlen;
 extern const int conf_hlrev;
-223reg xs/x//223224reg char \*\*conf_kmap\(int id\);
+223reg (?:)224reg char \*\*conf_kmap\(int id\);
 int conf_kmapfind\(char \*name\);
 char \*conf_digraph\(int c1, int c2\);
 225reg +2220reg p OK vi.h:611:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

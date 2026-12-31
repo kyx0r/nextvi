@@ -238,7 +238,7 @@ static sbuf \*extsb;.*?
 222reg 	char \*cs;
 	int len, c, i;
 	sbuf \*reg;
-223reg xs/x//223224reg 	do \{
+223reg (?:)224reg 	do \{
 		led_printparts\(sb, pre, ps, \*post, postn, poff\);
 		len = sb->s_n;
 225reg +2220reg p OK led.c:501:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

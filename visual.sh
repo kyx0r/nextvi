@@ -96,7 +96,7 @@ const int hloptslen = LEN\(hlopts\);9??0?
 222reg static int vi_status;			/\* permanent status bar \*/
 static int vi_tsm;			/\* type of the status message \*/
 static int vi_nlmode;			/\* new line mode for vi regions \*/
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 static void vi_drawmsg\(char \*msg\)
 \{
 225reg +2220reg p OK vi.c:46:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -127,7 +127,7 @@ static int vi_col;			/\* the column requested by \| command \*/.*(	RST\(2, led_c
 222reg 	ret = func; \\
 } } \\
 
-223reg xs/x//223224reg static void vi_drawrow\(int row\)
+223reg (?:)224reg static void vi_drawrow\(int row\)
 \{
 	int l1, i, i1, lnnum = vi_lnnum;
 225reg +2220reg p OK vi.c:82:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -154,7 +154,7 @@ static int vi_col;			/\* the column requested by \| command \*/.*(	RST\(2, led_c
 222reg 		vi_lncol = dir_context\(s\) < 0 \? 0 : l1;
 		memset\(c, '\'' '\'', l1 - \(c - tmp\)\);
 		c\[l1 - \(c - tmp\)] = '\''\\0'\'';
-223reg xs/x//223224reg 		led_crender\(s, row - xtop, l1, xleft, xleft \+ xcols - l1\)
+223reg (?:)224reg 		led_crender\(s, row - xtop, l1, xleft, xleft \+ xcols - l1\)
 		preserve\(int, syn_blockhl, syn_blockhl = -1;\)
 		preserve\(int, ftidx,\)
 225reg +2220reg p OK vi.c:150:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -185,7 +185,7 @@ static int vi_col;			/\* the column requested by \| command \*/.*(	RST\(2, led_c
 222reg 		restore\(ftidx\)
 		return;
 	}
-223reg xs/x//223224reg 	led_crender\(s, row - xtop, 0, xleft, xleft \+ xcols\)
+223reg (?:)224reg 	led_crender\(s, row - xtop, 0, xleft, xleft \+ xcols\)
 	rstate = rstates;
 }
 225reg +2220reg p OK vi.c:169:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -212,7 +212,7 @@ static void vi_drawagain\(int i\)
 222reg 	char cbuf\[8] = "", vi_msg\[512], \*c;
 	col = vi_off2col\(xb, xrow, xoff\);
 	col = ren_cursor\(lbuf_get\(xb, xrow\), col\) \+ 1;
-223reg xs/x//223224reg 	if \(type && lbuf_get\(xb, xrow\)\) \{
+223reg (?:)224reg 	if \(type && lbuf_get\(xb, xrow\)\) \{
 		c = rstate->chrs\[xoff];
 		uc_code\(cp, c, l\)
 		memcpy\(cbuf, c, l\);
@@ -418,7 +418,7 @@ static int rep_len;
 222reg 	free\(sb->s\);
 }
 
-223reg xs/x//223224reg static int vc_motion\(int cmd\)
+223reg (?:)224reg static int vc_motion\(int cmd\)
 \{
 	int r1 = xrow, r2 = xrow;	/\* region rows \*/
 225reg +2220reg p OK vi.c:914:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -445,7 +445,7 @@ static int rep_len;
 222reg 				vi_mod \|= 1;
 				break;
 			case '\''u'\'':
-223reg xs/x//223224reg 				undo:
+223reg (?:)224reg 				undo:
 				if \(vi_arg >= 0 && !lbuf_undo\(xb, &xrow, &xoff\)\) \{
 					vi_mod \|= 1;
 225reg +2220reg p OK vi.c:1259:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -476,7 +476,7 @@ static int rep_len;
 222reg 				vi_lncol = 0;
 				vi_mod \|= 1;
 				break;
-223reg xs/x//223224reg 			case '\''v'\'':
+223reg (?:)224reg 			case '\''v'\'':
 				vi_mod \|= 2;
 				k = term_read\(0\);
 225reg +2220reg p OK vi.c:1309:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -507,7 +507,7 @@ static int rep_len;
 222reg 				vi_mod \|= 1;
 				break;
 			case '\'':'\'':
-223reg xs/x//223224reg 				ln = vi_enprompt\(":", NULL, &k, &n\);
+223reg (?:)224reg 				ln = vi_enprompt\(":", NULL, &k, &n\);
 				do_excmd:
 				if \(k && ln\[n]\) \{
 225reg +2220reg p OK vi.c:1413:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -538,7 +538,7 @@ static int rep_len;
 222reg 					xmpt = 1;
 				break;
 			case '\''c'\'':
-223reg xs/x//223224reg 			case '\''d'\'':
+223reg (?:)224reg 			case '\''d'\'':
 225reg +2220reg p OK vi.c:1432:a1 2sc %2?! %@2270?
 2sc!224reg 			case '\''d'\'':
 1??!225reg +2-1s/[^
@@ -563,7 +563,7 @@ static int rep_len;
 grp 09??-8m 141??220reg p OK vi.c:1432:a92sc %? %@2152sc!'\''00?
 1??!219reg vi.c:14322sc %? %@2132sc!1??'\''14+1;0??!$;$0?
 222reg 			case '\''d'\'':
-223reg xs/x//223224reg 				k = term_read\(0\);
+223reg (?:)224reg 				k = term_read\(0\);
 				if \(k == '\''i'\''\) \{
 					k = term_read\(0\);
 225reg +0220reg p OK vi.c:1433:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -590,7 +590,7 @@ static int rep_len;
 222reg 			case '\''>'\'':
 			case '\''<'\'':
 			case TK_CTL\('\''w'\''\):
-223reg xs/x//223224reg 				k = vc_motion\(c\);
+223reg (?:)224reg 				k = vc_motion\(c\);
 				if \(c == '\''c'\''\)
 					goto insert_done;
 225reg +2220reg p OK vi.c:1482:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -621,7 +621,7 @@ static int rep_len;
 222reg 			case '\''A'\'':
 			case '\''o'\'':
 			case '\''O'\'':
-223reg xs/x//223224reg 				insert:
+223reg (?:)224reg 				insert:
 				k = vc_insert\(c\);
 				insert_done:
 225reg +2220reg p OK vi.c:1492:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -691,7 +691,7 @@ static int rep_len;
 grp 09??-9m 181??220reg p OK vi.c:1614:a92sc %? %@2152sc!'\''00?
 1??!219reg vi.c:16142sc %? %@2132sc!1??'\''18+1;0??!$;$0?
 222reg 					vc_motion\(k\);
-223reg xs/x//223224reg 				break;
+223reg (?:)224reg 				break;
 			case '\''x'\'':
 				term_push\("d ", 2\);
 225reg +0220reg p OK vi.c:1615:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -718,7 +718,7 @@ static int rep_len;
 222reg 				term_push\("yy", 2\);
 				goto motion;
 			case '\''~'\'':
-223reg xs/x//223224reg 				term_push\("g~ ", 3\);
+223reg (?:)224reg 				term_push\("g~ ", 3\);
 				goto motion;
 			case '\''C'\'':
 225reg +2220reg p OK vi.c:1629:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -868,7 +868,7 @@ static int rep_len;
 222reg 				vc_status\(0\);
 				vi_mod \|= 1;
 				break;
-223reg xs/x//223224reg 			default:
+223reg (?:)224reg 			default:
 				continue;
 			}
 225reg +2220reg p OK vi.c:1704:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -895,7 +895,7 @@ static int rep_len;
 222reg 				}
 			}
 		}
-223reg xs/x//223224reg 		term_record = 1;
+223reg (?:)224reg 		term_record = 1;
 		if \(vi_mod & 1 \|\| xleft != oleft
 				\|\| \(vi_lnnum && orow != xrow && !\(vi_lnnum == 2\)\)
 225reg +2220reg p OK vi.c:1770:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1349,7 +1349,7 @@ printf '%s\n' '2sc!fr 98b1m!%ya 981;00?
 222reg 			vi_drawdiag\(diag, dsev, row - xtop, dcol\);
 		return;
 	}
-223reg xs/x//223224reg 	led_crender\(s, row - xtop, 0, xleft, xleft \+ xcols\)
+223reg (?:)224reg 	led_crender\(s, row - xtop, 0, xleft, xleft \+ xcols\)
 	int dcol = rstate->cmax - xleft;
 	rstate = rstates;
 225reg +2220reg p OK vi.c:340:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

@@ -41,7 +41,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg #define WH1	15	/\* bright white \*/
 
 #define A\(\.\.\.\) \(int\[]\)\{__VA_ARGS__}
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 /\* At least 1 entry is required in this struct for fallback \*/
 /\* lbuf lines are \*always "\\n\\0" terminated, for \$ to work one needs to account for '\''\\n'\'' too \*/
 225reg +2220reg p OK conf.c:65:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -72,7 +72,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 	\{_ft, NULL, A\(CY1 \| SYN_BD\), 1, 2},  /\* <-- optional, used by hll if set \*/
 	\{_ft, NULL, A\(RE1 \| SYN_BGMK\(GR1\)\), 0, 3}, /\* <-- optional, used by hlp if set \*/
 	\{_ft, NULL, A\(RE1\), 0, 1}, /\* <-- optional, used by hlw if set \*/
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 	\{FT\(c\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(c\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\(\?!\^//\)\.\)\*\\\\\*/\\
 225reg +2220reg p OK conf.c:72:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -103,7 +103,7 @@ double\|void\|enum\|union\|typedef\|static\|extern\|register\|struct\|s\(\?:64\|
 222reg 		MA \| SYN_OWR \| SYN_EATT \| SYN_BLK, 1, NA, SYN_BSE \| SYN_BSD, BL \| SYN_IT\), 1},
 	\{FT\(c\), "\^\.\+\\\\\\\\\\n\$", A\(CY1 \| SYN_EATT \| SYN_OATT, 2, NA, BL, 1, NA\), 2},
 	\{FT\(c\), NULL, A\(RE1\), 0, 1},
-223reg xs/x//223224reg 	\{FT\(c\), NULL, A\(RE1 \| SYN_BGMK\(BL1\)\), 0, 3},
+223reg (?:)224reg 	\{FT\(c\), NULL, A\(RE1 \| SYN_BGMK\(BL1\)\), 0, 3},
 	\{FT\(c\), "\(\\\\\?\)\.\+\?\(:\)", A\(SYN_IGN, YE \| SYN_SATT, 2, NA, CY1,
 				YE \| SYN_SATT, 2, NA, CY1\), 5},
 225reg +2220reg p OK conf.c:97:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -134,7 +134,7 @@ double\|void\|enum\|union\|typedef\|static\|extern\|register\|struct\|s\(\?:64\|
 222reg 	\{FT\(roff\), "\^\[\.'\'']\[ \\t]\*\(\(\[sS]\[hH]\.\*\)\|\(de\) \(\.\*\)\|\(\[\^ \\t\\\\\\\\]\{2,}\)\)\?\.\*",
 		A\(BL, NA, MA \| SYN_BD, BL \| SYN_BD, MA \| SYN_BD, BL \| SYN_BD\), 1},
 	\{FT\(roff\), NULL, A\(RE1\), 0, 1},
-223reg xs/x//223224reg 	\{FT\(roff\), "\\\\\\\\\\"\.\*", A\(GR \| SYN_IT\)},
+223reg (?:)224reg 	\{FT\(roff\), "\\\\\\\\\\"\.\*", A\(GR \| SYN_IT\)},
 	\{FT\(roff\), "\\\\\\\\\{1,2}\[\*\$fgkmns]\(\?:\[\^\[\\\\\(]\|\\\\\(\.\.\|\\\\\[\[\^\\\\]]\*\\\\]\)", A\(YE\)},
 	\{FT\(roff\), "\\\\\\\\\(\?:\[\^\[\\\\\(\*\$fgkmns]\|\\\\\(\.\.\|\\\\\[\[\^\\\\]]\*\\\\]\)", A\(YE\)},
 225reg +2220reg p OK conf.c:105:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -165,7 +165,7 @@ double\|void\|enum\|union\|typedef\|static\|extern\|register\|struct\|s\(\?:64\|
 222reg 
 	\{FT\(tex\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(tex\), NULL, A\(RE1\), 0, 1},
-223reg xs/x//223224reg 	\{FT\(tex\), "\\\\\\\\\[\^\[\{ \\t]\+\(\\\\\[\(\[\^\\\\]]\+\)\\\\]\)\?\(\\\\\{\(\[\^}]\*\)}\)\?",
+223reg (?:)224reg 	\{FT\(tex\), "\\\\\\\\\[\^\[\{ \\t]\+\(\\\\\[\(\[\^\\\\]]\+\)\\\\]\)\?\(\\\\\{\(\[\^}]\*\)}\)\?",
 		A\(BL \| SYN_BD, NA, YE, NA, MA\)},
 	\{FT\(tex\), "\\\\\$\[\^\$]\+\\\\\$", A\(YE\)},
 225reg +2220reg p OK conf.c:112:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -196,7 +196,7 @@ double\|void\|enum\|union\|typedef\|static\|extern\|register\|struct\|s\(\?:64\|
 222reg 
 	\{FT\(mbox\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(mbox\), NULL, A\(RE1\), 0, 1},
-223reg xs/x//223224reg 	\{FT\(mbox\), "\^From \.\*20\.\.\\n\$", A\(CY \| SYN_BD\)},
+223reg (?:)224reg 	\{FT\(mbox\), "\^From \.\*20\.\.\\n\$", A\(CY \| SYN_BD\)},
 	\{FT\(mbox\), "\^Subject: \(\.\*\)", A\(CY \| SYN_BD, BL \| SYN_BD\)},
 	\{FT\(mbox\), "\^From: \(\.\*\)", A\(CY \| SYN_BD, GR \| SYN_BD\)},
 225reg +2220reg p OK conf.c:119:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -227,7 +227,7 @@ double\|void\|enum\|union\|typedef\|static\|extern\|register\|struct\|s\(\?:64\|
 222reg 
 	\{FT\(mk\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(mk\), NULL, A\(RE1\), 0, 1},
-223reg xs/x//223224reg 	\{FT\(mk\), "\(\[A-Za-z0-9_]\*\)\[ \\t]\*:\?=", A\(NA, YE\)},
+223reg (?:)224reg 	\{FT\(mk\), "\(\[A-Za-z0-9_]\*\)\[ \\t]\*:\?=", A\(NA, YE\)},
 	\{FT\(mk\), "\\\\\$\[\\\\\(\{]\[a-zA-Z0-9_]\+\[\\\\\)}]\|\\\\\$\\\\\$", A\(YE\)},
 	\{FT\(mk\), "#\.\*", A\(GR \| SYN_IT\)},
 225reg +2220reg p OK conf.c:129:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -258,7 +258,7 @@ double\|void\|enum\|union\|typedef\|static\|extern\|register\|struct\|s\(\?:64\|
 222reg 
 	\{FT\(sh\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(sh\), NULL, A\(RE1\), 0, 1},
-223reg xs/x//223224reg 	\{FT\(sh\), "\\\\<\(\?:break\|case\|continue\|do\|done\|elif\|else\|esac\|fi\|for\|if\|in\|then\|until\|while\)\\\\>",
+223reg (?:)224reg 	\{FT\(sh\), "\\\\<\(\?:break\|case\|continue\|do\|done\|elif\|else\|esac\|fi\|for\|if\|in\|then\|until\|while\)\\\\>",
 		A\(MA \| SYN_BD\)},
 	\{FT\(sh\), "\[ \\t]\(#\.\*\)\|\^\(#\.\*\)", A\(NA, GR \| SYN_IT, GR \| SYN_IT\)},
 225reg +2220reg p OK conf.c:136:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -289,7 +289,7 @@ double\|void\|enum\|union\|typedef\|static\|extern\|register\|struct\|s\(\?:64\|
 222reg 
 	\{FT\(py\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(py\), NULL, A\(RE1\), 0, 1},
-223reg xs/x//223224reg 	\{FT\(py\), "#\.\*", A\(GR\)},
+223reg (?:)224reg 	\{FT\(py\), "#\.\*", A\(GR\)},
 	\{FT\(py\), "\\\\<\(\?:and\|break\|class\|continue\|def\|del\|elif\|else\|except\|finally\|\\
 for\|from\|global\|if\|import\|in\|is\|lambda\|not\|or\|pass\|print\|raise\|return\|try\|while\)\\\\>", A\(MA\)},
 225reg +2220reg p OK conf.c:148:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -320,7 +320,7 @@ for\|from\|global\|if\|import\|in\|is\|lambda\|not\|or\|pass\|print\|raise\|retu
 222reg 	\{FT\(js\), "\(/\\\\\*\(\?:\(\?!\^\\\\\*/\)\.\)\*\)\|\(\(\?:\(\?!\^/\\\\\*\)\.\)\*\\\\\*/\(\?!\[\\"'\''`]\)\)",
 		A\(GR1 \| SYN_IT, GR1 \| SYN_BLK, SYN_BSE \| SYN_BEDP, GR1 \| SYN_BLK, SYN_BSE \| SYN_BSD\)},
 	\{FT\(js\), NULL, A\(RE1\), 0, 1},
-223reg xs/x//223224reg 	\{FT\(js\), "\\\\<\(\?:abstract\|arguments\|await\|boolean\|break\|byte\|case\|catch\|char\|class\|\\
+223reg (?:)224reg 	\{FT\(js\), "\\\\<\(\?:abstract\|arguments\|await\|boolean\|break\|byte\|case\|catch\|char\|class\|\\
 const\|continue\|debugger\|default\|delete\|do\|double\|else\|enum\|eval\|export\|extends\|false\|\\
 final\|finally\|float\|for\|function\|goto\|if\|implements\|import\|in\|instanceof\|int\|interface\|\\
 225reg +2220reg p OK conf.c:162:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -351,7 +351,7 @@ while\|with\|yield\|\(Array\|Date\|hasOwnProperty\|Infinity\|isFinite\|isNaN\|is
 222reg 		A\(NA \| SYN_IGN, YE \| SYN_OWR \| SYN_EATT, 2, AY1 \| SYN_BATT, GR1 \| SYN_BATT, MA1\), 4},
 	\{FT\(html\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(html\), NULL, A\(RE1\), 0, 1},
-223reg xs/x//223224reg 	\{FT\(html\), NULL, A\(AY \| SYN_BGMK\(RE1\)\), 0, 3},
+223reg (?:)224reg 	\{FT\(html\), NULL, A\(AY \| SYN_BGMK\(RE1\)\), 0, 3},
 
 	\{FT\(diff\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 225reg +2220reg p OK conf.c:228:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -382,7 +382,7 @@ fr\|deg\|rad\|turn\|grad\|ms\|s\|hz\|khz\|dpi\|dpcm\|dppx\|%\|\)\)\\\\>", A\(RE1
 222reg 	\{FT\(html\), NULL, A\(AY \| SYN_BGMK\(RE1\)\), 0, 3},
 
 	\{FT\(diff\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
-223reg xs/x//223224reg 	\{FT\(diff\), "\^-\.\*", A\(RE\)},
+223reg (?:)224reg 	\{FT\(diff\), "\^-\.\*", A\(RE\)},
 	\{FT\(diff\), "\^\\\\\+\.\*", A\(GR\)},
 	\{FT\(diff\), "\^@\.\*", A\(CY\)},
 225reg +2220reg p OK conf.c:231:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -413,7 +413,7 @@ fr\|deg\|rad\|turn\|grad\|ms\|s\|hz\|khz\|dpi\|dpcm\|dppx\|%\|\)\)\\\\>", A\(RE1
 222reg 		A\(BL \| SYN_IT, BL \| SYN_BLK, SYN_BSE \| SYN_BEDP, BL \| SYN_BLK, SYN_BSE \| SYN_BSD\)},
 	\{FT\(go\), NULL, A\(RE1 \| SYN_BGMK\(BL1\)\), 0, 3},
 	\{FT\(go\), NULL, A\(RE1\), 0, 1},
-223reg xs/x//223224reg 	\{FT\(go\), "\\\\<\(\?:any\|bool\|byte\|comparable\|complex64\|complex128\|error\|float32\|float64\|\\
+223reg (?:)224reg 	\{FT\(go\), "\\\\<\(\?:any\|bool\|byte\|comparable\|complex64\|complex128\|error\|float32\|float64\|\\
 int\|int8\|int16\|int32\|int64\|rune\|string\|uint\|uint8\|uint16\|uint32\|uint64\|uintptr\|\\
 chan\|interface\|map\|struct\|\(true\|false\|iota\|nil\|append\|cap\|close\|complex\|copy\|delete\|imag\|\\
 225reg +2220reg p OK conf.c:241:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -444,7 +444,7 @@ return\|select\|switch\|type\|var\)\)\\\\>", A\(GR1, BL1 \| SYN_BD, YE1\)},8??
 222reg 
 	\{FT\(md\), NULL, A\(CY1 \| SYN_BD\), 1, 2},
 	\{FT\(md\), NULL, A\(RE1\), 0, 1},
-223reg xs/x//223224reg 	\{FT\(md\), "\^# \.\*", A\(RE \| SYN_BD\)},
+223reg (?:)224reg 	\{FT\(md\), "\^# \.\*", A\(RE \| SYN_BD\)},
 	\{FT\(md\), "\^## \.\*", A\(GR \| SYN_BD\)},
 	\{FT\(md\), "\^### \.\*", A\(YE \| SYN_BD\)},
 225reg +2220reg p OK conf.c:256:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -556,7 +556,7 @@ return\|select\|switch\|type\|var\)\)\\\\>", A\(GR1, BL1 \| SYN_BD, YE1\)},8??
 222reg 	return NULL;
 }
 
-223reg xs/x//223224reg static void \*ec_cmap\(char \*loc, char \*cmd, char \*arg\)
+223reg (?:)224reg static void \*ec_cmap\(char \*loc, char \*cmd, char \*arg\)
 \{
 	if \(arg\[0]\)
 225reg +2220reg p OK ex.c:1322:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -583,7 +583,7 @@ return\|select\|switch\|type\|var\)\)\\\\>", A\(GR1, BL1 \| SYN_BD, YE1\)},8??
 222reg 	EO\(hlp\),
 	EO\(hlr\),
 	EO\(hl\),
-223reg xs/x//223224reg 	EO\(left\),
+223reg (?:)224reg 	EO\(left\),
 	EO\(lim\),
 	EO\(led\),
 225reg +2220reg p OK ex.c:1828:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

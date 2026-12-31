@@ -40,7 +40,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 'fr 98b0m!%ya 981;00?
 222reg static char \*kmap_en\[256] = \{
 	\[0] = "en",
-223reg xs/x//223224reg };
+223reg (?:)224reg };
 
 static char \*kmap_fa\[256] = \{
 225reg +1220reg p OK kmap.h:2:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -67,7 +67,7 @@ static char \*kmap_fa\[256] = \{
 222reg 			buf\[0] = \*tibuf;
 			ex_regput\(xrr, buf, 1\);
 		}
-223reg xs/x//223224reg 		ret:
+223reg (?:)224reg 		ret:
 		tibuf_cnt = 1;
 		tibuf_pos = 0;
 225reg +2220reg p OK term.c:174:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

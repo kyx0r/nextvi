@@ -91,7 +91,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 	return NULL;
 \)
 
-223reg xs/x//223224reg #undef EO
+223reg (?:)224reg #undef EO
 #define EO\(opt\) \{#opt, eo_##opt}
 
 225reg +2220reg p OK ex.c:1734:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -118,7 +118,7 @@ static struct excmd \{
 222reg 	\{"g!", ec_glob},
 	\{"g", ec_glob},
 	EO\(mpt\),
-223reg xs/x//223224reg 	\{"m!", ec_mark},
+223reg (?:)224reg 	\{"m!", ec_mark},
 	\{"m", ec_mark},
 	\{"q!", ec_quit},
 225reg +2220reg p OK ex.c:1787:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -543,7 +543,7 @@ static char *mem_import(char *src, char *ptr)
 222reg #include <sys/wait\.h>
 #include "vi\.h"
 #include "conf\.c"
-223reg xs/x//223224reg #include "ex\.c"
+223reg (?:)224reg #include "ex\.c"
 #include "lbuf\.c"
 #include "led\.c"
 225reg +2220reg p OK vi.c:17:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

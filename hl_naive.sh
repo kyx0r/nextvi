@@ -537,7 +537,7 @@ void led_render\(char \*s0, int cbeg, int cend\)
 222reg 		memcpy\(chrs\[n], r->nulhole, r->holelen\);
 		r->holelen = 0;
 	}
-223reg xs/x//223224reg }
+223reg (?:)224reg }
 
 static int led_lastchar\(char \*s\)
 225reg +2220reg p OK led.c:328:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

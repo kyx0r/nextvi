@@ -41,7 +41,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 	xgrec--;
 }
 
-223reg xs/x//223224reg void ex_init\(char \*\*files, int n\)
+223reg (?:)224reg void ex_init\(char \*\*files, int n\)
 \{
 	xbufsalloc = MAX\(n, xbufsalloc\);
 225reg +2220reg p OK ex.c:1991:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -85,7 +85,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 		sbuf_free\(acsb\)
 	}
 }
-223reg xs/x//223224reg xs/x//224225reg +2220reg p OK led.c:805:a1 2sc %?! %@2270?
+223reg (?:)224reg (?:)225reg +2220reg p OK led.c:805:a1 2sc %?! %@2270?
 2sc!1??!225reg +2-1s/[^
 ]*
 //2222sc %1??!2?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
@@ -106,7 +106,7 @@ void led_alldone(void)
 222reg 	int si = 0, clistidx = 0, nlistidx, mcont = MATCH;
 	int eol_ch = flg & REG_NEWLINE \? '\''\\n'\'' : 0;
 	unsigned int sdense\[prog->sparsesz], sparsesz = 0;
-223reg xs/x//223224reg 	char nsubs\[prog->sub];
+223reg (?:)224reg 	char nsubs\[prog->sub];
 	for \(i = 0; i < prog->laidx; i\+\+\)
 		lb\[i] = NULL;
 225reg +2220reg p OK regex.c:667:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -139,7 +139,7 @@ void led_alldone(void)
 222reg /\* 0 = current line, 1 = all other lines,
 2 = aux rendering \(never lbuf backed by construction\) \*/
 ren_state rstates\[3];
-223reg xs/x//223224reg ren_state \*rstate = rstates;
+223reg (?:)224reg ren_state \*rstate = rstates;
 
 /\* specify the screen position of the characters in s \*/
 225reg +2220reg p OK ren.c:90:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -170,7 +170,7 @@ ren_state rstates\[3];
 222reg 		pats\[i] = fts\[i]\.pat;
 	syn_ftrs = rset_make\(i, pats, 0\);
 }
-223reg xs/x//223224reg xs/x//224225reg +2220reg p OK ren.c:462:a1 2sc %?! %@2270?
+223reg (?:)224reg (?:)225reg +2220reg p OK ren.c:462:a1 2sc %?! %@2270?
 2sc!1??!225reg +2-1s/[^
 ]*
 //2222sc %1??!2?! %@2261??.%@225m 21??1??220reg+ %@225? %@2282sc!0?
@@ -206,7 +206,7 @@ void syn_done(void)
 222reg 	else
 		vi\(1\);
 	term_done\(\);
-223reg xs/x//223224reg 	if \(xvis & 8\)
+223reg (?:)224reg 	if \(xvis & 8\)
 		term_scrl\(\)
 	return xquit < -256 \? \(abs\(xquit\) - 257\) & 255 : abs\(xquit\) - 1;
 225reg +2220reg p OK vi.c:1869:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

@@ -90,7 +90,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 		ex_bufpostfix\(ex_buf, arg\[0]\);
 		syn_setft\(xb_ft\);
 	}
-223reg xs/x//223224reg 	snprintf\(msg, sizeof\(msg\), "\\"%s\\" %dL \[%c]",
+223reg (?:)224reg 	snprintf\(msg, sizeof\(msg\), "\\"%s\\" %dL \[%c]",
 			\*xb_path \? xb_path : "unnamed", lbuf_len\(xb\),
 			fd < 0 \|\| rd \? cd == 3 \? '\''n'\'' : '\''f'\'' : '\''r'\''\);
 225reg +2220reg p OK ex.c:442:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -153,7 +153,7 @@ void ex_init\(char \*\*files, int n\).*?
 1??!219reg ex.c:19942sc %? %@2132sc!1??'\''3+1;0??!$;$0?
 222reg 	ec_setbufsmax\(NULL, NULL, ""\);
 	char \*s = files\[0] \? files\[0] : "";
-223reg xs/x//223224reg 	do \{
+223reg (?:)224reg 	do \{
 		xmpt = 0;
 225reg +1220reg p OK ex.c:1996:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg 	do \{
@@ -197,7 +197,7 @@ void ex_init\(char \*\*files, int n\).*?
 1??!219reg ex.c:19992sc %? %@2132sc!1??'\''5+1;0??!$;$0?
 222reg 		s = \*\(\+\+files\);
 	} while \(--n > 0\);
-223reg xs/x//223224reg 	xvis &= ~4;
+223reg (?:)224reg 	xvis &= ~4;
 225reg +1220reg p OK ex.c:2001:a1 2sc %2?! %@2270?
 2sc!224reg 	xvis &= ~4;
 1??!225reg +1-1s/[^
@@ -209,7 +209,7 @@ void ex_init\(char \*\*files, int n\).*?
 grp 07??m 61??220reg p OK ex.c:2001:a72sc %? %@2152sc!0?
 1??!219reg ex.c:20012sc %? %@2132sc!1??'\''6+1;0??!$;$0?
 222reg 	xvis &= ~4;
-223reg xs/x//223224reg 	if \(\(s = getenv\("EXINIT"\)\) && \*s\)
+223reg (?:)224reg 	if \(\(s = getenv\("EXINIT"\)\) && \*s\)
 		ex_command\(s\)
 }
 225reg +0220reg p OK ex.c:2002:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -257,7 +257,7 @@ void ex_init\(char \*\*files, int n\).*?
 222reg int xrows, xcols;
 unsigned int tibuf_pos, tibuf_cnt, tibuf_sz = 128, ticmd_pos;
 unsigned char \*tibuf, ticmd\[4096];
-223reg xs/x//223224reg unsigned int texec, texec_n;
+223reg (?:)224reg unsigned int texec, texec_n;
 
 void term_init\(void\)
 225reg +2220reg p OK term.c:9:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -337,7 +337,7 @@ sbuf \*term_sbuf;.*(	term_resized\+\+;)
 222reg 	}
 	xcols = xcols \? xcols : 80;
 	xrows = xrows \? xrows : 25;
-223reg xs/x//223224reg }
+223reg (?:)224reg }
 
 void term_done\(void\)
 225reg +2220reg p OK term.c:34:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -377,7 +377,7 @@ void term_done\(void\)
 222reg 	memset\(&sa, 0, sizeof\(sa\)\);
 	sa\.sa_handler = sighandler;
 	sigaction\(SIGWINCH, &sa, NULL\);
-223reg xs/x//223224reg }
+223reg (?:)224reg }
 
 int main\(int argc, char \*argv\[]\)
 225reg +2220reg p OK vi.c:1824:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

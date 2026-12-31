@@ -50,7 +50,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg static size_t agent_capture_total;	/\* tool output bytes, clipped ones included \*/
 #define AGENT_SHOW_MAX \(1 << 20\)	/\* guarded output kept for aout \*/
 
-223reg xs/x//223224reg /\* Tool output bytes kept, 0 for all; at least agr, so output under it is
+223reg (?:)224reg /\* Tool output bytes kept, 0 for all; at least agr, so output under it is
  \* never clipped\. \*/
 static int agent_gr_cap\(void\)
 225reg +2220reg p OK agent.c:19:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -77,7 +77,7 @@ static int agent_log_stale\[2] = \{1, 1};
 222reg static int agent_autocompact\(void\);
 static void agent_epoch_merge\(void\);
 static void agent_reparse\(void\);
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 static const char agent_tools\[] =
 	"\[\{\\"type\\":\\"function\\",\\"function\\":\{"
 225reg +2220reg p OK agent.c:118:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -206,7 +206,7 @@ static void agent_sync_pending\(void\).*?
 222reg 	temp_open\(5, "/notes/", _ft\);
 	temp_open\(6, "/discarded/", _ft\);
 	temp_open\(7, "/asides/", _ft\);
-223reg xs/x//223224reg 	lbuf_edit\(tempbufs\[4]\.lb, nextvi_skill, 0, 0, 0, 0\);
+223reg (?:)224reg 	lbuf_edit\(tempbufs\[4]\.lb, nextvi_skill, 0, 0, 0, 0\);
 	lbuf_saved\(tempbufs\[4]\.lb, 1\);
 	agent_history\(0\);
 }
@@ -350,7 +350,7 @@ s..t....nt...ent_.tt.......st..h.....i.,..n..l....
 \{
 	char \*cwd = NULL, \*path;
 	int ret = 0;
-223reg xs/x//223224reg 	/\* Absolute paths survive :cd during the session\. \*/
+223reg (?:)224reg 	/\* Absolute paths survive :cd during the session\. \*/
 	if \(\*dir != '\''/'\'' && !\(cwd = getcwd\(NULL, 0\)\)\)
 		return -1;
 225reg +3220reg p OK agent.c:753:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -434,7 +434,7 @@ s..t....nt...ent_.tt.......st..h.....i.,..n..l....
 222reg 		tempbufs\[i]\.plen = strlen\(path\);
 		ret = load \? agent_load\(i\) : agent_save\(i\);
 	}
-223reg xs/x//223224reg 	free\(cwd\);
+223reg (?:)224reg 	free\(cwd\);
 	return ret;
 }
 225reg +2220reg p OK agent.c:765:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -465,7 +465,7 @@ static int agent_start\(void\)
 222reg 	agent_ready = 1;
 	agent_init_error = NULL;
 	agent_history\(lbuf_len\(tempbufs\[3]\.lb\) > 0\);
-223reg xs/x//223224reg 	return 0;
+223reg (?:)224reg 	return 0;
 }
 
 225reg +2220reg p OK agent.c:878:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -547,7 +547,7 @@ static const char \*agent_log_mark\(void\)
 222reg 	/\* The summary opens a new acl/aclr window\. \*/
 	agent_acl_count\[0] = agent_acl_count\[1] = 0;
 	agent_reparse\(\);
-223reg xs/x//223224reg 	return NULL;
+223reg (?:)224reg 	return NULL;
 }
 
 225reg +2220reg p OK agent.c:1375:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -578,7 +578,7 @@ static const char \*agent_log_mark\(void\)
 222reg 	return s->role \? agent_entry_roles\[s->role - 1] : "TEXT";
 }
 
-223reg xs/x//223224reg /\* b-6 rates turns: one line "N R sentence" per TURN entry N of b-4, with R
+223reg (?:)224reg /\* b-6 rates turns: one line "N R sentence" per TURN entry N of b-4, with R
 225reg +2220reg p OK agent.c:1388:a1 2sc %2?! %@2270?
 2sc!224reg /\* b-6 rates turns: one line "N R sentence" per TURN entry N of b-4, with R
 1??!225reg +2-1s/[^
@@ -1249,7 +1249,7 @@ static int agent_unrated\(struct agent_span \*spans, int cnt, char \*buf, int si
 222reg 	return agent_note_line\(l, n, &r\) && !agent_span_rated\(spans, cnt, \*n\);
 }
 
-223reg xs/x//223224reg /\* The record b-6 keeps of a trimmed entry n: its "REMOVED N R sentence"
+223reg (?:)224reg /\* The record b-6 keeps of a trimmed entry n: its "REMOVED N R sentence"
 225reg +2220reg p OK agent.c:1780:a1 2sc %2?! %@2270?
 2sc!224reg /\* The record b-6 keeps of a trimmed entry n: its "REMOVED N R sentence"
 1??!225reg +2-1s/[^
@@ -1580,7 +1580,7 @@ static int agent_unrated\(struct agent_span \*spans, int cnt, char \*buf, int si
 grp 09??-9m 341??220reg p OK agent.c:1825:a92sc %? %@2152sc!'\''00?
 1??!219reg agent.c:18252sc %? %@2132sc!1??'\''34+1;0??!$;$0?
 222reg 				sbuf_str\(sb, ln\)
-223reg xs/x//223224reg 			}
+223reg (?:)224reg 			}
 			continue;
 		}
 225reg +0220reg p OK agent.c:1826:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1708,7 +1708,7 @@ static int agent_spans_reasoned\(struct agent_span \*spans, int cnt\)
 			end = m;
 			i\+\+;
 		}
-223reg xs/x//223224reg 		if \(end > n\)
+223reg (?:)224reg 		if \(end > n\)
 225reg +3220reg p OK agent.c:1847:a1 2sc %2?! %@2270?
 2sc!224reg 		if \(end > n\)
 1??!225reg +3-1s/[^
@@ -2022,7 +2022,7 @@ static void agent_span_tail\(sbuf \*sb, struct agent_span \*sp, char \*note,
 222reg 	agent_cp = \(struct agent_cp\)\{\.kind = kind, \.base = -1, \.left = INT_MAX,
 		\.logbuf = agent_logbuf, \.msgs = cJSON_CreateArray\(\)};
 	agent_cp\.bytes = agent_context_bytes\(\);
-223reg xs/x//223224reg 	agent_logbuf = 7;
+223reg (?:)224reg 	agent_logbuf = 7;
 	/\* A question in b-8 continues the numbering of what it interrupted\. \*/
 	if \(agent_cp\.logbuf == 3\)
 225reg +2220reg p OK agent.c:2157:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2103,7 +2103,7 @@ static void agent_span_tail\(sbuf \*sb, struct agent_span \*sp, char \*note,
 222reg 	agent_output\(note\);
 }
 
-223reg xs/x//223224reg /\* End a question together with what it interrupted\. \*/
+223reg (?:)224reg /\* End a question together with what it interrupted\. \*/
 static void agent_checkpoint_stop\(void\)
 \{
 225reg +2220reg p OK agent.c:2539:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2130,7 +2130,7 @@ static void agent_checkpoint_stop\(void\)
 222reg 	return req;
 }
 
-223reg xs/x//223224reg static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
+223reg (?:)224reg static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 \{
 225reg +2220reg p OK agent.c:3249:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
@@ -2154,7 +2154,7 @@ static void agent_checkpoint_stop\(void\)
 1??!219reg agent.c:32492sc %? %@2132sc!1??'\''50+1;0??!$;$0?
 222reg static char \*agent_http\(cJSON \*req, int \*st, char \*\*stderr_text\)
 \{
-223reg xs/x//223224reg 	char hdrpath\[] = "/tmp/nextvi-header-XXXXXX", timeout\[32], hdrarg\[80];
+223reg (?:)224reg 	char hdrpath\[] = "/tmp/nextvi-header-XXXXXX", timeout\[32], hdrarg\[80];
 	int fd = mkstemp\(hdrpath\);
 	sbuf \*out = NULL;
 225reg +1220reg p OK agent.c:3251:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2184,7 +2184,7 @@ static void agent_checkpoint_stop\(void\)
 222reg 	free\(out\);
 	return s;
 }
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 static char \*agent_snapshot\(char \*loc\)
 \{
 225reg +2220reg p OK agent.c:3301:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2215,7 +2215,7 @@ static char \*agent_snapshot\(char \*loc\)
 222reg 	agent_capture = NULL;
 	agent_tool = 0;
 	agent_sync_pending\(\);
-223reg xs/x//223224reg 	if \(agent_input_blocked\) \{
+223reg (?:)224reg 	if \(agent_input_blocked\) \{
 		xquit = savedquit;
 		xqprop = savedqprop;
 225reg +2220reg p OK agent.c:3658:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2246,7 +2246,7 @@ static void agent_run_calls\(cJSON \*calls\)9??0?
 222reg 	agent_add_user\(agent_messages, input\);
 	agent_log\("USER", input\);
 	for \(int round = 0; ; \) \{
-223reg xs/x//223224reg 		/\* Stop before requesting a reply whose calls could not run\. \*/
+223reg (?:)224reg 		/\* Stop before requesting a reply whose calls could not run\. \*/
 		if \(max_tool_rounds && round == max_tool_rounds\) \{
 			agent_log\("NOTICE", "maximum tool rounds reached; "
 225reg +2220reg p OK agent.c:3782:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2277,7 +2277,7 @@ static void agent_run_calls\(cJSON \*calls\)9??0?
 222reg 					if \(nogr\)
 						restore\(xagr\)
 					nogr = 0;
-223reg xs/x//223224reg 					/\* Inside the pack'\''s ex_buf state; the merge
+223reg (?:)224reg 					/\* Inside the pack'\''s ex_buf state; the merge
 					 \* restores the buffer it found\. \*/
 					agent_epoch_merge\(\);
 225reg +2220reg p OK agent.c:5552:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2308,7 +2308,7 @@ static void agent_run_calls\(cJSON \*calls\)9??0?
 222reg 			"2 - useful, informs the remaining work: a summary\\n",
 			"3 - essential, a decision, finding or state the task depends on\\n"};
 		int seen = 0, r, row, unrated = 0;
-223reg xs/x//223224reg 		for \(int i = 0; i < lbuf_len\(notes\); i\+\+\)
+223reg (?:)224reg 		for \(int i = 0; i < lbuf_len\(notes\); i\+\+\)
 			if \(agent_note_line\(notes->ln\[i], &n, &r\) && \(n >= from \|\|
 225reg +2220reg p OK agent.c:5646:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg 		for \(int i = 0; i < lbuf_len\(notes\); i\+\+\)
@@ -2384,7 +2384,7 @@ static void agent_run_calls\(cJSON \*calls\)9??0?
 222reg 	int merge = 0;
 	if \(agent_start\(\)\)
 		return agent_init_error;
-223reg xs/x//223224reg 	char \*task = agent_compact_task\(browse, arg, 0\);
+223reg (?:)224reg 	char \*task = agent_compact_task\(browse, arg, 0\);
 	int savedbuf = agent_buf_mark\(\);
 	char \*original = agent_text\(tempbufs\[3]\.lb\);
 225reg +2220reg p OK agent.c:5723:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2415,7 +2415,7 @@ static void agent_run_calls\(cJSON \*calls\)9??0?
 222reg 			agent_save\(3\);
 		cJSON_Delete\(history\);
 	}
-223reg xs/x//223224reg 	agent_buf_return\(savedbuf\);
+223reg (?:)224reg 	agent_buf_return\(savedbuf\);
 	if \(merge\)
 		agent_epoch_merge\(\);
 225reg +2220reg p OK agent.c:5785:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2446,7 +2446,7 @@ static int agent_headless_pack\(int browse, char \*arg, char \*what\)8??0?
 222reg 	unsigned long rounds = agent_rounds;
 	int logbuf = agent_logbuf;
 	char msg\[160];
-223reg xs/x//223224reg 	int savedbuf = agent_buf_mark\(\);
+223reg (?:)224reg 	int savedbuf = agent_buf_mark\(\);
 	exbuf_save\(ex_buf\)
 	char \*original = agent_text\(lb\);
 225reg +2220reg p OK agent.c:5806:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2477,7 +2477,7 @@ static int agent_headless_pack\(int browse, char \*arg, char \*what\)8??0?
 222reg 	agent_buf_return\(savedbuf\);
 	agent_rounds = rounds;
 	agent_logbuf = logbuf;
-223reg xs/x//223224reg 	free\(original\);
+223reg (?:)224reg 	free\(original\);
 	free\(archive\);
 	return ok;
 225reg +2220reg p OK agent.c:5915:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4364,7 +4364,7 @@ static void agent_adv_forget(void)
 222reg static int agent_resume\(const char \*dir\);
 static char \*agent_init_error;
 static void agent_sync\(struct lbuf \*lb\);
-223reg xs/x//223224reg static sbuf \*agent_shell\(char \*cmd, sbuf \*input, int oproc, int \*status\);
+223reg (?:)224reg static sbuf \*agent_shell\(char \*cmd, sbuf \*input, int oproc, int \*status\);
 static void agent_capture_add\(const char \*s, int n\);
 static int agent_interrupted\(void\);
 225reg +2220reg p OK agent.h:79:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4445,7 +4445,7 @@ case "\$OS" in5??0?
 222reg                 "the foreground\. After that it runs on in the background: the result\\n" \\
                 "has error 124, its process group and a file receiving later output\.\\n" \\
                 "A later tool result reports its exit status\."\)
-223reg xs/x//223224reg             spec\("ar\[1]  Log and display returned agent reasoning",
+223reg (?:)224reg             spec\("ar\[1]  Log and display returned agent reasoning",
                 "No argument logically inverts the option\.",
                 "0 does not log returned reasoning\. 1 logs it, as part 0 of a turn,\\n" \\
 225reg +2220reg p OK cbuild.sh:368:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4500,7 +4500,7 @@ case "\$OS" in5??0?
 222reg static char \*endpoint = "http://127\.0\.0\.1:8080/v1/chat/completions";
 static char \*request_extra = "\{}";	/\* extra JSON request fields; arq changes them \*/
 static int request_timeout = 500;
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 /\* Percent of the ath token cap a reply'\''s thinking must use to count as cut \*/
 static int think_cut = 90;
 225reg +2220reg p OK conf.c:8:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4627,7 +4627,7 @@ static char xuerr\[] = "unreported error";9??0?
 222reg _EO\(aclr, xaclr = \*arg \? eo_val\(arg\) : \(xaclr \? 0 : 5000\);
 	agent_acl_limit\[1] = MAX\(0, atoi\(loc\)\); agent_acl_count\[1] = 0;
 	agent_acl_mark\[1] = agent_acl_budget\[1] = 0; return NULL;\)
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 _EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 1, 2\) return NULL;\)
 _EO\(td, xtd = \*arg \? eo_val\(arg\) : !xtd; RST_NULL\(0, 1\) return NULL;\)
 225reg +2220reg p OK ex.c:2016:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4658,7 +4658,7 @@ _EO\(aepo, xaepo = \*arg \? MAX\(0, eo_val\(arg\)\) : xaepo \? 0 : 4000; return 
 222reg 	EO\(aco\),
 	EO\(aclr\),
 	EO\(acl\),
-223reg xs/x//223224reg 	\{"acm", ec_skill},
+223reg (?:)224reg 	\{"acm", ec_skill},
 	\{"ast", ec_ast},
 	\{"ath", ec_ath},
 225reg +2220reg p OK ex.c:2099:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4694,7 +4694,7 @@ _EO\(aepo, xaepo = \*arg \? MAX\(0, eo_val\(arg\)\) : xaepo \? 0 : 4000; return 
 222reg 	tibuf_cnt \+= n;
 }
 
-223reg xs/x//223224reg int term_read\(int winch\)
+223reg (?:)224reg int term_read\(int winch\)
 \{
 	int cw;
 225reg +2220reg p OK term.c:142:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4795,7 +4795,7 @@ static int term_wait(void)
 222reg #include <string\.h>
 #include <dirent\.h>
 #include <signal\.h>
-223reg xs/x//223224reg #include <unistd\.h>
+223reg (?:)224reg #include <unistd\.h>
 #include <poll\.h>
 #include <termios\.h>
 225reg +2220reg p OK vi.c:8:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4820,7 +4820,7 @@ static int term_wait(void)
 222reg 		ex\(\);
 	else
 		vi\(1\);
-223reg xs/x//223224reg 	term_done\(\);
+223reg (?:)224reg 	term_done\(\);
 	if \(xvis & 8\)
 		term_scrl\(\)
 225reg +2220reg p OK vi.c:1886:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

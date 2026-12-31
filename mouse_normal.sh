@@ -95,7 +95,7 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 grp 09??-10m 11??220reg p OK conf.c:300:a92sc %? %@2152sc!'\''00?
 1??!219reg conf.c:3002sc %? %@2132sc!0?
 '\''1s/\|r/|ms|r/??!219reg conf.c:300:m12sc %? %@2142sc!b1m!%ya 981;00?
-222reg xs/x//222223reg xs/x//223224reg int xleft;			/\* the first visible column \*/
+222reg (?:)223reg (?:)224reg int xleft;			/\* the first visible column \*/
 int xvis;			/\* startup flags \*/
 int xai = 1;			/\* autoindent option \*/
 225reg +0220reg p OK ex.c:0:a1 2sc %?! %@2271??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
@@ -103,7 +103,7 @@ int xai = 1;			/\* autoindent option \*/
 222reg 	return NULL;
 \)
 
-223reg xs/x//223224reg #undef EO
+223reg (?:)224reg #undef EO
 #define EO\(opt\) \{#opt, eo_##opt}
 
 225reg +2220reg p OK ex.c:1734:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -130,7 +130,7 @@ static struct excmd \{
 222reg 	\{"g!", ec_glob},
 	\{"g", ec_glob},
 	EO\(mpt\),
-223reg xs/x//223224reg 	\{"m!", ec_mark},
+223reg (?:)224reg 	\{"m!", ec_mark},
 	\{"m", ec_mark},
 	\{"q!", ec_quit},
 225reg +2220reg p OK ex.c:1787:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -172,7 +172,7 @@ static struct excmd \{
 222reg 	return pos - xleft;
 }
 
-223reg xs/x//223224reg /\* map a character offset in x->s0 to its x->att index; -1 if not visible \*/
+223reg (?:)224reg /\* map a character offset in x->s0 to its x->att index; -1 if not visible \*/
 int led_attidx\(led_ctx \*x, int off\)
 \{
 225reg +2220reg p OK led.c:93:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -199,7 +199,7 @@ int led_attidx\(led_ctx \*x, int off\)
 222reg 	do \{
 		led_printparts\(sb, pre, ps, \*post, postn, poff\);
 		len = sb->s_n;
-223reg xs/x//223224reg 		c = term_read\(TK_CTL\('\''l'\''\)\);
+223reg (?:)224reg 		c = term_read\(TK_CTL\('\''l'\''\)\);
 		noredraw:
 		switch \(c\) \{
 225reg +2220reg p OK led.c:504:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -238,7 +238,7 @@ int led_col(char *s, int col)
 ??!219reg led.c:93:m12sc %? %@2142sc!0?
 '\''2i 		term_mouse_off();	/* the wheel is the terminal'\''s at any prompt */
 ??!219reg led.c:504:m22sc %? %@2142sc!b3m!%ya 981;00?
-222reg xs/x//222223reg xs/x//223224reg static struct termios termios;
+222reg (?:)223reg (?:)224reg static struct termios termios;
 struct pollfd term_ufd = \{STDIN_FILENO, POLLIN};
 sbuf \*term_sbuf;
 225reg +0220reg p OK term.c:0:a1 2sc %?! %@2271??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
@@ -246,7 +246,7 @@ sbuf \*term_sbuf;
 222reg \{
 	if \(!term_sbuf\)
 		return;
-223reg xs/x//223224reg 	term_commit\(\);
+223reg (?:)224reg 	term_commit\(\);
 	sbuf_free\(term_sbuf\)
 	tcsetattr\(term_ufd\.fd, 0, &termios\);
 225reg +2220reg p OK term.c:40:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -277,7 +277,7 @@ sbuf \*term_sbuf;
 222reg 	tibuf_cnt \+= n;
 }
 
-223reg xs/x//223224reg int term_read\(int winch\)
+223reg (?:)224reg int term_read\(int winch\)
 \{
 	int cw;
 225reg +2220reg p OK term.c:141:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -410,7 +410,7 @@ int term_try_mouse(void)
 222reg 	vi_drawmsg_mpt\(vi_msg\)
 }
 
-223reg xs/x//223224reg static int vi_region\(int cmd, int \*row, int \*off\)
+223reg (?:)224reg static int vi_region\(int cmd, int \*row, int \*off\)
 \{
 	static sbuf \*savepath\[5];
 225reg +2220reg p OK vi.c:481:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -437,7 +437,7 @@ int term_try_mouse(void)
 222reg 	int mv, i, dir, var;
 
 	mv = term_read\(0\);
-223reg xs/x//223224reg 	switch \(mv\) \{
+223reg (?:)224reg 	switch \(mv\) \{
 	case '\'','\'':
 	case '\'';'\'':
 225reg +2220reg p OK vi.c:492:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -468,7 +468,7 @@ int term_try_mouse(void)
 222reg 		int oleft = xleft;
 		ticmd_pos = 0;
 		vi_mod = 0;
-223reg xs/x//223224reg 		vi_ybuf = vi_yankbuf\(TK_CTL\('\''l'\''\)\);
+223reg (?:)224reg 		vi_ybuf = vi_yankbuf\(TK_CTL\('\''l'\''\)\);
 		vi_arg = vi_prefix\(\);
 		term_dec\(\)
 225reg +2220reg p OK vi.c:1152:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -531,7 +531,7 @@ static void vi_scrollbackward(int cnt);
 222reg void term_kill\(void\);
 void term_room\(int n\);
 int term_read\(int winch\);
-223reg xs/x//223224reg void term_commit\(void\);
+223reg (?:)224reg void term_commit\(void\);
 char \*term_att\(int att\);
 void term_push\(char \*s, unsigned int n\);
 225reg +2220reg p OK vi.h:376:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -562,7 +562,7 @@ void term_suspend\(void\);
 222reg #define led_crender\(msg, row, col, beg, end\) _led_render\(msg, row, col, beg, end, term_kill\(\);\)
 char \*led_read\(int \*kmap, int c\);
 int led_pos\(char \*s, int pos\);
-223reg xs/x//223224reg void led_done\(void\);
+223reg (?:)224reg void led_done\(void\);
 
 /\* ex\.c: command mode \*/
 225reg +2220reg p OK vi.h:467:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -593,7 +593,7 @@ char \*led_read\(int \*kmap, int c\);.*?
 222reg 	long mtime;			/\* modification time \*/
 	signed char td;			/\* text direction \*/
 };
-223reg xs/x//223224reg /\* ex options \*/
+223reg (?:)224reg /\* ex options \*/
 extern int xleft;
 extern int xvis;
 225reg +2220reg p OK vi.h:478:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -624,7 +624,7 @@ extern int xhlp;9??0?
 222reg extern int xlim;
 extern int xseq;
 extern int xerr;
-223reg xs/x//223224reg extern int xfr;
+223reg (?:)224reg extern int xfr;
 extern int xrr;
 /\* global variables \*/
 225reg +2220reg p OK vi.h:501:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -702,7 +702,7 @@ printf '%s\n' '2sc!fr 98b4m!%ya 981;00?
 				\*row = 0;
 			mln = lbuf_get\(xb, \*row\);
 			p = mln \? led_col\(mln, MAX\(0, xmouse_col - vi_lncol\)\) : 0;
-223reg xs/x//223224reg 			\*off = mln \? vi_col2off\(xb, \*row, MAX\(0, p\)\) : 0;
+223reg (?:)224reg 			\*off = mln \? vi_col2off\(xb, \*row, MAX\(0, p\)\) : 0;
 			return mv;
 		}
 225reg +5220reg p OK vi.c:806:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -743,7 +743,7 @@ printf '%s\n' '2sc!fr 98b6m!%ya 981;00?
 222reg 	preserve\(int, xexp, xexp = '\''%'\'';\)
 	preserve\(int, xexe, xexe = '\''!'\'';\)
 	led_modeswap\(\);
-223reg xs/x//223224reg 	restore\(xexe\)
+223reg (?:)224reg 	restore\(xexe\)
 	restore\(xexp\)
 	restore\(xsep\)
 225reg +2220reg p OK agent.c:3396:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

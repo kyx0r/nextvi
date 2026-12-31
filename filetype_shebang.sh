@@ -41,7 +41,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 			fd < 0 \|\| rd \? cd == 3 \? '\''n'\'' : '\''f'\'' : '\''r'\''\);
 	if \(!\(xvis & 4\)\)
 		ex_print\(msg, bar_ft\)
-223reg xs/x//223224reg 	return rd \|\| \(fd < 0 && cd != 3\) \? xuerr : NULL;
+223reg (?:)224reg 	return rd \|\| \(fd < 0 && cd != 3\) \? xuerr : NULL;
 }
 
 225reg +2220reg p OK ex.c:447:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

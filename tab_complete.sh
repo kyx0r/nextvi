@@ -102,7 +102,7 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 222reg int xish;			/\* interactive shell \*/
 int xgrp;			/\* regex search group \*/
 int xpac;			/\* print autocomplete options \*/
-223reg xs/x//223224reg int xmpt;			/\* whether to prompt after printing > 1 lines in vi \*/
+223reg (?:)224reg int xmpt;			/\* whether to prompt after printing > 1 lines in vi \*/
 int xpr;			/\* ex_cprint register \*/
 int xlim = -1;			/\* rendering cutoff for non cursor lines \*/
 225reg +2220reg p OK ex.c:17:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -182,7 +182,7 @@ EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\).*?
 222reg 	\{"j", ec_join},
 	EO\(ts\),
 	EO\(td\),
-223reg xs/x//223224reg 	EO\(order\),
+223reg (?:)224reg 	EO\(order\),
 	EO\(hll\),
 	EO\(hlw\),
 225reg +2220reg p OK ex.c:1822:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -217,7 +217,7 @@ EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\).*?
 ??!219reg ex.c:1822:m32sc %? %@2142sc!b2m!%ya 981;00?
 222reg static sbuf \*suggestsb;
 static sbuf \*acsb;
-223reg xs/x//223224reg static sbuf \*extsb;
+223reg (?:)224reg static sbuf \*extsb;
 
 static int search\(const char \*pattern, int l\)
 225reg +1220reg p OK led.c:2:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -235,7 +235,7 @@ static int search\(const char \*pattern, int l\)
 222reg 	return r - s;
 }
 
-223reg xs/x//223224reg static void led_printparts\(sbuf \*sb, int pre, int ps,
+223reg (?:)224reg static void led_printparts\(sbuf \*sb, int pre, int ps,
 	char \*post, int postn, int \*poff\)
 \{
 225reg +2220reg p OK led.c:350:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -361,7 +361,7 @@ static int search\(const char \*pattern, int l\)
 222reg 	goto noredraw; \\
 } \\
 
-223reg xs/x//223224reg static void led_redraw\(char \*cs, int r, int orow, int crow, int ctop, int flg\)
+223reg (?:)224reg static void led_redraw\(char \*cs, int r, int orow, int crow, int ctop, int flg\)
 \{
 	rstate\+\+;
 225reg +2220reg p OK led.c:445:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -388,7 +388,7 @@ static int search\(const char \*pattern, int l\)
 222reg 				exbuf_load\(ex_buf\)
 			}
 			continue; }
-223reg xs/x//223224reg 		default:
+223reg (?:)224reg 		default:
 			if \(c == '\''\\n'\'' \|\| TK_INT\(c\)\)
 				return c;
 225reg +2220reg p OK led.c:714:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -419,7 +419,7 @@ static int search\(const char \*pattern, int l\)
 222reg 		sbuf_free\(suggestsb\)
 		sbuf_free\(acsb\)
 	}
-223reg xs/x//223224reg }
+223reg (?:)224reg }
 225reg +2220reg p OK led.c:804:a1 2sc %2?! %@2270?
 2sc!224reg }
 1??!225reg +2-1s/[^
@@ -565,7 +565,7 @@ static int led_complist(sbuf *lst, int beg)
 222reg extern int xish;
 extern int xgrp;
 extern int xpac;
-223reg xs/x//223224reg extern int xmpt;
+223reg (?:)224reg extern int xmpt;
 extern int xpr;
 extern int xlim;
 225reg +2220reg p OK vi.h:496:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -600,7 +600,7 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 222reg 				pre -= pre > ps;
 			}
 			break;
-223reg xs/x//223224reg 		case '\''\\t'\'':
+223reg (?:)224reg 		case '\''\\t'\'':
 225reg +2220reg p OK led.c:643:a1 2sc %2?! %@2270?
 2sc!224reg 		case '\''\\t'\'':
 1??!225reg +2-1s/[^
@@ -608,7 +608,7 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 //2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!219reg led.c:643:r2312sc %? %@2132sc!1??'\''1+1;0??!$;$0?
 222reg 		case '\''\\t'\'':
-223reg xs/x//223224reg 			if \(xet\)
+223reg (?:)224reg 			if \(xet\)
 				for \(int _l = 0; _l < xsw; _l\+\+\)
 					sbuf_chr\(sb, '\'' '\''\)
 225reg +0220reg p OK led.c:644:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -731,7 +731,7 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 222reg 			continue; }
 		case TK_CTL\('\''_'\''\):	/\* list the matches on their own screen \*/
 		case '\''\\t'\'':
-223reg xs/x//223224reg 			if \(xtc && ai_max < 0 && sb->s\[ps] == '\'':'\''\) \{
+223reg (?:)224reg 			if \(xtc && ai_max < 0 && sb->s\[ps] == '\'':'\''\) \{
 				int typed, full = c == TK_CTL\('\''_'\''\) \|\| xtc > 1;
 				if \(!compsb\)
 225reg +2220reg p OK led.c:813:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -827,7 +827,7 @@ printf '%s\n' '2sc!fr 98b2m!%ya 981;00?
 222reg 				exbuf_load\(ex_buf\)
 			}
 			continue; }
-223reg xs/x//223224reg 			if \(flg & 2\)	/\* the caller steps the search match \*/
+223reg (?:)224reg 			if \(flg & 2\)	/\* the caller steps the search match \*/
 				break;
 			if \(xtc && ai_max < 0 && sb->s\[ps] == '\'':'\''\) \{
 225reg +2220reg p OK led.c:819:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

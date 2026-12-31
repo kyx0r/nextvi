@@ -41,7 +41,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg CFLAGS="\\
 -pedantic -Wall -Wextra \\
 -Wno-implicit-fallthrough \\
-223reg xs/x//223224reg -Wno-missing-field-initializers \\
+223reg (?:)224reg -Wno-missing-field-initializers \\
 -Wno-unused-parameter \\
 -Wno-unused-result \\
 225reg +2220reg p OK cbuild.sh:45:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -163,7 +163,7 @@ r.n...a...\*.e._...iti.n.........6??0?
 222reg 		tibuf_cnt = 1;
 		tibuf_pos = 0;
 	}
-223reg xs/x//223224reg 	if \(ticmd_pos < sizeof\(ticmd\)\)
+223reg (?:)224reg 	if \(ticmd_pos < sizeof\(ticmd\)\)
 		ticmd\[ticmd_pos\+\+] = tibuf\[tibuf_pos];
 	return tibuf\[tibuf_pos\+\+];
 225reg +2220reg p OK term.c:178:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -196,7 +196,7 @@ char \*term_att\(int att\)
 222reg #include <sys/stat\.h>
 #include <sys/ioctl\.h>
 #include <sys/wait\.h>
-223reg xs/x//223224reg #include "vi\.h"
+223reg (?:)224reg #include "vi\.h"
 #include "conf\.c"
 #include "ex\.c"
 225reg +2220reg p OK vi.c:15:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -227,7 +227,7 @@ char \*term_att\(int att\)
 222reg #include "term\.c"
 #include "uc\.c"
 
-223reg xs/x//223224reg int vi_hidch;			/\* show hidden chars \*/
+223reg (?:)224reg int vi_hidch;			/\* show hidden chars \*/
 int vi_lncol;			/\* line numbers cursor offset \*/
 static int vi_lnnum;		/\* line numbers \*/
 225reg +2220reg p OK vi.c:25:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -303,7 +303,7 @@ static int vi_wsel = 1;9??0?
 222reg static char rep_cmd\[sizeof\(ticmd\)];	/\* the last command \*/
 static int rep_len;
 #define rep_record\(\) memcpy\(rep_cmd, ticmd, ticmd_pos\); rep_len = ticmd_pos;
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 static void vc_status\(int type\)
 \{
 	int l, col;
@@ -343,7 +343,7 @@ static void vc_status\(int type\)
 	int l, col;
 	unsigned int cp;
 	char cbuf\[8] = "", vi_msg\[512], \*c;
-223reg xs/x//223224reg 	col = vi_off2col\(xb, xrow, xoff\);
+223reg (?:)224reg 	col = vi_off2col\(xb, xrow, xoff\);
 	col = ren_cursor\(lbuf_get\(xb, xrow\), col\) \+ 1;
 	if \(type && lbuf_get\(xb, xrow\)\) \{
 225reg +5220reg p OK vi.c:461:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -378,7 +378,7 @@ static void vc_status\(int type\)
 222reg 			xrow \* 100 / MAX\(1, lbuf_len\(xb\)-1\), xrow\+1, col,
 			istempbuf\(ex_buf\) \? tempbufs - ex_buf - 1 : ex_buf - bufs\);
 	}
-223reg xs/x//223224reg 	vi_drawmsg_mpt\(vi_msg\)
+223reg (?:)224reg 	vi_drawmsg_mpt\(vi_msg\)
 }
 
 225reg +2220reg p OK vi.c:478:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -538,7 +538,7 @@ static void vc_status\(int type\)
 grp 09??-17m 91??220reg p OK vi.c:1805:a92sc %? %@2152sc!'\''00?
 1??!219reg vi.c:18052sc %? %@2132sc!1??'\''9+6;0??!$;$0?
 222reg 	}
-223reg xs/x//223224reg }
+223reg (?:)224reg }
 
 static void sighandler\(int signo\)
 225reg +0220reg p OK vi.c:1811:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -744,7 +744,7 @@ int ren_eol\(char \*s, int dir\);9??0?
 222reg 
 /\* vi\.c: main \*/
 void vi\(int init\);
-223reg xs/x//223224reg extern int vi_hidch;
+223reg (?:)224reg extern int vi_hidch;
 extern int vi_lncol;
 /\* filesystem \*/
 225reg +2220reg p OK vi.h:617:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

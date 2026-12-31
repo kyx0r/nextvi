@@ -88,7 +88,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 grp 09??-9m 11??220reg p OK conf.c:301:a92sc %? %@2152sc!'\''00?
 1??!219reg conf.c:3012sc %? %@2132sc!0?
 '\''1s/\|sc/m!?|i|sc!?|nm/??!219reg conf.c:301:m12sc %? %@2142sc!b1m!%ya 981;00?
-222reg xs/x//222223reg xs/x//223224reg int xleft;			/\* the first visible column \*/
+222reg (?:)223reg (?:)224reg int xleft;			/\* the first visible column \*/
 int xvis;			/\* startup flags \*/
 int xai = 1;			/\* autoindent option \*/
 225reg +0220reg p OK ex.c:0:a1 2sc %?! %@2271??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
@@ -96,7 +96,7 @@ int xai = 1;			/\* autoindent option \*/
 222reg 	return NULL;
 }
 
-223reg xs/x//223224reg static void \*ec_buffer\(char \*loc, char \*cmd, char \*arg\)
+223reg (?:)224reg static void \*ec_buffer\(char \*loc, char \*cmd, char \*arg\)
 \{
 	int n = atoi\(arg\);
 225reg +2220reg p OK ex.c:630:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -123,7 +123,7 @@ int xai = 1;			/\* autoindent option \*/
 222reg 	EO\(ish\),
 	\{"inc", ec_setincl},
 	EO\(ic\),
-223reg xs/x//223224reg 	\{"i", ec_insert},
+223reg (?:)224reg 	\{"i", ec_insert},
 	\{"d", ec_delete},
 	EO\(grp\),
 225reg +2220reg p OK ex.c:1781:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -154,7 +154,7 @@ int xai = 1;			/\* autoindent option \*/
 222reg 	EO\(mpt\),
 	\{"m!", ec_mark},
 	\{"m", ec_mark},
-223reg xs/x//223224reg 	\{"q!", ec_quit},
+223reg (?:)224reg 	\{"q!", ec_quit},
 	\{"q", ec_quit},
 	\{"reg\+", ec_regprint},
 225reg +2220reg p OK ex.c:1789:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -850,7 +850,7 @@ static int vi_digit\(void\).*?
 222reg #define bufs_switchwft\(idx\) \\
 \{ if \(&bufs\[idx] != ex_buf\) \{ bufs_switch\(idx\); syn_setft\(xb_ft\); } } \\
 
-223reg xs/x//223224reg void bufs_switch\(int idx\);
+223reg (?:)224reg void bufs_switch\(int idx\);
 void temp_open\(int i, char \*name, char \*ft\);
 void temp_switch\(int i, int swap\);
 225reg +2220reg p OK vi.h:544:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

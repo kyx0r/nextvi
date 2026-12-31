@@ -91,7 +91,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 	return xkwdrs \? NULL : xserr;
 }
 
-223reg xs/x//223224reg static void ext_hlr\(led_ext \*p, led_ctx \*x\)
+223reg (?:)224reg static void ext_hlr\(led_ext \*p, led_ctx \*x\)
 \{
 	ren_state \*r = x->r;
 225reg +2220reg p OK ex.c:1675:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -118,7 +118,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 	\{"cm!", ec_cmap},
 	\{"cm", ec_cmap},
 	\{"cd", ec_chdir},
-223reg xs/x//223224reg 	\{"c", ec_insert},
+223reg (?:)224reg 	\{"c", ec_insert},
 	\{"j", ec_join},
 	EO\(ts\),
 225reg +2220reg p OK ex.c:1818:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

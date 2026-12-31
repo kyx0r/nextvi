@@ -91,7 +91,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 	xvis &= ~4;
 	if \(\(s = getenv\("EXINIT"\)\) && \*s\)
 		ex_command\(s\)
-223reg xs/x//223224reg }
+223reg (?:)224reg }
 225reg +2220reg p OK ex.c:2004:a1 2sc %2?! %@2270?
 2sc!224reg }
 1??!225reg +2-1s/[^

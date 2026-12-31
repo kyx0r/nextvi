@@ -41,7 +41,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg /\* how to highlight text in the reverse direction \*/
 const int conf_hlrev = SYN_BGMK\(8\);
 
-223reg xs/x//223224reg /\* right-to-left characters \*/
+223reg (?:)224reg /\* right-to-left characters \*/
 #define CR2L		"ء-يپچژکگی‌-‍؛،»«؟ً-ْٔ"
 /\* neutral characters \*/
 225reg +2220reg p OK conf.c:334:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -114,7 +114,7 @@ char conf_curnorm[] = "\x1b[2 q";	/* normal mode: block */
 grp 09??-9m 11??220reg p OK led.c:588:a92sc %? %@2152sc!'\''00?
 1??!219reg led.c:5882sc %? %@2132sc!1??'\''1+2;0??!$;$0?
 222reg 				led_redraw\(sb->s, 0, orow, crow, ctop, flg\);
-223reg xs/x//223224reg 			continue;
+223reg (?:)224reg 			continue;
 		case TK_CTL\('\''x'\''\):
 			is->sug_pt = is->sug_pt == len \? -1 : len;
 225reg +0220reg p OK led.c:590:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -141,7 +141,7 @@ char conf_curnorm[] = "\x1b[2 q";	/* normal mode: block */
 222reg 		case TK_CTL\('\''o'\''\): \{
 			if \(!\*postref\)
 				\*postref = \*post = sdup\(\*post, strlen\(\*post\)\);
-223reg xs/x//223224reg 			preserve\(struct buf\*, ex_buf,\)
+223reg (?:)224reg 			preserve\(struct buf\*, ex_buf,\)
 			int bidx = istempbuf\(ex_buf\) \? -1 : ex_buf - bufs;
 			preserve\(int, ftidx,\)
 			led_modeswap\(\);
@@ -178,7 +178,7 @@ char conf_curnorm[] = "\x1b[2 q";	/* normal mode: block */
 			preserve\(int, ftidx,\)
 			led_modeswap\(\);
 			restore\(ftidx\)
-223reg xs/x//223224reg 			if \(bidx < 0\) \{
+223reg (?:)224reg 			if \(bidx < 0\) \{
 				if \(ex_buf == tmpex_buf\)
 					continue;
 225reg +4220reg p OK led.c:704:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -213,7 +213,7 @@ char conf_curnorm[] = "\x1b[2 q";	/* normal mode: block */
 222reg 	int n, key, ps = 0, crow = xrow, ctop = xtop;
 	char \*postref = NULL;
 	ins_state is;
-223reg xs/x//223224reg 	while \(1\) \{
+223reg (?:)224reg 	while \(1\) \{
 		ins_init\(is\)
 		key = led_line\(sb, sb->s_n, ps, &post, postn, &postref,
 			ai_max, &xoff, &xkmap, &is, row, crow, ctop, flg\);
@@ -250,7 +250,7 @@ char conf_curnorm[] = "\x1b[2 q";	/* normal mode: block */
 		key = led_line\(sb, sb->s_n, ps, &post, postn, &postref,
 			ai_max, &xoff, &xkmap, &is, row, crow, ctop, flg\);
 		if \(key != '\''\\n'\''\) \{
-223reg xs/x//223224reg 			\*pren = sb->s_n;
+223reg (?:)224reg 			\*pren = sb->s_n;
 			if \(!xled\) \{
 				xoff = uc_slen\(sb->s\+ps\);
 225reg +4220reg p OK led.c:769:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -303,7 +303,7 @@ char conf_curnorm[] = "\x1b[2 q";	/* normal mode: block */
 222reg extern struct placeholder \*ph;
 extern int phlen;
 extern const int conf_hlrev;
-223reg xs/x//223224reg char \*\*conf_kmap\(int id\);
+223reg (?:)224reg char \*\*conf_kmap\(int id\);
 int conf_kmapfind\(char \*name\);
 char \*conf_digraph\(int c1, int c2\);
 225reg +2220reg p OK vi.h:611:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

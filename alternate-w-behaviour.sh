@@ -41,7 +41,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 	case '\''w'\'':
 	case '\''W'\'':
 		var = mv == '\''W'\'';
-223reg xs/x//223224reg 		for \(i = 0; i < cnt; i\+\+\)
+223reg (?:)224reg 		for \(i = 0; i < cnt; i\+\+\)
 225reg +2220reg p OK vi.c:574:a1 2sc %2?! %@2270?
 2sc!224reg 		for \(i = 0; i < cnt; i\+\+\)
 1??!225reg +2-1s/[^

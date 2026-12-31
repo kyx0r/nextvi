@@ -88,7 +88,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 grp 09??-10m 11??220reg p OK conf.c:300:a92sc %? %@2152sc!'\''00?
 1??!219reg conf.c:3002sc %? %@2132sc!0?
 '\''1s/\(p/(qe|p/??!219reg conf.c:300:m12sc %? %@2142sc!b1m!%ya 981;00?
-222reg xs/x//222223reg xs/x//223224reg int xleft;			/\* the first visible column \*/
+222reg (?:)223reg (?:)224reg int xleft;			/\* the first visible column \*/
 int xvis;			/\* startup flags \*/
 int xai = 1;			/\* autoindent option \*/
 225reg +0220reg p OK ex.c:0:a1 2sc %?! %@2271??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
@@ -96,7 +96,7 @@ int xai = 1;			/\* autoindent option \*/
 222reg EO\(pac\) EO\(pr\) EO\(ai\) EO\(err\) EO\(fr\) EO\(ish\) EO\(ic\) EO\(mpt\)
 EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\)
 EO\(hlp\) EO\(hl\) EO\(lim\) EO\(led\) EO\(vis\)
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 _EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 1, 2\) return NULL;\)
 _EO\(td, xtd = \*arg \? eo_val\(arg\) : !xtd; RST_NULL\(0, 1\) return NULL;\)
 225reg +2220reg p OK ex.c:1709:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -127,7 +127,7 @@ EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\).*?
 222reg 	EO\(mpt\),
 	\{"m!", ec_mark},
 	\{"m", ec_mark},
-223reg xs/x//223224reg 	\{"q!", ec_quit},
+223reg (?:)224reg 	\{"q!", ec_quit},
 	\{"q", ec_quit},
 	\{"reg\+", ec_regprint},
 225reg +2220reg p OK ex.c:1789:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -162,7 +162,7 @@ EO\(rr\) EO\(shape\) EO\(seq\) EO\(order\) EO\(hll\) EO\(hlw\).*?
 '\''3i 	EO(qe),
 ??!219reg ex.c:1789:m32sc %? %@2142sc!b2m!%ya 981;00?
 222reg static sbuf \*suggestsb;
-223reg xs/x//223224reg static sbuf \*acsb;
+223reg (?:)224reg static sbuf \*acsb;
 static sbuf \*extsb;
 
 225reg +0220reg p OK led.c:1:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -176,7 +176,7 @@ static sbuf \*extsb;
 222reg 				exbuf_load\(ex_buf\)
 			}
 			continue; }
-223reg xs/x//223224reg 		default:
+223reg (?:)224reg 		default:
 			if \(c == '\''\\n'\'' \|\| TK_INT\(c\)\)
 				return c;
 225reg +2220reg p OK led.c:714:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -228,7 +228,7 @@ _default:
 222reg #include <dirent\.h>
 #include <signal\.h>
 #include <unistd\.h>
-223reg xs/x//223224reg #include <poll\.h>
+223reg (?:)224reg #include <poll\.h>
 #include <termios\.h>
 #include <limits\.h>
 225reg +2220reg p OK vi.c:9:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -259,7 +259,7 @@ _default:
 222reg 				}
 				xoff--;
 				rep_record\(\)
-223reg xs/x//223224reg 				vi_mod \|= !xpac && xrow == orow \? 8 : 1;
+223reg (?:)224reg 				vi_mod \|= !xpac && xrow == orow \? 8 : 1;
 				break;
 			case '\''J'\'':
 225reg +2220reg p OK vi.c:1519:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -295,7 +295,7 @@ _default:
 222reg 	int p_reg;
 	int lsug;
 	int sug_pt;
-223reg xs/x//223224reg 	char \*sug;
+223reg (?:)224reg 	char \*sug;
 	char \*_sug;
 } ins_state;
 225reg +2220reg p OK vi.h:438:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -326,7 +326,7 @@ is\.sug = NULL; \\9??0?
 222reg is\.p_reg = xdefreg; \\
 is\.lsug = 0; \\
 is\.sug_pt = -1; \\
-223reg xs/x//223224reg is\.sug = NULL; \\
+223reg (?:)224reg is\.sug = NULL; \\
 is\._sug = NULL; \\
 
 225reg +2220reg p OK vi.h:446:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -357,7 +357,7 @@ void led_render\(char \*s0, int cbeg, int cend\);8??0?
 222reg extern int xshape;
 extern int xorder;
 extern int xts;
-223reg xs/x//223224reg extern int xish;
+223reg (?:)224reg extern int xish;
 extern int xgrp;
 extern int xpac;
 225reg +2220reg p OK vi.h:493:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

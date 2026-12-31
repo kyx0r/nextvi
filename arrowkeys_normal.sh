@@ -41,7 +41,7 @@ ${INTR:+212reg |sc|vis 2:fr 0:e $0:83reg %@47:%f> 219reg %@219:&Q:b0:|sc! 
 222reg 
 	mv = term_read\(0\);
 	switch \(mv\) \{
-223reg xs/x//223224reg 	case '\'','\'':
+223reg (?:)224reg 	case '\'','\'':
 	case '\'';'\'':
 		if \(!vi_charlast\[0]\)
 225reg +2220reg p OK vi.c:493:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

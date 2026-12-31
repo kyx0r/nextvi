@@ -100,7 +100,7 @@ static char xuerr\[] = "unreported error";9??0?
 222reg 	return 0;
 }
 
-223reg xs/x//223224reg static char rep_cmd\[sizeof\(ticmd\)];	/\* the last command \*/
+223reg (?:)224reg static char rep_cmd\[sizeof\(ticmd\)];	/\* the last command \*/
 static int rep_len;
 #define rep_record\(\) memcpy\(rep_cmd, ticmd, ticmd_pos\); rep_len = ticmd_pos;
 225reg +2220reg p OK vi.c:452:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -178,7 +178,7 @@ static int rep_len;
 222reg 				case '\''v'\'':
 					term_push\(k == '\''v'\'' \? ":\\x01" : ":\\x02", 2\); /\* \^a : \^b \*/
 					break;
-223reg xs/x//223224reg 				case '\'';'\'':
+223reg (?:)224reg 				case '\'';'\'':
 					ln = vi_enprompt\(":", "!", &k, &n\);
 					goto do_excmd;
 225reg +2220reg p OK vi.c:1351:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -209,7 +209,7 @@ static int rep_len;
 222reg 					ex_command\(cmd\)
 					restore\(xled\)
 					vi_mod \|= 1;
-223reg xs/x//223224reg 				} else if \(k == '\''~'\'' \|\| k == '\''u'\'' \|\| k == '\''U'\''\)
+223reg (?:)224reg 				} else if \(k == '\''~'\'' \|\| k == '\''u'\'' \|\| k == '\''U'\''\)
 					vc_motion\(k\);
 				break;
 225reg +2220reg p OK vi.c:1613:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -240,7 +240,7 @@ static int rep_len;
 222reg 	temp_open\(0, "/hist/", _ft\);
 	temp_open\(1, "/fm/", fm_ft\);
 	temp_open\(2, "/sc/", _ft\);
-223reg xs/x//223224reg 	for \(i = 1; i < argc && argv\[i]\[0] == '\''-'\''; i\+\+\) \{
+223reg (?:)224reg 	for \(i = 1; i < argc && argv\[i]\[0] == '\''-'\''; i\+\+\) \{
 		if \(argv\[i]\[1] == '\''-'\'' && !argv\[i]\[2]\) \{
 			i\+\+;
 225reg +2220reg p OK vi.c:1835:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -769,7 +769,7 @@ static char *xref_build(char *sym, int maxdepth)
 222reg 	long mtime;			/\* modification time \*/
 	signed char td;			/\* text direction \*/
 };
-223reg xs/x//223224reg /\* ex options \*/
+223reg (?:)224reg /\* ex options \*/
 extern int xleft;
 extern int xvis;
 225reg +2220reg p OK vi.h:478:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -975,7 +975,7 @@ printf '%s\n' '2sc!fr 98b1m!%ya 981;00?
 222reg 	return s;
 }
 
-223reg xs/x//223224reg static char rep_cmd\[sizeof\(ticmd\)];	/\* the last command \*/
+223reg (?:)224reg static char rep_cmd\[sizeof\(ticmd\)];	/\* the last command \*/
 static int rep_len;
 #define rep_record\(\) memcpy\(rep_cmd, ticmd, ticmd_pos\); rep_len = ticmd_pos;
 225reg +2220reg p OK vi.c:991:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?

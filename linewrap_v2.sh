@@ -108,7 +108,7 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 222reg int xmpt;			/\* whether to prompt after printing > 1 lines in vi \*/
 int xpr;			/\* ex_cprint register \*/
 int xlim = -1;			/\* rendering cutoff for non cursor lines \*/
-223reg xs/x//223224reg int xseq = 1;			/\* undo/redo sequence \*/
+223reg (?:)224reg int xseq = 1;			/\* undo/redo sequence \*/
 int xerr = 1;			/\* error handling -
 				bit 1: print errors, bit 2: early return, bit 3: ignore errors \*/
 225reg +2220reg p OK ex.c:20:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -139,7 +139,7 @@ int xkmap_alt = 1;		/\* the alternate keymap \*/9??0?
 222reg 
 int xquit;			/\* exit if positive, force quit or unwind if negative \*/
 int xrow, xoff, xtop;		/\* current row, column, and top row \*/
-223reg xs/x//223224reg int xbufcur;			/\* number of active buffers \*/
+223reg (?:)224reg int xbufcur;			/\* number of active buffers \*/
 int xgrec;			/\* global vi/ex recursion depth \*/
 int xkmap;			/\* the current keymap \*/
 225reg +2220reg p OK ex.c:28:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -170,7 +170,7 @@ int xesc = '\''\\\\'\'';		/\* ex command arg escape character \*/9??0?
 222reg 	bufs\[i]\.row = 0;
 	bufs\[i]\.off = 0;
 	bufs\[i]\.top = 0;
-223reg xs/x//223224reg 	bufs\[i]\.td = \+1;
+223reg (?:)224reg 	bufs\[i]\.td = \+1;
 	bufs\[i]\.mtime = -1;
 	return i;
 225reg +2220reg p OK ex.c:168:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -201,7 +201,7 @@ int xesc = '\''\\\\'\'';		/\* ex command arg escape character \*/9??0?
 222reg 	tempbufs\[i]\.row = 0;
 	tempbufs\[i]\.off = 0;
 	tempbufs\[i]\.top = 0;
-223reg xs/x//223224reg 	tempbufs\[i]\.td = \+1;
+223reg (?:)224reg 	tempbufs\[i]\.td = \+1;
 	tempbufs\[i]\.mtime = -1;
 	tempbufs\[i]\.ft = ft;
 225reg +2220reg p OK ex.c:181:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -232,7 +232,7 @@ int xesc = '\''\\\\'\'';		/\* ex command arg escape character \*/9??0?
 222reg 	tempbufs\[i]\.row = row < 0 \? 0 : row;
 	tempbufs\[i]\.off = off;
 	tempbufs\[i]\.top = top;
-223reg xs/x//223224reg }
+223reg (?:)224reg }
 
 void temp_switch\(int i, int swap\)
 225reg +2220reg p OK ex.c:193:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -321,7 +321,7 @@ _EO\(ts, xts = \*arg \? eo_val\(arg\) : !xts; xts = MAX\(0, xts\); RST_NULL\(0, 
 _EO\(td, xtd = \*arg \? eo_val\(arg\) : !xtd; RST_NULL\(0, 1\) return NULL;\)
 _EO\(grp, xgrp = \(\*arg \? eo_val\(arg\) : !xgrp\) \* 2; xgrp = MAX\(0, xgrp\); return NULL;\)
 
-223reg xs/x//223224reg _EO\(hlr,
+223reg (?:)224reg _EO\(hlr,
 	xhlr = \*arg \? eo_val\(arg\) : !xhlr;
 	led_ext \*p = led_extfind\(ext_hlr\);
 225reg +5220reg p OK ex.c:1714:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -353,7 +353,7 @@ _EO\(grp, xgrp = \(\*arg \? eo_val\(arg\) : !xgrp\) \* 2; xgrp = MAX\(0, xgrp\);
 222reg 	EO\(ts\),
 	EO\(td\),
 	EO\(order\),
-223reg xs/x//223224reg 	EO\(hll\),
+223reg (?:)224reg 	EO\(hll\),
 	EO\(hlw\),
 	EO\(hlp\),
 225reg +2220reg p OK ex.c:1823:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -384,7 +384,7 @@ _EO\(grp, xgrp = \(\*arg \? eo_val\(arg\) : !xgrp\) \* 2; xgrp = MAX\(0, xgrp\);
 222reg 	EO\(left\),
 	EO\(lim\),
 	EO\(led\),
-223reg xs/x//223224reg 	EO\(vis\),
+223reg (?:)224reg 	EO\(vis\),
 	\{"", ec_print}, /\* do not remove \*/
 	\{"", ec_print}, /\* do not remove \*/
 225reg +2220reg p OK ex.c:1831:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -442,7 +442,7 @@ _EO(lw,
 222reg 	return r - s;
 }
 
-223reg xs/x//223224reg static void led_printparts\(sbuf \*sb, int pre, int ps,
+223reg (?:)224reg static void led_printparts\(sbuf \*sb, int pre, int ps,
 	char \*post, int postn, int \*poff\)
 \{
 225reg +2220reg p OK led.c:350:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -469,7 +469,7 @@ _EO(lw,
 222reg 			pos = ren_cursor\(r->s, r->pos\[off-two]\);
 		pos \+= dir < 0 \? -1 : 1;
 	}
-223reg xs/x//223224reg 	if \(pos >= xleft \+ xcols \|\| pos < xleft\)
+223reg (?:)224reg 	if \(pos >= xleft \+ xcols \|\| pos < xleft\)
 		xleft = pos < xcols \? 0 : pos - xcols / 2;
 225reg +2220reg p OK led.c:376:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg 	if \(pos >= xleft \+ xcols \|\| pos < xleft\)
@@ -543,7 +543,7 @@ char \*led_read\(int \*kmap, int c\)
 222reg 	goto noredraw; \\
 } \\
 
-223reg xs/x//223224reg static void led_redraw\(char \*cs, int r, int orow, int crow, int ctop, int flg\)
+223reg (?:)224reg static void led_redraw\(char \*cs, int r, int orow, int crow, int ctop, int flg\)
 \{
 	rstate\+\+;
 225reg +2220reg p OK led.c:445:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -619,7 +619,7 @@ char \*led_read\(int \*kmap, int c\)
 222reg 		case TK_CTL\('\''b'\''\):
 			if \(ai_max >= 0\) \{
 				pac:;
-223reg xs/x//223224reg 				sbuf_nul\(sb\)
+223reg (?:)224reg 				sbuf_nul\(sb\)
 				int r = crow-ctop\+1;
 				if \(is->sug\)
 225reg +2220reg p OK led.c:626:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -699,7 +699,7 @@ char \*led_read\(int \*kmap, int c\)
 222reg 	}
 	preserve\(int, xleft, xleft = 0;\)
 	preserve\(int, xtd, xtd = 2;\)
-223reg xs/x//223224reg 	key = led_line\(sb, n, ps, &post, 0, &postref, -1,
+223reg (?:)224reg 	key = led_line\(sb, n, ps, &post, 0, &postref, -1,
 			&off, kmap, is, 0, xrow, xtop, flg\);
 225reg +2220reg p OK led.c:746:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg 	key = led_line\(sb, n, ps, &post, 0, &postref, -1,
@@ -727,7 +727,7 @@ char \*led_read\(int \*kmap, int c\)
 1??!219reg led.c:7462sc %? %@2132sc!1??'\''8+1;0??!$;$0?
 222reg 	key = led_line\(sb, n, ps, &post, 0, &postref, -1,
 			&off, kmap, is, 0, xrow, xtop, flg\);
-223reg xs/x//223224reg 	restore\(xtd\)
+223reg (?:)224reg 	restore\(xtd\)
 	restore\(xleft\)
 	if \(key == '\''\\n'\'' && flg & 1\) \{
 225reg +1220reg p OK led.c:748:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -757,7 +757,7 @@ char \*led_read\(int \*kmap, int c\)
 222reg 	int n, key, ps = 0, crow = xrow, ctop = xtop;
 	char \*postref = NULL;
 	ins_state is;
-223reg xs/x//223224reg 	while \(1\) \{
+223reg (?:)224reg 	while \(1\) \{
 		ins_init\(is\)
 		key = led_line\(sb, sb->s_n, ps, &post, postn, &postref,
 225reg +2220reg p OK led.c:764:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -788,7 +788,7 @@ char \*led_read\(int \*kmap, int c\)
 222reg 				sb->s\[\*pren] = \*post;
 			free\(postref\);
 			xrow = crow;
-223reg xs/x//223224reg 			return key;
+223reg (?:)224reg 			return key;
 		}
 		sbuf_chr\(sb, key\)
 		led_printparts\(sb, -1, ps, "", 0, &xoff\);
@@ -962,7 +962,7 @@ static void led_redrawlw(int ctop, int crow)
 222reg 	return uc_wid\(c\);
 }
 
-223reg xs/x//223224reg /\* 0 = current line, 1 = all other lines,
+223reg (?:)224reg /\* 0 = current line, 1 = all other lines,
 2 = aux rendering \(never lbuf backed by construction\) \*/
 ren_state rstates\[3];
 225reg +2220reg p OK ren.c:87:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1047,7 +1047,7 @@ int ren_wrapw(int lncol)
 222reg 	return 0;
 }
 
-223reg xs/x//223224reg #define vi_drawnum\(func\) \\
+223reg (?:)224reg #define vi_drawnum\(func\) \\
 \{ \\
 nrow = xrow; \\
 225reg +2220reg p OK vi.c:68:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1119,7 +1119,7 @@ for \(i = 0, ret = 0;; i\+\+\) \{ \\
 1??!219reg vi.c:832sc %? %@2132sc!1??'\''2+1;0??!$;$0?
 222reg \{
 	int l1, i, i1, lnnum = vi_lnnum;
-223reg xs/x//223224reg 	char \*c, \*s;
+223reg (?:)224reg 	char \*c, \*s;
 	static char ch\[5] = "~";
 225reg +1220reg p OK vi.c:85:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg 	char \*c, \*s;
@@ -1292,7 +1292,7 @@ for \(i = 0, ret = 0;; i\+\+\) \{ \\
 1??!219reg vi.c:1252sc %? %@2132sc!1??'\''6+1;0??!$;$0?
 222reg 	}
 	s = lbuf_get\(xb, row\);
-223reg xs/x//223224reg 	skip:
+223reg (?:)224reg 	skip:
 	rstate \+= row != xrow;
 	if \(!s\)
 225reg +1220reg p OK vi.c:127:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -1607,7 +1607,7 @@ for \(i = 0, ret = 0;; i\+\+\) \{ \\
 grp 09??-33m 141??220reg p OK vi.c:170:a92sc %? %@2152sc!'\''00?
 1??!219reg vi.c:1702sc %? %@2132sc!1??'\''14+1;0??!$;$0?
 222reg 	rstate = rstates;
-223reg xs/x//223224reg }
+223reg (?:)224reg }
 
 /\* redraw the screen \*/
 static void vi_drawagain\(int i\)
@@ -1640,7 +1640,7 @@ static void vi_drawagain\(int i\)
 /\* redraw the screen \*/
 static void vi_drawagain\(int i\)
 \{
-223reg xs/x//223224reg 	syn_scdir\(0\);
+223reg (?:)224reg 	syn_scdir\(0\);
 225reg +4220reg p OK vi.c:176:a1 2sc %2?! %@2270?
 2sc!224reg 	syn_scdir\(0\);
 1??!225reg +4-1s/[^
@@ -1723,7 +1723,7 @@ static void vi_drawupdate\(int i\)
 static void vi_drawupdate\(int i\)
 \{
 	int n;
-223reg xs/x//223224reg 	term_pos\(0, 0\);
+223reg (?:)224reg 	term_pos\(0, 0\);
 	term_room\(i\);
 	syn_scdir\(i\);
 	if \(i < 0\) \{
@@ -2387,7 +2387,7 @@ static void vi_drawupdate\(int i\)
 grp 09??-10m 311??220reg p OK vi.c:828:a92sc %? %@2152sc!'\''00?
 1??!219reg vi.c:8282sc %? %@2132sc!1??'\''31+1;0??!$;$0?
 222reg 		xtop = r1;
-223reg xs/x//223224reg 	sbuf_mem\(sb, ln, l1\)
+223reg (?:)224reg 	sbuf_mem\(sb, ln, l1\)
 	key = led_input\(sb, post, postn, r1 - \(r1 - r2\), 0, &postn\);
 	if \(postn \+ l2 != tlen \|\| memcmp\(ln \+ l1, sb->s \+ l1, tlen - l2 - l1\)\)
 225reg +0220reg p OK vi.c:829:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2691,7 +2691,7 @@ if \(xrow < 0 \|\| xrow >= lbuf_len\(xb\)\) \\.*?
 grp 09??-8m 381??220reg p OK vi.c:1130:a92sc %? %@2152sc!'\''00?
 1??!219reg vi.c:11302sc %? %@2132sc!1??'\''38+1;0??!$;$0?
 222reg 	xtop = xrow - xrows \+ 1; \\
-223reg xs/x//223224reg 
+223reg (?:)224reg 
 void vi\(int init\)
 \{
 225reg +0220reg p OK vi.c:1131:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2767,7 +2767,7 @@ void vi\(int init\)
 222reg 		int orow = nrow;
 		int ooff = noff;
 		int otop = xtop;
-223reg xs/x//223224reg 		int oleft = xleft;
+223reg (?:)224reg 		int oleft = xleft;
 		ticmd_pos = 0;
 		vi_mod = 0;
 225reg +2220reg p OK vi.c:1149:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2847,7 +2847,7 @@ void vi\(int init\)
 222reg 				lbuf_mark\(xb, '\''`'\'', orow, ooff\);
 			xrow = nrow;
 			xoff = noff;
-223reg xs/x//223224reg 		} else if \(mv == 0\) \{
+223reg (?:)224reg 		} else if \(mv == 0\) \{
 			char \*cmd;
 			term_dec\(\)
 225reg +2220reg p OK vi.c:1182:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -2878,7 +2878,7 @@ void vi\(int init\)
 222reg 			case TK_CTL\('\''b'\''\):
 				vi_scrollbackward\(MAX\(1, vi_arg\) \* \(xrows - 1\)\);
 				xoff = lbuf_indents\(xb, xrow\);
-223reg xs/x//223224reg 				vi_mod \|= 4;
+223reg (?:)224reg 				vi_mod \|= 4;
 				break;
 			case TK_CTL\('\''f'\''\):
 				vi_scrollforward\(MAX\(1, vi_arg\) \* \(xrows - 1\)\);
@@ -2915,7 +2915,7 @@ void vi\(int init\)
 			case TK_CTL\('\''f'\''\):
 				vi_scrollforward\(MAX\(1, vi_arg\) \* \(xrows - 1\)\);
 				xoff = lbuf_indents\(xb, xrow\);
-223reg xs/x//223224reg 				vi_mod \|= 4;
+223reg (?:)224reg 				vi_mod \|= 4;
 				break;
 			case TK_CTL\('\''e'\''\):
 				vi_scrolley = vi_arg \? vi_arg : vi_scrolley;
@@ -2959,7 +2959,7 @@ void vi\(int init\)
 				vi_scrolley = vi_arg \? vi_arg : vi_scrolley;
 				vi_scrollforward\(MAX\(1, vi_scrolley\)\);
 				xoff = vi_col2off\(xb, xrow, vi_col\);
-223reg xs/x//223224reg 				break;
+223reg (?:)224reg 				break;
 			case TK_CTL\('\''y'\''\):
 				vi_scrolley = vi_arg \? vi_arg : vi_scrolley;
 				vi_scrollbackward\(MAX\(1, vi_scrolley\)\);
@@ -3000,7 +3000,7 @@ void vi\(int init\)
 				vi_scrolley = vi_arg \? vi_arg : vi_scrolley;
 				vi_scrollbackward\(MAX\(1, vi_scrolley\)\);
 				xoff = vi_col2off\(xb, xrow, vi_col\);
-223reg xs/x//223224reg 				break;
+223reg (?:)224reg 				break;
 			case TK_CTL\('\''u'\''\):
 				if \(xrow == 0\)
 225reg +4220reg p OK vi.c:1207:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -3078,7 +3078,7 @@ void vi\(int init\)
 grp 09??-10m 501??220reg p OK vi.c:1215:a92sc %? %@2152sc!'\''00?
 1??!219reg vi.c:12152sc %? %@2132sc!1??'\''50+3;0??!$;$0?
 222reg 				xoff = lbuf_indents\(xb, xrow\);
-223reg xs/x//223224reg 				vi_mod \|= 4;
+223reg (?:)224reg 				vi_mod \|= 4;
 				break;
 			case TK_CTL\('\''d'\''\):
 225reg +0220reg p OK vi.c:1218:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -3148,7 +3148,7 @@ void vi\(int init\)
 grp 09??-10m 521??220reg p OK vi.c:1227:a92sc %? %@2152sc!'\''00?
 1??!219reg vi.c:12272sc %? %@2132sc!1??'\''52+3;0??!$;$0?
 222reg 				xoff = lbuf_indents\(xb, xrow\);
-223reg xs/x//223224reg 				vi_mod \|= 4;
+223reg (?:)224reg 				vi_mod \|= 4;
 				break;
 			case TK_CTL\('\''i'\''\): \{
 225reg +0220reg p OK vi.c:1230:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4359,7 +4359,7 @@ static void vi_drawscroll(int n)
 222reg int ren_cursor\(char \*s, int pos\);
 int ren_noeol\(char \*s, int p\);
 int ren_off\(char \*s, int p\);
-223reg xs/x//223224reg char \*ren_translate\(char \*s, char \*ln\);
+223reg (?:)224reg char \*ren_translate\(char \*s, char \*ln\);
 /\* text direction \*/
 int dir_context\(char \*s\);
 225reg +2220reg p OK vi.h:267:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4390,7 +4390,7 @@ int ren_pos\(char \*s, int off\);.*(void dir_init\(void\);)
 222reg #define led_prender\(msg, row, col, beg, end\) _led_render\(msg, row, col, beg, end,\)
 #define led_crender\(msg, row, col, beg, end\) _led_render\(msg, row, col, beg, end, term_kill\(\);\)
 char \*led_read\(int \*kmap, int c\);
-223reg xs/x//223224reg int led_pos\(char \*s, int pos\);
+223reg (?:)224reg int led_pos\(char \*s, int pos\);
 void led_done\(void\);
 
 225reg +2220reg p OK vi.h:466:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4470,7 +4470,7 @@ extern int xhl;9??0?
 222reg extern int xmpt;
 extern int xpr;
 extern int xlim;
-223reg xs/x//223224reg extern int xseq;
+223reg (?:)224reg extern int xseq;
 extern int xerr;
 extern int xfr;
 extern int xrr;
@@ -4559,7 +4559,7 @@ extern int xesc;9??0?
 222reg 	xrow = buf->row; \\
 	xoff = buf->off; \\
 	xtop = buf->top; \\
-223reg xs/x//223224reg 	xtd = buf->td; \\
+223reg (?:)224reg 	xtd = buf->td; \\
 
 #define exbuf_save\(buf\) \\
 	buf->row = xrow; \\
@@ -4599,7 +4599,7 @@ void ex\(void\);9??0?
 	buf->row = xrow; \\
 	buf->off = xoff; \\
 	buf->top = xtop; \\
-223reg xs/x//223224reg 	buf->td = xtd; \\
+223reg (?:)224reg 	buf->td = xtd; \\
 
 #define bufs_switchwft\(idx\) \\
 225reg +5220reg p OK vi.h:539:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4634,7 +4634,7 @@ void ex\(void\);9??0?
 222reg void vi\(int init\);
 extern int vi_hidch;
 extern int vi_lncol;
-223reg xs/x//223224reg /\* filesystem \*/
+223reg (?:)224reg /\* filesystem \*/
 extern rset \*fsincl;
 void dir_calc\(char \*path\);
 225reg +2220reg p OK vi.h:619:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4729,7 +4729,7 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 	i = vi_rendrow\(s, trow, 0\);
 	int dcol = rstate->cmax - xleft;
 	rstate = rstates;
-223reg xs/x//223224reg 	done:
+223reg (?:)224reg 	done:
 	if \(lwx\)			/\* the markers only apply to this line \*/
 		led_extdel\(lwx\);
 225reg +4220reg p OK vi.c:446:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4782,7 +4782,7 @@ printf '%s\n' '2sc!fr 98b4m!%ya 981;00?
 222reg 		vi_lncol = dir_context\(s\) < 0 \? 0 : l1;
 		memset\(c, '\'' '\'', l1 - \(c - tmp\)\);
 		c\[l1 - \(c - tmp\)] = '\''\\0'\'';
-223reg xs/x//223224reg 		i = vi_rendrow\(s, trow, l1\);
+223reg (?:)224reg 		i = vi_rendrow\(s, trow, l1\);
 225reg +2220reg p OK vi.c:547:a1 2sc %2?! %@2270?
 2sc!224reg 		i = vi_rendrow\(s, trow, l1\);
 1??!225reg +2-1s/[^
@@ -4812,7 +4812,7 @@ printf '%s\n' '2sc!fr 98b4m!%ya 981;00?
 222reg 		restore\(ftidx\)
 		goto done;
 	}
-223reg xs/x//223224reg 	i = vi_rendrow\(s, trow, 0\);
+223reg (?:)224reg 	i = vi_rendrow\(s, trow, 0\);
 225reg +2220reg p OK vi.c:570:a1 2sc %2?! %@2270?
 2sc!224reg 	i = vi_rendrow\(s, trow, 0\);
 1??!225reg +2-1s/[^
@@ -4952,7 +4952,7 @@ int vi_lncol;			/\* line numbers cursor offset \*/5??0?
 			pthread_cond_wait\(&r->req, &r->mtx\);
 		vi_mod = r->mod;
 		otop = r->otop;
-223reg xs/x//223224reg 		oleft = r->oleft;
+223reg (?:)224reg 		oleft = r->oleft;
 		orow = r->orow;
 		ooff = r->ooff;
 225reg +4220reg p OK vi.c:2204:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -4995,7 +4995,7 @@ int vi_lncol;			/\* line numbers cursor offset \*/5??0?
 222reg 	pthread_mutex_lock\(&r->mtx\);
 	r->mod = mod;
 	r->otop = otop;
-223reg xs/x//223224reg 	r->oleft = oleft;
+223reg (?:)224reg 	r->oleft = oleft;
 	r->orow = orow;
 	r->ooff = ooff;
 225reg +2220reg p OK vi.c:2292:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -5051,7 +5051,7 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 222reg 	curwin->row = xrow;
 	curwin->off = xoff;
 	curwin->top = xtop;
-223reg xs/x//223224reg 	curwin->left = xleft;
+223reg (?:)224reg 	curwin->left = xleft;
 	curwin->buf = ex_buf;
 	ex_buf->td = xtd;	/\* win_load\(\) reads td back from the buffer \*/
 225reg +2220reg p OK ex.c:2108:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -5065,7 +5065,7 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 222reg 	xrow = curwin->row;
 	xoff = curwin->off;
 	xtop = curwin->top;
-223reg xs/x//223224reg 	xleft = curwin->left;
+223reg (?:)224reg 	xleft = curwin->left;
 }
 
 225reg +2220reg p OK ex.c:2124:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -5108,7 +5108,7 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 222reg 	int dir, off, pos, psn = sb->s_n;
 	int inwin = poff == &xoff;	/\* prompts own the whole terminal row \*/
 	int winx = inwin \? curwin->x : 0;
-223reg xs/x//223224reg 	int winw = inwin \? curwin->w : xcols;
+223reg (?:)224reg 	int winw = inwin \? curwin->w : xcols;
 225reg +2220reg p OK led.c:365:a1 2sc %2?! %@2270?
 2sc!224reg 	int winw = inwin \? curwin->w : xcols;
 1??!225reg +2-1s/[^
@@ -5116,7 +5116,7 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 //2222sc %1??!f> %@224??3?! %@2261??.%@225m 11??1??220reg+ %@225? %@2282sc!0?
 1??!219reg led.c:365:r2342sc %? %@2132sc!1??'\''1+1;0??!$;$0?
 222reg 	int winw = inwin \? curwin->w : xcols;
-223reg xs/x//223224reg 	int lncol = poff == &xoff \? vi_lncol : 0;
+223reg (?:)224reg 	int lncol = poff == &xoff \? vi_lncol : 0;
 	sbuf_str\(sb, post\)
 	sbuf_nul4\(sb\)
 225reg +0220reg p OK led.c:366:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -5240,7 +5240,7 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 222reg 		sbuf_chr\(sb, key\)
 		led_printparts\(sb, -1, ps, "", 0, &xoff\);
 		if \(led_lw\) \{
-223reg xs/x//223224reg 			led_row \+= led_rowh;
+223reg (?:)224reg 			led_row \+= led_rowh;
 225reg +2220reg p OK led.c:852:a1 2sc %2?! %@2270?
 2sc!224reg 			led_row \+= led_rowh;
 1??!225reg +2-1s/[^
@@ -5290,7 +5290,7 @@ printf '%s\n' '2sc!fr 98b0m!%ya 981;00?
 222reg 	}
 }
 
-223reg xs/x//223224reg static int vi_nextcol\(char \*ln, int dir, int \*off\)
+223reg (?:)224reg static int vi_nextcol\(char \*ln, int dir, int \*off\)
 \{
 	int o = ren_off\(ln, ren_next\(ln, ren_pos\(ln, \*off\), dir\)\);
 225reg +2220reg p OK vi.c:76:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -5762,7 +5762,7 @@ static void vi_drawagain\(int i\)
 222reg 	preserve\(int, xrow,\)
 	preserve\(int, xoff,\)
 	preserve\(int, xtop,\)
-223reg xs/x//223224reg 	preserve\(int, xleft,\)
+223reg (?:)224reg 	preserve\(int, xleft,\)
 	preserve\(int, xtd,\)
 	do \{
 225reg +2220reg p OK vi.c:515:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -5776,7 +5776,7 @@ static void vi_drawagain\(int i\)
 222reg 		xrow = w->row;
 		xoff = w->off;
 		xtop = w->top;
-223reg xs/x//223224reg 		xleft = w->left;
+223reg (?:)224reg 		xleft = w->left;
 		if \(w->buf != ex_buf\) \{
 			ex_buf = w->buf;
 			xtd = ex_buf->td;
@@ -5825,7 +5825,7 @@ static void vi_drawagain\(int i\)
 222reg 	restore\(xrow\)
 	restore\(xoff\)
 	restore\(xtop\)
-223reg xs/x//223224reg 	restore\(xleft\)
+223reg (?:)224reg 	restore\(xleft\)
 	restore\(xtd\)
 	if \(ex_buf != tmpex_buf\) \{
 225reg +2220reg p OK vi.c:538:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -6076,7 +6076,7 @@ static void vi_drawagain\(int i\)
 /\* place the terminal cursor at rendered position pos of the cursor line \*/
 #define vi_curpos\(pos, lncol\) \\
 \{ \\
-223reg xs/x//223224reg 	if \(xlw\) \{ \\
+223reg (?:)224reg 	if \(xlw\) \{ \\
 		int w = ren_wrapw\(vi_lncol\); \\
 225reg +4220reg p OK vi.c:1555:a1 2sc %?! %@2271??!f> %@222%@223??2?! %@2270?
 2sc!224reg 	if \(xlw\) \{ \\
@@ -6442,7 +6442,7 @@ static int win_height(void)
 222reg 	int y, x;			/\* top-left screen position \*/
 	int h, w;			/\* height and width \*/
 	int row, off, top;		/\* cursor position within window \*/
-223reg xs/x//223224reg 	int left;			/\* horizontal scroll offset \*/
+223reg (?:)224reg 	int left;			/\* horizontal scroll offset \*/
 	struct win \*next;		/\* next window \(circular list\) \*/
 };
 225reg +2220reg p OK vi.h:489:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
@@ -6456,7 +6456,7 @@ static int win_height(void)
 222reg 	xrow = b->row; \\
 	xoff = b->off; \\
 	xtop = b->top; \\
-223reg xs/x//223224reg 	xtd = b->td; \\
+223reg (?:)224reg 	xtd = b->td; \\
 225reg +2220reg p OK vi.h:561:a1 2sc %2?! %@2270?
 2sc!224reg 	xtd = b->td; \\
 1??!225reg +2-1s/[^
