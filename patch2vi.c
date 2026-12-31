@@ -1700,7 +1700,8 @@ static int exact_win_ok(group_t *g, int a, int b)
 
 /* Load a loop register with lines as a regex, every line newline-terminated.
  * "Nreg" with no argument would select the default register instead, so no
- * lines takes a placeholder; the trims need the register to exist. */
+ * lines takes an empty group: it matches nothing, and has no newline for the
+ * trims to find. */
 static void emit_ctx_reg(sbuf *out, int reg, char **lines, int n)
 {
 	sb_printf(out, "%dreg ", reg);
@@ -1710,11 +1711,8 @@ static void emit_ctx_reg(sbuf *out, int reg, char **lines, int n)
 		sb_chr(out, '\n');
 		free(e);
 	}
-	if (!n) {
-		sb_chr(out, 'x');
-		EMIT_SEP(out);
-		sb_printf(out, "s/x//%d", reg);
-	}
+	if (!n)
+		sb_str(out, "(?:)");
 	EMIT_SEP(out);
 }
 
