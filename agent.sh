@@ -2320,7 +2320,7 @@ static char *agent_think_retry(void)
 	static char s[32];
 	*s = '\''\0'\'';
 	if (agent_cp.kind == PH_THINK && agent_cp.refused < AGENT_THINK_TRIES)
-		snprintf(s, sizeof(s), "; retry: %d/%d", agent_cp.refused + 1,
+		snprintf(s, sizeof(s), "; retry %d/%d", agent_cp.refused + 1,
 			AGENT_THINK_TRIES);
 	return s;
 }
@@ -2413,9 +2413,9 @@ static void agent_think_ask(cJSON *root, double tokens)
 		"reply was cut off after ~%.0f tokens at the cap of %d tokens.\n"
 		"%s\n", outer->stop, tokens, cap,
 		cnt ? "Its ex tool calls were withheld and did not run:" :
-		agent_think_empty ? "The reply is discarded; it had no text and "
+		agent_think_empty ? "The reply is discarded: it had no text and "
 		"made no ex tool calls." :
-		"The reply is withheld; it made no ex tool calls.");
+		"The reply is withheld: it made no ex tool calls.");
 	sbuf_str(sb, line)
 	cJSON_ArrayForEach(tc, calls) {
 		cJSON *parsed;
@@ -2641,8 +2641,8 @@ static void *ec_adone(char *loc, char *cmd, char *arg)
 	if (!agent_cp.kind)
 		return "no checkpoint in progress";
 	if (agent_cp_hold(unrated, sizeof(unrated))) {
-		snprintf(err, sizeof(err), "%d entries unrated; rate with "
-			"N[,M]arate R sentence:\n%s\nali command prints the whole "
+		snprintf(err, sizeof(err), "%d entries unrated: rate with "
+			"N[,M]arate R sentence\n%s\nali command prints the whole "
 			"list, auli command prints the unrated list only",
 			agent_cp.left, unrated);
 		return err;
@@ -3476,21 +3476,21 @@ static int agent_response_error(cJSON *root, char *err, size_t size)
 	const char *reason = NULL;
 	int index = 0, empty = 0;
 	if (!root)
-		reason = "response: invalid JSON";
+		reason = "invalid JSON";
 	else if (!cJSON_IsObject(root))
-		reason = "response: expected an object";
+		reason = "expected a JSON object";
 	else if (!cJSON_IsArray(choices) || !cJSON_GetArraySize(choices))
-		reason = "choices: expected a nonempty array";
+		reason = "choices expected a nonempty array";
 	else if (!cJSON_IsObject(message))
-		reason = "choices[0].message: expected an object";
+		reason = "choices[0].message expected an object";
 	else if (!cJSON_IsString(role) || strcmp(role->valuestring, "assistant"))
-		reason = "message.role: expected assistant";
+		reason = "message.role expected assistant";
 	else if (content && !cJSON_IsNull(content) && !cJSON_IsString(content))
-		reason = "message.content: expected a string or null";
+		reason = "message.content expected a string or null";
 	else if (calls && !cJSON_IsArray(calls))
-		reason = "message.tool_calls: expected an array";
+		reason = "message.tool_calls expected an array";
 	else if (!cJSON_IsString(content) && !cJSON_GetArraySize(calls)) {
-		reason = "message: missing text and tool calls";
+		reason = "message missing text and tool calls";
 		empty = 1;
 	}
 	if (reason) {
@@ -3507,31 +3507,31 @@ static int agent_response_error(cJSON *root, char *err, size_t size)
 			cJSON_ParseWithOpts(args->valuestring, NULL, 1) : NULL;
 		cJSON *command = cJSON_GetObjectItem(parsed, "command");
 		if (!cJSON_IsObject(tc))
-			reason = "expected an object";
+			reason = " expected an object";
 		else if (!cJSON_IsString(id) || !*id->valuestring)
-			reason = "id: expected a nonempty string";
+			reason = ".id expected a nonempty string";
 		else if (!cJSON_IsString(type) || strcmp(type->valuestring, "function"))
-			reason = "type: expected function";
+			reason = ".type expected function";
 		else if (!cJSON_IsObject(fn))
-			reason = "function: expected an object";
+			reason = ".function expected an object";
 		else if (!cJSON_IsString(name) || strcmp(name->valuestring, "ex"))
-			reason = "function.name: expected ex";
+			reason = ".function.name expected ex";
 		else if (!cJSON_IsString(args))
-			reason = "function.arguments: expected a JSON-encoded string";
+			reason = ".function.arguments expected a JSON-encoded string";
 		else if (!parsed)
-			reason = "function.arguments: invalid JSON";
+			reason = ".function.arguments is invalid JSON";
 		else if (!cJSON_IsObject(parsed))
-			reason = "function.arguments: expected a JSON object";
+			reason = ".function.arguments expected a JSON object";
 		else if (!cJSON_IsString(command) || !*command->valuestring)
-			reason = "function.arguments.command: expected a nonempty string";
+			reason = ".function.arguments.command expected a nonempty string";
 		cJSON_Delete(parsed);
 		for (cJSON *prev = calls->child; !reason && prev != tc; prev = prev->next) {
 			cJSON *pid = cJSON_GetObjectItem(prev, "id");
 			if (cJSON_IsString(pid) && !strcmp(id->valuestring, pid->valuestring))
-				reason = "id: duplicate within this response";
+				reason = ".id is a duplicate within this response";
 		}
 		if (reason) {
-			snprintf(err, size, "tool_calls[%d].%s", index, reason);
+			snprintf(err, size, "tool_calls[%d]%s", index, reason);
 			return 2;
 		}
 		index++;
@@ -3689,7 +3689,7 @@ static char *agent_exec(const char *command, sbuf *out)
 			"agr guardrail: %zu > %d bytes%s", agent_capture_total, xagr,
 			(xaco > 0 ? agent_context_bytes() + agent_capture_total < xaco * 3
 			: agent_capture_total < (unsigned int)xagr * 5)
-			? " (consider aout command to print withheld output)" : "");
+			? ", consider aout command to print withheld output" : "");
 		sbuf_cut(out, 0)
 		sbufn_str(out, msg)
 	}
@@ -3747,7 +3747,7 @@ static void agent_run_calls(cJSON *calls)
 			err = "skipped: asum ended the pack";
 		else if (!cJSON_IsString(name) ||
 				strcmp(name->valuestring, "ex"))
-			err = "unknown tool (expected ex)";
+			err = "unknown tool: expected ex";
 		else if (!cJSON_IsString(command) ||
 				!*command->valuestring)
 			err = "ex requires a nonempty command string";
@@ -4129,10 +4129,10 @@ reply:
 			if (agent_cp.refused < (think ? AGENT_THINK_TRIES : AGENT_CP_TRIES)) {
 				if (!has_calls) {
 					char msg[224];
-					snprintf(msg, sizeof(msg), "Nothing ran%s; call the "
-						"ex tool with command %s%s", textcall ? ": your reply "
-						"wrote a tool call as text, or called a tool that does "
-						"not exist. The only tool is ex" : "",
+					snprintf(msg, sizeof(msg), "Nothing ran: %scall the "
+						"ex tool with command %s%s", textcall ? "your reply "
+						"wrote a tool call as text or called a tool that does "
+						"not exist, ex is the only tool, " : "",
 						think ? "acap N [note] or acap" : "acheck N or acheck",
 						agent_think_retry());
 					agent_run_user(msg);
@@ -4427,7 +4427,7 @@ static void *ec_acap(char *loc, char *cmd, char *arg)
 	}
 	if (ask && cap <= agent_think_was) {
 		snprintf(msg, sizeof(msg), "acap N takes a count above the cap "
-			"of %d tokens; acap alone leaves the cap%s", agent_think_was,
+			"of %d tokens: acap alone leaves the cap%s", agent_think_was,
 			agent_think_retry());
 		return msg;
 	}
@@ -4708,7 +4708,7 @@ static char *agent_entrynums(char *loc, unsigned long last, unsigned long *beg,
 		unsigned long *end)
 {
 	if (agent_entryaddr(&loc, beg, last))
-		return "an entry number is required, as in 12 or 12,15";
+		return "an entry number is required: as in 12 or 12,15";
 	*end = *beg;
 	if ((*loc == '\'','\'' && (loc++, agent_entryaddr(&loc, end, last))) ||
 			*loc || *end < *beg)
@@ -4807,9 +4807,9 @@ static void *ec_asum(char *loc, char *cmd, char *arg)
 	if (*loc)
 		return "asum takes no range";
 	if (!agent_pack.on || !agent_pack.log)
-		return "asum records a compaction summary; no compaction is running";
+		return "no compaction is running: asum only records its summary";
 	if (agent_cp.kind)
-		return "asum ends the pack; end the checkpoint first";
+		return "checkpoint in progress: asum ends the pack, end the checkpoint first";
 	arg += strspn(arg, " \t\n");
 	if (!*arg)
 		return "asum needs the summary text";
@@ -4992,7 +4992,7 @@ pin:
 		if (fits || pins[i].len > room)
 			agent_pin_read(pins[i].n);
 	if (!fits) {
-		snprintf(err, sizeof(err), "~%d tokens do not fit, ~%d left under "
+		snprintf(err, sizeof(err), "~%d tokens do not fit: ~%d left under "
 			"aco", sb->s_n / 3, (int)(room / 3));
 		ret = err;
 	} else if (sb->s_n)
@@ -5168,7 +5168,7 @@ static void *ec_anote(char *loc, char *cmd, char *arg)
 		sel[k] = 1;
 		/* The results still to come would be logged into the note. */
 		if (agent_tool && agent_turn[1] && spans[k].n == agent_turn[1]) {
-			snprintf(err, sizeof(err), "turn %lu is still running; note it from "
+			snprintf(err, sizeof(err), "turn %lu is still running: note it from "
 				"a later turn", agent_turn[1]);
 			ret = err;
 			goto done;
@@ -5192,7 +5192,7 @@ static void *ec_anote(char *loc, char *cmd, char *arg)
 	if (changed > 8)
 		snprintf(nums + nlen, sizeof(nums) - nlen, " and %d more", changed - 8);
 	if (note < 0) {
-		ret = "USER entries change only during an acl checkpoint; note over "
+		ret = "USER entries change only during an acl checkpoint: note over "
 			"the TURN entries the findings came from";
 		goto done;
 	}
@@ -5410,7 +5410,7 @@ static int agent_pack_accept(char *original, char *why, size_t whylen)
 	if (!agent_pack.summary)
 		return 0;	/* nothing recorded yet: keep steering */
 	if (agent_pins.cnt) {
-		snprintf(why, whylen, "%d entries rated 3 are unread: read each "
+		snprintf(why, whylen, "%d entries rated 3 are unread, read each "
 			"with aget", agent_pins.cnt);
 		return 0;
 	}
@@ -5941,9 +5941,9 @@ static int agent_headless_pack(int browse, char *arg, char *what)
 	} else {
 		agent_log_restore(original);
 		agent_pack_undo(archive, history, usage);
-		snprintf(msg, sizeof(msg), "%s %s%s%s, original history retained",
+		snprintf(msg, sizeof(msg), "%s %s: %s%soriginal history retained",
 			what, steered ? "given up" : agent_cancel == 1 ? "cancelled" :
-			"failed", why ? ": " : "", why ? why : "");
+			"failed", why ? why : "", why ? ", " : "");
 		agent_log("NOTICE", msg);
 	}
 done:
@@ -12083,11 +12083,11 @@ static char xaerr[128];
 	return invalid * ret;
 ??!219reg ex.c:373:m72sc %? %@2142sc!0?
 '\''8i 	if (agent_tool && *loc)
-		return "e command takes no range!";
+		return "e command takes no range";
 ??!219reg ex.c:422:m82sc %? %@2142sc!0?
 '\''9c 		if (!strchr(cmd, '\''!'\'')) {
 			if (agent_tool) {
-				snprintf(msg, sizeof(msg), "\"%s\" %dL [switched%s; "
+				snprintf(msg, sizeof(msg), "\"%s\" %dL [switched%s: "
 					"not re-read from disk, e! reloads it]",
 					xb_path, lbuf_len(xb),
 					xb->modified ? ", modified" : "");
@@ -12159,7 +12159,7 @@ static char xaerr[128];
 	sbuf *nb = NULL;
 	if (!*cmd && *arg) {
 		/* without chaining, a leading : is not a separator */
-		char *err = agent_tool && *arg == '\'':'\'' ? "unknown command; write "
+		char *err = agent_tool && *arg == '\'':'\'' ? "unknown command: write "
 			"commands without the : prefix" : "unknown command";
 		if (!agent_tool || !xaspec || exspec_listed)
 			return err;
@@ -12478,8 +12478,7 @@ static char *agent_gate(struct excmd *c, char *loc)
 {
 	char *why, *tail = "";
 	if ((why = agent_bare_div(loc))) {
-		return "/ in a range is division, not search.\n\
-For forward or backward search+print try:\n\
+		return "/ in a range is division: not a search, for forward or backward search+print try\n\
 >regex>p or <regex<p";
 	}
 	if (c->ec == ec_agent || c->ec == ec_compact || c->ec == ec_fuzz ||
@@ -13404,28 +13403,28 @@ static int reg_comp\(rcode \*prog, char \*re, rcode \*hdr, rctx \*ctx, int flg\)
 grp 09??-8m 111??220reg p OK regex.c:354:a92sc %? %@2152sc!'\''00?
 1??!219reg regex.c:3542sc %? %@2132sc!0?
 '\''1i /* agents get the reason a regex fails; ex reports only a syntax error */
-#define RERR(msg) { if (agent_tool) ex_print("regex: " msg, msg_ft) return -1; }
+#define RERR(msg) { if (agent_tool) ex_print(msg, msg_ft) return -1; }
 ??!219reg regex.c:60:m12sc %? %@2142sc!0?
-'\''2c 				RERR("trailing backslash")
+'\''2c 				RERR("trailing backslash in regex")
 ??!219reg regex.c:77:m22sc %? %@2142sc!0?
-'\''3c 					RERR("unterminated [ bracket")
+'\''3c 					RERR("unterminated [ bracket in regex")
 ??!219reg regex.c:126:m32sc %? %@2142sc!0?
-'\''4c 						RERR("unterminated (?# group")
+'\''4c 						RERR("unterminated (?# group in regex")
 ??!219reg regex.c:143:m42sc %? %@2142sc!0?
-'\''5c 					RERR("unknown (? group; escape a literal ( as \\(")
+'\''5c 					RERR("unknown (? group in regex: escape a literal ( as \\(")
 ??!219reg regex.c:146:m52sc %? %@2142sc!0?
-'\''6c 						RERR("unbalanced parenthesis in lookaround; escape a literal ( as \\(")
+'\''6c 						RERR("unbalanced parenthesis in regex lookaround: escape a literal ( as \\(")
 ??!219reg regex.c:155:m62sc %? %@2142sc!0?
-'\''7c 				RERR("unbalanced parenthesis; escape a literal ) as \\)")
+'\''7c 				RERR("unbalanced parenthesis in regex: escape a literal ) as \\)")
 ??!219reg regex.c:218:m72sc %? %@2142sc!0?
-'\''8c 				RERR("nothing to repeat; escape a literal ?, * or + with \\")
+'\''8c 				RERR("nothing to repeat in regex: escape a literal ?, * or + with \\")
 ??!219reg regex.c:282:m82sc %? %@2142sc!0?
-'\''9c 				RERR("nothing to repeat; escape a literal ?, * or + with \\")
+'\''9c 				RERR("nothing to repeat in regex: escape a literal ?, * or + with \\")
 ??!219reg regex.c:294:m92sc %? %@2142sc!0?
-'\''10c 				RERR("nothing to repeat; escape a literal ?, * or + with \\")
+'\''10c 				RERR("nothing to repeat in regex: escape a literal ?, * or + with \\")
 ??!219reg regex.c:309:m102sc %? %@2142sc!0?
 '\''11c 	if (capc)
-		RERR("unbalanced parenthesis; escape a literal ( as \\(")
+		RERR("unbalanced parenthesis in regex: escape a literal ( as \\(")
 	return 0;
 ??!219reg regex.c:354:m112sc %? %@2142sc!b11m!%ya 981;00?
 222reg 		return;
@@ -14040,7 +14039,7 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..b9bd5cf0
+index 00000000..4263ea94
 --- /dev/null
 +++ b/agent.c
 @@ -0,0 +1,5963 @@
@@ -16326,7 +16325,7 @@ index 00000000..b9bd5cf0
 +	static char s[32];
 +	*s = '\0';
 +	if (agent_cp.kind == PH_THINK && agent_cp.refused < AGENT_THINK_TRIES)
-+		snprintf(s, sizeof(s), "; retry: %d/%d", agent_cp.refused + 1,
++		snprintf(s, sizeof(s), "; retry %d/%d", agent_cp.refused + 1,
 +			AGENT_THINK_TRIES);
 +	return s;
 +}
@@ -16419,9 +16418,9 @@ index 00000000..b9bd5cf0
 +		"reply was cut off after ~%.0f tokens at the cap of %d tokens.\n"
 +		"%s\n", outer->stop, tokens, cap,
 +		cnt ? "Its ex tool calls were withheld and did not run:" :
-+		agent_think_empty ? "The reply is discarded; it had no text and "
++		agent_think_empty ? "The reply is discarded: it had no text and "
 +		"made no ex tool calls." :
-+		"The reply is withheld; it made no ex tool calls.");
++		"The reply is withheld: it made no ex tool calls.");
 +	sbuf_str(sb, line)
 +	cJSON_ArrayForEach(tc, calls) {
 +		cJSON *parsed;
@@ -16647,8 +16646,8 @@ index 00000000..b9bd5cf0
 +	if (!agent_cp.kind)
 +		return "no checkpoint in progress";
 +	if (agent_cp_hold(unrated, sizeof(unrated))) {
-+		snprintf(err, sizeof(err), "%d entries unrated; rate with "
-+			"N[,M]arate R sentence:\n%s\nali command prints the whole "
++		snprintf(err, sizeof(err), "%d entries unrated: rate with "
++			"N[,M]arate R sentence\n%s\nali command prints the whole "
 +			"list, auli command prints the unrated list only",
 +			agent_cp.left, unrated);
 +		return err;
@@ -17482,21 +17481,21 @@ index 00000000..b9bd5cf0
 +	const char *reason = NULL;
 +	int index = 0, empty = 0;
 +	if (!root)
-+		reason = "response: invalid JSON";
++		reason = "invalid JSON";
 +	else if (!cJSON_IsObject(root))
-+		reason = "response: expected an object";
++		reason = "expected a JSON object";
 +	else if (!cJSON_IsArray(choices) || !cJSON_GetArraySize(choices))
-+		reason = "choices: expected a nonempty array";
++		reason = "choices expected a nonempty array";
 +	else if (!cJSON_IsObject(message))
-+		reason = "choices[0].message: expected an object";
++		reason = "choices[0].message expected an object";
 +	else if (!cJSON_IsString(role) || strcmp(role->valuestring, "assistant"))
-+		reason = "message.role: expected assistant";
++		reason = "message.role expected assistant";
 +	else if (content && !cJSON_IsNull(content) && !cJSON_IsString(content))
-+		reason = "message.content: expected a string or null";
++		reason = "message.content expected a string or null";
 +	else if (calls && !cJSON_IsArray(calls))
-+		reason = "message.tool_calls: expected an array";
++		reason = "message.tool_calls expected an array";
 +	else if (!cJSON_IsString(content) && !cJSON_GetArraySize(calls)) {
-+		reason = "message: missing text and tool calls";
++		reason = "message missing text and tool calls";
 +		empty = 1;
 +	}
 +	if (reason) {
@@ -17513,31 +17512,31 @@ index 00000000..b9bd5cf0
 +			cJSON_ParseWithOpts(args->valuestring, NULL, 1) : NULL;
 +		cJSON *command = cJSON_GetObjectItem(parsed, "command");
 +		if (!cJSON_IsObject(tc))
-+			reason = "expected an object";
++			reason = " expected an object";
 +		else if (!cJSON_IsString(id) || !*id->valuestring)
-+			reason = "id: expected a nonempty string";
++			reason = ".id expected a nonempty string";
 +		else if (!cJSON_IsString(type) || strcmp(type->valuestring, "function"))
-+			reason = "type: expected function";
++			reason = ".type expected function";
 +		else if (!cJSON_IsObject(fn))
-+			reason = "function: expected an object";
++			reason = ".function expected an object";
 +		else if (!cJSON_IsString(name) || strcmp(name->valuestring, "ex"))
-+			reason = "function.name: expected ex";
++			reason = ".function.name expected ex";
 +		else if (!cJSON_IsString(args))
-+			reason = "function.arguments: expected a JSON-encoded string";
++			reason = ".function.arguments expected a JSON-encoded string";
 +		else if (!parsed)
-+			reason = "function.arguments: invalid JSON";
++			reason = ".function.arguments is invalid JSON";
 +		else if (!cJSON_IsObject(parsed))
-+			reason = "function.arguments: expected a JSON object";
++			reason = ".function.arguments expected a JSON object";
 +		else if (!cJSON_IsString(command) || !*command->valuestring)
-+			reason = "function.arguments.command: expected a nonempty string";
++			reason = ".function.arguments.command expected a nonempty string";
 +		cJSON_Delete(parsed);
 +		for (cJSON *prev = calls->child; !reason && prev != tc; prev = prev->next) {
 +			cJSON *pid = cJSON_GetObjectItem(prev, "id");
 +			if (cJSON_IsString(pid) && !strcmp(id->valuestring, pid->valuestring))
-+				reason = "id: duplicate within this response";
++				reason = ".id is a duplicate within this response";
 +		}
 +		if (reason) {
-+			snprintf(err, size, "tool_calls[%d].%s", index, reason);
++			snprintf(err, size, "tool_calls[%d]%s", index, reason);
 +			return 2;
 +		}
 +		index++;
@@ -17695,7 +17694,7 @@ index 00000000..b9bd5cf0
 +			"agr guardrail: %zu > %d bytes%s", agent_capture_total, xagr,
 +			(xaco > 0 ? agent_context_bytes() + agent_capture_total < xaco * 3
 +			: agent_capture_total < (unsigned int)xagr * 5)
-+			? " (consider aout command to print withheld output)" : "");
++			? ", consider aout command to print withheld output" : "");
 +		sbuf_cut(out, 0)
 +		sbufn_str(out, msg)
 +	}
@@ -17753,7 +17752,7 @@ index 00000000..b9bd5cf0
 +			err = "skipped: asum ended the pack";
 +		else if (!cJSON_IsString(name) ||
 +				strcmp(name->valuestring, "ex"))
-+			err = "unknown tool (expected ex)";
++			err = "unknown tool: expected ex";
 +		else if (!cJSON_IsString(command) ||
 +				!*command->valuestring)
 +			err = "ex requires a nonempty command string";
@@ -18135,10 +18134,10 @@ index 00000000..b9bd5cf0
 +			if (agent_cp.refused < (think ? AGENT_THINK_TRIES : AGENT_CP_TRIES)) {
 +				if (!has_calls) {
 +					char msg[224];
-+					snprintf(msg, sizeof(msg), "Nothing ran%s; call the "
-+						"ex tool with command %s%s", textcall ? ": your reply "
-+						"wrote a tool call as text, or called a tool that does "
-+						"not exist. The only tool is ex" : "",
++					snprintf(msg, sizeof(msg), "Nothing ran: %scall the "
++						"ex tool with command %s%s", textcall ? "your reply "
++						"wrote a tool call as text or called a tool that does "
++						"not exist, ex is the only tool, " : "",
 +						think ? "acap N [note] or acap" : "acheck N or acheck",
 +						agent_think_retry());
 +					agent_run_user(msg);
@@ -18433,7 +18432,7 @@ index 00000000..b9bd5cf0
 +	}
 +	if (ask && cap <= agent_think_was) {
 +		snprintf(msg, sizeof(msg), "acap N takes a count above the cap "
-+			"of %d tokens; acap alone leaves the cap%s", agent_think_was,
++			"of %d tokens: acap alone leaves the cap%s", agent_think_was,
 +			agent_think_retry());
 +		return msg;
 +	}
@@ -18714,7 +18713,7 @@ index 00000000..b9bd5cf0
 +		unsigned long *end)
 +{
 +	if (agent_entryaddr(&loc, beg, last))
-+		return "an entry number is required, as in 12 or 12,15";
++		return "an entry number is required: as in 12 or 12,15";
 +	*end = *beg;
 +	if ((*loc == ',' && (loc++, agent_entryaddr(&loc, end, last))) ||
 +			*loc || *end < *beg)
@@ -18813,9 +18812,9 @@ index 00000000..b9bd5cf0
 +	if (*loc)
 +		return "asum takes no range";
 +	if (!agent_pack.on || !agent_pack.log)
-+		return "asum records a compaction summary; no compaction is running";
++		return "no compaction is running: asum only records its summary";
 +	if (agent_cp.kind)
-+		return "asum ends the pack; end the checkpoint first";
++		return "checkpoint in progress: asum ends the pack, end the checkpoint first";
 +	arg += strspn(arg, " \t\n");
 +	if (!*arg)
 +		return "asum needs the summary text";
@@ -18998,7 +18997,7 @@ index 00000000..b9bd5cf0
 +		if (fits || pins[i].len > room)
 +			agent_pin_read(pins[i].n);
 +	if (!fits) {
-+		snprintf(err, sizeof(err), "~%d tokens do not fit, ~%d left under "
++		snprintf(err, sizeof(err), "~%d tokens do not fit: ~%d left under "
 +			"aco", sb->s_n / 3, (int)(room / 3));
 +		ret = err;
 +	} else if (sb->s_n)
@@ -19174,7 +19173,7 @@ index 00000000..b9bd5cf0
 +		sel[k] = 1;
 +		/* The results still to come would be logged into the note. */
 +		if (agent_tool && agent_turn[1] && spans[k].n == agent_turn[1]) {
-+			snprintf(err, sizeof(err), "turn %lu is still running; note it from "
++			snprintf(err, sizeof(err), "turn %lu is still running: note it from "
 +				"a later turn", agent_turn[1]);
 +			ret = err;
 +			goto done;
@@ -19198,7 +19197,7 @@ index 00000000..b9bd5cf0
 +	if (changed > 8)
 +		snprintf(nums + nlen, sizeof(nums) - nlen, " and %d more", changed - 8);
 +	if (note < 0) {
-+		ret = "USER entries change only during an acl checkpoint; note over "
++		ret = "USER entries change only during an acl checkpoint: note over "
 +			"the TURN entries the findings came from";
 +		goto done;
 +	}
@@ -19416,7 +19415,7 @@ index 00000000..b9bd5cf0
 +	if (!agent_pack.summary)
 +		return 0;	/* nothing recorded yet: keep steering */
 +	if (agent_pins.cnt) {
-+		snprintf(why, whylen, "%d entries rated 3 are unread: read each "
++		snprintf(why, whylen, "%d entries rated 3 are unread, read each "
 +			"with aget", agent_pins.cnt);
 +		return 0;
 +	}
@@ -19947,9 +19946,9 @@ index 00000000..b9bd5cf0
 +	} else {
 +		agent_log_restore(original);
 +		agent_pack_undo(archive, history, usage);
-+		snprintf(msg, sizeof(msg), "%s %s%s%s, original history retained",
++		snprintf(msg, sizeof(msg), "%s %s: %s%soriginal history retained",
 +			what, steered ? "given up" : agent_cancel == 1 ? "cancelled" :
-+			"failed", why ? ": " : "", why ? why : "");
++			"failed", why ? why : "", why ? ", " : "");
 +		agent_log("NOTICE", msg);
 +	}
 +done:
@@ -24312,7 +24311,7 @@ index 2ca2790d..aba4a9fc 100644
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
  	{ex_ft, "\\\\(.)", A(AY1 | SYN_BD, YE)},
 diff --git a/ex.c b/ex.c
-index 2d8518dd..b2109695 100644
+index 2d8518dd..10fd7027 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -14,6 +14,7 @@ int xorder = 1;			/* change the order of characters */
@@ -24407,7 +24406,7 @@ index 2d8518dd..b2109695 100644
  	char msg[512];
  	int fd, len, rd = 0, cd = 0;
 +	if (agent_tool && *loc)
-+		return "e command takes no range!";
++		return "e command takes no range";
  	if (arg[0] == '.' && arg[1] == '/')
  		cd = 2;
  	len = strlen(arg+cd);
@@ -24416,7 +24415,7 @@ index 2d8518dd..b2109695 100644
 -		if (!strchr(cmd, '!'))
 +		if (!strchr(cmd, '!')) {
 +			if (agent_tool) {
-+				snprintf(msg, sizeof(msg), "\"%s\" %dL [switched%s; "
++				snprintf(msg, sizeof(msg), "\"%s\" %dL [switched%s: "
 +					"not re-read from disk, e! reloads it]",
 +					xb_path, lbuf_len(xb),
 +					xb->modified ? ", modified" : "");
@@ -24566,7 +24565,7 @@ index 2d8518dd..b2109695 100644
 +	sbuf *nb = NULL;
 +	if (!*cmd && *arg) {
 +		/* without chaining, a leading : is not a separator */
-+		char *err = agent_tool && *arg == ':' ? "unknown command; write "
++		char *err = agent_tool && *arg == ':' ? "unknown command: write "
 +			"commands without the : prefix" : "unknown command";
 +		if (!agent_tool || !xaspec || exspec_listed)
 +			return err;
@@ -24933,7 +24932,7 @@ index 2d8518dd..b2109695 100644
  	EO(err),
  	{"ef!", ec_fuzz},
  	{"ef", ec_fuzz},
-@@ -1929,6 +2277,79 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
+@@ -1929,6 +2277,78 @@ static const char *ex_cmd(const char *src, sbuf *sb, int *idx)
  	return src;
  }
  
@@ -24961,8 +24960,7 @@ index 2d8518dd..b2109695 100644
 +{
 +	char *why, *tail = "";
 +	if ((why = agent_bare_div(loc))) {
-+		return "/ in a range is division, not search.\n\
-+For forward or backward search+print try:\n\
++		return "/ in a range is division: not a search, for forward or backward search+print try\n\
 +>regex>p or <regex<p";
 +	}
 +	if (c->ec == ec_agent || c->ec == ec_compact || c->ec == ec_fuzz ||
@@ -25013,7 +25011,7 @@ index 2d8518dd..b2109695 100644
  /* execute a single ex command chain */
  void *ex_exec(const char *ln)
  {
-@@ -1941,8 +2362,20 @@ void *ex_exec(const char *ln)
+@@ -1941,8 +2361,20 @@ void *ex_exec(const char *ln)
  	sbuf_smake(sb, 128)
  	do {
  		sbuf_cut(sb, 0)
@@ -25035,7 +25033,7 @@ index 2d8518dd..b2109695 100644
  		xpret = ret;
  		if (ret && ret != xuerr && xerr & 1) {
  			ex_print(ret, msg_ft)
-@@ -1961,7 +2394,9 @@ void *ex_exec(const char *ln)
+@@ -1961,7 +2393,9 @@ void *ex_exec(const char *ln)
  			xcid_free();
  		xqprop = 0;
  	}
@@ -25210,7 +25208,7 @@ index 4893a07e..2641d0ff 100644
  			term_pos(xrows, 0);
  			if (xquit > 0 || (xquit < -256 && xquit >= -512))
 diff --git a/regex.c b/regex.c
-index fd22467f..cb0f050b 100644
+index fd22467f..64970caa 100644
 --- a/regex.c
 +++ b/regex.c
 @@ -58,6 +58,8 @@ static void reg_free(rcode *p)
@@ -25218,7 +25216,7 @@ index fd22467f..cb0f050b 100644
  	free(p);
  }
 +/* agents get the reason a regex fails; ex reports only a syntax error */
-+#define RERR(msg) { if (agent_tool) ex_print("regex: " msg, msg_ft) return -1; }
++#define RERR(msg) { if (agent_tool) ex_print(msg, msg_ft) return -1; }
  
  static int compilecode(char *re_loc, rcode *prog, rctx *ctx, int sizecode, int flg)
  {
@@ -25227,7 +25225,7 @@ index fd22467f..cb0f050b 100644
  			re++;
  			if (!*re)
 -				return -1; /* Trailing backslash */
-+				RERR("trailing backslash")
++				RERR("trailing backslash in regex")
  			if (*re == '<' || *re == '>') {
  				EMIT(PC++, *re == '<' ? WBEG : WEND);
  				term = PC;
@@ -25236,7 +25234,7 @@ index fd22467f..cb0f050b 100644
  				EMIT(PC++, c);
  				if (!l)
 -					return -1;
-+					RERR("unterminated [ bracket")
++					RERR("unterminated [ bracket in regex")
  				re += l;
  			}
  			EMIT(term, CLASS);
@@ -25245,11 +25243,11 @@ index fd22467f..cb0f050b 100644
  					lb_start = atoi(re+1);
  					if (!(re = strchr(re, ')')))
 -						return -1;
-+						RERR("unterminated (?# group")
++						RERR("unterminated (?# group in regex")
  					break;
  				} else if (*re != '=' && *re != '!' && *re != '>' && *re != '<')
 -					return -1;
-+					RERR("unknown (? group; escape a literal ( as \\(")
++					RERR("unknown (? group in regex: escape a literal ( as \\(")
  				EMIT(PC++, LOOKAROUND);
  				EMIT(PC++, *re == '=' ? 1 : *re == '!' ? -3 : *re == '>' ? 2 : -2);
  				EMIT(PC++, prog->laidx);
@@ -25258,7 +25256,7 @@ index fd22467f..cb0f050b 100644
  				while (1) {
  					if (!*s)
 -						return -1;
-+						RERR("unbalanced parenthesis in lookaround; escape a literal ( as \\(")
++						RERR("unbalanced parenthesis in regex lookaround: escape a literal ( as \\(")
  					else if (*s == '\\') {
  						s++;
  						if (code && (*s == '<' || *s == '>'))
@@ -25267,7 +25265,7 @@ index fd22467f..cb0f050b 100644
  		case ')':
  			if (--capc-4 < 0)
 -				return -1;
-+				RERR("unbalanced parenthesis; escape a literal ) as \\)")
++				RERR("unbalanced parenthesis in regex: escape a literal ) as \\)")
  			if (code && alt_label) {
  				EMIT(alt_label, REL(alt_label, PC) + 1);
  				int _altc = cap_stack[capc];
@@ -25276,7 +25274,7 @@ index fd22467f..cb0f050b 100644
  		case '?':
  			if (PC == term)
 -				return -1;
-+				RERR("nothing to repeat; escape a literal ?, * or + with \\")
++				RERR("nothing to repeat in regex: escape a literal ?, * or + with \\")
  			INSERT_CODE(term, 2, PC);
  			if (re[1] == '?') {
  				EMIT(term, RSPLIT);
@@ -25285,7 +25283,7 @@ index fd22467f..cb0f050b 100644
  		case '*':
  			if (PC == term)
 -				return -1;
-+				RERR("nothing to repeat; escape a literal ?, * or + with \\")
++				RERR("nothing to repeat in regex: escape a literal ?, * or + with \\")
  			INSERT_CODE(term, 2, PC);
  			EMIT(PC, JMP);
  			EMIT(PC + 1, REL(PC, term));
@@ -25294,7 +25292,7 @@ index fd22467f..cb0f050b 100644
  		case '+':
  			if (PC == term)
 -				return -1;
-+				RERR("nothing to repeat; escape a literal ?, * or + with \\")
++				RERR("nothing to repeat in regex: escape a literal ?, * or + with \\")
  			if (re[1] == '?') {
  				EMIT(PC, SPLIT);
  				re++;
@@ -25304,7 +25302,7 @@ index fd22467f..cb0f050b 100644
  	}
 -	return capc ? -1 : 0;
 +	if (capc)
-+		RERR("unbalanced parenthesis; escape a literal ( as \\(")
++		RERR("unbalanced parenthesis in regex: escape a literal ( as \\(")
 +	return 0;
  }
  
