@@ -2801,7 +2801,7 @@ static void agent_adv_collect\(void\)
 m 01;0grp 1%f> 			agent_adv\.disabled = 1;
 			xadv = 0;	/\* so a bare :adv tries again \*/
 			agent_adv_off\(\);.*(		if \(!js\[i]\.text\) \{)
-			agent_adv_note\("no reply for entry %lu, %s", n,
+			agent_adv_note\("no reply for entry %lu: %s", n,
 				agent_adv_why\(st\)\);8??0?
 grp 08??-5m 631??220reg p OK agent.c:4597:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		attempt = js\[i]\.attempt;
@@ -5258,8 +5258,8 @@ static int agent_async_wait(int resume)
 	w.extra = adv_request_extra ? adv_request_extra : "";
 	w.timeout = adv_timeout;
 	if (!(req = agent_adv_config(&w))) {
-		ex_print("adversary: adv_endpoint, adv_api_key, "
-			"adv_request_extra or adv_timeout in conf.c is invalid",
+		ex_print("invalid adversary configuration: check adv_endpoint, "
+			"adv_api_key, adv_request_extra and adv_timeout in conf.c",
 			msg_ft);
 		return 0;
 	}
@@ -5792,7 +5792,7 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 2a101984..10a3ef15 100644
+index 98507596..7d30bf06 100644
 --- a/agent.c
 +++ b/agent.c
 @@ -27,6 +27,9 @@ static int agent_adv_name_try;
@@ -6762,8 +6762,8 @@ index 2a101984..10a3ef15 100644
 +	w.extra = adv_request_extra ? adv_request_extra : "";
 +	w.timeout = adv_timeout;
 +	if (!(req = agent_adv_config(&w))) {
-+		ex_print("adversary: adv_endpoint, adv_api_key, "
-+			"adv_request_extra or adv_timeout in conf.c is invalid",
++		ex_print("invalid adversary configuration: check adv_endpoint, "
++			"adv_api_key, adv_request_extra and adv_timeout in conf.c",
 +			msg_ft);
 +		return 0;
 +	}
@@ -7041,7 +7041,7 @@ index 377ec125..07cec322 100644
  (?:g!?|s)[ \t]?(.)?|q!?|reg?\\+?|rd?|w(?:q!|[q!])?|u[czbd]|x!?|ya[!+]?|cm!?|cd?)?",
  		A(BL1 | SYN_BD, RE, RE, RE, RE, WH1, MA1, RE, RE, WH1, RE, GR1, CY1, MA1)},
 diff --git a/ex.c b/ex.c
-index 03c9f434..f1933fe4 100644
+index 43cb63f5..e4e3f5fe 100644
 --- a/ex.c
 +++ b/ex.c
 @@ -2015,6 +2015,7 @@ _EO(aclr, xaclr = *arg ? eo_val(arg) : (xaclr ? 0 : 5000);
