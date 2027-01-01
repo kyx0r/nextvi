@@ -704,11 +704,7 @@ No argument enables at 20000 or toggles off.
 
 fork_set.sh
 --------------
-Gives a fork settings of its own. It needs advagent.sh, for
-adv_endpoint, and subagent.sh, for the fork, so apply it last in the
-full chain. It has no compat block, so the generated chain list leaves
-it out:
-./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh subagent.sh fork_set.sh
+Gives a fork settings of its own.
 
 "afset commands" stores a string of ex commands that runs before each
 fork starts. Write each colon between them as "\:":
@@ -717,9 +713,7 @@ fork starts. Write each colon between them as "\:":
 command fails, the fork does not start and the agent is told why.
 
 When the fork is done or cancelled, the settings of ath, aep, arq, ata,
-ato, agr, ar, aco, acl, aclr, aepo, afa, afco, async and aspec are what
-they were before it, also if changed inside the fork. So is adv, if the
-commands changed it. Effects of any other command stay.
+ato, agr, ar, aco, acl, aclr, aepo, afa, afco, async and aspec are restored.
 
 Without an "aep" in the commands a fork asks on adv_endpoint (8081 by
 default), with ":adv" on or off. "aep" starts from the endpoint of the
