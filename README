@@ -20,7 +20,7 @@ by compat_order in patch2vi.sh.
 ./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh
 ./grep.sh lsp.sh rstr.sh visual.sh splits.sh cxref.sh
 ./lsp.sh rstr.sh visual.sh splits.sh incsearch.sh detect_indent.sh
-./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh subagent.sh ep_swap.sh
+./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh subagent.sh fork_set.sh
 ./lsp.sh rstr.sh visual.sh splits.sh incsearch.sh
 ./lsp.sh threaded_redraw.sh visual.sh splits.sh linewrap_v2.sh
 ./agent.sh lsp.sh threaded_redraw.sh visual.sh splits.sh linewrap_v2.sh mouse_normal.sh
@@ -702,23 +702,37 @@ what joins the main conversation; tool calls in that reply are skipped.
 A reply without text is asked for again, up to 3 times.
 No argument enables at 20000 or toggles off.
 
-ep_swap.sh
+fork_set.sh
 --------------
-Swaps the two endpoints for a fork, so the fork and the adversary do not
-fight over one server. It needs advagent.sh, for adv_endpoint, and
-subagent.sh, for the fork, so apply it last in the full chain. It has no
-compat block, so the generated chain list leaves it out:
-./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh subagent.sh ep_swap.sh
+Gives a fork settings of its own. It needs advagent.sh, for
+adv_endpoint, and subagent.sh, for the fork, so apply it last in the
+full chain. It has no compat block, so the generated chain list leaves
+it out:
+./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh subagent.sh fork_set.sh
 
-Every fork asks on adv_endpoint (8081 by default), with ":adv" on or
-off, while new adversary prompts go to endpoint (8080); those already
-queued keep adv_endpoint. Only the URLs are swapped, not the keys,
-request extras or timeouts, so each server must accept the other's. The
-swap holds while ESC stops the fork for steering. If fewer than a fifth
-of the ratable entries are still unrated, the adversary also takes no
-new prompts until the fork ends: that spares the main model's prompt
-cache at the cost of a few late ratings. The end of the fork always
-restores both URLs, discarding any "aep" change made inside it.
+"afset commands" stores a string of ex commands that runs before each
+fork starts. Write each colon between them as "\:":
+:afset 1024,8888ath xhigh\:ata 300\:aep 8081
+"afset" alone clears it, "ast" shows it, and agents cannot run it. If a
+command fails, the fork does not start and the agent is told why.
+
+When the fork is done or cancelled, the settings of ath, aep, arq, ata,
+ato, agr, ar, aco, acl, aclr, aepo, afa, afco, async and aspec are what
+they were before it, also if changed inside the fork. So is adv, if the
+commands changed it. Effects of any other command stay.
+
+Without an "aep" in the commands a fork asks on adv_endpoint (8081 by
+default), with ":adv" on or off. "aep" starts from the endpoint of the
+conversation and keeps the parts it does not name.
+
+If the fork ends up on adv_endpoint, new adversary prompts go to the
+endpoint of the conversation (8080) until it ends, so the two do not
+fight over one server; prompts already queued stay. Only URLs move, not
+keys, request extras or timeouts, so each server must accept the
+other's. If fewer than a fifth of the ratable entries are still unrated,
+the adversary also takes no new prompts until the fork ends: that spares
+the main model's prompt cache at the cost of a few late ratings. A fork
+on any other endpoint leaves the adversary alone.
 
 lsp.sh
 --------------
