@@ -715,11 +715,7 @@ command fails, the fork does not start and the agent is told why.
 When the fork is done or cancelled, the settings of ath, aep, arq, ata,
 ato, agr, ar, aco, acl, aclr, aepo, afa, afco, async and aspec are restored.
 
-Without an "aep" in the commands a fork asks on adv_endpoint (8081 by
-default), with ":adv" on or off. "aep" starts from the endpoint of the
-conversation and keeps the parts it does not name.
-
-If the fork ends up on adv_endpoint, new adversary prompts go to the
+If "aep" puts the fork on adv_endpoint, new adversary prompts go to the
 endpoint of the conversation (8080) until it ends, so the two do not
 fight over one server; prompts already queued stay. Only URLs move, not
 keys, request extras or timeouts, so each server must accept the

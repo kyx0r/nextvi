@@ -468,37 +468,6 @@ static void \*ec_afork\(char \*loc, char \*cmd, char \*arg\).*(		sbuf_str\(sb, "
 	else9??0?
 grp 09??-7m 111??220reg p OK agent.c:7127:a92sc %? %@2152sc!'\''00?
 1??!219reg agent.c:71272sc %? %@2132sc!1??'\''11+1;0??!$;$0?
-222reg 	\*t = '\''\\0'\'';
-	if \(!def\)	/\* only aep changes endpoint: the first call sees conf\.c'\''s \*/
-		def = endpoint;
-223reg (?:)224reg 	if \(!\*in\) \{
-		endpoint = def;
-		AST\("endpoint   %s", endpoint \? endpoint : ""\);
-225reg +2220reg p OK agent.c:7184:a1 2sc %?! %@2271??!f> %@222%@223??3?! %@2270?
-2sc!224reg 	if \(!\*in\) \{
-		endpoint = def;
-		AST\("endpoint   %s", endpoint \? endpoint : ""\);
-1??!225reg +2-1s/[^
-]*
-//2222sc %1??!f> %@224??3?! %@2261??.%@225m 121??1??220reg+ %@225? %@2282sc!0?
-1??!0?
-grp 1%f> 	\*t = '\''\\0'\'';.*?
-	if \(!def\)	/\* only aep changes endpoint: the first call sees conf\.c'\''s \*/.*?
-(		def = endpoint;)7??0?
-grp 07??m 121??220reg p OK agent.c:7184:a72sc %? %@2152sc!1q0?
-m 01;0grp 1%f> 	snprintf\(in, sizeof\(in\), "%s", a\);
-	for \(t = in \+ strlen\(in\); t > in && strchr\(" \\t\\n", t\[-1]\); t--\)
-		;.*(		return NULL;)
-	}
-	if \(strlen\(a\) >= sizeof\(in\) - 1 \|\| strpbrk\(in, " \\t\\r\\n"\)\)8??0?
-grp 08??-4m 121??220reg p OK agent.c:7184:a82sc %? %@2152sc!'\''08??1q0?
-m 01;0grp 1%f> 	if \(\*loc\)
-		return "aep takes no range";
-	a \+= strspn\(a, " \\t\\n"\);.*(		return "aep argument must be one url, host, host:port, port or /path";)
-	agent_ep_split\(endpoint \? endpoint : "", sch, host, port, path\);
-	if \(!\*sch\)9??0?
-grp 09??-7m 121??220reg p OK agent.c:7184:a92sc %? %@2152sc!'\''00?
-1??!219reg agent.c:71842sc %? %@2132sc!1??'\''12+1;0??!$;$0?
 222reg  \* key; arq alone restores the default from conf\.c\. Every arq prints it\. \*/
 static void \*ec_arq\(char \*loc, char \*cmd, char \*arg\)
 \{
@@ -512,16 +481,16 @@ static void \*ec_arq\(char \*loc, char \*cmd, char \*arg\)
 	if \(\*loc\)
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!2??6?! %@2261??.%@225m 131??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 121??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f>  \* key; arq alone restores the default from conf\.c\. Every arq prints it\. \*/
 static void \*ec_arq\(char \*loc, char \*cmd, char \*arg\)
 \{4??0?
-4??+3m 131??220reg p OK agent.c:7231:a42sc %? %@2152sc!1q0?
+4??+3m 121??220reg p OK agent.c:7231:a42sc %? %@2152sc!1q0?
 %f> 	cJSON \*cur, \*add, \*it;
 	char \*s, msg\[1100];
 	if \(\*loc\)5??0?
-5??-1m 131??220reg p OK agent.c:7231:a52sc %? %@2152sc!1q0?
+5??-1m 121??220reg p OK agent.c:7231:a52sc %? %@2152sc!1q0?
 %f> ...ke.....q..........to............u............\.c..........q ..in.s.it. ..
 ..at....... ..c........r ..o.....a...c...........r..
 \{
@@ -529,25 +498,25 @@ static void \*ec_arq\(char \*loc, char \*cmd, char \*arg\)
 .c..O...c.r.....d, ....
 .......s...s.....0..
 ..f ....c\)6??0?
-6??+3m 131??220reg p OK agent.c:7231:a62sc %? %@2152sc!1q0?
+6??+3m 121??220reg p OK agent.c:7231:a62sc %? %@2152sc!1q0?
 grp 1%f>  \* key; arq alone restores the default from conf\.c\. Every arq prints it\. \*/.*?
 static void \*ec_arq\(char \*loc, char \*cmd, char \*arg\).*?
 \{.*?
 (	static char \*def, \*buf;)7??0?
-grp 07??m 131??220reg p OK agent.c:7231:a72sc %? %@2152sc!1q0?
+grp 07??m 121??220reg p OK agent.c:7231:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 	AST\("endpoint   %s", endpoint\);
 	return NULL;
 }.*(		return "arq takes no range";)
 	if \(!def\)	/\* only arq changes request_extra: the first call sees conf\.c'\''s \*/
 		def = request_extra;8??0?
-grp 08??-4m 131??220reg p OK agent.c:7231:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 121??220reg p OK agent.c:7231:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 		return "aep port must be 1-65535";
 	strcpy\(buf, nb\);
 	endpoint = buf;.*(	if \(!\*arg\) \{)
 		request_extra = def;
 		free\(buf\);9??0?
-grp 09??-8m 131??220reg p OK agent.c:7231:a92sc %? %@2152sc!'\''00?
-1??!219reg agent.c:72312sc %? %@2132sc!1??'\''13+1;0??!$;$0?
+grp 09??-8m 121??220reg p OK agent.c:7231:a92sc %? %@2152sc!'\''00?
+1??!219reg agent.c:72312sc %? %@2132sc!1??'\''12+1;0??!$;$0?
 222reg 	arg \+= strspn\(arg, " \\t\\n"\);
 	if \(!\*arg\) \{
 		request_extra = def;
@@ -562,16 +531,16 @@ static void \*ec_arq\(char \*loc, char \*cmd, char \*arg\).*?
 		if \(!cJSON_IsObject\(add\)\) \{
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!2??6?! %@2261??.%@225m 141??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 131??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	arg \+= strspn\(arg, " \\t\\n"\);
 	if \(!\*arg\) \{
 		request_extra = def;4??0?
-4??+3m 141??220reg p OK agent.c:7241:a42sc %? %@2152sc!1q0?
+4??+3m 131??220reg p OK agent.c:7241:a42sc %? %@2152sc!1q0?
 %f> 	} else \{
 		add = cJSON_ParseWithOpts\(arg, NULL, 1\);
 		if \(!cJSON_IsObject\(add\)\) \{5??0?
-5??-2m 141??220reg p OK agent.c:7241:a52sc %? %@2152sc!1q0?
+5??-2m 131??220reg p OK agent.c:7241:a52sc %? %@2152sc!1q0?
 %f> ..........rs..........\\....\).
 .i. ..\*..g...
 .....ue...ex..a....ef;
@@ -580,25 +549,25 @@ static void \*ec_arq\(char \*loc, char \*cmd, char \*arg\).*?
 	}.e..e..
 ....d.. c...N_.................. N...,....
 .	.. .........sO.je..\(......\{6??0?
-6??+3m 141??220reg p OK agent.c:7241:a62sc %? %@2152sc!1q0?
+6??+3m 131??220reg p OK agent.c:7241:a62sc %? %@2152sc!1q0?
 grp 1%f> 	arg \+= strspn\(arg, " \\t\\n"\);.*?
 	if \(!\*arg\) \{.*?
 		request_extra = def;.*?
 (		free\(buf\);)7??0?
-grp 07??m 141??220reg p OK agent.c:7241:a72sc %? %@2152sc!1q0?
+grp 07??m 131??220reg p OK agent.c:7241:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		return "arq takes no range";
 	if \(!def\)	/\* only arq changes request_extra: the first call sees conf\.c'\''s \*/
 		def = request_extra;.*(			cJSON_Delete\(add\);)
 			return "arq argument must be one JSON object";
 		}8??0?
-grp 08??-5m 141??220reg p OK agent.c:7241:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-5m 131??220reg p OK agent.c:7241:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 	cJSON \*cur, \*add, \*it;
 	char \*s, msg\[1100];
 	if \(\*loc\).*(		cur = cJSON_ParseWithOpts\(request_extra, NULL, 1\);)
 		if \(!cJSON_IsObject\(cur\)\) \{
 			cJSON_Delete\(cur\);9??0?
-grp 09??-8m 141??220reg p OK agent.c:7241:a92sc %? %@2152sc!'\''00?
-1??!219reg agent.c:72412sc %? %@2132sc!1??'\''14+2;0??!$;$0?
+grp 09??-8m 131??220reg p OK agent.c:7241:a92sc %? %@2152sc!'\''00?
+1??!219reg agent.c:72412sc %? %@2132sc!1??'\''13+2;0??!$;$0?
 222reg 		cJSON_Delete\(add\);
 		if \(!s\)
 			return "arq out of memory";
@@ -613,16 +582,16 @@ static void \*ec_arq\(char \*loc, char \*cmd, char \*arg\).*?
 	return NULL;
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!2??6?! %@2261??.%@225m 151??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 141??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 		cJSON_Delete\(add\);
 		if \(!s\)
 			return "arq out of memory";4??0?
-4??+3m 151??220reg p OK agent.c:7266:a42sc %? %@2152sc!1q0?
+4??+3m 141??220reg p OK agent.c:7266:a42sc %? %@2152sc!1q0?
 %f> 	}
 	AST\("request    %\.1000s", request_extra\);
 	return NULL;5??0?
-5??-2m 151??220reg p OK agent.c:7266:a52sc %? %@2152sc!1q0?
+5??-2m 141??220reg p OK agent.c:7266:a52sc %? %@2152sc!1q0?
 %f> ................d.\);
 	... \(!..
 	......r.."...........m...r...
@@ -631,25 +600,25 @@ static void \*ec_arq\(char \*loc, char \*cmd, char \*arg\).*?
 	.
 	......e.u...   .%.1...... r...e.....tr...
 ....urn.N....6??0?
-6??+3m 151??220reg p OK agent.c:7266:a62sc %? %@2152sc!1q0?
+6??+3m 141??220reg p OK agent.c:7266:a62sc %? %@2152sc!1q0?
 grp 1%f> 		cJSON_Delete\(add\);.*?
 		if \(!s\).*?
 			return "arq out of memory";.*?
 (		free\(buf\);)7??0?
-grp 07??m 151??220reg p OK agent.c:7266:a72sc %? %@2152sc!1q0?
+grp 07??m 141??220reg p OK agent.c:7266:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 		}
 		s = cJSON_PrintUnformatted\(cur\);
 		cJSON_Delete\(cur\);.*(/\* \[N\[,M]]ath\[effort] sets the thinking cap, the ceiling acap may raise it to)
  \* and the effort\. \*/
 static void \*ec_ath\(char \*loc, char \*cmd, char \*arg\)8??0?
-grp 08??-7m 151??220reg p OK agent.c:7266:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-7m 141??220reg p OK agent.c:7266:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 			if \(!cJSON_IsNull\(it\)\)
 				cJSON_AddItemToObject\(cur, it->string,
 					cJSON_Duplicate\(it, 1\)\);.*(	int cap = -1, max = 0;)
 	char \*s = loc, \*comma = strchr\(loc, '\'','\''\);
 	if \(\*s\) \{9??0?
-grp 09??-11m 151??220reg p OK agent.c:7266:a92sc %? %@2152sc!'\''00?
-1??!219reg agent.c:72662sc %? %@2132sc!1??'\''15+2;0??!$;$0?
+grp 09??-11m 141??220reg p OK agent.c:7266:a92sc %? %@2152sc!'\''00?
+1??!219reg agent.c:72662sc %? %@2132sc!1??'\''14+2;0??!$;$0?
 222reg 	return text;
 }
 
@@ -663,17 +632,17 @@ static void \*ec_ath\(char \*loc, char \*cmd, char \*arg\)8??0?
  \* context\. Its last message is joined to b-4 and to the context, so the
 1??!225reg +3-1s/[^
 ]*
-//2222sc %1??!2??6?! %@2261??.%@225m 161??1??220reg+ %@225? %@2282sc!0?
+//2222sc %1??!2??6?! %@2261??.%@225m 151??1??220reg+ %@225? %@2282sc!0?
 1??!0?
 %f> 	return text;
 }
 
 4??0?
-4??+3m 161??220reg p OK agent.c:8745:a42sc %? %@2152sc!1q0?
+4??+3m 151??220reg p OK agent.c:8745:a42sc %? %@2152sc!1q0?
 %f>  \* instr is the task, empty for the goal or a default one\. No checkpoint,
  \* no autocompaction and no nested fork run inside it, and afco caps its
  \* context\. Its last message is joined to b-4 and to the context, so the5??0?
-5??-1m 161??220reg p OK agent.c:8745:a52sc %? %@2152sc!1q0?
+5??-1m 151??220reg p OK agent.c:8745:a52sc %? %@2152sc!1q0?
 %f> ...t.r. ...t.
 }
 
@@ -681,27 +650,26 @@ static void \*ec_ath\(char \*loc, char \*cmd, char \*arg\)8??0?
 .\*...... .. ... ta..,.e..t....r.....g..l....a....a... on....o.ch.......t.
  . .. ......mpa.t....... .o.........o...r.. ...i.........d.a... .a.s.it.
 ....o.tex.. ......st..e....e.i..j..n...............o........t..t.....t..6??0?
-6??+3m 161??220reg p OK agent.c:8745:a62sc %? %@2152sc!1q0?
+6??+3m 151??220reg p OK agent.c:8745:a62sc %? %@2152sc!1q0?
 grp 1%f> 	return text;.*?
 }.*?
 .*?
 (/\* Run a fork: the same model and endpoint, a fresh context, logged to b-10\.)7??0?
-grp 07??m 161??220reg p OK agent.c:8745:a72sc %? %@2152sc!1q0?
+grp 07??m 151??220reg p OK agent.c:8745:a72sc %? %@2152sc!1q0?
 m 01;0grp 1%f> 			}
 		free\(parts\);
 	}.*( \* parent goes on with what the fork found out\. \*/)
 static void agent_fork_run\(char \*instr\)
 \{8??0?
-grp 08??-4m 161??220reg p OK agent.c:8745:a82sc %? %@2152sc!'\''08??1q0?
+grp 08??-4m 151??220reg p OK agent.c:8745:a82sc %? %@2152sc!'\''08??1q0?
 m 01;0grp 1%f> 				}
 				free\(text\);
 				text = sb->s;.*(	cJSON \*history = agent_messages;)
 	struct agent_usage usage = agent_usage;
 	struct agent_cp cp = agent_cp, outer = agent_cp_outer;9??0?
-grp 09??-7m 161??220reg p OK agent.c:8745:a92sc %? %@2152sc!'\''00?
+grp 09??-7m 151??220reg p OK agent.c:8745:a92sc %? %@2152sc!'\''00?
 1??!219reg agent.c:87452sc %? %@2132sc!0?
 '\''1i static char *agent_fork_cmds;	/* afset: ex commands run before a fork */
-static unsigned int agent_ep_sets;	/* aep calls: tells if afset ran one */
 static char *agent_rq_buf;	/* request_extra as arq made it, or NULL */
 ??!219reg agent.c:131:m12sc %? %@2142sc!0?
 '\''2i /* Whether the adversary is nearly done with the notes: fewer than a fifth
@@ -815,7 +783,6 @@ static char *agent_fork_configure(void)
  * an afset command, or NULL; agent_fork_restore must follow either way. */
 static char *agent_fork_setup(struct agent_fork_conf *c)
 {
-	unsigned int sets = agent_ep_sets;
 	char *err = NULL;
 	for (int i = 0; i < LEN(agent_fork_opts); i++)
 		c->opts[i] = *agent_fork_opts[i];
@@ -842,14 +809,12 @@ static char *agent_fork_setup(struct agent_fork_conf *c)
 	c->adv_set = xadv != c->adv;
 	if (err || !endpoint || !c->eptext || !adv_endpoint)
 		return err;
-	/* Without an aep of its own the fork asks on adv_endpoint (8081).
-	 * If it takes that server, by default or by aep, the rater asks on
-	 * endpoint (8080), the main model, for the fork only. Only URLs
+	/* The fork asks on the endpoint of the conversation unless an aep of
+	 * afset changed it. If that put it on adv_endpoint, the rater asks on
+	 * the endpoint of the conversation, for the fork only. Only URLs
 	 * move, not keys, extras or timeouts, and they stay moved through
 	 * the ESC pause. */
-	if (agent_ep_sets == sets)
-		endpoint = adv_endpoint;
-	if (strcmp(endpoint, adv_endpoint))
+	if (!strcmp(endpoint, c->eptext) || strcmp(endpoint, adv_endpoint))
 		return NULL;
 	/* Only when the rater is nearly done with the notes is it paused
 	 * instead, so the main model keeps its prompt cache and one entry
@@ -897,7 +862,7 @@ static void agent_fork_restore(struct agent_fork_conf *c)
 	}
 }
 
-/* afork [instructions] forks: the same model on adv_endpoint, or as the afset
+/* afork [instructions] forks: the same model and endpoint, or as the afset
  * commands set it, drops this context and runs instructions as a subagent in
  * b-10. A fork cannot fork. */
 ??!219reg agent.c:7112:m92sc %? %@2142sc!0?
@@ -912,16 +877,14 @@ static void agent_fork_restore(struct agent_fork_conf *c)
 ??!219reg agent.c:7121:m102sc %? %@2142sc!0?
 '\''11i 	agent_fork_restore(&conf);
 ??!219reg agent.c:7127:m112sc %? %@2142sc!0?
-'\''12i 	agent_ep_sets++;
-??!219reg agent.c:7184:m122sc %? %@2142sc!0?
-'\''13s/, \*buf//??!219reg agent.c:7231:m132sc %? %@2142sc!0?
-'\''14,#+1c 		free(agent_rq_buf);
+'\''12s/, \*buf//??!219reg agent.c:7231:m122sc %? %@2142sc!0?
+'\''13,#+1c 		free(agent_rq_buf);
 		agent_rq_buf = NULL;
-??!219reg agent.c:7241:m142sc %? %@2142sc!0?
-'\''15,#+1c 		free(agent_rq_buf);
+??!219reg agent.c:7241:m132sc %? %@2142sc!0?
+'\''14,#+1c 		free(agent_rq_buf);
 		agent_rq_buf = request_extra = s;
-??!219reg agent.c:7266:m152sc %? %@2142sc!0?
-'\''16s/: the same model and endpoint,/, its settings in place:/??!219reg agent.c:8745:m162sc %? %@2142sc!b1m!%ya 981;00?
+??!219reg agent.c:7266:m142sc %? %@2142sc!0?
+'\''15s/: the same model and endpoint,/, its settings in place:/??!219reg agent.c:8745:m152sc %? %@2142sc!b1m!%ya 981;00?
 222reg static void \*ec_agoal\(char \*loc, char \*cmd, char \*arg\);
 static void \*ec_apass\(char \*loc, char \*cmd, char \*arg\);
 static void \*ec_afork\(char \*loc, char \*cmd, char \*arg\);
@@ -995,9 +958,9 @@ static void \*ec_asum\(char \*loc, char \*cmd, char \*arg\);9??0?
                 "stops the fork from starting. afset alone clears the commands; ast\n" \
                 "shows them. Agents cannot run it. Write each colon between commands\n" \
                 "as \\:, since : separates ex commands.\n\n" \
-                "A fork asks on adv_endpoint and the adversary on endpoint, unless aep\n" \
-                "is among the commands: it changes the endpoint the conversation has,\n" \
-                "and the adversary moves only if the fork takes adv_endpoint.\n\n" \
+                "A fork asks on the endpoint of the conversation unless aep is among\n" \
+                "the commands. If that puts it on adv_endpoint, the adversary asks on\n" \
+                "the endpoint of the conversation until the fork ends.\n\n" \
                 "Example: fork with its own thinking cap, effort and port\n" \
                 ":afset 1024,8888ath xhigh\\:ata 300\\:aep 8081")
 ??!219reg cbuild.sh:295:m12sc %? %@2142sc!b3m!%ya 981;00?
@@ -1129,20 +1092,19 @@ fi
 exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
-index 963c8d5c..fb119bae 100644
+index 963c8d5c..380247bf 100644
 --- a/agent.c
 +++ b/agent.c
-@@ -129,6 +129,9 @@ static char *agent_fork_res;	/* the fork result for afork to return */
+@@ -129,6 +129,8 @@ static char *agent_fork_res;	/* the fork result for afork to return */
  /* 1 once the running fork question was answered with a fork: its exchange
   * stays in the context, and the fork result joins it there */
  static int agent_fork_posted;
 +static char *agent_fork_cmds;	/* afset: ex commands run before a fork */
-+static unsigned int agent_ep_sets;	/* aep calls: tells if afset ran one */
 +static char *agent_rq_buf;	/* request_extra as arq made it, or NULL */
  /* b-10 line the fork's last run started at: its last message is that
   * run's, not one left over from a run before a steer */
  static int agent_fork_from;
-@@ -1828,6 +1831,24 @@ static int agent_unrated_now(char *buf, int size)
+@@ -1828,6 +1830,24 @@ static int agent_unrated_now(char *buf, int size)
  	return n;
  }
  
@@ -1167,7 +1129,7 @@ index 963c8d5c..fb119bae 100644
  /* A browsing pack (apack!, aco!) cannot stop until it has aget every live
   * entry rated 3, a "same as" rating counting as its main entry: unread
   * lists the ones it has not, read ones removed. */
-@@ -3642,6 +3663,7 @@ static struct {
+@@ -3642,6 +3662,7 @@ static struct {
  	pthread_cond_t cv;	/* signalled when there is work or a quit */
  	int run;		/* :adv on, as the worker sees it */
  	int quit;		/* process exit */
@@ -1175,7 +1137,7 @@ index 963c8d5c..fb119bae 100644
  
  	/* Two askers share the queue, the mutex and the rules: slot 0 asks
  	 * adv_endpoint whenever :adv is on, slot 1 asks the agent's own
-@@ -4971,11 +4993,12 @@ static void agent_adv_qback(struct agent_adv_work *w)
+@@ -4971,11 +4992,12 @@ static void agent_adv_qback(struct agent_adv_work *w)
  /* Which queued prompt slot i may take, or -1. Slot 0 takes the head. Slot 1,
   * the helper, takes only while the agent has sat idle ADV_HELP_DELAY seconds
   * and its endpoint works, and never the topic request, which stays with the
@@ -1190,7 +1152,7 @@ index 963c8d5c..fb119bae 100644
  		return -1;
  	if (!i)
  		return 0;
-@@ -5363,6 +5386,17 @@ static void agent_adv_run_set(int on)
+@@ -5363,6 +5385,17 @@ static void agent_adv_run_set(int on)
  	pthread_mutex_unlock(&agent_adv.mtx);
  }
  
@@ -1208,7 +1170,7 @@ index 963c8d5c..fb119bae 100644
  /* End the request slot i has in flight, if any: how is 1 to drop it, so a
   * later fill asks it again, or 2 to hand it back to the queue whole. The
   * pid is read under the mutex, so it is never a process already reaped. */
-@@ -5432,7 +5466,7 @@ void agent_adv_service(void)
+@@ -5432,7 +5465,7 @@ void agent_adv_service(void)
  static void agent_adv_idle(void)
  {
  	char *u, *k, *x;
@@ -1217,7 +1179,7 @@ index 963c8d5c..fb119bae 100644
  			!agent_adv.slot[1].thread || agent_adv.hdisabled ||
  			agent_adv.idle || agent_adv_inrun || !endpoint || !api_key)
  		return;
-@@ -6930,6 +6964,8 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
+@@ -6930,6 +6963,8 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
  	if (agent_fork_sum)
  		strncat(msg, ", summary asked", sizeof(msg) - strlen(msg) - 1);
  	ex_print(msg, msg_ft)
@@ -1226,7 +1188,7 @@ index 963c8d5c..fb119bae 100644
  	if (agent_goal)
  		AST("goal       %.200s", agent_goal);
  	if (lbuf_len(tempbufs[6].lb)) {
-@@ -7109,8 +7145,161 @@ static void *ec_apass(char *loc, char *cmd, char *arg)
+@@ -7109,8 +7144,158 @@ static void *ec_apass(char *loc, char *cmd, char *arg)
  	return NULL;
  }
  
@@ -1302,7 +1264,6 @@ index 963c8d5c..fb119bae 100644
 + * an afset command, or NULL; agent_fork_restore must follow either way. */
 +static char *agent_fork_setup(struct agent_fork_conf *c)
 +{
-+	unsigned int sets = agent_ep_sets;
 +	char *err = NULL;
 +	for (int i = 0; i < LEN(agent_fork_opts); i++)
 +		c->opts[i] = *agent_fork_opts[i];
@@ -1329,14 +1290,12 @@ index 963c8d5c..fb119bae 100644
 +	c->adv_set = xadv != c->adv;
 +	if (err || !endpoint || !c->eptext || !adv_endpoint)
 +		return err;
-+	/* Without an aep of its own the fork asks on adv_endpoint (8081).
-+	 * If it takes that server, by default or by aep, the rater asks on
-+	 * endpoint (8080), the main model, for the fork only. Only URLs
++	/* The fork asks on the endpoint of the conversation unless an aep of
++	 * afset changed it. If that put it on adv_endpoint, the rater asks on
++	 * the endpoint of the conversation, for the fork only. Only URLs
 +	 * move, not keys, extras or timeouts, and they stay moved through
 +	 * the ESC pause. */
-+	if (agent_ep_sets == sets)
-+		endpoint = adv_endpoint;
-+	if (strcmp(endpoint, adv_endpoint))
++	if (!strcmp(endpoint, c->eptext) || strcmp(endpoint, adv_endpoint))
 +		return NULL;
 +	/* Only when the rater is nearly done with the notes is it paused
 +	 * instead, so the main model keeps its prompt cache and one entry
@@ -1384,13 +1343,13 @@ index 963c8d5c..fb119bae 100644
 +	}
 +}
 +
-+/* afork [instructions] forks: the same model on adv_endpoint, or as the afset
++/* afork [instructions] forks: the same model and endpoint, or as the afset
 + * commands set it, drops this context and runs instructions as a subagent in
 + * b-10. A fork cannot fork. */
  static void *ec_afork(char *loc, char *cmd, char *arg)
  {
  	if (agent_forking)
-@@ -7119,12 +7308,21 @@ static void *ec_afork(char *loc, char *cmd, char *arg)
+@@ -7119,12 +7304,21 @@ static void *ec_afork(char *loc, char *cmd, char *arg)
  		return "afork needs a running agent";
  	while (*arg && strchr(" \t\n", *arg))
  		arg++;
@@ -1412,15 +1371,7 @@ index 963c8d5c..fb119bae 100644
  	if (!agent_fork_res)
  		return "the fork ended without a last message";
  	sbuf_smake(sb, 256)
-@@ -7182,6 +7380,7 @@ static void *ec_aep(char *loc, char *cmd, char *arg)
- 	*t = '\0';
- 	if (!def)	/* only aep changes endpoint: the first call sees conf.c's */
- 		def = endpoint;
-+	agent_ep_sets++;
- 	if (!*in) {
- 		endpoint = def;
- 		AST("endpoint   %s", endpoint ? endpoint : "");
-@@ -7228,7 +7427,7 @@ static void *ec_aep(char *loc, char *cmd, char *arg)
+@@ -7228,7 +7422,7 @@ static void *ec_aep(char *loc, char *cmd, char *arg)
   * key; arq alone restores the default from conf.c. Every arq prints it. */
  static void *ec_arq(char *loc, char *cmd, char *arg)
  {
@@ -1429,7 +1380,7 @@ index 963c8d5c..fb119bae 100644
  	cJSON *cur, *add, *it;
  	char *s, msg[1100];
  	if (*loc)
-@@ -7238,8 +7437,8 @@ static void *ec_arq(char *loc, char *cmd, char *arg)
+@@ -7238,8 +7432,8 @@ static void *ec_arq(char *loc, char *cmd, char *arg)
  	arg += strspn(arg, " \t\n");
  	if (!*arg) {
  		request_extra = def;
@@ -1440,7 +1391,7 @@ index 963c8d5c..fb119bae 100644
  	} else {
  		add = cJSON_ParseWithOpts(arg, NULL, 1);
  		if (!cJSON_IsObject(add)) {
-@@ -7263,8 +7462,8 @@ static void *ec_arq(char *loc, char *cmd, char *arg)
+@@ -7263,8 +7457,8 @@ static void *ec_arq(char *loc, char *cmd, char *arg)
  		cJSON_Delete(add);
  		if (!s)
  			return "arq out of memory";
@@ -1451,7 +1402,7 @@ index 963c8d5c..fb119bae 100644
  	}
  	AST("request    %.1000s", request_extra);
  	return NULL;
-@@ -8742,7 +8941,7 @@ static char *agent_log_last_assistant(struct lbuf *lb, int from)
+@@ -8742,7 +8936,7 @@ static char *agent_log_last_assistant(struct lbuf *lb, int from)
  	return text;
  }
  
@@ -1473,7 +1424,7 @@ index e573e280..a5b860c7 100644
  static void *ec_arq(char *loc, char *cmd, char *arg);
  static void *ec_ath(char *loc, char *cmd, char *arg);
 diff --git a/cbuild.sh b/cbuild.sh
-index 8f996476..24099a55 100755
+index 8f996476..ae220dea 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
 @@ -293,6 +293,20 @@ spec() {
@@ -1489,9 +1440,9 @@ index 8f996476..24099a55 100755
 +                "stops the fork from starting. afset alone clears the commands; ast\n" \
 +                "shows them. Agents cannot run it. Write each colon between commands\n" \
 +                "as \\:, since : separates ex commands.\n\n" \
-+                "A fork asks on adv_endpoint and the adversary on endpoint, unless aep\n" \
-+                "is among the commands: it changes the endpoint the conversation has,\n" \
-+                "and the adversary moves only if the fork takes adv_endpoint.\n\n" \
++                "A fork asks on the endpoint of the conversation unless aep is among\n" \
++                "the commands. If that puts it on adv_endpoint, the adversary asks on\n" \
++                "the endpoint of the conversation until the fork ends.\n\n" \
 +                "Example: fork with its own thinking cap, effort and port\n" \
 +                ":afset 1024,8888ath xhigh\\:ata 300\\:aep 8081")
              spec("apass N", "Postpone the afa fork question",
