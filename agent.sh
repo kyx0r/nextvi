@@ -3240,7 +3240,7 @@ static cJSON *agent_config(void)
 			strpbrk(api_key, "\r\n") || !endpoint ||
 			(strncmp(endpoint, "http://", 7) &&
 			strncmp(endpoint, "https://", 8)) ||
-			request_timeout <= 0 || max_tool_rounds < 0) {
+			request_timeout <= 0) {
 		cJSON_Delete(req);
 		return NULL;
 	}
@@ -3785,12 +3785,6 @@ static void agent_run_loop(const char *input)
 	agent_add_user(agent_messages, input);
 	agent_log("USER", input);
 	for (int round = 0; ; ) {
-		/* Stop before requesting a reply whose calls could not run. */
-		if (max_tool_rounds && round == max_tool_rounds) {
-			agent_log("NOTICE", "maximum tool rounds reached; "
-				"submit to continue");
-			return;
-		}
 		agent_cp_collect();
 		/* A question that ended unanswered, as by a pause: the reply it
 		 * withheld is requested again. */
@@ -3816,8 +3810,8 @@ static void agent_run_loop(const char *input)
 				!agent_cp.kind && !asked && agent_tokens() >= xaco) {
 			if (!agent_autocompact() || epoch != agent_epoch || xquit)
 				return;
-			/* The pack conversation is gone; the resumed request gets a
-			 * fresh tool-round budget. */
+			/* The pack conversation is gone; the resumed request counts
+			 * its tool rounds anew. */
 			compacted = 1;
 			if (agent_live())
 				agent_reparse();
@@ -4331,12 +4325,8 @@ static void *ec_ast(char *loc, char *cmd, char *arg)
 	free(s);
 	AST("capture    %ld bytes in current tool output",
 		agent_capture ? (long)agent_capture->s_n : 0);
-	if (max_tool_rounds)
-		AST("limits     %d rounds max, %d sec timeout, guardrail %d, "
-			"detach %d sec", max_tool_rounds, request_timeout, xagr, xato);
-	else
-		AST("limits     unlimited rounds, %d sec timeout, guardrail %d, "
-			"detach %d sec", request_timeout, xagr, xato);
+	AST("limits     %d sec timeout, guardrail %d, detach %d sec",
+		request_timeout, xagr, xato);
 	AST("options    ar %d, ish %d", xar, xish);
 	AST("session    %s", tempbufs[3].path);
 	return NULL;
@@ -9941,7 +9931,7 @@ while \[ \$# -gt 0 ] \|\| \[ "\$1" = "" ]; do.*?
                 "so trimming and compaction leave it. An agent reply without commands\n" \
                 "does not end the run: the agent is shown the goal and asked whether\n" \
                 "it is finished, and the run ends only with a reply without commands\n" \
-                "after the goal is cleared. Ctrl-C and the tool round limit still end\n" \
+                "after the goal is cleared. Ctrl-C still ends\n" \
                 "it. Takes no range. ast shows the goal.\n\n" \
                 "Example: keep the agent working until the tests pass\n" \
                 ":agoal all tests in test.sh pass")
@@ -10189,7 +10179,6 @@ static int request_timeout = 500;
 
 /* Percent of the ath token cap a reply'\''s thinking must use to count as cut */
 static int think_cut = 90;
-static int max_tool_rounds;	/* tool rounds per run; 0 is unlimited */
 int xagr = 4096;	/* agent output guardrail in bytes (:agr); 0 disables */
 int xaepo;	/* latest compaction summaries merged into one; 0 disables (:aepo) */
 int xato;	/* seconds before an agent shell command is detached (:ato); 0 disables */
@@ -14048,10 +14037,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..25489eac
+index 00000000..57bf8706
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,5972 @@
+@@ -0,0 +1,5962 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -17254,7 +17243,7 @@ index 00000000..25489eac
 +			strpbrk(api_key, "\r\n") || !endpoint ||
 +			(strncmp(endpoint, "http://", 7) &&
 +			strncmp(endpoint, "https://", 8)) ||
-+			request_timeout <= 0 || max_tool_rounds < 0) {
++			request_timeout <= 0) {
 +		cJSON_Delete(req);
 +		return NULL;
 +	}
@@ -17799,12 +17788,6 @@ index 00000000..25489eac
 +	agent_add_user(agent_messages, input);
 +	agent_log("USER", input);
 +	for (int round = 0; ; ) {
-+		/* Stop before requesting a reply whose calls could not run. */
-+		if (max_tool_rounds && round == max_tool_rounds) {
-+			agent_log("NOTICE", "maximum tool rounds reached; "
-+				"submit to continue");
-+			return;
-+		}
 +		agent_cp_collect();
 +		/* A question that ended unanswered, as by a pause: the reply it
 +		 * withheld is requested again. */
@@ -17830,8 +17813,8 @@ index 00000000..25489eac
 +				!agent_cp.kind && !asked && agent_tokens() >= xaco) {
 +			if (!agent_autocompact() || epoch != agent_epoch || xquit)
 +				return;
-+			/* The pack conversation is gone; the resumed request gets a
-+			 * fresh tool-round budget. */
++			/* The pack conversation is gone; the resumed request counts
++			 * its tool rounds anew. */
 +			compacted = 1;
 +			if (agent_live())
 +				agent_reparse();
@@ -18345,12 +18328,8 @@ index 00000000..25489eac
 +	free(s);
 +	AST("capture    %ld bytes in current tool output",
 +		agent_capture ? (long)agent_capture->s_n : 0);
-+	if (max_tool_rounds)
-+		AST("limits     %d rounds max, %d sec timeout, guardrail %d, "
-+			"detach %d sec", max_tool_rounds, request_timeout, xagr, xato);
-+	else
-+		AST("limits     unlimited rounds, %d sec timeout, guardrail %d, "
-+			"detach %d sec", request_timeout, xagr, xato);
++	AST("limits     %d sec timeout, guardrail %d, detach %d sec",
++		request_timeout, xagr, xato);
 +	AST("options    ar %d, ish %d", xar, xish);
 +	AST("session    %s", tempbufs[3].path);
 +	return NULL;
@@ -23623,7 +23602,7 @@ index 00000000..cab5feb4
 +
 +#endif
 diff --git a/cbuild.sh b/cbuild.sh
-index c836c94c..3c7f15bd 100755
+index c836c94c..5932f9ba 100755
 --- a/cbuild.sh
 +++ b/cbuild.sh
 @@ -65,6 +65,343 @@ build() {
@@ -23821,7 +23800,7 @@ index c836c94c..3c7f15bd 100755
 +                "so trimming and compaction leave it. An agent reply without commands\n" \
 +                "does not end the run: the agent is shown the goal and asked whether\n" \
 +                "it is finished, and the run ends only with a reply without commands\n" \
-+                "after the goal is cleared. Ctrl-C and the tool round limit still end\n" \
++                "after the goal is cleared. Ctrl-C still ends\n" \
 +                "it. Takes no range. ast shows the goal.\n\n" \
 +                "Example: keep the agent working until the tests pass\n" \
 +                ":agoal all tests in test.sh pass")
@@ -24020,10 +23999,10 @@ index c836c94c..3c7f15bd 100755
      p*)
          shift
 diff --git a/conf.c b/conf.c
-index 2ca2790d..7470eb1c 100644
+index 2ca2790d..92e3b45c 100644
 --- a/conf.c
 +++ b/conf.c
-@@ -1,5 +1,293 @@
+@@ -1,5 +1,292 @@
  #include "kmap.h"
  
 +/* Embedded subzeroclaw configuration. NULL log_dir uses $HOME/.nextvi/logs. */
@@ -24035,7 +24014,6 @@ index 2ca2790d..7470eb1c 100644
 +
 +/* Percent of the ath token cap a reply's thinking must use to count as cut */
 +static int think_cut = 90;
-+static int max_tool_rounds;	/* tool rounds per run; 0 is unlimited */
 +int xagr = 4096;	/* agent output guardrail in bytes (:agr); 0 disables */
 +int xaepo;	/* latest compaction summaries merged into one; 0 disables (:aepo) */
 +int xato;	/* seconds before an agent shell command is detached (:ato); 0 disables */
@@ -24317,7 +24295,7 @@ index 2ca2790d..7470eb1c 100644
  /* access mode of new files */
  const int conf_mode = 0600;
  #define FTGEN(ft) static char ft##_ft[] = #ft;
-@@ -297,8 +585,8 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
+@@ -297,8 +584,8 @@ return|select|switch|type|var))\\>", A(GR1, BL1 | SYN_BD, YE1)},
  (?:'[0-9]+)|([.%$]|[0-9 \t]*)?))(?:([-*-+/%])[ \t]*[0-9]+[ \t]*)*(?:[ \t]*\\|(?:[^|\\\\]|\\\\.?)*\\|?[ \t]*)*)[ \t]*\
  (?:([,;]#?)[ \t]*((?:\\|(?:[^|\\\\]|\\\\.?)*\\|?[ \t]*)*(?:(?:<(?:[^<\\\\]|\\\\.?)*<?|>(?:[^>\\\\]|\\\\.?)*>?)|\
  (?:'[0-9]+)|([.$]|[0-9 \t]*)?))(?:([-*-+/%])[ \t]*([0-9]+)[ \t]*)*(?:[ \t]*\\|(?:[^|\\\\]|\\\\.?)*\\|?)*[ \t]*)*)\

@@ -377,7 +377,6 @@ model with tool calling. Configure these in conf.c, then rebuild:
   api_key          "local"
   request_extra    "{}"
   request_timeout  500 seconds
-  max_tool_rounds  0, unlimited
 
 "aep [endpoint]" changes the endpoint at runtime: a number sets
 the port, /path the path, host or host:port the host, and a URL with
@@ -444,8 +443,7 @@ and M of "ath N,M", else at N; "ath" restarts the average.
 "agoal [text]" sets the agent goal; "agoal" alone clears it. While a goal
 is set, a reply without commands does not end the run: the agent is shown
 the goal and asked whether it is finished. The run ends with a reply
-without commands once the goal is cleared, or by ^C or the tool round
-limit.
+without commands once the goal is cleared, or by ^C.
 
 "apack" compacts the conversation using the current agent context;
 "apack!" starts a fresh agent. "asum text" records the compaction
@@ -562,7 +560,7 @@ reading them with "aget".
 While a goal is set, a reply without commands does not end the run: once
 any time is up, the agent is shown the goal and its follow-ups and asked
 whether it is finished. The run ends with a reply without commands once
-the goal is cleared, or by ^C or the tool round limit.
+the goal is cleared, or by ^C.
 
 bgagent.sh
 --------------
