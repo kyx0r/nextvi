@@ -471,7 +471,6 @@ the new summary. It costs a pack after each compaction, and helps "aco"
 most, as "aco!" can already read earlier epochs. No argument toggles
 between 0 and 5; 0 is the default, and 0 or 1 merges nothing.
 
-"acm" toggles the caveman response style skill.
 "=p" prints lines with line numbers.
 
 The "acl" option checkpoints the agent context as it grows, allowing
