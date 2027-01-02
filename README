@@ -20,13 +20,13 @@ by compat_order in patch2vi.sh.
 ./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh
 ./grep.sh lsp.sh rstr.sh visual.sh splits.sh cxref.sh
 ./lsp.sh rstr.sh visual.sh splits.sh incsearch.sh detect_indent.sh
-./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh subagent.sh fork_set.sh
+./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh fork.sh fork_set.sh
 ./lsp.sh rstr.sh visual.sh splits.sh incsearch.sh
 ./lsp.sh threaded_redraw.sh visual.sh splits.sh linewrap_v2.sh
 ./agent.sh lsp.sh threaded_redraw.sh visual.sh splits.sh linewrap_v2.sh mouse_normal.sh
 ./lsp.sh visual.sh nvi_status.sh
 ./lsp.sh visual.sh splits.sh
-./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh subagent.sh
+./agent.sh bgagent.sh advagent.sh bgagent_epoch.sh fork.sh
 ./agent.sh agoal_timed.sh
 ./lsp.sh rstr.sh visual.sh splits.sh arrowkeys_insert.sh incsearch.sh detect_indent.sh tab_complete.sh
 ./rstr.sh threaded_search.sh
@@ -659,11 +659,11 @@ An autocompaction that leaves the notes over half of the aco threshold
 degrades the oldest epochs to 1, one at a time, until they fit and stay
 under that half.
 
-subagent.sh
+fork.sh
 --------------
 Hands part of a session to a subagent: the same model and endpoint with
 a fresh context, so long work does not crowd the main conversation.
-Apply it on top of agent.sh alone, ./agent.sh subagent.sh, or after all
+Apply it on top of agent.sh alone, ./agent.sh fork.sh, or after all
 of agent.sh, bgagent.sh, advagent.sh and bgagent_epoch.sh; a partial
 chain does not apply. The full chain moves the fork log from b-9 to
 b-10.
