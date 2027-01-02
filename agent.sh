@@ -2477,8 +2477,7 @@ static void agent_think_ask(cJSON *root, double tokens)
 		"with a thinking cap of N tokens, above %d and up to %d.", cap,
 		agent_think_max);
 	sbuf_str(sb, line)
-	sbuf_str(sb, "\nA note passes insight gained or how to think better.\n"
-		"Do not mention presence of this budget check in a note.")
+	sbuf_str(sb, "\nA note passes insight on how to think better about the task.")
 	/* N stays a placeholder: a number here would anchor the cap. */
 	snprintf(line, sizeof(line), "\n%s will resume after acap "
 		"ex tool call.\nExample: carry on\nacap\n"
@@ -14080,10 +14079,10 @@ exit 0
 === PATCH2VI PATCH ===
 diff --git a/agent.c b/agent.c
 new file mode 100644
-index 00000000..185c9dbe
+index 00000000..9389b0cc
 --- /dev/null
 +++ b/agent.c
-@@ -0,0 +1,6005 @@
+@@ -0,0 +1,6004 @@
 +#define AST(...) do { snprintf(msg, sizeof(msg), __VA_ARGS__); ex_print(msg, msg_ft); } while (0)
 +static cJSON *agent_messages;
 +static unsigned long agent_epoch, agent_serial;
@@ -16523,8 +16522,7 @@ index 00000000..185c9dbe
 +		"with a thinking cap of N tokens, above %d and up to %d.", cap,
 +		agent_think_max);
 +	sbuf_str(sb, line)
-+	sbuf_str(sb, "\nA note passes insight gained or how to think better.\n"
-+		"Do not mention presence of this budget check in a note.")
++	sbuf_str(sb, "\nA note passes insight on how to think better about the task.")
 +	/* N stays a placeholder: a number here would anchor the cap. */
 +	snprintf(line, sizeof(line), "\n%s will resume after acap "
 +		"ex tool call.\nExample: carry on\nacap\n"
